@@ -1,4 +1,5 @@
 import { getToken, removeToken } from './auth'
+import md5 from 'md5'
 
 const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.example.com'
 
@@ -32,6 +33,10 @@ export const getCommonParams = () => {
   return { ...commonParams }
 }
 
+export const encryptPassword = (password) => {
+  return md5(password || '')
+}
+
 const appendQuery = (url, params) => {
   if (!params || !Object.keys(params).length) return url
   const searchParams = Object.keys(params)
@@ -43,24 +48,8 @@ const appendQuery = (url, params) => {
   return `${url}${separator}${searchParams}`
 }
 
-const encryptParams = (params) => {
-  if (!params || !Object.keys(params).length) return ''
-  const str = Object.keys(params)
-    .sort()
-    .map(key => `${key}=${params[key]}`)
-    .join('&')
-  return btoa(encodeURIComponent(str))
-}
-
 const requestInterceptor = (options) => {
-  const {
-    showLoading: showLoadingOpt,
-    encrypt,
-    skipCommonParams,
-    commonParams: customCommonParams,
-    data: requestData,
-    method
-  } = options
+  const { showLoading: showLoadingOpt, skipCommonParams, commonParams: customCommonParams, data: requestData, method } = options
 
   if (showLoadingOpt) {
     showGlobalLoading()
@@ -84,31 +73,10 @@ const requestInterceptor = (options) => {
   }
 
   if (method === 'GET' || method === 'DELETE') {
-    let url = options.url
-    let allParams = { ...requestData, ...finalCommonParams }
-
-    if (encrypt) {
-      const encrypted = encryptParams(allParams)
-      url = appendQuery(url, { ...finalCommonParams, params: encrypted })
-    } else {
-      url = appendQuery(url, allParams)
-    }
-
-    options.url = url
+    options.url = appendQuery(options.url, { ...requestData, ...finalCommonParams })
     options.data = {}
   } else {
-    let url = options.url
-    url = appendQuery(url, finalCommonParams)
-    options.url = url
-
-    if (encrypt && requestData) {
-      options.header = {
-        ...options.header,
-        'Content-Type': 'text/plain',
-        'X-Encrypted': '1'
-      }
-      options.data = encryptParams(requestData)
-    }
+    options.url = appendQuery(options.url, finalCommonParams)
   }
 
   return options
@@ -151,7 +119,6 @@ const responseInterceptor = (response, showLoadingOpt) => {
 
 const defaultOptions = {
   showLoading: false,
-  encrypt: false,
   skipCommonParams: false,
   header: {
     'Content-Type': 'application/json'
@@ -172,13 +139,12 @@ const request = (options) => {
   const showLoadingOpt = opts.showLoading
 
   const finalOptions = requestInterceptor({
-    url: BASE_URL + opts.url,
+    url: opts.url,
     method: opts.method || 'GET',
     data: opts.data || {},
     header: opts.header,
     timeout: opts.timeout,
     showLoading: opts.showLoading,
-    encrypt: opts.encrypt,
     skipCommonParams: opts.skipCommonParams,
     commonParams: opts.commonParams
   })
@@ -188,8 +154,7 @@ const request = (options) => {
       ...finalOptions,
       success: (res) => {
         try {
-          const result = responseInterceptor(res, showLoadingOpt)
-          resolve(result)
+          resolve(responseInterceptor(res, showLoadingOpt))
         } catch (error) {
           reject(error)
         }
@@ -198,10 +163,7 @@ const request = (options) => {
         if (showLoadingOpt) {
           hideGlobalLoading()
         }
-        uni.showToast({
-          title: '网络异常，请稍后重试',
-          icon: 'none'
-        })
+        uni.showToast({ title: '网络异常，请稍后重试', icon: 'none' })
         reject(err)
       }
     })
@@ -209,15 +171,7 @@ const request = (options) => {
 }
 
 const createMethod = (method) => {
-  return (url, data = {}, options = {}) => {
-    const opts = { ...options, url, method }
-    if (method === 'GET' || method === 'DELETE') {
-      opts.data = data
-    } else {
-      opts.data = data
-    }
-    return request(opts)
-  }
+  return (url, data = {}, options = {}) => request({ ...options, url, method, data })
 }
 
 export const get = createMethod('GET')
@@ -256,9 +210,7 @@ export const upload = (url, filePath, name = 'file', formData = {}, options = {}
       formData,
       timeout: 60000,
       success: (res) => {
-        if (showLoadingOpt) {
-          hideGlobalLoading()
-        }
+        if (showLoadingOpt) hideGlobalLoading()
         try {
           const data = JSON.parse(res.data)
           if (data.code !== undefined && data.code !== 0) {
@@ -272,9 +224,7 @@ export const upload = (url, filePath, name = 'file', formData = {}, options = {}
         }
       },
       fail: (err) => {
-        if (showLoadingOpt) {
-          hideGlobalLoading()
-        }
+        if (showLoadingOpt) hideGlobalLoading()
         uni.showToast({ title: '上传失败', icon: 'none' })
         reject(err)
       }

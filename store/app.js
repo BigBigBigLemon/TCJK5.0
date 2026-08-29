@@ -1,34 +1,65 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getBannerList, getCategoryList } from '@/api/home'
+import { getMemberDynamic, initAppByLocation, getMemberEquity, getAppInit } from '@/api/init'
+import { setVIPInfo, getVIPInfo, setInitData, getInitData, getMemberId } from '@/utils/auth'
+import { setCommonParams } from '@/utils/request'
 
 export const useAppStore = defineStore('app', () => {
-  const banners = ref([])
-  const categories = ref([])
-  const loading = ref(false)
-  const version = ref('1.0.0')
+  const vipInfo = ref(getVIPInfo())
+  const initData = ref(getInitData())
+  const memberEquity = ref(null)
 
-  async function loadHomeData() {
-    loading.value = true
-    try {
-      const [bannerData, categoryData] = await Promise.all([
-        getBannerList(),
-        getCategoryList()
-      ])
-      banners.value = bannerData || []
-      categories.value = categoryData || []
-    } catch (e) {
-      console.error('loadHomeData error:', e)
-    } finally {
-      loading.value = false
-    }
+  async function fetchVIPInfo() {
+    const data = await getMemberDynamic()
+    vipInfo.value = data
+    setVIPInfo(data)
+    return data
+  }
+
+  async function fetchInitByLocation(data) {
+    const result = await initAppByLocation(data)
+    initData.value = result
+    setInitData(result)
+    return result
+  }
+
+  async function fetchInit(data) {
+    const result = await getAppInit(data)
+    initData.value = result
+    setInitData(result)
+    return result
+  }
+
+  async function fetchMemberEquity() {
+    const data = await getMemberEquity()
+    memberEquity.value = data
+    return data
+  }
+
+  function updateCommonParams(params) {
+    setCommonParams({ ...getCommonParams(), ...params })
+  }
+
+  function initCommonParams(location = {}) {
+    const params = { platform: 'wx', version: '5.0' }
+    const token = uni.getStorageSync('token')
+    const memberId = getMemberId()
+    if (token) params.token = token
+    if (memberId) params.memberId = memberId
+    if (location.lat) params.lat = location.lat
+    if (location.lng) params.lng = location.lng
+    setCommonParams(params)
   }
 
   return {
-    banners,
-    categories,
-    loading,
-    version,
-    loadHomeData
+    vipInfo,
+    initData,
+    memberEquity,
+    fetchVIPInfo,
+    fetchInitByLocation,
+    fetchInit,
+    fetchMemberEquity,
+    updateCommonParams,
+    initCommonParams
   }
 })

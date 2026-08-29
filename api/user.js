@@ -1,13 +1,105 @@
-import { get, post } from '@/utils/request'
+import { get, post, upload } from '@/utils/request'
 
-export const login = (data) => post('/api/user/login', data)
+export function getUserInfo() {
+  return get('/users/info')
+}
 
-export const logout = () => post('/api/user/logout')
+export function logout() {
+  return post('/users/logout')
+}
 
-export const getUserInfo = () => get('/api/user/info')
+export function sendSmsCode(data) {
+  return post('/users/sms/sendSMSByMobile', data)
+}
 
-export const updateUserInfo = (data) => post('/api/user/update', data)
+export function sendTtsCode(data) {
+  return post('/users/sms/sendTTSCodeByMobileToVo', data)
+}
 
-export const sendSmsCode = (phone) => post('/api/user/send-code', { phone })
+export function sendChangeMobileCode(data) {
+  return post('/users/sms/upBandingMobileSendSmsCode', data)
+}
 
-export const register = (data) => post('/api/user/register', data)
+export function smsCodeLogin(data) {
+  return post('/users/smsCodeLogin', data, { showLoading: true })
+}
+
+export function changeMobile(data) {
+  return post('/users/upBandingMobile', data, { showLoading: true })
+}
+
+export function verifyOldMobile(data) {
+  return post('/users/upBandingMobileValOldMoileSmsCode', data)
+}
+
+export function updateUserInfo(data) {
+  return post('/users/updateinfo', data, { showLoading: true })
+}
+
+export function uploadAvatar(filePath, formData = {}) {
+  return upload('/users/oss/upload', filePath, 'file', formData, { showLoading: true })
+}
+
+export function genMemberCode() {
+  return get('/users/genMemberCode')
+}
+
+export function getMemberCardIconInfo() {
+  return get('/users/getMemberCardIconInfo')
+}
+
+export function activeCarCoupon(data) {
+  return post('/users/activeCarCoupon', data, { showLoading: true })
+}
+
+export function getAllNotice(data) {
+  return post('/users/allnotice', data)
+}
+
+export function updateNotice(noticeId, data = {}) {
+  return post(`/users/updateNotice?noticeId=${noticeId}`, data)
+}
+
+export function getNoticeTitle(data) {
+  return post('/users/remaidnoticetitle', data)
+}
+
+export function rechargeMember(data) {
+  return post('/users/recharge', data, { showLoading: true })
+}
+
+export function paidMember(data) {
+  return post('/users/paidMember', data, { showLoading: true })
+}
+
+export function paidMemberPro(data) {
+  return post('/users/paidMemberPro', data, { showLoading: true })
+}
+
+export function getPaidMemberAB(params) {
+  return get('/users/paidMemberAB', params)
+}
+
+export function getPaidOrderInfo(params) {
+  return get('/users/paidOrderInfo', params)
+}
+
+export function getMemberChangeRecord(data) {
+  return post('/users/findMemberALLChangeRecord', data)
+}
+
+export function expireVipRefund(data) {
+  return post('/users/expireVipRefund', data, { showLoading: true })
+}
+
+export function expirePlusRefund(data) {
+  return post('/users/expirePlusRefund', data, { showLoading: true })
+}
+
+export function logoff(data) {
+  return post('/users/logoff', data, { showLoading: true })
+}
+
+export function getAllLogOffCodes() {
+  return post('/users/allLogOffCodes')
+}

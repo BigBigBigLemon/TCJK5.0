@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "@dcloudio/uni-ui": "^1.5.12",
+    "md5": "^2.3.0",
     "pinia": "^2.3.1"
   }
 }
