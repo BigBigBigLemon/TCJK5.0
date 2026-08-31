@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { merchantLogin, getUserInfo as fetchUserInfo, logout as apiLogout, deleteAccount, changeMobile, verifyOldMobile, updateUserInfo, genMemberCode, activeCarCoupon, sendSmsCode, sendTtsCode, sendChangeMobileCode, smsCodeLogin, uploadAvatar } from '@/api/user'
+import { getUserInfo as fetchUserInfo, logout as apiLogout, changeMobile, verifyOldMobile, updateUserInfo, genMemberCode, activeCarCoupon, sendSmsCode, sendTtsCode, sendChangeMobileCode, smsCodeLogin, uploadAvatar } from '@/api/user'
 import { phoneLogin, bindTel, wechatLogin, getOpenId } from '@/api/wxa'
 import { getToken, setToken, removeToken, getUserInfo, setUserInfo, removeUserInfo, setHasLogin, getHasLogin, setMemberId, removeMemberId, setClientId, setCustomerId, setVIPInfo, clearAll } from '@/utils/auth'
 import { setCommonParams } from '@/utils/request'
@@ -30,12 +30,6 @@ export const useUserStore = defineStore('user', () => {
       }
     }
     setCommonParams({ token: t })
-  }
-
-  async function phoneLoginAction(form) {
-    const data = await merchantLogin(form)
-    setLoginState({ token: data.access_token || data.token, userInfo: data })
-    return data
   }
 
   async function smsLoginAction(form) {
@@ -86,15 +80,6 @@ export const useUserStore = defineStore('user', () => {
     uni.removeStorageSync('vipType')
   }
 
-  async function deleteAccountAction() {
-    await deleteAccount()
-    clearAll()
-    token.value = ''
-    userInfo.value = null
-    vipType.value = ''
-    hasLogin.value = false
-  }
-
   async function changeMobileAction(data) {
     await changeMobile(data)
     await fetchInfo()
@@ -136,14 +121,12 @@ export const useUserStore = defineStore('user', () => {
     userInfo,
     vipType,
     isLogin,
-    phoneLoginAction,
     smsLoginAction,
     wxPhoneLoginAction,
     wxBindTelAction,
     wechatLoginAction,
     fetchInfo,
     logoutAction,
-    deleteAccountAction,
     changeMobileAction,
     verifyOldMobileAction,
     updateInfo,
