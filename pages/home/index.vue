@@ -48,6 +48,7 @@
         <uni-icons type="search" color="#52c41a" size="20" />
       </view>
     </view>
+    <public-dialog />
   </view>
 </template>
 
@@ -55,6 +56,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useUserStore } from '@/store/user'
 import { toast, showLoading, hideLoading, formatDate } from '@/utils'
+import { dialog } from '@/utils/dialog'
 
 const title = ref('同城酒库')
 const subtitle = ref('miniprogram5.0 项目模板')
