@@ -31,6 +31,20 @@
       }
     }
   ],
+  "subPackages": [
+    {
+      "root": "pages-sub/common",
+      "name": "common",
+      "pages": [
+        {
+          "path": "webview",
+          "style": {
+            "navigationBarTitleText": ""
+          }
+        }
+      ]
+    }
+  ],
   "tabBar": {
     "color": "#999999",
     "selectedColor": "#111",
