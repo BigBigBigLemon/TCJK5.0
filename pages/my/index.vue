@@ -12,7 +12,7 @@
       <uni-icons type="right" size="16" color="#ccc" />
     </view>
 
-    <view class="menu-list">
+    <view class="menu-list" @click="showContainer = true">
       <view class="menu-item" v-for="item in menuList" :key="item.key">
         <view class="menu-left">
           <uni-icons :type="item.icon" size="20" :color="item.color" />
@@ -21,15 +21,22 @@
         <uni-icons type="right" size="16" color="#ccc" />
       </view>
     </view>
+
+    <page-container :show="showContainer">123</page-container>
   </view>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
 const defaultAvatar = '/static/logo.png'
+
+// 控制页面容器是否显示
+const showContainer = ref(false)
+
+
 
 const menuList = [
   { key: 'address', icon: 'location', color: '#1890ff', text: '收货地址' },

@@ -1,9 +1,11 @@
 <template>
   <view class="container">
     <view class="header">
-      <uni-icons type="list" size="48" color="#1890ff" />
-      <text class="title">订单</text>
-      <text class="subtitle">我的订单</text>
+      <button class="t-check" role="checkbox" aria-checked="false">
+        <svg viewBox="0 0 10.1668 10.1668">
+          <path d="M1 5.52L3.92 9.17L9.17 1" />
+        </svg>
+      </button>
     </view>
     <view class="tabs">
       <view class="tab active">全部</view>
@@ -23,6 +25,27 @@
 </script>
 
 <style lang="scss" scoped>
+:root {
+  --check-box: 150ms;
+  --check-draw: 350ms;
+  --check-delay: 0ms;
+  --check-uncheck: 150ms;
+  --check-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-check {
+  transition:
+    background var(--check-box) var(--check-ease),
+    box-shadow var(--check-box) var(--check-ease);
+}
+.t-check svg path {
+  stroke-dasharray: var(--check-len, 15);
+  stroke-dashoffset: var(--check-len, 15);
+  transition: stroke-dashoffset var(--check-uncheck) var(--check-ease);
+}
+.t-check[aria-checked="true"] svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--check-draw) var(--check-ease) var(--check-delay);
+}
 .container {
   padding: 30rpx;
   min-height: 100vh;
