@@ -43,6 +43,13 @@
           }
         }
       ]
+    },
+    {
+      "root": "pages-sub/demo",
+      "name": "demo",
+      "pages": [
+        { "path": "half-sheet-demo" }
+      ]
     }
   ],
   "tabBar": {
@@ -94,7 +101,9 @@
     "custom": {
       "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue",
       "^custom-(.*)": "@/components/custom-$1/custom-$1.vue",
-      "^public-(.*)": "@/components/public-$1/public-$1.vue"
+      "^public-(.*)": "@/components/public-$1/public-$1.vue",
+      "^bottom-(.*)": "@/components/bottom-$1/bottom-$1.vue",
+      "^half-(.*)": "@/components/half-$1/half-$1.vue"
     }
   },
   "uniIdRouter": {}

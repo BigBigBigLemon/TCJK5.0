@@ -1,8 +1,8 @@
 <template>
   <view class="container">
     <view class="header">
-      <text class="title">{{ title }}</text>
-      <text class="subtitle">{{ subtitle }}</text>
+      <text class="title"  @click="showBasic = true" >{{ title }}</text>
+      <text class="subtitle" @click="showVIP = true" >{{ subtitle }}</text>
     </view>
 
     <view class="section">
@@ -42,13 +42,25 @@
       </view>
       <view class="ui-row">
         <text class="ui-label">图标组件：</text>
-        <uni-icons type="heart" color="#ff4d4f" size="20" />
-        <uni-icons type="star" color="#faad14" size="20" />
+        <uni-icons type="heart" color="#ff4d4f" size="20" @click="uni.navigateTo({ url: '/pages-sub/demo/half-sheet-demo' })" />
+        <uni-icons type="star" color="#faad14" size="20"/>
         <uni-icons type="home" color="#1890ff" size="20" />
         <uni-icons type="search" color="#52c41a" size="20" />
       </view>
     </view>
+
     <public-dialog />
+    <!-- 半屏弹窗 -->
+    <half-sheet v-model:show="showBasic" @open="onOpen" @close="onClose">
+      <view class="content">
+        <view class="content__title">showBasic</view>
+      </view>
+    </half-sheet>
+    <half-sheet v-model:show="showVIP" @open="onOpen" @close="onClose">
+      <view class="content">
+        <view class="content__title">showVIP</view>
+      </view>
+    </half-sheet>
   </view>
 </template>
 
@@ -105,6 +117,20 @@ function handleLoading() {
     hideLoading()
     toast('加载完成', 'success')
   }, 1500)
+}
+
+
+
+// 半屏弹窗
+const showBasic = ref(false)
+const showVIP = ref(false)
+
+function onOpen() {
+  console.log('[open] 弹窗完全打开')
+}
+
+function onClose() {
+  console.log('[close] 弹窗开始关闭')
 }
 </script>
 
