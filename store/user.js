@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getUserInfo as fetchUserInfo, logout as apiLogout, changeMobile, verifyOldMobile, updateUserInfo, genMemberCode, activeCarCoupon, sendSmsCode, sendTtsCode, sendChangeMobileCode, smsCodeLogin, uploadAvatar } from '@/api/user'
 import { phoneLogin, bindTel, wechatLogin, getOpenId } from '@/api/wxa'
@@ -13,7 +13,7 @@ export const useUserStore = defineStore('user', () => {
 
   const isLogin = computed(() => !!token.value)
 
-  function setLoginState({ token: t, userInfo: info = null }) {
+  const setLoginState = ({ token: t, userInfo: info = null }) => {
     token.value = t
     setToken(t)
     hasLogin.value = true
@@ -32,31 +32,31 @@ export const useUserStore = defineStore('user', () => {
     setCommonParams({ token: t })
   }
 
-  async function smsLoginAction(form) {
+  const smsLoginAction = async (form) => {
     const data = await smsCodeLogin(form)
     setLoginState({ token: data.access_token || data.token, userInfo: data })
     return data
   }
 
-  async function wxPhoneLoginAction(form) {
+  const wxPhoneLoginAction = async (form) => {
     const data = await phoneLogin(form)
     setLoginState({ token: data.access_token || data.token, userInfo: data })
     return data
   }
 
-  async function wxBindTelAction(form) {
+  const wxBindTelAction = async (form) => {
     const data = await bindTel(form)
     setLoginState({ token: data.access_token || data.token, userInfo: data })
     return data
   }
 
-  async function wechatLoginAction(params) {
+  const wechatLoginAction = async (params) => {
     const data = await wechatLogin(params)
     setLoginState({ token: data.access_token || data.token, userInfo: data })
     return data
   }
 
-  async function fetchInfo() {
+  const fetchInfo = async () => {
     const data = await fetchUserInfo()
     userInfo.value = data
     setUserInfo(data)
@@ -67,7 +67,7 @@ export const useUserStore = defineStore('user', () => {
     return data
   }
 
-  async function logoutAction() {
+  const logoutAction = async () => {
     try {
       await apiLogout()
     } catch (_) {}
@@ -80,38 +80,38 @@ export const useUserStore = defineStore('user', () => {
     uni.removeStorageSync('vipType')
   }
 
-  async function changeMobileAction(data) {
+  const changeMobileAction = async (data) => {
     await changeMobile(data)
     await fetchInfo()
   }
 
-  async function verifyOldMobileAction(data) {
+  const verifyOldMobileAction = async (data) => {
     return verifyOldMobile(data)
   }
 
-  async function updateInfo(data) {
+  const updateInfo = async (data) => {
     await updateUserInfo(data)
     await fetchInfo()
   }
 
-  async function genCode() {
+  const genCode = async () => {
     return genMemberCode()
   }
 
-  async function uploadAvatarAction(filePath, formData) {
+  const uploadAvatarAction = async (filePath, formData) => {
     const data = await uploadAvatar(filePath, formData)
     return data
   }
 
-  async function sendSms(form) {
+  const sendSms = async (form) => {
     return sendSmsCode(form)
   }
 
-  async function sendTts(form) {
+  const sendTts = async (form) => {
     return sendTtsCode(form)
   }
 
-  async function sendChangeMobileSms(form) {
+  const sendChangeMobileSms = async (form) => {
     return sendChangeMobileCode(form)
   }
 
@@ -138,7 +138,7 @@ export const useUserStore = defineStore('user', () => {
   }
 })
 
-function vipType2(type) {
+const vipType2 = (type) => {
   const map = { 'PLUS': 'plus', 'VIP': 'vip', 'NORMAL': 'normal' }
   return map[type] || ''
 }

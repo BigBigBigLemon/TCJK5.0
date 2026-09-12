@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="container">
     <view class="user-card" @click="handleLogin">
       <view class="avatar">
@@ -46,7 +46,7 @@ const menuList = [
   { key: 'about', icon: 'info', color: '#faad14', text: '关于我们' }
 ]
 
-function handleLogin() {
+const handleLogin = () => {
   if (!userStore.isLogin) {
     uni.showToast({ title: '跳转到登录页', icon: 'none' })
   }

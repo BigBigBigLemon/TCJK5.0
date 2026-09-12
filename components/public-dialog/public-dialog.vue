@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view v-if="state.show" class="dialog-mask" @tap="handleMask">
     <view class="dialog-box" @tap.stop>
       <image v-if="state.icon === 'success'" class="dialog-icon" :src="iconSuccess" mode="aspectFit" />
@@ -28,11 +28,11 @@ import { state, dialog } from '@/utils/dialog'
 import iconSuccess from '@/static/images/icons/icon-success.png'
 import iconFail from '@/static/images/icons/icon-fail.png'
 
-function handleMask() {
+const handleMask = () => {
   if (state.onMask) dialog.hide()
 }
 
-function handleAction(btn) {
+const handleAction = (btn) => {
   const ret = btn.onClick?.()
   if (ret !== false) dialog.hide()
 }

@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { searchProductByCategory, getProductDetail, getRelevanceProducts, getRecommendProducts, getRecommendProductDetail, searchProduct, getSuggestKeyword, getProductDetailWithMember } from '@/api/product'
 import { getBrandStock } from '@/api/init'
@@ -13,7 +13,7 @@ export const useProductStore = defineStore('product', () => {
   const brandStock = ref({})
   const categoryId = ref(null)
 
-  async function fetchProductList(data) {
+  const fetchProductList = async (data) => {
     const res = await searchProductByCategory(data)
     const list = (res || []).map(item => {
       item.brandsFilter = (item.brands || []).flatMap(brand => {
@@ -29,57 +29,57 @@ export const useProductStore = defineStore('product', () => {
     return res
   }
 
-  async function fetchDetail(data) {
+  const fetchDetail = async (data) => {
     const res = await getProductDetail(data)
     productDetail.value = res || {}
     return res
   }
 
-  async function fetchDetailWithMember(data) {
+  const fetchDetailWithMember = async (data) => {
     const res = await getProductDetailWithMember(data)
     productDetail.value = res || {}
     return res
   }
 
-  async function fetchRelevance(data) {
+  const fetchRelevance = async (data) => {
     const res = await getRelevanceProducts(data)
     relevanceList.value = res || []
     return res
   }
 
-  async function fetchRecommend(data) {
+  const fetchRecommend = async (data) => {
     const res = await getRecommendProducts(data)
     recommendList.value = res || []
     return res
   }
 
-  async function fetchRecommendDetail(data) {
+  const fetchRecommendDetail = async (data) => {
     const res = await getRecommendProductDetail(data)
     recommendDetail.value = res || {}
     return res
   }
 
-  async function fetchSuggestKeyword(data) {
+  const fetchSuggestKeyword = async (data) => {
     const res = await getSuggestKeyword(data)
     suggestKeywords.value = res || []
     return res
   }
 
-  async function search(data) {
+  const search = async (data) => {
     return searchProduct(data)
   }
 
-  async function fetchBrandStock(params) {
+  const fetchBrandStock = async (params) => {
     const res = await getBrandStock(params)
     brandStock.value = res || {}
     return res
   }
 
-  function setCategoryId(id) {
+  const setCategoryId = (id) => {
     categoryId.value = id
   }
 
-  function clearCategoryId() {
+  const clearCategoryId = () => {
     categoryId.value = null
   }
 

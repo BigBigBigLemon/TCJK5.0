@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view
     v-if="visible || closing"
     class="half-sheet"
@@ -66,7 +66,7 @@ const shouldRender = computed(() => visible.value || closing.value)
 
 // 是否在 tabBar 页面（缓存到模块级，组件不销毁就不重复计算）
 let _cachedIsTabBarPage = null
-function _isCurrentTabBarPage() {
+const _isCurrentTabBarPage = () => {
   if (_cachedIsTabBarPage != null) return _cachedIsTabBarPage
   try {
     const pages = getCurrentPages()
@@ -125,21 +125,21 @@ watch(() => props.show, (val) => {
 }, { immediate: true })
 
 // 打开时阻止页面 touchmove 穿透
-function handleTouchmove(e) {
+const handleTouchmove = (e) => {
   if (animating.value) {
     e.preventDefault?.()
     e.stopPropagation?.()
   }
 }
 
-function handleMask() {
+const handleMask = () => {
   if (props.maskClosable) {
     emit('update:show', false)
   }
 }
 
 // 页面滚动锁定（兼容小程序 H5）
-function _lockPageScroll(lock) {
+const _lockPageScroll = (lock) => {
   // #ifdef H5
   document.body.style.overflow = lock ? 'hidden' : ''
   // #endif

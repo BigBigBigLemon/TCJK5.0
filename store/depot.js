@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { searchDepot, findNearDepot, getDepotOrderInfo } from '@/api/depot'
 
@@ -11,7 +11,7 @@ export const useDepotStore = defineStore('depot', () => {
   const buyDepot = ref([])
   const orderDepotInfo = ref({})
 
-  async function fetchDepotList(data) {
+  const fetchDepotList = async (data) => {
     const res = await searchDepot(data)
     depotList.value = res || []
     recommendDepot.value = depotList.value[0] || {}
@@ -19,35 +19,35 @@ export const useDepotStore = defineStore('depot', () => {
     return res
   }
 
-  async function fetchNearBuyList(data) {
+  const fetchNearBuyList = async (data) => {
     const res = await findNearDepot(data)
     nearDepot.value = res?.nearDepotList || []
     buyDepot.value = res?.buyDepotList || []
     return res
   }
 
-  async function fetchOrderDepotInfo(data) {
+  const fetchOrderDepotInfo = async (data) => {
     const res = await getDepotOrderInfo(data)
     orderDepotInfo.value = res || {}
     return res
   }
 
-  function setChosenDelivery(data) {
+  const setChosenDelivery = (data) => {
     chosenDeliveryDepot.value = data
     uni.setStorageSync('chosenDeliveryDepotData', data)
   }
 
-  function setChosenPickup(data) {
+  const setChosenPickup = (data) => {
     chosenPickupDepot.value = data
     uni.setStorageSync('chosenPickupDepotData', data)
   }
 
-  function clearChosenDelivery() {
+  const clearChosenDelivery = () => {
     chosenDeliveryDepot.value = {}
     uni.removeStorageSync('chosenDeliveryDepotData')
   }
 
-  function clearDepotList() {
+  const clearDepotList = () => {
     depotList.value = []
   }
 

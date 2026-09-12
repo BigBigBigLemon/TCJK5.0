@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getAllAddress, saveOrUpdateAddress, deleteAddress, getUserNearAddress, getAllLabels, updateOrSaveLabel, deleteLabel } from '@/api/address'
 
@@ -19,51 +19,51 @@ export const useAddressStore = defineStore('address', () => {
     return defaultAddress.value
   })
 
-  async function fetchAddressList() {
+  const fetchAddressList = async () => {
     const data = await getAllAddress()
     addressList.value = data || []
     return data
   }
 
-  async function saveAddress(data) {
+  const saveAddress = async (data) => {
     const res = await saveOrUpdateAddress(data)
     await fetchAddressList()
     return res
   }
 
-  async function removeAddress(data) {
+  const removeAddress = async (data) => {
     await deleteAddress(data)
     await fetchAddressList()
   }
 
-  async function fetchNearAddress(params) {
+  const fetchNearAddress = async (params) => {
     const data = await getUserNearAddress(params)
     userNearAddress.value = data || {}
     return data
   }
 
-  async function fetchTagList() {
+  const fetchTagList = async () => {
     const data = await getAllLabels()
     addressTagList.value = data || []
     return data
   }
 
-  async function saveLabel(data) {
+  const saveLabel = async (data) => {
     const res = await updateOrSaveLabel(data)
     await fetchTagList()
     return res
   }
 
-  async function removeLabel(data) {
+  const removeLabel = async (data) => {
     await deleteLabel(data)
     await fetchTagList()
   }
 
-  function setChosenAddress(data) {
+  const setChosenAddress = (data) => {
     chosenAddress.value = data
   }
 
-  function clearChosenAddress() {
+  const clearChosenAddress = () => {
     chosenAddress.value = {}
   }
 

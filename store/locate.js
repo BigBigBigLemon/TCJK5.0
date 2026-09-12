@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { decodeGeo, findAllProvince, findCitiesByProvince, findDistrictsByCity } from '@/api/geo'
 
@@ -11,7 +11,7 @@ export const useLocateStore = defineStore('locate', () => {
   const qqMapLocation = ref(uni.getStorageSync('qqMapLocation') || {})
   const bMapLocation = ref(uni.getStorageSync('bMapLocation') || { lat: '', lng: '' })
 
-  async function checkPermission() {
+  const checkPermission = async () => {
     const res = await new Promise((resolve) => {
       uni.getSetting({ success: resolve, fail: () => resolve({}) })
     })
@@ -33,7 +33,7 @@ export const useLocateStore = defineStore('locate', () => {
     return locationPermission.value
   }
 
-  async function getLocation() {
+  const getLocation = async () => {
     try {
       const res = await new Promise((resolve, reject) => {
         uni.getLocation({
@@ -54,25 +54,25 @@ export const useLocateStore = defineStore('locate', () => {
     }
   }
 
-  async function decodeAddress(data) {
+  const decodeAddress = async (data) => {
     const res = await decodeGeo(data)
     decodeAddressData.value = res
     return res
   }
 
-  async function fetchProvince() {
+  const fetchProvince = async () => {
     const data = await findAllProvince()
     province.value = data || []
     return data
   }
 
-  async function fetchCity(provinceId) {
+  const fetchCity = async (provinceId) => {
     const data = await findCitiesByProvince(provinceId)
     city.value = data || []
     return data
   }
 
-  async function fetchArea(cityId) {
+  const fetchArea = async (cityId) => {
     const data = await findDistrictsByCity(cityId)
     area.value = data || []
     return data

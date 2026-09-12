@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="demo-page">
     <custom-navbar title="half-sheet 示例" @back="onBack" />
 
@@ -110,30 +110,30 @@ const actions = [
   { icon: '🗑', label: '删除', action: 'delete', danger: true }
 ]
 
-function onBack() {
+const onBack = () => {
   uni.navigateBack()
 }
 
-function onOpen() {
+const onOpen = () => {
   console.log('[open] 弹窗完全打开')
 }
 
-function onClose() {
+const onClose = () => {
   console.log('[close] 弹窗开始关闭')
 }
 
-function handleAction(item) {
+const handleAction = (item) => {
   dialog.alert(`点击了 ${item.label}`)
   showList.value = false
 }
 
 // ===== Pinia 交互示例 =====
-function onPiniaOpen() {
+const onPiniaOpen = () => {
   console.log('[Pinia] open → 可调用 store.doSomething()')
   // 示例：store 打开弹窗时做一些事
   // useCounterStore().incOpenCount()
 }
-function onPiniaClose() {
+const onPiniaClose = () => {
   sheetCloseCount.value++
   console.log('[Pinia] close → 可调用 store.doSomething()，当前关闭次数:', sheetCloseCount.value)
   // 示例：store 监听关闭次数

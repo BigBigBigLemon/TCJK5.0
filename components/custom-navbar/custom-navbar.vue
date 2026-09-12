@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view
     class="custom-navbar"
     :style="navbarStyle"
@@ -93,7 +93,7 @@ const navbarStyle = computed(() => {
 })
 
 // hex → rgba
-function hexToRgba(hex, opacity) {
+const hexToRgba = (hex, opacity) => {
   let h = hex.replace('#', '')
   if (h.length === 3) h = h.split('').map(c => c + c).join('')
   const r = parseInt(h.slice(0, 2), 16)
@@ -109,11 +109,11 @@ if (props.scrollAnimated && props.scrollTop == null) {
   })
 }
 
-function handleBack() {
+const handleBack = () => {
   emit('back')
 }
 
-function handleSearch() {
+const handleSearch = () => {
   emit('search')
 }
 </script>

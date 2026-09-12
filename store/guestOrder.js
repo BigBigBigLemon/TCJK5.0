@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import {
   getGuestProtocol,
@@ -33,95 +33,95 @@ export const useGuestOrderStore = defineStore('guestOrder', () => {
   const inDeliveryArea = ref(null)
   const guestDepotInfo = ref({})
 
-  async function fetchProtocol() {
+  const fetchProtocol = async () => {
     const data = await getGuestProtocol()
     guestProtocols.value = data?.guestProtocols || data || []
     isAgree.value = data?.isAgree || false
     return data
   }
 
-  async function agreeProtocol(data) {
+  const agreeProtocol = async (data) => {
     const res = await agreeGuestProtocol(data)
     isAgree.value = res?.isAgree || true
     return res
   }
 
-  async function confirmOrder(data) {
+  const confirmOrder = async (data) => {
     const res = await confirmGuestOrder(data)
     confirmResult.value = res?.msg || ''
     return res
   }
 
-  async function createOrder(data) {
+  const createOrder = async (data) => {
     const res = await createPickupOrder(data)
     createResult.value = res?.data || res
     return res
   }
 
-  async function cancelOrder(data) {
+  const cancelOrder = async (data) => {
     const res = await cancelPickupOrder(data)
     cancelResult.value = res?.msg || ''
     return res
   }
 
-  async function fetchOverview(data) {
+  const fetchOverview = async (data) => {
     const res = await findGuestDetail(data)
     guestOrderOverview.value = res?.content || res || []
     return res
   }
 
-  async function firstSettle(data) {
+  const firstSettle = async (data) => {
     const res = await firstPickupSettle(data)
     pickupInfo.value = res || {}
     return res
   }
 
-  async function settle(data) {
+  const settle = async (data) => {
     const res = await settlePickupOrder(data)
     pickupInfo.value = res || {}
     return res
   }
 
-  async function fetchDepotAndProduct(data) {
+  const fetchDepotAndProduct = async (data) => {
     const res = await getDepotAndProduct(data)
     depotRespVos.value = res?.depotRespVos || []
     productRespVos.value = res?.productRespVos || []
     return res
   }
 
-  async function checkArea(data) {
+  const checkArea = async (data) => {
     const res = await checkDeliveryArea(data)
     inDeliveryArea.value = res
     return res
   }
 
-  async function fetchByCode(data) {
+  const fetchByCode = async (data) => {
     const res = await getGuestOrderByCode(data)
     guestOrderDetail.value = res || {}
     return res
   }
 
-  async function fetchList(data) {
+  const fetchList = async (data) => {
     const res = await getGuestOrderList(data)
     guestOrderList.value = res?.content || res || []
     return res
   }
 
-  async function fetchGuestAddressList(data) {
+  const fetchGuestAddressList = async (data) => {
     const res = await getAllAddressGuest(data)
     guestAddressList.value = res || []
     return res
   }
 
-  function setGuestAddress(data) {
+  const setGuestAddress = (data) => {
     guestAddress.value = data
   }
 
-  function clearGuestAddress() {
+  const clearGuestAddress = () => {
     guestAddress.value = {}
   }
 
-  function setGuestDepot(data) {
+  const setGuestDepot = (data) => {
     guestDepotInfo.value = data
   }
 

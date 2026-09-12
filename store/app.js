@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getMemberDynamic, initAppByLocation, getMemberEquity, getAppInit } from '@/api/init'
 import { setVIPInfo, getVIPInfo, setInitData, getInitData, getMemberId } from '@/utils/auth'
@@ -9,38 +9,38 @@ export const useAppStore = defineStore('app', () => {
   const initData = ref(getInitData())
   const memberEquity = ref(null)
 
-  async function fetchVIPInfo() {
+  const fetchVIPInfo = async () => {
     const data = await getMemberDynamic()
     vipInfo.value = data
     setVIPInfo(data)
     return data
   }
 
-  async function fetchInitByLocation(data) {
+  const fetchInitByLocation = async (data) => {
     const result = await initAppByLocation(data)
     initData.value = result
     setInitData(result)
     return result
   }
 
-  async function fetchInit(data) {
+  const fetchInit = async (data) => {
     const result = await getAppInit(data)
     initData.value = result
     setInitData(result)
     return result
   }
 
-  async function fetchMemberEquity() {
+  const fetchMemberEquity = async () => {
     const data = await getMemberEquity()
     memberEquity.value = data
     return data
   }
 
-  function updateCommonParams(params) {
+  const updateCommonParams = (params) => {
     setCommonParams({ ...getCommonParams(), ...params })
   }
 
-  function initCommonParams(location = {}) {
+  const initCommonParams = (location = {}) => {
     const params = { platform: 'wx', version: '5.0' }
     const token = uni.getStorageSync('token')
     const memberId = getMemberId()

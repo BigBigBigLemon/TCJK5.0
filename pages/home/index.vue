@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="container">
     <view class="header">
       <text class="title"  @click="showBasic = true" >{{ title }}</text>
@@ -89,7 +89,7 @@ onUnmounted(() => {
   if (timer) clearInterval(timer)
 })
 
-async function handleLogin() {
+const handleLogin = async () => {
   try {
     showLoading('登录中...')
     await userStore.loginAction({ phone: '13800000000', code: '123456' })
@@ -102,16 +102,16 @@ async function handleLogin() {
   }
 }
 
-function handleLogout() {
+const handleLogout = () => {
   userStore.logoutAction()
   toast('已退出登录')
 }
 
-function handleToast() {
+const handleToast = () => {
   toast('这是一条提示消息', 'none')
 }
 
-function handleLoading() {
+const handleLoading = () => {
   showLoading('加载中...')
   setTimeout(() => {
     hideLoading()
@@ -125,11 +125,11 @@ function handleLoading() {
 const showBasic = ref(false)
 const showVIP = ref(false)
 
-function onOpen() {
+const onOpen = () => {
   console.log('[open] 弹窗完全打开')
 }
 
-function onClose() {
+const onClose = () => {
   console.log('[close] 弹窗开始关闭')
 }
 </script>

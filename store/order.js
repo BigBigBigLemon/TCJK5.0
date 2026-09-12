@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import {
   getOrderByCode, getOrderList,
@@ -31,197 +31,197 @@ export const useOrderStore = defineStore('order', () => {
   const pickupOrderDetail = ref({})
   const settlementData = ref({})
 
-  async function fetchByCode(data) {
+  const fetchByCode = async (data) => {
     const res = await getOrderByCode(data)
     orderDetail.value = res || {}
     return res
   }
 
-  async function fetchList(data) {
+  const fetchList = async (data) => {
     const res = await getOrderList(data)
     orderList.value = res || []
     return res
   }
 
-  async function fetchPaymentType(params) {
+  const fetchPaymentType = async (params) => {
     const res = await getPaymentType(params)
     paymentTypes.value = res || []
     return res
   }
 
-  async function fetchOrderPaymentType(params) {
+  const fetchOrderPaymentType = async (params) => {
     const res = await getOrderPaymentType(params)
     orderPaymentTypes.value = res || []
     return res
   }
 
-  async function payV3(data) {
+  const payV3 = async (data) => {
     return payOrderV3(data)
   }
 
-  async function payScanV3(data) {
+  const payScanV3 = async (data) => {
     return payScanOrderV3(data)
   }
 
-  async function pay(data) {
+  const pay = async (data) => {
     return payOrder(data)
   }
 
-  async function fetchPayState(data) {
+  const fetchPayState = async (data) => {
     const res = await getPayState(data)
     payState.value = res || {}
     return res
   }
 
-  async function confirm(data) {
+  const confirm = async (data) => {
     return confirmReceipt(data)
   }
 
-  async function cancel(data) {
+  const cancel = async (data) => {
     return cancelOrder(data)
   }
 
-  async function remove(params) {
+  const remove = async (params) => {
     return deleteOrder(params)
   }
 
-  async function reminder(data) {
+  const reminder = async (data) => {
     return reminderOrder(data)
   }
 
-  async function fetchCancelReasons(data) {
+  const fetchCancelReasons = async (data) => {
     const res = await getCancelReasons(data)
     cancelReasons.value = res || []
     return res
   }
 
-  async function fetchSupportPayments(data) {
+  const fetchSupportPayments = async (data) => {
     const res = await getSupportPayments(data)
     supportPayments.value = res || []
     return res
   }
 
-  async function wechatPayAction(data) {
+  const wechatPayAction = async (data) => {
     return wechatPay(data)
   }
 
-  async function fetchQrCode(data) {
+  const fetchQrCode = async (data) => {
     const res = await getPayQrCode(data)
     qrCode.value = res || {}
     return res
   }
 
-  async function saveEvaluation(data) {
+  const saveEvaluation = async (data) => {
     return saveServiceEvaluation(data)
   }
 
-  async function updatePhone(data) {
+  const updatePhone = async (data) => {
     return updateSubscriptionPhone(data)
   }
 
-  async function fetchEvaluation(params) {
+  const fetchEvaluation = async (params) => {
     const res = await getOrderEvaluation(params)
     evaluation.value = res || {}
     return res
   }
 
-  async function fetchEvaluationLabels(data) {
+  const fetchEvaluationLabels = async (data) => {
     const res = await getEvaluationLabels(data)
     evaluationLabels.value = res || []
     return res
   }
 
-  async function submitEvaluation(data) {
+  const submitEvaluation = async (data) => {
     return submitEvaluation(data)
   }
 
-  async function fetchProductEvaluation(data) {
+  const fetchProductEvaluation = async (data) => {
     return getProductEvaluation(data)
   }
 
-  async function fetchReturnDetail(data) {
+  const fetchReturnDetail = async (data) => {
     const res = await getReturnDetail(data)
     returnDetail.value = res || {}
     return res
   }
 
-  async function fetchAfterSale(data) {
+  const fetchAfterSale = async (data) => {
     const res = await getAfterSaleOrder(data)
     afterSaleOrder.value = res || {}
     return res
   }
 
-  async function applyReturn(data) {
+  const applyReturn = async (data) => {
     return applyReturn(data)
   }
 
-  async function cancelReturnAction(data) {
+  const cancelReturnAction = async (data) => {
     return cancelReturn(data)
   }
 
-  async function addReturnLogistics(data) {
+  const addReturnLogistics = async (data) => {
     return addReturnLogistics(data)
   }
 
   // 商城结算
-  async function firstSettle(data) {
+  const firstSettle = async (data) => {
     const res = await firstSettlement(data)
     settlementData.value = res || {}
     return res
   }
 
-  async function settle(data) {
+  const settle = async (data) => {
     const res = await settlement(data)
     settlementData.value = res || {}
     return res
   }
 
-  async function switchDepotAction(data) {
+  const switchDepotAction = async (data) => {
     return switchDepot(data)
   }
 
-  async function createOrder(data) {
+  const createOrder = async (data) => {
     return createMallOrder(data)
   }
 
-  async function promotionFirstSettle(data) {
+  const promotionFirstSettle = async (data) => {
     const res = await promotionFirstSettlement(data)
     settlementData.value = res || {}
     return res
   }
 
-  async function refreshPromotionSettle(data) {
+  const refreshPromotionSettle = async (data) => {
     const res = await refreshPromotionSettlement(data)
     settlementData.value = res || {}
     return res
   }
 
-  async function createPromotionOrder(data) {
+  const createPromotionOrder = async (data) => {
     return createPromotionOrder(data)
   }
 
   // 提货卡订单
-  async function fetchPickupOrderList(data) {
+  const fetchPickupOrderList = async (data) => {
     const res = await getPickupOrderList(data)
     pickupOrderList.value = res || []
     return res
   }
 
-  async function fetchPickupOrderDetail(params) {
+  const fetchPickupOrderDetail = async (params) => {
     const res = await getPickupOrderDetail(params)
     pickupOrderDetail.value = res || {}
     return res
   }
 
-  async function cancelPickup(params) {
+  const cancelPickup = async (params) => {
     return cancelPickupOrder(params)
   }
 
-  async function createPickupPay(data) {
+  const createPickupPay = async (data) => {
     return createPickupPay(data)
   }
 
-  async function fetchPickupPayState(data) {
+  const fetchPickupPayState = async (data) => {
     return getPickupPayState(data)
   }
 

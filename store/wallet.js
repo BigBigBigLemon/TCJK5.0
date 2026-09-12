@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import {
   getWalletBalance, getRechargeAmount, walletRecharge,
@@ -21,81 +21,81 @@ export const useWalletStore = defineStore('wallet', () => {
   const beerCardFrozens = ref([])
   const beerCardConsumeDetail = ref([])
 
-  async function fetchBalance(data) {
+  const fetchBalance = async (data) => {
     const res = await getWalletBalance(data)
     balance.value = res
     return res
   }
 
-  async function fetchRechargeAmounts(data) {
+  const fetchRechargeAmounts = async (data) => {
     const res = await getRechargeAmount(data)
     rechargeAmounts.value = res || []
     return res
   }
 
-  async function recharge(data) {
+  const recharge = async (data) => {
     return walletRecharge(data)
   }
 
-  async function fetchFrozens(data) {
+  const fetchFrozens = async (data) => {
     const res = await getWalletFrozens(data)
     frozens.value = res || []
     return res
   }
 
-  async function fetchConsumeDetail(data) {
+  const fetchConsumeDetail = async (data) => {
     const res = await getConsumeDetail(data)
     consumeDetail.value = res || []
     return res
   }
 
-  async function sendSms(data) {
+  const sendSms = async (data) => {
     return sendWalletSms(data)
   }
 
-  async function sendChangePwdSmsAction(data) {
+  const sendChangePwdSmsAction = async (data) => {
     return sendChangePwdSms(data)
   }
 
-  async function changePassword(data) {
+  const changePassword = async (data) => {
     return changeWalletPassword(data)
   }
 
-  async function register(data) {
+  const register = async (data) => {
     return registerWallet(data)
   }
 
-  async function verifyPassword(data) {
+  const verifyPassword = async (data) => {
     return verifyConsumePassword(data)
   }
 
-  async function beerCardRegister(data) {
+  const beerCardRegister = async (data) => {
     return registerBeerCard(data)
   }
 
-  async function beerCardRecharge(data) {
+  const beerCardRecharge = async (data) => {
     return rechargeBeerCard(data)
   }
 
-  async function fetchBeerCardBalance(data) {
+  const fetchBeerCardBalance = async (data) => {
     const res = await getBeerCardBalance(data)
     beerCardBalance.value = res
     return res
   }
 
-  async function fetchBeerCardFrozens(data) {
+  const fetchBeerCardFrozens = async (data) => {
     const res = await getBeerCardFrozens(data)
     beerCardFrozens.value = res || []
     return res
   }
 
-  async function fetchBeerCardConsumeDetail(data) {
+  const fetchBeerCardConsumeDetail = async (data) => {
     const res = await getBeerCardConsumeDetail(data)
     beerCardConsumeDetail.value = res || []
     return res
   }
 
-  async function sendBeerCardPwdSms(data) {
+  const sendBeerCardPwdSms = async (data) => {
     return sendBeerCardChangePwdSms(data)
   }
 
