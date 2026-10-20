@@ -1,137 +1,77 @@
 <template>
   <view class="container">
-    <view class="header">
-      <text class="address"  @click="showBasic = true" >{{ title }}</text>
-      <text class="subtitle" @click="showVIP = true" >{{ subtitle }}</text>
-    </view>
-    <view class="section">
-      <view class="section-title">用户状态 (Pinia Store)</view>
-      <view class="info-row">
-        <text>登录状态：</text>
-        <text :class="userStore.isLogin ? 'status-online' : 'status-offline'">
-          {{ userStore.isLogin ? '已登录' : '未登录' }}
-        </text>
+    <view class="placeholder"></view>
+    <!-- 顶部区域 -->
+    <view class="top-area">
+      <!-- 地址栏 -->
+      <view class="header" :style="{ height: menuButtonInfo.bottom + 'px'}">
+        <view class="address-content">
+          <uni-icons type="location-filled" color="#111" size="18" />
+          <text class="address">万科公园大道</text>
+          <uni-icons type="right" color="#111" size="18" />
+        </view>
       </view>
-      <view class="info-row" v-if="userStore.isLogin">
-        <text>昵称：</text>
-        <text>{{ userStore.nickname || '-' }}</text>
+      <!-- 搜索栏 -->
+      <view class="searchBox">
+        <uni-icons type="search" color="#111" size="18" />
+        <text class="searchText">试试搜索 送礼推荐</text>
       </view>
-      <button class="btn btn-primary" @click="handleLogin">模拟登录</button>
-      <button class="btn btn-secondary" @click="handleLogout" v-if="userStore.isLogin">退出登录</button>
-    </view>
-
-    <view class="section">
-      <view class="section-title">工具函数示例</view>
-      <view class="info-row">
-        <text>当前时间：</text>
-        <text>{{ currentTime }}</text>
-      </view>
-      <button class="btn btn-primary" @click="handleToast">显示 Toast</button>
-      <button class="btn btn-primary" @click="handleLoading">显示 Loading</button>
-    </view>
-
-    <view class="section">
-      <view class="section-title">uni-ui 组件示例</view>
-      <view class="ui-row">
-        <text class="ui-label">标签组件：</text>
-        <uni-tag text="推荐" type="primary" size="small" />
-        <uni-tag text="热卖" type="red" size="small" />
-        <uni-tag text="新品" type="success" size="small" />
-      </view>
-      <view class="ui-row">
-        <text class="ui-label">图标组件：</text>
-        <uni-icons type="heart" color="#ff4d4f" size="20" @click="uni.navigateTo({ url: '/pages-sub/demo/half-sheet-demo' })" />
-        <uni-icons type="star" color="#faad14" size="20"/>
-        <uni-icons type="home" color="#1890ff" size="20" />
-        <uni-icons type="search" color="#52c41a" size="20" />
+      <!-- 用户卡片 -->
+      <view class="section user-card">
+        <view class="user-card-login" v-if="!userStore.isLogin">
+          <text class="welcome">欢迎您，请登录</text>
+          <view class="login-btn" @tap="handleLogin">立即登录</view>
+        </view>
+        <view v-else>
+          <view class="user-card__row">
+            <text class="user-card__hi">Hi</text>
+            <text class="user-card__nickname">{{ userStore.userInfo?.nickname || '同城会员' }}</text>
+            <view v-if="userStore.vipType" class="user-card__vip-badge" :class="'user-card__vip-badge--' + userStore.vipType">
+              {{ vipLabel }}
+            </view>
+          </view>
+          <view class="user-card__stats">
+            <view class="user-card__stat">
+              <text class="user-card__stat-value">{{ userStore.userInfo?.couponCount || 0 }}</text>
+              <text class="user-card__stat-label">优惠券</text>
+            </view>
+            <view class="user-card__stat">
+              <text class="user-card__stat-value">{{ userStore.userInfo?.points || 0 }}</text>
+              <text class="user-card__stat-label">积分</text>
+            </view>
+          </view>
+        </view>
       </view>
     </view>
+    
+    
 
     <public-dialog />
-    <!-- 半屏弹窗 -->
-    <half-sheet v-model:show="showBasic" @open="onOpen" @close="onClose">
-      <view class="content">
-        <view class="content__title">showBasic</view>
-      </view>
-    </half-sheet>
-    <half-sheet v-model:show="showVIP" @open="onOpen" @close="onClose">
-      <view class="content">
-        <view class="content__title">showVIP</view>
-      </view>
-    </half-sheet>
   </view>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { useUserStore } from '@/store/user'
-import { toast, showLoading, hideLoading, formatDate } from '@/utils'
-import { dialog } from '@/utils/dialog'
 import { getNavInfo } from '@/utils/nav'
 
-const title = ref('同城酒库')
-const subtitle = ref('miniprogram5.0 项目模板')
-const currentTime = ref(formatDate(new Date()))
-const uiTip = ref('欢迎使用 uni-app + Vue3 + Pinia 架构模板')
+const navInfo = getNavInfo()
+const menuButtonInfo = wx.getMenuButtonBoundingClientRect()
 
 const userStore = useUserStore()
 
-let timer = null
-
-onMounted(() => {
-  console.log(getNavInfo())
-  timer = setInterval(() => {
-    currentTime.value = formatDate(new Date())
-  }, 1000)
+const vipLabel = computed(() => {
+  const map = { normal: '同城会员', plus: 'PLUS会员', vip: 'VIP会员', svip: 'SVIP会员' }
+  return map[userStore.vipType] || ''
 })
 
-onUnmounted(() => {
-  if (timer) clearInterval(timer)
-})
-
-const handleLogin = async () => {
-  try {
-    showLoading('登录中...')
-    await userStore.loginAction({ phone: '13800000000', code: '123456' })
-    await userStore.getUserInfoAction()
-    toast('登录成功', 'success')
-  } catch (e) {
-    console.error(e)
-  } finally {
-    hideLoading()
-  }
+const handleLogin = () => {
+  uni.showToast({ title: '跳转到登录页', icon: 'none' })
 }
 
-const handleLogout = () => {
-  userStore.logoutAction()
-  toast('已退出登录')
-}
+onMounted(() => {})
 
-const handleToast = () => {
-  toast('这是一条提示消息', 'none')
-}
-
-const handleLoading = () => {
-  showLoading('加载中...')
-  setTimeout(() => {
-    hideLoading()
-    toast('加载完成', 'success')
-  }, 1500)
-}
-
-
-
-// 半屏弹窗
-const showBasic = ref(false)
-const showVIP = ref(false)
-
-const onOpen = () => {
-  console.log('[open] 弹窗完全打开')
-}
-
-const onClose = () => {
-  console.log('[close] 弹窗开始关闭')
-}
+onUnmounted(() => {})
 </script>
 
-<style src="./style.css" scoped></style>
+<style src="./home.css" scoped></style>

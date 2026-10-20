@@ -53,4 +53,4 @@ const handleLogin = () => {
 }
 </script>
 
-<style src="./style.css" scoped></style>
+<style src="./my.css" scoped></style>

@@ -1,4 +1,4 @@
-﻿import { defineStore } from 'pinia'
+import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getUserInfo as fetchUserInfo, logout as apiLogout, changeMobile, verifyOldMobile, updateUserInfo, genMemberCode, activeCarCoupon, sendSmsCode, sendTtsCode, sendChangeMobileCode, smsCodeLogin, uploadAvatar } from '@/api/user'
 import { phoneLogin, bindTel, wechatLogin, getOpenId } from '@/api/wxa'
@@ -139,6 +139,6 @@ export const useUserStore = defineStore('user', () => {
 })
 
 const vipType2 = (type) => {
-  const map = { 'PLUS': 'plus', 'VIP': 'vip', 'NORMAL': 'normal' }
+  const map = { 'PLUS': 'plus', 'VIP': 'vip', 'SVIP': 'svip', 'NORMAL': 'normal' }
   return map[type] || ''
 }

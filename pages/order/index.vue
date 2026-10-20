@@ -17,4 +17,4 @@
 <script setup>
 </script>
 
-<style src="./style.css" scoped></style>
+<style src="./order.css" scoped></style>

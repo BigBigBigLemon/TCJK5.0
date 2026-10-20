@@ -7,18 +7,23 @@ export function getNavInfo() {
   const statusBarHeight = win.statusBarHeight || 0
   const windowWidth = win.windowWidth
   const windowHeight = win.windowHeight
+  const menuButtonInfo = wx.getMenuButtonBoundingClientRect()
+  const menuButtonTop = menuButtonInfo.top
+  const menuButtonBottom = menuButtonInfo.bottom
+  const menuButtonLeft = menuButtonInfo.left
+  const menuButtonRight = menuButtonInfo.right
 
   let navigationBarHeight = 44
   let navHeight = statusBarHeight + navigationBarHeight
-  let menuButtonInfo = null
-  let menuAvoidWidth = 0
 
   cached = {
     statusBarHeight,
     navigationBarHeight,
     navHeight,
-    menuButtonInfo,
-    menuAvoidWidth,
+    menuButtonTop,
+    menuButtonBottom,
+    menuButtonLeft,
+    menuButtonRight,
     windowWidth,
     windowHeight,
     scrollHeight(extraTop = 0, extraBottom = 50) {

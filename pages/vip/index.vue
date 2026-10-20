@@ -36,4 +36,4 @@
 <script setup>
 </script>
 
-<style src="./style.css" scoped></style>
+<style src="./vip.css" scoped></style>

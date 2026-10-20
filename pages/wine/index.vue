@@ -15,4 +15,4 @@
 <script setup>
 </script>
 
-<style src="./style.css" scoped></style>
+<style src="./wine.css" scoped></style>
