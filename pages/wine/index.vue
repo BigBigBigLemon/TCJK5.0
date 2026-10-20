@@ -15,43 +15,4 @@
 <script setup>
 </script>
 
-<style lang="scss" scoped>
-.container {
-  padding: 30rpx;
-  min-height: 100vh;
-  background-color: #f5f5f5;
-  box-sizing: border-box;
-}
-
-.header {
-  text-align: center;
-  padding: 60rpx 0;
-
-  .title {
-    display: block;
-    font-size: 40rpx;
-    font-weight: bold;
-    color: #333;
-    margin: 20rpx 0 10rpx;
-  }
-
-  .subtitle {
-    font-size: 26rpx;
-    color: #999;
-  }
-}
-
-.placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 100rpx 0;
-
-  .placeholder-text {
-    margin-top: 20rpx;
-    font-size: 28rpx;
-    color: #999;
-  }
-}
-</style>
+<style src="./style.css" scoped></style>

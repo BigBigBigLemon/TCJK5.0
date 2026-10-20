@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <view class="container">
     <view class="user-card" @click="handleLogin">
       <view class="avatar">
@@ -53,84 +53,4 @@ const handleLogin = () => {
 }
 </script>
 
-<style lang="scss" scoped>
-.container {
-  padding: 30rpx;
-  min-height: 100vh;
-  background-color: #f5f5f5;
-  box-sizing: border-box;
-}
-
-.user-card {
-  display: flex;
-  align-items: center;
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 30rpx;
-
-  .avatar {
-    width: 120rpx;
-    height: 120rpx;
-    border-radius: 50%;
-    background-color: #f0f0f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-
-    image {
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .user-info {
-    flex: 1;
-    margin-left: 24rpx;
-
-    .nickname {
-      display: block;
-      font-size: 34rpx;
-      font-weight: bold;
-      color: #333;
-    }
-
-    .desc {
-      display: block;
-      font-size: 24rpx;
-      color: #999;
-      margin-top: 8rpx;
-    }
-  }
-}
-
-.menu-list {
-  background-color: #fff;
-  border-radius: 16rpx;
-  overflow: hidden;
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 36rpx 30rpx;
-  border-bottom: 1rpx solid #f0f0f0;
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  .menu-left {
-    display: flex;
-    align-items: center;
-    font-size: 30rpx;
-    color: #333;
-
-    text {
-      margin-left: 20rpx;
-    }
-  }
-}
-</style>
+<style src="./style.css" scoped></style>

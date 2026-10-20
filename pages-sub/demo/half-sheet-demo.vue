@@ -1,6 +1,5 @@
-﻿<template>
+<template>
   <view class="demo-page">
-    <custom-navbar title="half-sheet 示例" @back="onBack" />
 
     <view class="section">
       <text class="section__title">基础用法</text>
@@ -142,7 +141,7 @@ const onPiniaClose = () => {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .demo-page {
   min-height: 100vh;
   background-color: #f5f5f5;

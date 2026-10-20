@@ -1,28 +1,16 @@
 ﻿<template>
-  <view
-    class="custom-navbar"
-    :style="navbarStyle"
-  >
-    <view
-      class="custom-navbar__content"
-      :style="{ height: nav.navigationBarHeight + 'px' }"
-    >
+  <view class="custom-navbar" :style="navbarStyle">
+    <view class="custom-navbar__content" :style="{ height: nav.navigationBarHeight + 'px' }">
       <!-- 左侧返回按钮 -->
-      <view
-        v-if="showBack"
-        class="custom-navbar__back"
-        :style="{ width: nav.menuHeight + 'px' }"
-        @tap="handleBack"
-      >
+      <view v-if="showBack" class="custom-navbar__back" :style="{ width: nav.menuHeight + 'px' }" @tap="handleBack">
         <text class="custom-navbar__arrow">‹</text>
       </view>
 
       <!-- 中间：搜索框 or 标题 -->
-      <view
-        class="custom-navbar__main"
-        :style="{ left: showBack ? nav.menuHeight + 'px' : '0', right: nav.menuAvoidWidth + 'px' }"
-      >
-        <view v-if="showSearch" class="custom-navbar__search" :style="{ height: nav.menuHeight + 'px' }" @tap="handleSearch">
+      <view class="custom-navbar__main"
+        :style="{ left: showBack ? nav.menuHeight + 'px' : '0', right: nav.menuAvoidWidth + 'px' }">
+        <view v-if="showSearch" class="custom-navbar__search" :style="{ height: nav.menuHeight + 'px' }"
+          @tap="handleSearch">
           <text class="custom-navbar__search-icon">⌕</text>
           <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>
         </view>
@@ -118,7 +106,7 @@ const handleSearch = () => {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .custom-navbar {
   position: fixed;
   top: 0;

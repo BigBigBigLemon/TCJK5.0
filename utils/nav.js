@@ -3,7 +3,7 @@ let cached = null
 export function getNavInfo() {
   if (cached) return cached
 
-  const win = uni.getWindowInfoSync()
+  const win = uni.getWindowInfo()
   const statusBarHeight = win.statusBarHeight || 0
   const windowWidth = win.windowWidth
   const windowHeight = win.windowHeight

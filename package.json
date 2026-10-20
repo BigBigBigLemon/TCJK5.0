@@ -11,7 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@dcloudio/uni-ui": "^1.5.12",
+    "@dcloudio/uni-ui": "^1.4.29",
     "md5": "^2.3.0",
     "pinia": "^2.3.1"
   }

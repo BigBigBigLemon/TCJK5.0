@@ -1,10 +1,9 @@
-﻿<template>
+<template>
   <view class="container">
     <view class="header">
-      <text class="title"  @click="showBasic = true" >{{ title }}</text>
+      <text class="address"  @click="showBasic = true" >{{ title }}</text>
       <text class="subtitle" @click="showVIP = true" >{{ subtitle }}</text>
     </view>
-
     <view class="section">
       <view class="section-title">用户状态 (Pinia Store)</view>
       <view class="info-row">
@@ -33,7 +32,6 @@
 
     <view class="section">
       <view class="section-title">uni-ui 组件示例</view>
-      <uni-notice-bar :text="uiTip" :speed="40" color="#1890ff" />
       <view class="ui-row">
         <text class="ui-label">标签组件：</text>
         <uni-tag text="推荐" type="primary" size="small" />
@@ -69,6 +67,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useUserStore } from '@/store/user'
 import { toast, showLoading, hideLoading, formatDate } from '@/utils'
 import { dialog } from '@/utils/dialog'
+import { getNavInfo } from '@/utils/nav'
 
 const title = ref('同城酒库')
 const subtitle = ref('miniprogram5.0 项目模板')
@@ -80,6 +79,7 @@ const userStore = useUserStore()
 let timer = null
 
 onMounted(() => {
+  console.log(getNavInfo())
   timer = setInterval(() => {
     currentTime.value = formatDate(new Date())
   }, 1000)
@@ -134,96 +134,4 @@ const onClose = () => {
 }
 </script>
 
-<style lang="scss" scoped>
-.container {
-  padding: 30rpx;
-  min-height: 100vh;
-  background-color: #f5f5f5;
-  box-sizing: border-box;
-}
-
-.header {
-  text-align: center;
-  margin-bottom: 40rpx;
-  padding: 40rpx 0;
-
-  .title {
-    display: block;
-    font-size: 48rpx;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 10rpx;
-  }
-
-  .subtitle {
-    display: block;
-    font-size: 28rpx;
-    color: #999;
-  }
-}
-
-.section {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 30rpx;
-
-  .section-title {
-    font-size: 32rpx;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 20rpx;
-    padding-bottom: 16rpx;
-    border-bottom: 1rpx solid #eee;
-  }
-
-  .info-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16rpx 0;
-    font-size: 28rpx;
-    color: #666;
-  }
-}
-
-.status-online {
-  color: #52c41a;
-  font-weight: 500;
-}
-
-.status-offline {
-  color: #999;
-}
-
-.btn {
-  margin-top: 20rpx;
-  border-radius: 8rpx;
-  font-size: 28rpx;
-
-  &.btn-primary {
-    background-color: #1890ff;
-    color: #fff;
-  }
-
-  &.btn-secondary {
-    background-color: #fff;
-    color: #1890ff;
-    border: 1rpx solid #1890ff;
-  }
-}
-
-.ui-row {
-  display: flex;
-  align-items: center;
-  padding: 20rpx 0;
-  flex-wrap: wrap;
-  gap: 16rpx;
-}
-
-.ui-label {
-  font-size: 28rpx;
-  color: #666;
-  margin-right: 10rpx;
-}
-</style>
+<style src="./style.css" scoped></style>

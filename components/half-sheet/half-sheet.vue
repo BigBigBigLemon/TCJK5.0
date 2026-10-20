@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <view
     v-if="visible || closing"
     class="half-sheet"
@@ -155,7 +155,7 @@ onBackPress(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .half-sheet {
   position: fixed;
   inset: 0;
@@ -209,7 +209,7 @@ onBackPress(() => {
 
 /* iPhone 安全区 */
 .half-sheet__safe {
-  height: constant(safe-area-inset-bottom);      // iOS < 11.2
-  height: env(safe-area-inset-bottom);           // iOS >= 11.2
+  height: constant(safe-area-inset-bottom);      
+  height: env(safe-area-inset-bottom);           
 }
 </style>

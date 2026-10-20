@@ -38,7 +38,7 @@ const handleAction = (btn) => {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .dialog-mask {
   position: fixed;
   inset: 0;
