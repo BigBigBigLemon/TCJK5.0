@@ -1,77 +1,62 @@
 <template>
   <view class="container">
-    <view class="placeholder"></view>
-    <!-- 顶部区域 -->
-    <view class="top-area">
-      <!-- 地址栏 -->
-      <view class="header" :style="{ height: menuButtonInfo.bottom + 'px'}">
-        <view class="address-content">
-          <uni-icons type="location-filled" color="#111" size="18" />
-          <text class="address">万科公园大道</text>
-          <uni-icons type="right" color="#111" size="18" />
-        </view>
+    <!-- 动态模块区: 根据 programs 数组渲染对应 type 的子组件 -->
+    <!-- 注意: mp-weixin 不支持 <component :is> 动态组件, 故用条件渲染 + type 映射 -->
+    <template v-for="(item, i) in programs" :key="i">
+      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" />
+      <HomeInterval v-else-if="item.type === 'Interval'" :data="item" />
+      <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
+      <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" />
+      <HomeTodayPush v-else-if="item.type === 'TodayPush'" :data="item" />
+      <HomeClassGoods v-else-if="item.type === 'ClassGoods'" :data="item" />
+      <HomeList v-else-if="item.type === 'List'" :data="item" />
+      <HomeFlipEffect v-else-if="item.type === 'FlipEffect'" :data="item" />
+      <HomeChannel v-else-if="item.type === 'Channel'" :data="item" />
+      <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item" />
+      <!-- 未知 type 兜底, 方便调试接口新返回的类型 -->
+      <view v-else class="home-module home-module--unknown" v-if="item.type">
+        <text>未识别的模块类型: {{ item.type }}</text>
       </view>
-      <!-- 搜索栏 -->
-      <view class="searchBox">
-        <uni-icons type="search" color="#111" size="18" />
-        <text class="searchText">试试搜索 送礼推荐</text>
-      </view>
-      <!-- 用户卡片 -->
-      <view class="section user-card">
-        <view class="user-card-login" v-if="!userStore.isLogin">
-          <text class="welcome">欢迎您，请登录</text>
-          <view class="login-btn" @tap="handleLogin">立即登录</view>
-        </view>
-        <view v-else>
-          <view class="user-card__row">
-            <text class="user-card__hi">Hi</text>
-            <text class="user-card__nickname">{{ userStore.userInfo?.nickname || '同城会员' }}</text>
-            <view v-if="userStore.vipType" class="user-card__vip-badge" :class="'user-card__vip-badge--' + userStore.vipType">
-              {{ vipLabel }}
-            </view>
-          </view>
-          <view class="user-card__stats">
-            <view class="user-card__stat">
-              <text class="user-card__stat-value">{{ userStore.userInfo?.couponCount || 0 }}</text>
-              <text class="user-card__stat-label">优惠券</text>
-            </view>
-            <view class="user-card__stat">
-              <text class="user-card__stat-value">{{ userStore.userInfo?.points || 0 }}</text>
-              <text class="user-card__stat-label">积分</text>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-    
-    
+    </template>
 
     <public-dialog />
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted } from 'vue'
-import { useUserStore } from '@/store/user'
-import { getNavInfo } from '@/utils/nav'
+import { computed } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { useHomepageStore } from '@/store/homepage'
 
-const navInfo = getNavInfo()
-const menuButtonInfo = wx.getMenuButtonBoundingClientRect()
+import HomeKVPlate from './components/HomeKVPlate.vue'
+import HomeInterval from './components/HomeInterval.vue'
+import HomeTitleBar from './components/HomeTitleBar.vue'
+import HomeSlideAdvertisement from './components/HomeSlideAdvertisement.vue'
+import HomeTodayPush from './components/HomeTodayPush.vue'
+import HomeClassGoods from './components/HomeClassGoods.vue'
+import HomeList from './components/HomeList.vue'
+import HomeFlipEffect from './components/HomeFlipEffect.vue'
+import HomeChannel from './components/HomeChannel.vue'
+import HomeMultiImageElastic from './components/HomeMultiImageElastic.vue'
 
-const userStore = useUserStore()
+const homepageStore = useHomepageStore()
 
-const vipLabel = computed(() => {
-  const map = { normal: '同城会员', plus: 'PLUS会员', vip: 'VIP会员', svip: 'SVIP会员' }
-  return map[userStore.vipType] || ''
+const programs = computed(() => homepageStore.data?.programs || [])
+
+onLoad(() => {
+  homepageStore.fetchData()
 })
-
-const handleLogin = () => {
-  uni.showToast({ title: '跳转到登录页', icon: 'none' })
-}
-
-onMounted(() => {})
-
-onUnmounted(() => {})
 </script>
+
+<style scoped>
+.home-module--unknown {
+  padding: 20rpx;
+  background: #fff3cd;
+  color: #856404;
+  font-size: 12px;
+  margin: 8rpx;
+  text-align: center;
+}
+</style>
 
 <style src="./home.css" scoped></style>

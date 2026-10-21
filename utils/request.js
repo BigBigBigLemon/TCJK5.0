@@ -1,11 +1,14 @@
 import { getToken, removeToken } from './auth'
 import md5 from 'md5'
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'https://api.example.com'
+const BASE_URL = import.meta.env.VITE_BASE_URL
 
 let commonParams = {
-  platform: 'wx',
-  version: '5.0'
+  os: 'wxa', osVersion: 12, ver: '4.7.6', userAgent: 'wechat',
+  lat: '37.788308',
+	lon: '112.56496',
+  depotCode: '1381',
+  deliveryRange: ''
 }
 
 let loadingCount = 0
@@ -139,7 +142,7 @@ const request = (options) => {
   const showLoadingOpt = opts.showLoading
 
   const finalOptions = requestInterceptor({
-    url: opts.url,
+    url: BASE_URL + opts.url,
     method: opts.method || 'GET',
     data: opts.data || {},
     header: opts.header,

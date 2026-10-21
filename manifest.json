@@ -11,7 +11,7 @@
         "requiredPrivateInfos" : [ "getLocation" ],
         "setting" : {
             "urlCheck" : false,
-            "minified" : true
+            "minified" : false
         },
         "usingComponents" : true,
         "permission" : {
@@ -30,5 +30,8 @@
         "usingComponents" : true
     },
     "vueVersion" : "3",
-    "fallbackLocale" : "zh-Hans"
+    "fallbackLocale" : "zh-Hans",
+    "uniStatistics" : {
+        "enable" : false
+    }
 }
