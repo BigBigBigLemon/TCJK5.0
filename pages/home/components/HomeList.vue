@@ -1,72 +1,52 @@
 <template>
-  <!-- List: 热销排行榜, 多 tab + swiper 双向联动 + 商品排行 -->
-  <view class="home-list" v-if="tabs.length">
-    <!-- tab 横向滚动 -->
-    <scroll-view
-      scroll-x
-      class="home-list__tabs"
-      scroll-with-animation
-      :scroll-into-view="'nav' + currentTab"
-    >
-      <view
-        v-for="(tab, i) in tabs"
-        :key="i"
-        :id="'nav' + i"
-        class="home-list__tab"
-        :class="{ active: currentTab === i }"
-        @tap="switchTab(i)"
-      >
-        {{ tab.firstTitle }}
+  <!-- List (Ranking): 热销排行榜, 完全对齐旧项目结构和样式 -->
+  <view class="rankingList" v-if="tabs.length">
+    <!-- tab 横向滚动 (sticky, 灰色条) -->
+    <scroll-view scroll-x class="scroll-view_H" scroll-with-animation>
+      <view class="tabs-scroll-box">
+        <view v-for="(tab, i) in tabs" :key="i" class="tabs-scroll-item" :class="{ tabsActive: currentTab === i }"
+          @tap="switchTab(i)">
+          {{ tab.firstTitle }}
+          <view class="activeBg" />
+        </view>
       </view>
     </scroll-view>
 
-    <!-- swiper 内容 -->
-    <swiper
-      class="home-list__swiper"
-      :current="currentTab"
-      circular
-      @change="onSwiperChange"
-    >
-      <swiper-item v-for="(tab, ti) in tabs" :key="ti" class="home-list__panel">
-        <!-- 背景图 (用 <image> 叠, 小程序 CSS background-image 不支持远程) -->
-        <image
-          v-if="tab.backgroundImg"
-          class="home-list__panel-bg"
-          :src="tab.backgroundImg"
-          mode="scaleToFill"
-        />
-        <view class="home-list__panel-inner">
-          <view v-if="tab.Items?.length" class="home-list__items">
-            <view
-              v-for="(item, ii) in tab.Items"
-              :key="ii"
-              class="home-list__row"
-              @click="onGoodsTap(item)"
-            >
-              <image
-                class="home-list__img"
-                :src="imgPrefix + item.logo"
-                mode="widthFix"
-              />
-              <view class="home-list__info">
-                <text class="home-list__rank" :class="'home-list__rank--' + (ii + 1)">
-                  {{ ii + 1 }}
-                </text>
-                <text class="home-list__name">{{ item.name }}</text>
-                <view class="home-list__price-row">
-                  <text class="home-list__price-symbol">¥</text>
-                  <text class="home-list__price-now">{{ ((item.normalFinalTPrice || 0) / 100).toFixed(2) }}</text>
-                  <text
-                    v-if="hasOriginal(item)"
-                    class="home-list__price-origin"
-                  >¥{{ ((item.normalFinalPrice || 0) / 100).toFixed(2) }}</text>
+    <!-- swiper -->
+    <swiper class="rankingSwiper" :current="currentTab" circular :autoplay="false" next-margin="88rpx"
+      @change="onSwiperChange">
+      <swiper-item v-for="(tab, ti) in tabs" :key="ti">
+        <view class="ranking-swiper-cont">
+          <view class="ranking-itemTop"
+            :style="{ backgroundImage: `url('${tab.backgroundImg}')`, backgroundSize: '100% 100%' }">
+            <image v-if="tab.tabLogo" class="ranking-itemTop-img" :src="imgPrefix + tab.tabLogo" mode="aspectFit" />
+            <view v-else class="ranking-itemTop-img" />
+          </view>
+
+          <!-- 商品列表 -->
+          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList">
+            <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item"
+              @click="onGoodsTap(listItem)">
+              <view class="ranking-item-imgBox">
+                <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="widthFix" lazy-load />
+              </view>
+              <view class="ranking-item-right">
+                <text class="ranking-item-title">{{ listItem.name }}</text>
+                <view class="ranking-item-priceBox">
+                  <view class="ranking-item-price">
+                    <text>¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
+                  </view>
+                  <view v-if="listItem.normalFinalPrice > listItem.normalFinalTPrice" class="ranking-item-original">
+                    <text>¥</text>{{ ((listItem.normalFinalPrice || 0) / 100).toFixed(2) }}
+                  </view>
                 </view>
-                <!-- TODO: MemberPrice 会员价组件 -->
-                <!-- <MemberPrice :item="item" /> -->
+                <view class="ranking-item-member">
+                  <!-- TODO: MemberPrice 会员价 -->
+                </view>
               </view>
             </view>
-          </view>
-          <view v-else class="home-list__empty">暂无数据</view>
+          </scroll-view>
+          <view v-else class="ranking-empty">暂无数据</view>
         </view>
       </swiper-item>
     </swiper>
@@ -78,7 +58,7 @@ import { computed, ref } from 'vue'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
-const imgPrefix = 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/'
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
 const tabs = computed(() => props.data?.contents || [])
 const currentTab = ref(0)
@@ -87,161 +67,212 @@ const switchTab = (i) => {
   if (i !== currentTab.value) currentTab.value = i
 }
 
-// swiper 滑动 → tab 同步
 const onSwiperChange = (e) => {
   currentTab.value = e.detail.current
 }
 
-const hasOriginal = (item) => {
-  return item.normalFinalPrice > item.normalFinalTPrice
-}
-
 const onGoodsTap = (item) => {
-  uni.showToast({ title: '跳转: ' + (item?.name || item?.productCode || ''), icon: 'none' })
+  uni.showToast({ title: '跳转: ' + (item?.name || ''), icon: 'none' })
 }
 </script>
 
 <style scoped>
-.home-list {
-  padding: 16rpx 0;
+/* ===== tab 滚动区 (sticky + 灰底) ===== */
+.rankingList {
+  width: 100%;
 }
 
-/* ===== tab ===== */
-.home-list__tabs {
+.scroll-view_H {
+  width: 100%;
+  box-sizing: border-box;
   white-space: nowrap;
-  padding: 0 24rpx;
+  /* position: sticky;
+  top: 0; */
+  z-index: 99;
 }
 
-.home-list__tab {
+.tabs-scroll-box {
+  display: flex;
+  white-space: nowrap;
+  padding-bottom: 12rpx;
+}
+
+.tabs-scroll-item {
   display: inline-block;
-  padding: 12rpx 24rpx;
+  text-align: center;
   font-size: 28rpx;
-  color: #666;
+  line-height: 42rpx;
+  padding: 12rpx 32rpx;
+  margin-left: 16rpx;
+  color: #333;
   position: relative;
-  transition: color 0.2s, font-weight 0.2s;
+  transition: color 0.25s, font-weight 0.25s;
 }
 
-.home-list__tab.active {
-  color: #111;
+.tabs-scroll-item:first-child {
+  margin-left: 0;
+}
+
+/* 激活态 */
+.tabsActive {
+  color: #241DC2;
   font-weight: 700;
+  position: relative;
 }
 
-.home-list__tab.active::after {
-  content: '';
+/* 激活装饰: 黄色小圆角方块 */
+.tabsActive .activeBg {
+  width: 44rpx;
+  height: 24rpx;
+  background: #FFD01C;
+  border-radius: 4rpx 16rpx 4rpx 4rpx;
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 32rpx;
-  height: 6rpx;
-  border-radius: 3rpx;
-  background: #ff9500;
+  top: 60%;
+  left: 85%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
 }
 
 /* ===== swiper ===== */
-.home-list__swiper {
-  width: 100%;
+.rankingSwiper {
+  height: 930rpx;
 }
 
-.home-list__panel {
-  position: relative;
-  height: auto;
+.ranking-swiper-cont {
+  width: 600rpx;
+  border-radius: 10rpx 60rpx 10rpx 10rpx;
   overflow: hidden;
+  background: #fff;
+  display: inline-block;
+  vertical-align: top;
 }
 
-.home-list__panel-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-}
-
-.home-list__panel-inner {
-  position: relative;
-  z-index: 1;
-  padding: 24rpx;
-}
-
-/* ===== 排行列表 ===== */
-.home-list__items {
+/* ===== 顶部装饰区 ===== */
+.ranking-itemTop {
   display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-}
-
-.home-list__row {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-  padding: 16rpx;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 16rpx;
-}
-
-.home-list__img {
-  width: 140rpx;
   height: 140rpx;
-  border-radius: 12rpx;
-  background: #f5f5f5;
+  align-items: center;
+  padding-left: 22rpx;
+  position: relative;
+}
+
+.ranking-itemTop-img {
+  width: 64rpx;
+  height: 64rpx;
   flex-shrink: 0;
 }
 
-.home-list__info {
+.ranking-itemTop-textBox {
+  margin-left: 14rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.ranking-itemTop-text {
+  color: #111;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 36rpx;
+}
+
+.ranking-itemTop-title {
+  line-height: 54rpx;
+  color: #111;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+/* ===== 商品列表 ===== */
+.ranking-swiperList {
+  padding: 32rpx 16rpx;
+  box-sizing: border-box;
+}
+
+.ranking-item {
+  margin-bottom: 36rpx;
+  display: flex;
+}
+
+.ranking-item-imgBox {
+  width: 218rpx;
+  height: 218rpx;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10rpx;
+  flex-shrink: 0;
+}
+
+.ranking-item-img {
+  width: 218rpx;
+  height: 218rpx;
+  border-radius: 10rpx;
+}
+
+.ranking-item-right {
+  margin-left: 24rpx;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6rpx;
   min-width: 0;
 }
 
-.home-list__rank {
-  font-size: 22rpx;
-  font-weight: 700;
-  color: #999;
-}
-
-.home-list__rank--1 { color: #ff4d4f; }
-.home-list__rank--2 { color: #fa8c16; }
-.home-list__rank--3 { color: #ffc53d; }
-
-.home-list__name {
+.ranking-item-title {
+  color: #111;
   font-size: 28rpx;
   font-weight: 500;
-  color: #111;
+  line-height: 42rpx;
+  min-height: 68rpx;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.home-list__price-row {
+.ranking-item-priceBox {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.ranking-item-price {
   display: flex;
   align-items: baseline;
-  gap: 6rpx;
-}
-
-.home-list__price-symbol {
-  font-size: 22rpx;
-  color: #f60;
-  font-weight: 600;
-}
-
-.home-list__price-now {
-  font-size: 30rpx;
-  color: #f60;
+  color: #241DC2;
+  font-size: 32rpx;
   font-weight: 700;
   line-height: 1;
 }
 
-.home-list__price-origin {
-  font-size: 22rpx;
-  color: #999;
-  text-decoration: line-through;
+.ranking-item-price text {
+  color: #241DC2;
+  font-size: 20rpx;
+  font-weight: 700;
 }
 
-.home-list__empty {
-  padding: 32rpx;
+.ranking-item-original {
+  color: #999;
+  font-size: 20rpx;
+  font-weight: 400;
+  text-decoration-line: line-through;
+  padding-left: 6rpx;
+}
+
+.ranking-item-original text {
+  color: #999;
+}
+
+.ranking-item-member {
+  margin-top: 8rpx;
+  display: flex;
+  min-height: 32rpx;
+}
+
+.ranking-empty {
+  padding: 48rpx;
   text-align: center;
   color: #999;
   font-size: 24rpx;

@@ -17,7 +17,7 @@
         <scroll-view scroll-x class="home-class-goods__scroll">
           <view v-for="(item, ii) in tab.Items" :key="ii" class="home-class-goods__item" @click="goDetail(item)">
             <image class="home-class-goods__img"
-              :src="item.logo ? 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/' + item.logo : ''" mode="aspectFill" />
+              :src="item.logo ? imgPrefix + item.logo : ''" mode="aspectFill" />
             <text class="home-class-goods__title">{{ item.name }}</text>
             <view class="home-class-goods__price-row">
               <text class="home-class-goods__price">¥{{ (item.normalFinalTPrice / 100).toFixed(2) }}</text>
@@ -37,6 +37,7 @@ import { computed, ref } from 'vue'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const tabs = computed(() => props.data?.contents || [])
 const currentTab = ref(0)
 const swiperHeight = ref('280rpx')

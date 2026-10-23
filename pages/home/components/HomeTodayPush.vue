@@ -58,7 +58,7 @@ import { computed, ref } from 'vue'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
-const imgPrefix = 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/'
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
 const items = computed(() => props.data?.Items || [])
 const bgUrl = computed(() => props.data?.navigationImgUrl || '')

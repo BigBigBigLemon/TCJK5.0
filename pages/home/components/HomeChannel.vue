@@ -17,7 +17,7 @@
           <view v-if="item.Type === 'goods'" class="home-channel__card home-channel__card--goods"
             @click="goDetail(item)">
             <image class="home-channel__goods-img"
-              :src="item.logo ? 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/' + item.logo : ''" mode="aspectFill" />
+              :src="item.logo ? imgPrefix + item.logo : ''" mode="aspectFill" />
             <text class="home-channel__goods-title">{{ item.name }}</text>
             <text class="home-channel__goods-price">¥{{ (item.normalFinalTPrice / 100).toFixed(2) }}</text>
           </view>
@@ -34,7 +34,7 @@
           <view v-if="item.Type === 'goods'" class="home-channel__card home-channel__card--goods"
             @click="goDetail(item)">
             <image class="home-channel__goods-img"
-              :src="item.logo ? 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/' + item.logo : ''" mode="aspectFill" />
+              :src="item.logo ? imgPrefix + item.logo : ''" mode="aspectFill" />
             <text class="home-channel__goods-title">{{ item.name }}</text>
             <text class="home-channel__goods-price">¥{{ (item.normalFinalTPrice / 100).toFixed(2) }}</text>
           </view>
@@ -54,6 +54,7 @@ import { computed, ref } from 'vue'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const tabs = computed(() => props.data?.Contents || [])
 const currentTab = ref(0)
 
