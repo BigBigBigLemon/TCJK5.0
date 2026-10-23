@@ -1,6 +1,6 @@
 <template>
   <!-- MultiImageElastic: 弹性多图 banner, 通常 1-2 张图并排 -->
-  <view class="home-elastic" :style="{ height: height }">
+  <view class="home-elastic" >
     <image v-for="(ad, i) in advertisements" :key="i" class="home-elastic__img" :src="ad.logo" mode="widthFix"
       @click="handleJump(ad)" />
   </view>
@@ -32,14 +32,11 @@ const handleJump = (ad) => {
 <style scoped>
 .home-elastic {
   display: flex;
-  gap: 16rpx;
-  padding: 0 16rpx;
   overflow: hidden;
 }
 
 .home-elastic__img {
   flex: 1;
   height: 100%;
-  border-radius: 12rpx;
 }
 </style>

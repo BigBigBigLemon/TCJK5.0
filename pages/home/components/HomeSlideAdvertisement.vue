@@ -7,7 +7,7 @@
         <image class="home-slide__img" :src="ad.logo" mode="scaleToFill" @click="handleJump(ad)" />
       </swiper-item>
     </swiper>
-    <view v-if="advertisements.length > 1" class="home-slide__indicator">
+    <view v-if="advertisements.length > 1" class="indicator">
       {{ current + 1 }}/{{ advertisements.length }}
     </view>
   </view>
@@ -37,7 +37,7 @@ const handleJump = (ad) => {
 
 <style scoped>
 .home-slide {
-  padding: 0 16rpx;
+  position: relative;
 }
 
 .home-slide__swiper {
@@ -52,10 +52,20 @@ const handleJump = (ad) => {
   display: block;
 }
 
-.home-slide__indicator {
-  text-align: center;
-  font-size: 20rpx;
-  color: #999;
-  margin-top: 8rpx;
+.indicator {
+  position: absolute;
+  bottom: 20rpx;
+  right: 36rpx;
+  min-width: 80rpx;
+  padding: 0 16rpx;
+  height: 36rpx;
+  border-radius:50rpx;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1rpx solid rgba(204, 204, 204, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  letter-spacing: 2px;
 }
 </style>

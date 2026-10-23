@@ -69,13 +69,13 @@
     </view>
 
     <!-- MainContents 二级菜单 (外卖配送 / 到店自取 / 附近门店) -->
-    <view v-if="mainContents.length" class="home-kv-plate__main-menu">
-      <image class="home-kv-plate__main-menu-bg" src="/static/images/other/kv-bg.png" mode="scaleToFill" />
-      <view v-for="(item, i) in mainContents" :key="i" class="home-kv-plate__main-item" @click="handleJump(item)">
-        <image class="home-kv-plate__main-img" :src="item.Pic" mode="widthFix" />
-        <view class="home-kv-plate__main-text">
-          <text class="home-kv-plate__main-title homef95">{{ item.firstTitle }}</text>
-          <text class="home-kv-plate__main-sub">{{ item.secTitle }}</text>
+    <view v-if="mainContents.length" class="menu">
+      <image class="menu-bg" src="/static/images/other/kv-bg.png" mode="scaleToFill" />
+      <view v-for="(item, i) in mainContents" :key="i" class="menu-item" @click="handleJump(item)">
+        <image class="menu-img" :src="item.Pic" mode="widthFix" />
+        <view class="menu-text">
+          <text class="menu-title homef95">{{ item.firstTitle }}</text>
+          <text class="menu-sub">{{ item.secTitle }}</text>
         </view>
       </view>
     </view>
@@ -127,7 +127,6 @@ const handleJump = (item) => {
   margin: 0 -20rpx;
   padding-left: 20rpx;
   padding-right: 20rpx;
-  padding-bottom: 16rpx;
 }
 
 .home-kv-plate__banner {
@@ -245,16 +244,15 @@ const handleJump = (item) => {
   text-align: center;
 }
 
-.home-kv-plate__main-menu {
+.menu {
   position: relative;
   display: flex;
   padding: 26rpx 12rpx;
   margin-top: 10rpx;
-  border-radius: 16rpx;
   overflow: hidden;
 }
 
-.home-kv-plate__main-menu-bg {
+.menu-bg {
   position: absolute;
   top: 0;
   left: 0;
@@ -263,24 +261,23 @@ const handleJump = (item) => {
   z-index: -1;
 }
 
-.home-kv-plate__main-item {
+.menu-item {
   display: flex;
   flex-direction: row;
   align-items: space-around;
 }
 
-.home-kv-plate__main-img {
+.menu-img {
   width: 100rpx;
   margin-top: 6rpx;
   margin-right: 16rpx;
 }
-
-.home-kv-plate__main-title {
+.menu-title { 
   font-size: 28rpx;
   color: #111;
 }
 
-.home-kv-plate__main-sub {
+.menu-sub {
   font-size: 20rpx;
   color: #999;
   overflow: hidden;

@@ -7,7 +7,7 @@ let commonParams = {
   os: 'wxa', osVersion: 12, ver: '4.7.6', userAgent: 'wechat',
   lat: '37.788308',
 	lon: '112.56496',
-  depotCode: '1381',
+  depotCode: '1161',
   deliveryRange: ''
 }
 
