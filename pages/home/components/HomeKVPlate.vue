@@ -124,9 +124,9 @@ const handleJump = (item) => {
 <style scoped>
 .home-kv-plate.top-area {
   position: relative;
-  margin: 0 -20rpx;
-  padding-left: 20rpx;
-  padding-right: 20rpx;
+  margin: 0 -30rpx;
+  padding-left: 30rpx;
+  padding-right: 30rpx;
 }
 
 .home-kv-plate__banner {

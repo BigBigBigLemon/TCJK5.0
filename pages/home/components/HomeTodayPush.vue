@@ -13,12 +13,8 @@
         :previous-margin="'200rpx'" :next-margin="'200rpx'" circular>
         <swiper-item v-for="(item, i) in items" :key="i" class="home-today-push__tab-item" @click="onTabTap(i)">
           <view class="home-today-push__tab-card" :class="{ active: current === i }">
-            <image
-              v-if="current === i"
-              class="home-today-push__tab-icon"
-              :src="imgPrefix + 'wxa4.0/home/activeImg.png'"
-              mode="aspectFit"
-            />
+            <image v-if="current === i" class="home-today-push__tab-icon" :src="imgPrefix + 'wxa4.0/home/activeImg.png'"
+              mode="aspectFit" />
             <text class="home-today-push__tab-text">{{ item.firstTitle }}</text>
           </view>
         </swiper-item>
@@ -144,7 +140,7 @@ const onGoodsTap = (item) => {
 
 .home-today-push__tab-card.active {
   background: #241dc2;
-  
+
 }
 
 .home-today-push__tab-icon {

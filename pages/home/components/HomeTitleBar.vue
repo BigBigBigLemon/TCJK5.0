@@ -11,7 +11,6 @@ defineProps({ data: { type: Object, default: () => ({}) } })
 
 <style scoped>
 .home-title-bar {
-  padding: 24rpx 32rpx 16rpx;
   display: flex;
   flex-direction: column;
   gap: 8rpx;

@@ -34,10 +34,10 @@
                 <text class="ranking-item-title">{{ listItem.name }}</text>
                 <view class="ranking-item-priceBox">
                   <view class="ranking-item-price">
-                    <text>¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
+                    <text class="ranking-item-price-yen">¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
                   </view>
                   <view v-if="listItem.normalFinalPrice > listItem.normalFinalTPrice" class="ranking-item-original">
-                    <text>¥</text>{{ ((listItem.normalFinalPrice || 0) / 100).toFixed(2) }}
+                    <text class="ranking-item-original-yen">¥</text>{{ ((listItem.normalFinalPrice || 0) / 100).toFixed(2) }}
                   </view>
                 </view>
                 <view class="ranking-item-member">
@@ -247,7 +247,7 @@ const onGoodsTap = (item) => {
   line-height: 1;
 }
 
-.ranking-item-price text {
+.ranking-item-price-yen {
   color: #241DC2;
   font-size: 20rpx;
   font-weight: 700;
@@ -261,7 +261,7 @@ const onGoodsTap = (item) => {
   padding-left: 6rpx;
 }
 
-.ranking-item-original text {
+.ranking-item-original-yen {
   color: #999;
 }
 
