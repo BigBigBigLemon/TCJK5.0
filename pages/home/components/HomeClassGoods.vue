@@ -1,52 +1,92 @@
 <template>
-  <!-- ClassGoods: 精选推荐货架, 多 tab + swiper 商品列表 -->
-  <view class="home-class-goods" v-if="tabs.length">
-    <!-- tab 横向滚动 -->
-    <scroll-view scroll-x class="home-class-goods__tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab">
-      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="home-class-goods__tab"
-        :class="{ active: currentTab === i }" @tap="switchTab(i)">
+  <!-- ClassGoods: 精选推荐, 3 列 flex-wrap 网格 + tab 切换 -->
+  <view class="class-goods" v-if="tabs.length">
+    <!-- tab 横滑 (sticky 灰底) -->
+    <scroll-view scroll-x class="cg-tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab"
+      :show-scrollbar="false">
+      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="cg-tab" :class="{ active: currentTab === i }"
+        @tap="switchTab(i)">
         {{ tab.firstTitle }}
-        <view v-if="currentTab === i" class="home-class-goods__tab-line"></view>
+        <view class="cg-tab__active-bg"></view>
       </view>
     </scroll-view>
 
-    <!-- swiper 商品 -->
-    <swiper v-if="currentItems.length" class="home-class-goods__swiper" :current="currentTab"
-      :style="{ height: swiperHeight }">
-      <swiper-item v-for="(tab, ti) in tabs" :key="ti">
-        <scroll-view scroll-x class="home-class-goods__scroll">
-          <view v-for="(item, ii) in tab.Items" :key="ii" class="home-class-goods__item" @click="goDetail(item)">
-            <image class="home-class-goods__img"
-              :src="item.logo ? imgPrefix + item.logo : ''" mode="aspectFill" />
-            <text class="home-class-goods__title">{{ item.name }}</text>
-            <view class="home-class-goods__price-row">
-              <text class="home-class-goods__price">¥{{ (item.normalFinalTPrice / 100).toFixed(2) }}</text>
-              <text v-if="item.normalFinalPrice > item.normalFinalTPrice" class="home-class-goods__price-original">¥{{
-                (item.normalFinalPrice / 100).toFixed(2) }}</text>
+    <!-- swiper: 按 tab 切换显示对应 grid -->
+    <swiper class="cg-swiper" :current="currentTab" @change="onSwiperChange" :style="{ height: swiperHeight + 'px' }">
+      <swiper-item v-for="(content, ci) in tabs" :key="ci">
+        <view :id="'cg-content-' + ci" class="cg-grid">
+          <view v-for="(item, ii) in content.Items" :key="ii" class="cg-item" @click="goDetail(item)">
+            <view class="cg-item__img-box">
+              <image lazy-load :lazy-load-margin="1" class="cg-item__img"
+                :src="item.logo ? imgPrefix + item.logo : defaultImg" mode="aspectFill" />
+            </view>
+            <view class="cg-item__info">
+              <view class="cg-item__title">{{ item.name }}</view>
+              <view class="cg-item__price-row">
+                <view class="cg-item__price">
+                  <text class="cg-item__yuan">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
+                </view>
+                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-item__price-original">
+                  ￥{{ priceYuan(item.normalFinalPrice) }}
+                </view>
+              </view>
+              <!-- TODO: MemberPrice 组件接入 -->
+              <view class="cg-item__member">
+                <text v-if="item.vipPrice !== undefined">会员价 ￥{{ priceYuan(item.vipPrice) }}</text>
+              </view>
             </view>
           </view>
-        </scroll-view>
+        </view>
       </swiper-item>
     </swiper>
-    <view v-else class="home-class-goods__empty">暂无数据</view>
+    <view v-if="!hasItems" class="cg-empty">暂无数据</view>
   </view>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
+const instance = getCurrentInstance()
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
+const defaultImg = imgPrefix + 'wxaNew/tcjk_1.png'
+
 const tabs = computed(() => props.data?.contents || [])
 const currentTab = ref(0)
-const swiperHeight = ref('280rpx')
+const swiperHeight = ref(150)
 
-const currentItems = computed(() => tabs.value[currentTab.value]?.Items || [])
+const hasItems = computed(() => tabs.value[currentTab.value]?.Items?.length > 0)
+
+const priceYuan = (fen) => (fen / 100).toFixed(2)
 
 const switchTab = (i) => {
   currentTab.value = i
 }
+
+const onSwiperChange = (e) => {
+  currentTab.value = e.detail.current
+}
+
+// ====== 动态测量 swiper 高度 ======
+// 每个 tab 的商品数不同 → 网格高度不同, 需要测出来再赋给 swiper
+const setSwiperHeight = () => {
+  const elId = '#cg-content-' + currentTab.value
+  uni.createSelectorQuery().in(instance)
+    .select(elId).boundingClientRect((rect) => {
+      if (rect?.height) swiperHeight.value = rect.height
+    }).exec()
+}
+
+// tab 切换后测量
+watch(currentTab, () => {
+  nextTick(setSwiperHeight)
+})
+
+// 初始加载后测量
+watch(tabs, (val) => {
+  if (val?.length) nextTick(setSwiperHeight)
+}, { immediate: true })
 
 const goDetail = (item) => {
   if (!item?.productCode) return
@@ -56,91 +96,146 @@ const goDetail = (item) => {
 </script>
 
 <style scoped>
-.home-class-goods {
-  padding: 16rpx 0;
-}
-
-.home-class-goods__tabs {
+/* ====== tab 横滑 (sticky 灰底) ====== */
+.cg-tabs {
+  width: 100%;
+  box-sizing: border-box;
   white-space: nowrap;
-  padding: 0 24rpx;
+  padding: 6rpx 0;
 }
 
-.home-class-goods__tab {
+.cg-tab {
+  width: 140rpx;
   display: inline-block;
-  padding: 12rpx 24rpx;
+  text-align: center;
+  font-weight: 500;
   font-size: 28rpx;
+  line-height: 42rpx;
+  padding: 12rpx;
   color: #666;
   position: relative;
+  transition: color 0.3s;
 }
 
-.home-class-goods__tab.active {
-  color: #111;
-  font-weight: 600;
+.cg-tab.active {
+  color: #241DC2;
+  font-weight: 700;
 }
 
-.home-class-goods__tab-line {
+/* 激活态黄色圆角徽章: 基态藏在 tab 左侧边缘外, 激活时从左到右滑入右下角 */
+.cg-tab__active-bg {
+  width: 44rpx;
+  height: 24rpx;
+  background: #FFD01C;
+  border-radius: 4rpx 16rpx 4rpx 4rpx;
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 32rpx;
-  height: 4rpx;
-  background: #111;
-  border-radius: 2rpx;
+  top: 50%;
+  right: 10rpx;
+  z-index: -1;
+  opacity: 0;
+  transform: translate(-100rpx, -50%);
+  transition: transform 0.3s ease-out;
 }
 
-.home-class-goods__swiper {
+.cg-tab.active .cg-tab__active-bg {
+  transform: translate(0, -50%);
+  opacity: 1;
+}
+
+/* ====== swiper + 3 列 flex-wrap 网格 ====== */
+.cg-swiper {
   width: 100%;
 }
 
-.home-class-goods__scroll {
-  white-space: nowrap;
-  padding: 16rpx 24rpx;
+.cg-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  padding-top: 20rpx;
 }
 
-.home-class-goods__item {
-  display: inline-block;
-  width: 200rpx;
-  margin-right: 16rpx;
-  vertical-align: top;
+/* ====== 商品卡片 ====== */
+.cg-item {
+  border-radius: 10rpx;
+  width: calc((100% - 40rpx) / 3);
+  margin-bottom: 20rpx;
+  margin-right: 20rpx;
+  background: #fff;
+  overflow: hidden;
 }
 
-.home-class-goods__img {
-  width: 200rpx;
-  height: 200rpx;
-  border-radius: 12rpx;
+.cg-item:nth-child(3n) {
+  margin-right: 0;
+}
+
+.cg-item__img-box {
+  position: relative;
+  height: 218rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 10rpx 10rpx;
   background: #f5f5f5;
 }
 
-.home-class-goods__title {
-  display: block;
-  font-size: 24rpx;
+.cg-item__img {
+  width: 218rpx;
+  height: 218rpx;
+}
+
+.cg-item__info {
+  width: 100%;
+  padding: 24rpx 16rpx;
+  box-sizing: border-box;
+}
+
+.cg-item__title {
   color: #111;
-  margin-top: 8rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  min-height: 68rpx;
+  line-height: 36rpx;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.home-class-goods__price-row {
-  margin-top: 4rpx;
+.cg-item__price-row {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
 }
 
-.home-class-goods__price {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: #f60;
+.cg-item__price {
+  color: #241DC2;
+  font-size: 32rpx;
+  font-weight: 700;
 }
 
-.home-class-goods__price-original {
-  font-size: 22rpx;
+.cg-item__yuan {
+  color: #241DC2;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.cg-item__price-original {
   color: #999;
+  font-size: 20rpx;
+  font-weight: 400;
   text-decoration: line-through;
-  margin-left: 8rpx;
+  margin-left: 4rpx;
 }
 
-.home-class-goods__empty {
-  padding: 32rpx;
+.cg-item__member {
+  margin-top: 8rpx;
+  display: flex;
+}
+
+.cg-empty {
+  padding: 150rpx;
   text-align: center;
   color: #999;
   font-size: 24rpx;

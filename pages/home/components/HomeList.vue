@@ -139,7 +139,7 @@ const onGoodsTap = (item) => {
 }
 
 .ranking-swiper-cont {
-  width: 600rpx;
+  width: 580rpx;
   border-radius: 10rpx 60rpx 10rpx 10rpx;
   overflow: hidden;
   background: #fff;
