@@ -1,9 +1,8 @@
 <template>
   <view class="container">
     <!-- 动态模块区: 根据 programs 数组渲染对应 type 的子组件 -->
-    <!-- 注意: mp-weixin 不支持 <component :is> 动态组件, 故用条件渲染 + type 映射 -->
     <template v-for="(item, i) in programs" :key="i">
-      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" />
+      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" />
       <HomeInterval v-else-if="item.type === 'Interval'" :data="item" />
       <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
       <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" />
@@ -24,8 +23,8 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+import { onLoad, onPageScroll } from '@dcloudio/uni-app'
 import { useHomepageStore } from '@/store/homepage'
 
 import HomeKVPlate from './components/HomeKVPlate.vue'
@@ -42,6 +41,19 @@ import HomeMultiImageElastic from './components/HomeMultiImageElastic.vue'
 const homepageStore = useHomepageStore()
 
 const programs = computed(() => homepageStore.data?.programs || [])
+
+// ====== 滚动位置 (节流后传给子组件) ======
+const pageScrollTop = ref(0)
+let scrollTimer = null
+
+onPageScroll((e) => {
+  if (scrollTimer) return
+  // 节流 16ms (~60fps), 微信小程序没有 rAF, 用 setTimeout
+  scrollTimer = setTimeout(() => {
+    pageScrollTop.value = e.scrollTop
+    scrollTimer = null
+  }, 16)
+})
 
 onLoad(() => {
   homepageStore.fetchData()

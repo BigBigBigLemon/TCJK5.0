@@ -1,6 +1,15 @@
 <template>
   <!-- KVPlate: 首页最顶部的运营板, banner + 地址栏 + 搜索 + 用户卡 + 入口 + 二级菜单 -->
   <view class="home-kv-plate top-area">
+    <!-- 滚动联动渐显渐隐的 sticky 顶栏 -->
+    <view class="MainContents" :style="mainContentsStyle">
+      <view class="menuItem" v-for="(item, i) in mainContents" :key="i">
+        <image class="menuIcon" :src="item.Pic" mode="widthFix"
+          :style="{ marginTop: menuButtonInfo.menuButtonTop + 'px' }"></image>
+        <view class="name homef95">{{ item.firstTitle }}</view>
+      </view>
+
+    </view>
     <!-- 背景 banner - 绝对定位铺满整块 -->
     <image v-if="bannerUrl" class="home-kv-plate__banner" :src="bannerUrl" mode="scaleToFill" />
 
@@ -87,10 +96,24 @@ import { computed } from 'vue'
 import { useUserStore } from '@/store/user'
 import { getNavInfo } from '@/utils/nav'
 
-const props = defineProps({ data: { type: Object, default: () => ({}) } })
+const props = defineProps({
+  data: { type: Object, default: () => ({}) },
+  scrollTop: { type: Number, default: 0 }
+})
 
 const menuButtonInfo = getNavInfo()
 const userStore = useUserStore()
+
+// ====== 滚动联动: 400px 阈值 ======
+const THRESHOLD_PX = 400
+
+// .MainContents 的动态样式: scrollTop=0 时 display none, 滚动离开后 opacity 线性渐显
+const mainContentsStyle = computed(() => {
+  const t = props.scrollTop - 100
+  if (t <= 0) return { display: 'none', opacity: 0 }
+  const opacity = Math.min(t / THRESHOLD_PX, 1)
+  return { display: 'flex', opacity: opacity }
+})
 
 const bannerUrl = computed(() => props.data?.Contents?.[0]?.Items?.[0]?.Pic || '')
 const secondContents = computed(() => props.data?.SecondContents || [])
@@ -127,6 +150,39 @@ const handleJump = (item) => {
   margin: 0 -30rpx;
   padding-left: 30rpx;
   padding-right: 30rpx;
+}
+
+.MainContents {
+  background-color: #fff;
+  padding: 0 30rpx 20rpx;
+  box-shadow: 0 4px 12px -2px rgba(0,0,0,0.1);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  flex-direction: row;
+  gap: 90rpx;
+  justify-content: left;
+  /* opacity 平滑渐变, display 不参与 transition */
+  transition: opacity 0.1s linear;
+}
+
+.MainContents .menuItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 0;
+}
+
+.MainContents .menuItem:last-child {
+  border-right: none;
+}
+
+.MainContents .menuIcon {
+  width: 68rpx;
+  height: 68rpx;
 }
 
 .home-kv-plate__banner {
@@ -272,7 +328,8 @@ const handleJump = (item) => {
   margin-top: 6rpx;
   margin-right: 16rpx;
 }
-.menu-title { 
+
+.menu-title {
   font-size: 28rpx;
   color: #111;
 }
