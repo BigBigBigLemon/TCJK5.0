@@ -8,8 +8,8 @@
                 <uni-icons type="down" color="#111" size="14" />
                 <view class="inputbox">
                     <uni-icons type="search" color="#111" size="20" />
-                    <input class="search-input"  v-model="keyword" placeholder="请输入您的收货地址" placeholder-style="color:#999"
-                        @input="onSearchInput" />
+                    <input class="search-input" v-model="keyword" placeholder="请输入您的收货地址" placeholder-style="color:#999"
+                        @input="debouncedSearch" />
                 </view>
             </view>
             <text class="tip">注：因各地区商品可能存在差异，请选择准确的收货地址</text>
@@ -19,7 +19,8 @@
         <view class="card locatebox">
             <view class="locatebox-header">
                 <text class="locatebox-title">当前定位</text>
-                <text class="locatebox-action" @click="handleRepositioning">重新定位<uni-icons type="location-filled" color="#111" size="22" /></text>
+                <text class="locatebox-action" @click="handleRepositioning">重新定位<uni-icons type="location-filled"
+                        color="#111" size="22" /></text>
             </view>
             <view class="locatebox-address" @click="handleLocateSelect">
                 <template v-if="locationPermission">
@@ -31,15 +32,15 @@
         </view>
 
         <!-- 我的收货地址 -->
-        <view class="card myaddress" v-if="hasLogin">
+        <view class="card myaddress" v-if="userStore.isLogin">
             <view class="section-head">
                 <text class="section-title">我的收货地址</text>
                 <text class="section-action" @click="goAddAddress">新增收货地址</text>
             </view>
 
             <!-- 列表 -->
-            <view class="myaddress-list" v-if="addressList.length">
-                <view class="myaddress-item" v-for="(item, index) in visibleAddressList" :key="item.addressId"
+            <view class="myaddress-list" v-if="addressStore.addressList.length">
+                <view class="myaddress-item" v-for="item in visibleAddressList" :key="item.addressId"
                     @click="handleSelectAddress(item, 'my')">
                     <view class="myaddress-item-header">
                         <text v-if="item.labelName" class="tag">{{ item.labelName }}</text>
@@ -47,7 +48,8 @@
                     </view>
                     <text class="userinfo">{{ item.consigneeName }}&ensp;{{ item.mobile }}</text>
                 </view>
-                <text v-if="addressList.length > 3" class="toggle" @click="openMoreAddress = !openMoreAddress">
+                <text v-if="addressStore.addressList.length > 3" class="toggle"
+                    @click="openMoreAddress = !openMoreAddress">
                     {{ openMoreAddress ? '收起' : '展开更多地址' }}
                 </text>
             </view>
@@ -70,12 +72,12 @@
         </view>
 
         <!-- 附近地址 -->
-        <view class="card nearaddress" v-if="locationPermission && !searchResults.length">
+        <view class="card nearaddress" v-if="locateStore.locationPermission && !searchResults.length">
             <view class="section-head">
                 <text class="section-title">附近地址</text>
             </view>
-            <view class="nearaddress-list" v-if="nearbyPois.length">
-                <view class="nearaddress-item" v-for="(item, i) in nearbyPois" :key="i"
+            <view class="nearaddress-list" v-if="locateStore.nearbyPois.length">
+                <view class="nearaddress-item" v-for="(item, i) in locateStore.nearbyPois" :key="i"
                     @click="handleSelectAddress(item, 'near')">
                     <text class="name">{{ item.name }}</text>
                     <text class="address">{{ item.addr }}</text>
@@ -83,17 +85,21 @@
             </view>
         </view>
 
-        <!-- 搜索结果 -->
-        <view class="card search-result" v-if="searchResults.length">
-            <view class="search-item" v-for="(item, i) in searchResults" :key="i"
+        <!-- 搜索结果（覆盖式） -->
+        <view class="searchAddressList" v-if="keyword.trim()">
+            <view class="searchAddressList-child" v-for="(item, i) in searchResults" :key="i"
                 @click="handleSelectAddress(item, 'search')">
                 <view class="left">
                     <text class="name">{{ item.title }}</text>
                     <text class="address">{{ item.address }}</text>
                 </view>
             </view>
+            <view v-if="!searchResults.length" class="da-empty">未找到相关地址</view>
         </view>
     </view>
+
+    <!-- 城市选择弹窗 -->
+    <dialog-area :show="showDialogArea" @update:show="showDialogArea = $event" @select="handleAreaSelect" />
 </template>
 
 <script setup>
@@ -105,15 +111,12 @@ import { useDepotStore } from '@/store/depot'
 import { useLocateStore } from '@/store/locate'
 import { suggest } from '@/utils/bmap'
 import { debounce } from '@/utils/index'
+import dialogArea from '@/components/dialog-area/dialog-area.vue'
 
 const userStore = useUserStore()
 const addressStore = useAddressStore()
 const depotStore = useDepotStore()
 const locateStore = useLocateStore()
-
-const hasLogin = computed(() => userStore.isLogin)
-const locationPermission = computed(() => locateStore.locationPermission)
-const addressList = computed(() => addressStore.addressList)
 
 // ===== 状态 =====
 const keyword = ref('')
@@ -121,32 +124,51 @@ const searchResults = ref([])
 const showDialogArea = ref(false)
 const openMoreAddress = ref(false)
 const cityName = ref('')
-const locateAddress = ref({}) // { addressName, detailAddress, loginLat, loginLon }
+const locateAddress = ref({})
 
-// ===== 从 store 读的计算属性 =====
-const nearbyPois = computed(() => locateStore.nearbyPois)
-
-// ===== 定位区域显示的可见地址列表 =====
+// ===== 计算属性 =====
 const visibleAddressList = computed(() => {
-    if (openMoreAddress.value) return addressList.value
-    return addressList.value.slice(0, 3)
+    const list = addressStore.addressList
+    return openMoreAddress.value ? list : list.slice(0, 3)
 })
 
-// ===== 简洁地址: "&&" → " - " =====
+// ===== 工具 =====
 const shortAddress = (name) => name?.replace(/&&/g, ' - ') || ''
 
-// ===== 搜索输入防抖 =====
+const refreshDepot = async (lat, lon) => {
+    depotStore.clearChosenDelivery()
+    await depotStore.fetchDepotList({ lat, lon })
+    depotStore.setChosenDelivery(depotStore.recommendDepot)
+}
+
+// ===== 类型 → 归一化映射 =====
+const NORMALIZERS = {
+    search: (a) => ({
+        loginLat: a.location.lat,
+        loginLon: a.location.lng,
+        addressName: a.title,
+        detailAddress: a.address,
+    }),
+    location: (a) => a,
+    my: (a) => a,
+    near: (a) => ({
+        loginLat: a.point?.lat || a.point?.y,
+        loginLon: a.point?.lng || a.point?.x,
+        addressName: a.name,
+        detailAddress: a.addr,
+    }),
+}
+
+// ===== 搜索 =====
 const debouncedSearch = debounce(async () => {
-    if (!keyword.value.trim()) {
-        searchResults.value = []
-        return
-    }
+    const kw = keyword.value.trim()
+    if (!kw) { searchResults.value = []; return }
     try {
-        const { originalData } = await suggest({
-            query: keyword.value,
+        const { result } = await suggest({
+            query: kw,
             region: cityName.value || '太原',
         })
-        searchResults.value = (originalData || []).filter(
+        searchResults.value = (result || []).filter(
             (i) => i.location && i.type !== '城市' && i.type !== '村庄' && i.type !== '乡镇'
         )
     } catch (err) {
@@ -154,16 +176,12 @@ const debouncedSearch = debounce(async () => {
     }
 }, 300)
 
-const onSearchInput = () => debouncedSearch()
-
 // ===== 重新定位 =====
 const handleRepositioning = async () => {
-    if (!locationPermission.value) {
+    if (!locateStore.locationPermission) {
         uni.openSetting({
-            success: async (res) => {
-                if (res.authSetting?.['scope.userLocation']) {
-                    await initLocate()
-                }
+            success: (res) => {
+                if (res.authSetting?.['scope.userLocation']) initLocate()
             },
         })
         return
@@ -171,89 +189,50 @@ const handleRepositioning = async () => {
     await initLocate()
 }
 
-// ===== 定位 + 逆地理 → store 状态 =====
+// ===== 定位 + 逆地理 =====
 const initLocate = async () => {
-  await locateStore.checkPermission()
-  if (!locateStore.locationPermission) return
-  const res = await locateStore.getLocation()
-  if (!res) return
+    await locateStore.checkPermission()
+    if (!locateStore.locationPermission) return
+    const res = await locateStore.getLocation()
+    if (!res) return
 
-  // 显式链式: API 请求 + 状态写入分离
-  const payload = await locateStore.reverseGeocodeAddress()
-  if (payload) locateStore.applyGeocodeResult(payload)
+    const payload = await locateStore.reverseGeocodeAddress()
+    if (payload) locateStore.applyGeocodeResult(payload)
 
-  // 读取 store 已填好的结构化数据渲染页面
-  const marker = locateStore.currentLocationMarker
-  if (marker?.addressName) {
-    locateAddress.value = marker
-    cityName.value = marker.city || locateStore.currentAddress?.split(' ')[0] || ''
-  } else {
-    // 兜底: 逆地理失败时显示坐标
-    locateAddress.value = {
-      addressName: res.latitude.toFixed(5) + ', ' + res.longitude.toFixed(5),
-      loginLat: res.latitude,
-      loginLon: res.longitude,
+    const marker = locateStore.currentLocationMarker
+    if (marker?.addressName) {
+        locateAddress.value = marker
+        cityName.value = marker.city || locateStore.currentAddress?.split(' ')[0] || ''
+    } else {
+        locateAddress.value = {
+            addressName: '地址解析失败, 请检查定位开启状态',
+            loginLat: res.latitude,
+            loginLon: res.longitude,
+        }
     }
-  }
 }
 
-// ===== 点击定位区域选择当前定位 =====
+// ===== 点击定位区域 =====
 const handleLocateSelect = () => {
-    if (!locationPermission.value) return
-    if (!locateAddress.value.addressName) return
-    handleSelectAddress(
-        {
-            loginLat: locateAddress.value.loginLat,
-            loginLon: locateAddress.value.loginLon,
-            addressName: locateAddress.value.addressName,
-            detailAddress: locateAddress.value.detailAddress,
-        },
-        'location'
-    )
+    if (!locateStore.locationPermission || !locateAddress.value.addressName) return
+    handleSelectAddress(locateAddress.value, 'location')
 }
 
-// ===== 选中地址, 查最近门店, 返回上一页 =====
+// ===== 选中地址 → 查门店 → 返回 =====
 const handleSelectAddress = async (address, type) => {
-    let chosen = {}
-    switch (type) {
-        case 'search':
-            if (!address.location) return
-            chosen = {
-                loginLat: address.location.lat,
-                loginLon: address.location.lng,
-                addressName: address.title,
-                detailAddress: address.address,
-            }
-            break
-        case 'location':
-            chosen = address
-            break
-        case 'my':
-            chosen = address
-            break
-        case 'near':
-            chosen = {
-                loginLat: address.point?.lat || address.point?.y,
-                loginLon: address.point?.lng || address.point?.x,
-                addressName: address.name,
-                detailAddress: address.addr,
-            }
-            break
-    }
+    const chosen = NORMALIZERS[type]?.(address)
+    if (!chosen) return
 
     addressStore.setChosenAddress(chosen)
-    depotStore.clearChosenDelivery()
-
-    // 查最近门店, 更新 recommendDepot, 自动触发首页刷新 (watch 已在 home/index.vue)
-    await depotStore.fetchDepotList({ lat: chosen.loginLat, lon: chosen.loginLon })
-    depotStore.setChosenDelivery(depotStore.recommendDepot)
+    await refreshDepot(chosen.loginLat, chosen.loginLon)
     uni.navigateBack()
 }
 
-// ===== 选中地区弹框 =====
-const selectArea = (city) => {
-    showDialogArea.value = false
-    cityName.value = city?.baiduName || city?.name || ''
+// ===== 选中三级地区 =====
+const handleAreaSelect = async ({ city }) => {
+    cityName.value = city?.name || ''
+    const { loginLat, loginLon } = locateAddress.value
+    if (loginLat && loginLon) await refreshDepot(loginLat, loginLon)
 }
 
 // ===== 跳转 =====
@@ -262,30 +241,20 @@ const goLogin = () => uni.showToast({ title: '登录页待创建', icon: 'none' 
 
 // ===== onLoad =====
 onLoad(async () => {
-    if (hasLogin.value) {
-        try {
-            await addressStore.fetchAddressList()
-        } catch (_) {
-            // 地址为空不阻塞
-        }
+    if (userStore.isLogin) {
+        await addressStore.fetchAddressList().catch(() => { })
     }
-    // 用 store 已有城市, 否则去定位
-    const storeAddr = locateStore.currentAddress
-    if (storeAddr) {
-        const match = storeAddr.match(/^([^市区县]+(?:市|区|县))/)
-        cityName.value = match?.[1] || ''
-    }
+    const match = locateStore.currentAddress?.match(/^([^市区县]+(?:市|区|县))/)
+    cityName.value = match?.[1] || ''
     if (!cityName.value || !locateAddress.value.addressName) {
         initLocate()
     }
 })
 
-// ===== 登录后自动刷新地址列表 =====
+// ===== 登录后自动刷新 =====
 watch(
     () => userStore.isLogin,
-    (val) => {
-        if (val) addressStore.fetchAddressList()
-    }
+    (val) => { if (val) addressStore.fetchAddressList() }
 )
 </script>
 
@@ -295,6 +264,10 @@ watch(
     min-height: 100vh;
     padding: 0 32rpx 32rpx;
     background-color: #F5F5F5;
+}
+
+.root::-webkit-scrollbar {
+    display: none;
 }
 
 /* ===== 顶部 sticky ===== */
@@ -387,7 +360,7 @@ watch(
     justify-content: space-between;
 }
 
-.locatebox-header text:last-child::after{
+.locatebox-header text:last-child::after {
     content: '';
     width: 24rpx;
     height: 24rpx;
@@ -533,27 +506,36 @@ watch(
     color: #757575;
 }
 
-/* ===== 搜索结果 ===== */
-.search-result {
-    padding: 0;
-    margin-top: 32rpx;
+/* ===== 搜索结果（覆盖式） ===== */
+.searchAddressList {
+    position: fixed;
+    z-index: 10;
+    top: 96rpx;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 16rpx 32rpx 32rpx;
     background-color: #fff;
-    border-radius: 12rpx;
-    overflow: hidden;
+    overflow-y: auto;
 }
 
-.search-item {
+.searchAddressList-child {
     display: flex;
     justify-content: space-between;
-    padding: 32rpx;
+    padding: 32rpx 0;
     border-top: 1rpx solid #F5F5F5;
 }
 
-.search-item:first-child {
+.searchAddressList-child:first-child {
     border-top: none;
 }
 
-.search-item .name {
+.searchAddressList-child .left {
+    flex: 1;
+    overflow: hidden;
+}
+
+.searchAddressList-child .name {
     display: block;
     line-height: 42rpx;
     font-size: 28rpx;
@@ -563,7 +545,7 @@ watch(
     text-overflow: ellipsis;
 }
 
-.search-item .address {
+.searchAddressList-child .address {
     display: block;
     margin-top: 8rpx;
     line-height: 36rpx;
@@ -572,5 +554,12 @@ watch(
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.searchAddressList .da-empty {
+    padding-top: 120rpx;
+    text-align: center;
+    font-size: 24rpx;
+    color: #999;
 }
 </style>

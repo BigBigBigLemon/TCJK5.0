@@ -2,7 +2,7 @@
   <!-- List (Ranking): 热销排行榜, 完全对齐旧项目结构和样式 -->
   <view class="rankingList" v-if="tabs.length">
     <!-- tab 横向滚动 (sticky, 灰色条) -->
-    <scroll-view scroll-x class="scroll-view_H" scroll-with-animation>
+    <scroll-view scroll-x class="scroll-view_H" scroll-with-animation show-scrollbar="false">
       <view class="tabs-scroll-box">
         <view v-for="(tab, i) in tabs" :key="i" class="tabs-scroll-item" :class="{ tabsActive: currentTab === i }"
           @tap="switchTab(i)">
@@ -24,7 +24,7 @@
           </view>
 
           <!-- 商品列表 -->
-          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList">
+          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList" show-scrollbar="false">
             <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item"
               @click="onGoodsTap(listItem)">
               <view class="ranking-item-imgBox">

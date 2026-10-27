@@ -92,11 +92,11 @@ export const useLocateStore = defineStore('locate', () => {
   // pois / city / 完整 address 都在 originalData.result 里, 从那里取
   const applyGeocodeResult = (payload) => {
     const result = payload?.originalData?.result || {}
-    const addr = result.formatted_address || ''
+    const addr = result.pois?.[0]?.name || result.formatted_address || ''
 
-    // POI 字段归一化: poiName / point.x(y) → name / point.lng(lat)
+    // POI 字段归一化: name / point.x(y) → name / point.lng(lat)
     nearbyPois.value = (result.pois || []).map((p) => ({
-      name: p.poiName || '',
+      name: p.name || '',
       addr: p.addr || '',
       point: { lat: p.point?.y, lng: p.point?.x },
       distance: p.distance || '',
@@ -108,7 +108,7 @@ export const useLocateStore = defineStore('locate', () => {
     persist('currentAddress', addr)
     currentLocationMarker.value = {
       addressName: addr,
-      detailAddress: result.sematic_description || '',
+      detailAddress: result.pois?.[0]?.addr || '',
       city: result.addressComponent?.city || '',
       loginLat: bMapLocation.value.lat,
       loginLon: bMapLocation.value.lng,

@@ -18,7 +18,7 @@
     <view
       class="half-sheet__panel"
       :class="{ 'half-sheet__panel--show': animating }"
-      :style="{ height: height, transitionDuration: duration + 'ms' }"
+      :style="{ transitionDuration: duration + 'ms' }"
     >
       <!-- header slot -->
       <view v-if="$slots.header" class="half-sheet__header">
@@ -205,6 +205,7 @@ onBackPress(() => {
 .half-sheet__body {
   flex: 1;
   overflow-y: auto;
+  scrollbar-width: none;
 }
 
 /* iPhone 安全区 */
