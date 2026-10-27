@@ -15,9 +15,9 @@
 
     <!-- 地址栏 -->
     <view class="header" :style="{ height: menuButtonInfo.menuButtonBottom + 'px' }">
-      <view class="address-content">
+      <view class="address-content" @click="uni.navigateTo({ url: '/pages-sub/pages_user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
-        <text class="address">万科公园大道</text>
+        <text class="address">{{ locateStore.currentAddress || '定位中...' }}</text>
         <uni-icons type="right" color="#111" size="14" />
       </view>
     </view>
@@ -94,6 +94,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useUserStore } from '@/store/user'
+import { useLocateStore } from '@/store/locate'
 import { getNavInfo } from '@/utils/nav'
 
 const props = defineProps({
@@ -103,6 +104,7 @@ const props = defineProps({
 
 const menuButtonInfo = getNavInfo()
 const userStore = useUserStore()
+const locateStore = useLocateStore()
 
 // ====== 滚动联动: 400px 阈值 ======
 const THRESHOLD_PX = 400
@@ -211,7 +213,7 @@ const handleJump = (item) => {
 
 .address-content .address {
   font-size: 26rpx;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .searchBox {

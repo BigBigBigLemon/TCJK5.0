@@ -46,10 +46,15 @@
       ]
     },
     {
-      "root": "pages-sub/demo",
-      "name": "demo",
+      "root": "pages-sub/pages_user",
+      "name": "pages_user",
       "pages": [
-        { "path": "half-sheet-demo" }
+        {
+          "path": "address/selectAddress",
+          "style": {
+            "navigationBarTitleText": "选择收货地址"
+          }
+        }
       ]
     }
   ],
@@ -94,7 +99,7 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "同城酒库",
-    "navigationBarBackgroundColor": "#F8F8F8",
+    "navigationBarBackgroundColor": "#FFFFFF",
     "backgroundColor": "#F8F8F8"
   },
   "easycom": {

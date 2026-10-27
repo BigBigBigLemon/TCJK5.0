@@ -23,9 +23,12 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { onLoad, onPageScroll } from '@dcloudio/uni-app'
+import { computed, ref, watch } from 'vue'
+import { onLoad, onShow, onPageScroll } from '@dcloudio/uni-app'
 import { useHomepageStore } from '@/store/homepage'
+import { useLocateStore } from '@/store/locate'
+import { useDepotStore } from '@/store/depot'
+import { setCommonParams } from '@/utils/request'
 
 import HomeKVPlate from './components/HomeKVPlate.vue'
 import HomeInterval from './components/HomeInterval.vue'
@@ -39,8 +42,20 @@ import HomeChannel from './components/HomeChannel.vue'
 import HomeMultiImageElastic from './components/HomeMultiImageElastic.vue'
 
 const homepageStore = useHomepageStore()
+const locateStore = useLocateStore()
+const depotStore = useDepotStore()
 
 const programs = computed(() => homepageStore.data?.programs || [])
+
+// ====== depotCode 变更 → 刷新首页 (统一收敛所有触发点: 自动定位 / 手动选门店 / 选地址页回来) ======
+watch(
+  () => depotStore.recommendDepot.depotCode,
+  (newCode, oldCode) => {
+    if (newCode && newCode !== oldCode) {
+      homepageStore.fetchData()
+    }
+  }
+)
 
 // ====== 滚动位置 (节流后传给子组件) ======
 const pageScrollTop = ref(0)
@@ -55,8 +70,20 @@ onPageScroll((e) => {
   }, 16)
 })
 
-onLoad(() => {
+onLoad(async () => {
   homepageStore.fetchData()
+})
+onShow(async () => {
+  await locateStore.checkPermission()
+  if (locateStore.locationPermission) {
+    const res = await locateStore.getLocation()
+    if (res) {
+      const payload = await locateStore.reverseGeocodeAddress()
+      if (payload) locateStore.applyGeocodeResult(payload)
+      await depotStore.fetchDepotList({ lat: res.latitude, lon: res.longitude })
+      setCommonParams({ lat: res.latitude, lon: res.longitude, depotCode: depotStore.recommendDepot.depotCode || '' })
+    }
+  }
 })
 </script>
 
