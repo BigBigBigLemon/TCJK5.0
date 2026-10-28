@@ -1,64 +1,24 @@
+/* vip.css — VIP 会员页 */
 .container {
-  padding: 30rpx;
+  padding: var(--spacing-page);
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: var(--color-bg);
   box-sizing: border-box;
 }
-.vip-card {
-  background: linear-gradient(135deg, #faad14 0%, #ff7a45 100%);
-  border-radius: 20rpx;
-  padding: 40rpx;
-  color: #fff;
-}
-.vip-card .card-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 10rpx;
-}
-.vip-card .card-header .card-title {
-  font-size: 36rpx;
-  font-weight: bold;
-  margin-right: 10rpx;
-}
-.vip-card .card-subtitle {
-  font-size: 26rpx;
-  opacity: 0.9;
-}
-.vip-card .card-btn {
-  margin-top: 30rpx;
-  background-color: rgba(255, 255, 255, 0.25);
-  padding: 16rpx 40rpx;
-  border-radius: 40rpx;
-  display: inline-block;
-  font-size: 28rpx;
-}
-.benefits {
-  margin-top: 30rpx;
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-}
-.benefits .section-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 20rpx;
-}
-.benefit-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20rpx;
-}
+
+/* VIP 卡片 */
+.vip-card { background: linear-gradient(135deg, var(--color-warning) 0%, #FF7A45 100%); border-radius: var(--radius-xl); padding: var(--spacing-xl); color: #fff; }
+.vip-card .card-header { display: flex; align-items: center; margin-bottom: 10rpx; }
+.vip-card .card-header .card-title { font-size: var(--font-xxl); font-weight: 700; margin-right: 10rpx; }
+.vip-card .card-subtitle { font-size: var(--font-md); opacity: 0.9; }
+.vip-card .card-btn { margin-top: var(--spacing-lg); background-color: rgba(255,255,255,0.25); padding: 16rpx var(--spacing-xl); border-radius: 40rpx; display: inline-block; font-size: var(--font-lg); }
+
+/* 权益列表 */
+.benefits { margin-top: var(--spacing-lg); background-color: var(--color-card); border-radius: var(--radius-lg); padding: var(--spacing-lg); }
+.benefits .section-title { font-size: var(--font-xl); font-weight: 700; color: var(--color-text-regular); margin-bottom: var(--spacing-sm); }
+.benefit-list { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
 .benefit-item {
-  width: calc(50% - 10rpx);
-  display: flex;
-  align-items: center;
-  padding: 24rpx;
-  background-color: #f8f8f8;
-  border-radius: 12rpx;
-  font-size: 28rpx;
-  color: #333;
+  width: calc(50% - 10rpx); display: flex; align-items: center; padding: var(--spacing-md);
+  background-color: #F8F8F8; border-radius: var(--radius-md); font-size: var(--font-lg); color: var(--color-text-regular);
 }
-.benefit-item text {
-  margin-left: 16rpx;
-}
+.benefit-item text { margin-left: var(--spacing-sm); }

@@ -1,109 +1,54 @@
+/* home.css — 首页独立样式（全局变量已在 App.vue 定义，这里直接用） */
+
+/* 首页容器（用 var 便于跟随主题，scoped 内可安全使用） */
 .container {
-  padding: 0 30rpx 100rpx;
+  padding: 0 var(--spacing-page) 100rpx;
   min-height: 100vh;
-  /* background-color: #f5f5f5; */
   box-sizing: border-box;
 }
 
-.top-area {
-  margin: 0 -20rpx;
-  padding-left: 20rpx;
-  padding-right: 20rpx;
-}
+/* 顶区（地址 + 搜索） */
+.top-area { margin: 0 -20rpx; padding: 0 20rpx; }
 
-.header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  margin-bottom: 20rpx;
-}
+.header { display: flex; align-items: flex-end; justify-content: flex-start; margin-bottom: var(--spacing-sm); }
 
-.address-content {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  padding-left: 10rpx;
-}
-.address-content .address {
-  font-size: 26rpx;
-  font-weight: 700;
-}
+.address-content { display: flex; align-items: center; gap: 8rpx; padding-left: 10rpx; }
+.address-content .address { font-size: var(--font-md); font-weight: 700; color: var(--color-text-primary); }
+
 .searchBox {
-  display: flex;
-  align-items: center;
-  height: 60rpx;
-  padding: 0 20rpx;
-  margin-bottom: 20rpx;
-  gap: 8rpx;
-  border-radius: 50rpx;
-  background: rgba(255, 255, 255, 0.6);
-  box-sizing: border-box;
+  display: flex; align-items: center; height: 60rpx; padding: 0 var(--spacing-md);
+  margin-bottom: var(--spacing-sm); border-radius: 50rpx;
+  background: rgba(255, 255, 255, 0.6); box-sizing: border-box; gap: 8rpx;
 }
 
+/* section 卡片 */
 .section {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 30rpx;
+  background-color: var(--color-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
 }
 
+/* 用户卡片 */
 .user-card-login {
-  height: 80rpx;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
+  height: 80rpx; display: flex; justify-content: space-between; align-items: center;
 }
-.user-card-login .welcome {
-  font-size: 28rpx;
-  font-weight: 700;
-}
+.user-card-login .welcome { font-size: var(--font-lg); font-weight: 700; color: var(--color-text-primary); }
 .user-card-login .login-btn {
-  padding: 16rpx 24rpx;
-  color: #fff;
-  font-size: 24rpx;
-  font-weight: 700;
-  line-height: 32rpx;
-  border-radius: 32rpx 32rpx 8rpx 32rpx;
-  background: #241DC2;
+  padding: 16rpx var(--spacing-md); color: var(--color-text-inverse); font-size: var(--font-base);
+  font-weight: 700; line-height: 32rpx; border-radius: 32rpx 32rpx 8rpx 32rpx;
+  background: var(--brand-primary);
 }
 
-.status-online {
-  color: #52c41a;
-  font-weight: 500;
-}
+/* 状态 */
+.status-online  { color: var(--color-success); font-weight: 500; }
+.status-offline { color: var(--color-text-tertiary); }
 
-.status-offline {
-  color: #999;
-}
+/* 按钮（统一改主色 #241DC2） */
+.btn { margin-top: var(--spacing-sm); border-radius: var(--radius-sm); font-size: var(--font-lg); }
+.btn-primary   { background-color: var(--brand-primary); color: var(--color-text-inverse); }
+.btn-secondary { background-color: var(--color-card); color: var(--brand-primary); border: 1rpx solid var(--brand-primary); }
 
-.btn {
-  margin-top: 20rpx;
-  border-radius: 8rpx;
-  font-size: 28rpx;
-}
-
-.btn.btn-primary {
-  background-color: #1890ff;
-  color: #fff;
-}
-
-.btn.btn-secondary {
-  background-color: #fff;
-  color: #1890ff;
-  border: 1rpx solid #1890ff;
-}
-
-.ui-row {
-  display: flex;
-  align-items: center;
-  padding: 20rpx 0;
-  flex-wrap: wrap;
-  gap: 16rpx;
-}
-
-.ui-label {
-  font-size: 28rpx;
-  color: #666;
-  margin-right: 10rpx;
-}
+/* 工具行 */
+.ui-row   { display: flex; align-items: center; padding: var(--spacing-sm) 0; flex-wrap: wrap; gap: 16rpx; }
+.ui-label { font-size: var(--font-lg); color: var(--color-text-secondary); margin-right: 10rpx; }

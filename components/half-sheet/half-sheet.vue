@@ -156,61 +156,33 @@ onBackPress(() => {
 </script>
 
 <style scoped>
-.half-sheet {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-}
-.half-sheet--show {
-  pointer-events: auto;
-}
+/* half-sheet: 前缀 half-sheet-，BEM 结构 half-sheet__element--modifier */
+.half-sheet { position: fixed; inset: 0; pointer-events: none; }
+.half-sheet--show { pointer-events: auto; }
 
 /* 蒙层 */
-.half-sheet__mask {
-  position: absolute;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0);
-  transition: background-color 0.2s linear;
-}
-.half-sheet__mask--show {
-  background-color: rgba(0, 0, 0, 0.5);
-}
+.half-sheet__mask { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0); transition: background-color 0.2s linear; }
+.half-sheet__mask--show { background-color: rgba(0, 0, 0, 0.5); }
 
 /* 弹窗面板 */
 .half-sheet__panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ffffff;
-  border-top-left-radius: 20rpx;
-  border-top-right-radius: 20rpx;
-  box-sizing: border-box;
-  overflow: hidden;
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background-color: var(--color-card);
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+  box-sizing: border-box; overflow: hidden;
   transform: translateY(100%);
   transition: transform cubic-bezier(0.16, 1, 0.3, 1);
-  display: flex;
-  flex-direction: column;
+  display: flex; flex-direction: column;
 }
-.half-sheet__panel--show {
-  transform: translateY(0);
-}
+.half-sheet__panel--show { transform: translateY(0); }
 
-/* header slot */
-.half-sheet__header {
-  flex-shrink: 0;
-}
+.half-sheet__header { flex-shrink: 0; }
 
-/* 主体内容 */
-.half-sheet__body {
-  flex: 1;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
+.half-sheet__body { flex: 1; overflow-y: auto; }
+.hide-scrollbar, .half-sheet__body { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar, .half-sheet__body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* iPhone 安全区 */
-.half-sheet__safe {
-  height: constant(safe-area-inset-bottom);      
-  height: env(safe-area-inset-bottom);           
-}
+.half-sheet__safe { height: constant(safe-area-inset-bottom); height: env(safe-area-inset-bottom); }
 </style>

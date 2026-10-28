@@ -23,7 +23,7 @@
                         color="#111" size="22" /></text>
             </view>
             <view class="locatebox-address" @click="handleLocateSelect">
-                <template v-if="locationPermission">
+                <template v-if="locateStore.locationPermission">
                     <text class="name">{{ locateAddress?.addressName || '--' }}</text>
                     <text class="address" v-if="locateAddress?.detailAddress">{{ locateAddress.detailAddress }}</text>
                 </template>
@@ -259,307 +259,123 @@ watch(
 </script>
 
 <style scoped>
-/* ===== 容器 ===== */
+/* selectAddress: 前缀 sa-，BEM 结构 */
 .root {
     min-height: 100vh;
-    padding: 0 32rpx 32rpx;
-    background-color: #F5F5F5;
+    padding: 0 var(--spacing-page) var(--spacing-page);
+    background-color: var(--color-bg);
 }
 
-.root::-webkit-scrollbar {
-    display: none;
-}
+.root.hide-scrollbar { scrollbar-width: none; }
+.root.hide-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
-/* ===== 顶部 sticky ===== */
-.pagetop-box {
-    position: sticky;
-    top: 0;
-    left: 0;
-    z-index: 10;
-}
+/* ===== 顶部 sticky（注：position: sticky 在部分基础库下可能失效，如遇问题改用 scroll-view 容器）===== */
+.pagetop-box { position: sticky; top: 0; left: 0; z-index: 10; }
 
 .pagetop {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 96rpx;
-    padding: 0 32rpx;
-    margin: 0 -32rpx;
-    background-color: #fff;
-    gap: 4rpx;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 96rpx; padding: 0 var(--spacing-lg); margin: 0 calc(var(--spacing-lg) * -1);
+    background-color: var(--color-card); gap: 4rpx;
 }
-
 .pagetop .city {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    height: 64rpx;
-    font-size: 24rpx;
-    font-weight: 500;
+    flex-shrink: 0; display: flex; align-items: center; height: 64rpx;
+    font-size: var(--font-base); font-weight: 500;
 }
-
 .inputbox {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    height: 64rpx;
-    margin-left: 32rpx;
-    padding: 0 24rpx;
-    border: 1rpx solid #999;
-    border-radius: 64rpx;
+    flex: 1; display: flex; align-items: center; height: 64rpx;
+    margin-left: var(--spacing-lg); padding: 0 var(--spacing-md);
+    border: 1rpx solid var(--color-text-tertiary); border-radius: 64rpx;
 }
-
-.inputbox .search-input {
-    flex: 1;
-    font-size: 24rpx;
-    padding-left: 16rpx;
-}
+.inputbox .search-input { flex: 1; font-size: var(--font-base); padding-left: var(--spacing-sm); }
 
 .tip {
-    display: block;
-    padding: 16rpx;
-    margin: 0 -32rpx;
-    text-align: center;
-    font-size: 24rpx;
-    color: #FF581B;
-    background-color: #FFF2ED;
+    display: block; padding: var(--spacing-sm); margin: 0 calc(var(--spacing-lg) * -1);
+    text-align: center; font-size: var(--font-base);
+    color: var(--brand-accent); background-color: #FFF2ED;
 }
 
-/* ===== 公共卡片 ===== */
+/* ===== 卡片 ===== */
 .card {
-    padding: 32rpx;
-    margin-top: 32rpx;
-    background-color: #fff;
-    border-radius: 12rpx;
+    padding: var(--spacing-lg); margin-top: var(--spacing-lg);
+    background-color: var(--color-card); border-radius: var(--radius-md);
 }
 
-.section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 24rpx;
-    color: #757575;
-}
-
-.section-title {
-    display: flex;
-    align-items: center;
-}
-
+.section-head { display: flex; align-items: center; justify-content: space-between; font-size: var(--font-base); color: #757575; }
+.section-title { display: flex; align-items: center; }
 .section-action {
-    color: #241DC2;
-    border: 1rpx solid #eee;
-    border-radius: 64rpx;
-    padding: 16rpx 22rpx;
+    color: var(--brand-primary); border: 1rpx solid var(--color-border);
+    border-radius: 64rpx; padding: 16rpx 22rpx;
 }
 
-/* ===== 定位区域 ===== */
-.locatebox-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
+/* ===== 定位区 ===== */
+.locatebox-header { display: flex; align-items: center; justify-content: space-between; }
 .locatebox-header text:last-child::after {
-    content: '';
-    width: 24rpx;
-    height: 24rpx;
-    margin-left: 8rpx;
+    content: ''; width: 24rpx; height: 24rpx; margin-left: 8rpx;
     background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/Location4.png") center;
     background-size: 100% 100%;
 }
-
-.locatebox-title {
-    font-size: 24rpx;
-    color: #999;
-}
-
-.locatebox-action {
-    font-size: 24rpx;
-    color: #241DC2;
-}
-
-.locatebox-address {
-    margin-top: 40rpx;
-}
-
-.locatebox-address .name {
-    display: block;
-    line-height: 42rpx;
-    font-size: 28rpx;
-    font-weight: 500;
-}
-
-.locatebox-address .address {
-    display: block;
-    margin-top: 8rpx;
-    line-height: 36rpx;
-    font-size: 24rpx;
-    color: #757575;
-}
-
-.locatebox-address .no-permission {
-    font-size: 24rpx;
-    color: #999;
-}
+.locatebox-title { font-size: var(--font-base); color: var(--color-text-tertiary); }
+.locatebox-action { font-size: var(--font-base); color: var(--brand-primary); }
+.locatebox-address { margin-top: var(--spacing-xl); }
+.locatebox-address .name { display: block; line-height: 42rpx; font-size: var(--font-lg); font-weight: 500; }
+.locatebox-address .address { display: block; margin-top: 8rpx; line-height: 36rpx; font-size: var(--font-base); color: #757575; }
+.locatebox-address .no-permission { font-size: var(--font-base); color: var(--color-text-tertiary); }
 
 /* ===== 我的收货地址 ===== */
-.myaddress-list {
-    margin-top: 40rpx;
-}
-
-.myaddress-item+.myaddress-item {
-    margin-top: 40rpx;
-}
-
-.myaddress-item-header {
-    display: flex;
-    align-items: center;
-    height: 42rpx;
-}
-
+.myaddress-list { margin-top: var(--spacing-xl); }
+.myaddress-item+.myaddress-item { margin-top: var(--spacing-xl); }
+.myaddress-item-header { display: flex; align-items: center; height: 42rpx; }
 .myaddress-item-header .tag {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    height: 32rpx;
-    padding: 0 12rpx;
-    font-size: 20rpx;
-    color: #fff;
-    background-color: #241DC2;
+    flex-shrink: 0; display: flex; align-items: center;
+    height: 32rpx; padding: 0 12rpx; font-size: var(--font-xs);
+    color: var(--color-text-inverse); background-color: var(--brand-primary);
     border-radius: 32rpx 32rpx 4rpx 32rpx;
 }
-
 .myaddress-item-header .address {
-    flex: 1;
-    margin-left: 8rpx;
-    font-size: 28rpx;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 1; margin-left: 8rpx; font-size: var(--font-lg); font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-
-.myaddress-item .userinfo {
-    display: flex;
-    margin-top: 8rpx;
-    line-height: 36rpx;
-    font-size: 24rpx;
-    color: #757575;
-}
+.myaddress-item .userinfo { display: flex; margin-top: 8rpx; line-height: 36rpx; font-size: var(--font-base); color: #757575; }
 
 .toggle {
-    display: flex;
-    align-items: center;
-    width: fit-content;
-    margin: 40rpx auto 0;
-    font-size: 24rpx;
-    color: #757575;
+    display: flex; align-items: center; width: fit-content;
+    margin: var(--spacing-xl) auto 0; font-size: var(--font-base); color: #757575;
 }
-
-.empty {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 40rpx;
-}
-
-.empty text {
-    font-size: 24rpx;
-    color: #757575;
-}
-
+.empty { display: flex; align-items: center; justify-content: space-between; margin-top: var(--spacing-xl); }
+.empty text { font-size: var(--font-base); color: #757575; }
 .empty-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 64rpx;
-    padding: 0 24rpx;
-    font-size: 24rpx;
-    font-weight: 500;
-    color: #fff;
-    background-color: #241DC2;
+    display: flex; align-items: center; justify-content: center;
+    height: 64rpx; padding: 0 var(--spacing-md);
+    font-size: var(--font-base); font-weight: 500;
+    color: var(--color-text-inverse); background-color: var(--brand-primary);
     border-radius: 64rpx;
 }
 
 /* ===== 附近地址 ===== */
-.nearaddress-list {
-    margin-top: 40rpx;
-}
-
-.nearaddress-item+.nearaddress-item {
-    margin-top: 40rpx;
-}
-
-.nearaddress-item .name {
-    display: block;
-    line-height: 42rpx;
-    font-size: 28rpx;
-    font-weight: 500;
-}
-
-.nearaddress-item .address {
-    display: block;
-    margin-top: 8rpx;
-    line-height: 36rpx;
-    font-size: 24rpx;
-    color: #757575;
-}
+.nearaddress-list { margin-top: var(--spacing-xl); }
+.nearaddress-item+.nearaddress-item { margin-top: var(--spacing-xl); }
+.nearaddress-item .name { display: block; line-height: 42rpx; font-size: var(--font-lg); font-weight: 500; }
+.nearaddress-item .address { display: block; margin-top: 8rpx; line-height: 36rpx; font-size: var(--font-base); color: #757575; }
 
 /* ===== 搜索结果（覆盖式） ===== */
 .searchAddressList {
-    position: fixed;
-    z-index: 10;
-    top: 96rpx;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 16rpx 32rpx 32rpx;
-    background-color: #fff;
-    overflow-y: auto;
+    position: fixed; z-index: 10; top: 96rpx; left: 0; right: 0; bottom: 0;
+    padding: 16rpx var(--spacing-page) var(--spacing-page);
+    background-color: var(--color-card); overflow-y: auto;
 }
-
 .searchAddressList-child {
-    display: flex;
-    justify-content: space-between;
-    padding: 32rpx 0;
-    border-top: 1rpx solid #F5F5F5;
+    display: flex; justify-content: space-between;
+    padding: var(--spacing-lg) 0; border-top: 1rpx solid var(--color-divider);
 }
-
-.searchAddressList-child:first-child {
-    border-top: none;
-}
-
-.searchAddressList-child .left {
-    flex: 1;
-    overflow: hidden;
-}
-
+.searchAddressList-child:first-child { border-top: none; }
+.searchAddressList-child .left { flex: 1; overflow: hidden; }
 .searchAddressList-child .name {
-    display: block;
-    line-height: 42rpx;
-    font-size: 28rpx;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: block; line-height: 42rpx; font-size: var(--font-lg); font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-
 .searchAddressList-child .address {
-    display: block;
-    margin-top: 8rpx;
-    line-height: 36rpx;
-    font-size: 24rpx;
-    color: #757575;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: block; margin-top: 8rpx; line-height: 36rpx; font-size: var(--font-base); color: #757575;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-
-.searchAddressList .da-empty {
-    padding-top: 120rpx;
-    text-align: center;
-    font-size: 24rpx;
-    color: #999;
-}
+.searchAddressList .da-empty { padding-top: 120rpx; text-align: center; font-size: var(--font-base); color: var(--color-text-tertiary); }
 </style>

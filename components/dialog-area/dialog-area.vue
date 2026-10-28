@@ -173,121 +173,29 @@ function handleClose() { clearTimeout(measureTimer) }
 </script>
 
 <style scoped>
-.da-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 32rpx 0;
-}
+/* dialog-area: 前缀 da-，BEM 结构 da-__element--modifier */
+.da-header { display: flex; align-items: center; justify-content: center; position: relative; padding: var(--spacing-lg) 0; }
+.da-title  { font-size: var(--font-xl); font-weight: 500; color: var(--color-text-primary); }
+.da-close  { position: absolute; right: var(--spacing-lg); font-size: var(--font-lg); color: var(--color-text-tertiary); padding: 8rpx var(--spacing-sm); }
 
-.da-title {
-  font-size: 32rpx;
-  font-weight: 500;
-  color: #111;
-}
-
-.da-close {
-  position: absolute;
-  right: 32rpx;
-  font-size: 28rpx;
-  color: #999;
-  padding: 8rpx 16rpx;
-}
-
-.da-tabs {
-  display: flex;
-  align-items: center;
-  padding: 0 32rpx;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-
-.da-tabs text {
-  position: relative;
-  padding: 24rpx 12rpx;
-  font-size: 28rpx;
-  color: #666;
-}
-
-.da-tabs text+text {
-  margin-left: 40rpx;
-}
-
-.da-tabs text.active {
-  font-weight: 700;
-  color: #241DC2;
-}
-
+.da-tabs { display: flex; align-items: center; padding: 0 var(--spacing-lg); border-bottom: 1rpx solid var(--color-border); }
+.da-tabs text { position: relative; padding: 24rpx var(--spacing-sm); font-size: var(--font-lg); color: var(--color-text-secondary); }
+.da-tabs text+text { margin-left: 40rpx; }
+.da-tabs text.active { font-weight: 700; color: var(--brand-primary); }
 .da-tabs text.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4rpx;
-  margin: 0 auto;
-  width: calc(100% - 20rpx);
-  background-color: #241DC2;
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 4rpx; margin: 0 auto; width: calc(100% - 20rpx); background-color: var(--brand-primary);
 }
 
-.da-body {
-  display: flex;
-  height: calc(70vh - 100rpx);
-}
+.da-body { display: flex; height: calc(70vh - 100rpx); }
+.da-scroll { flex: 1; height: 100%; padding: 0 var(--spacing-sm); scrollbar-width: none; }
 
-.da-scroll {
-  flex: 1;
-  height: 100%;
-  padding: 0 16rpx;
-  scrollbar-width: none;
-}
+.da-group { overflow: hidden; }
+.da-index { display: block; margin-top: var(--spacing-md); padding: 0 var(--spacing-sm); font-size: var(--font-sm); color: var(--color-text-tertiary); }
+.da-items text { display: block; padding: var(--spacing-md) var(--spacing-sm); border-bottom: 1rpx solid var(--color-divider); font-size: var(--font-lg); color: var(--color-text-regular); }
+.da-items text.active { color: var(--brand-primary); font-weight: 500; }
 
-.da-group {
-  overflow: hidden;
-}
-
-.da-index {
-  display: block;
-  margin-top: 24rpx;
-  padding: 0 16rpx;
-  font-size: 22rpx;
-  color: #999;
-}
-
-.da-items text {
-  display: block;
-  padding: 28rpx 16rpx;
-  border-bottom: 1rpx solid #f5f5f5;
-  font-size: 28rpx;
-  color: #333;
-}
-
-.da-items text.active {
-  color: #241DC2;
-  font-weight: 500;
-}
-
-.da-side {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 48rpx;
-  padding: 0 8rpx;
-}
-
-.da-side text {
-  width: 32rpx;
-  height: 32rpx;
-  line-height: 32rpx;
-  text-align: center;
-  font-size: 20rpx;
-  color: #757575;
-  border-radius: 8rpx;
-}
-
-.da-side text.active {
-  color: #fff;
-  background-color: #241DC2;
-}
+.da-side { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 48rpx; padding: 0 8rpx; }
+.da-side text { width: 32rpx; height: 32rpx; line-height: 32rpx; text-align: center; font-size: var(--font-xs); color: #757575; border-radius: var(--radius-sm); }
+.da-side text.active { color: var(--color-text-inverse); background-color: var(--brand-primary); }
 </style>
