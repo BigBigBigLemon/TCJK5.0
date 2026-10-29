@@ -1,7 +1,7 @@
 import { get, post } from '@/utils/request'
 
-export function getMemberDynamic() {
-  return get('/init/dynamic')
+export function getMemberDynamic(params) {
+  return get('/init/dynamic', params)
 }
 
 export function initAppByLocation(data) {

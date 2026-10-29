@@ -9,7 +9,9 @@ export function logout() {
 }
 
 export function sendSmsCode(data) {
-  return post('/users/sms/sendSMSByMobile', data)
+  // mobile + type 放 URL query（与旧项目 E:/miniprogram4.0 保持一致）
+  const { mobile, type, ...rest } = data || {}
+  return post('/users/sms/sendSMSByMobile', rest || {}, { query: { mobile, type: type || 'QUICK_LOGIN' } })
 }
 
 export function sendTtsCode(data) {

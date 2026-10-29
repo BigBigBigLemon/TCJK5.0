@@ -35,23 +35,10 @@
         <view class="login-btn" @click="handleLogin">立即登录</view>
       </view>
       <view v-else>
-        <view class="user-card__row">
-          <text class="user-card__hi">Hi</text>
-          <text class="user-card__nickname">{{ userStore.userInfo?.nickname || '同城会员' }}</text>
-          <view v-if="userStore.vipType" class="user-card__vip-badge"
-            :class="'user-card__vip-badge--' + userStore.vipType">
-            {{ vipLabel }}
-          </view>
-        </view>
-        <view class="user-card__stats">
-          <view class="user-card__stat">
-            <text class="user-card__stat-value">{{ userStore.userInfo?.couponCount || 0 }}</text>
-            <text class="user-card__stat-label">优惠券</text>
-          </view>
-          <view class="user-card__stat">
-            <text class="user-card__stat-value">{{ userStore.userInfo?.points || 0 }}</text>
-            <text class="user-card__stat-label">积分</text>
-          </view>
+        <view class="user-card-info">
+          <view class="user-card-left">{{ userStore.userInfo.nickname }}</view>
+          
+          <view class="user-card-right">{{ vipLabel }}</view>
         </view>
       </view>
     </view>
@@ -96,6 +83,7 @@ import { computed } from 'vue'
 import { useUserStore } from '@/store/user'
 import { useLocateStore } from '@/store/locate'
 import { getNavInfo } from '@/utils/nav'
+import { vipType2Label } from '@/utils'
 
 const props = defineProps({
   data: { type: Object, default: () => ({}) },
@@ -121,10 +109,7 @@ const bannerUrl = computed(() => props.data?.Contents?.[0]?.Items?.[0]?.Pic || '
 const secondContents = computed(() => props.data?.SecondContents || [])
 const mainContents = computed(() => props.data?.MainContents || [])
 
-const vipLabel = computed(() => {
-  const map = { normal: '同城会员', plus: 'PLUS会员', vip: 'VIP会员', svip: 'SVIP会员' }
-  return map[userStore.vipType] || ''
-})
+const vipLabel = computed(() => vipType2Label(userStore.userInfo?.type))
 
 const secondPages = computed(() => {
   const list = secondContents.value
@@ -136,8 +121,10 @@ const secondPages = computed(() => {
   return pages
 })
 
+const emit = defineEmits(['open-login'])
+
 const handleLogin = () => {
-  uni.showToast({ title: '跳转到登录页', icon: 'none' })
+  emit('open-login')
 }
 
 const handleJump = (item) => {

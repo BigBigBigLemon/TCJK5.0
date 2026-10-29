@@ -1,6 +1,5 @@
-<template>
+﻿<template>
   <view class="root" :class="userStore.vipType">
-
     <!-- 顶部区域 -->
     <view class="pagetop">
       <!-- 消息按钮 -->
@@ -32,13 +31,13 @@
           <view class="property-child" @click="goWallet">
             <image :src="propertyImgs.dzqb" mode="scaleToFill" />
             <text class="label">电子钱包</text>
-            <text class="num"><text>￥</text>{{ moneyFormat(userStore.userInfo.walletBalance || 0) }}</text>
+            <text class="num"><text>￥</text>{{ formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
           <view class="property-child" @click="go('/package/beerCard/index')">
             <image :src="propertyImgs.pjk" mode="scaleToFill" />
             <text class="label">啤酒卡</text>
-            <text v-if="beerCardOpened" class="num"><text>￥</text>{{ moneyFormat(userStore.userInfo.beercardBalance ||
+            <text v-if="beerCardOpened" class="num"><text>￥</text>{{ formatMoney(userStore.userInfo.beercardBalance ||
               0) }}</text>
             <text v-else class="num dectivated">未开通</text>
           </view>
@@ -46,21 +45,22 @@
           <view class="property-child" @click="go('/pages_user/coupon/coupon')">
             <image :src="propertyImgs.yhq" mode="scaleToFill" />
             <text class="label">优惠券</text>
-            <text class="num">{{ vipInfo.discountCouponCount || 0 }}</text>
+            <text class="num">{{ userStore.userInfo.discountCouponCount || 0 }}</text>
           </view>
 
           <view class="property-child" @click="go('/pages_user/coupon/coupon')">
             <image :src="propertyImgs.dhq" mode="scaleToFill" />
             <text class="label">兑换券</text>
-            <text class="num">{{ vipInfo.exchangeCouponCount || 0 }}</text>
+            <text class="num">{{ userStore.userInfo.exchangeCouponCount || 0 }}</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 会员广告条 -->
-    <text v-if="userStore.isLogin && vipInfo.discountTitle" class="member-advertisement" @click="go('/pages/vip')">{{
-      vipInfo.discountTitle }}</text>
+    <text v-if="userStore.isLogin && userStore.userInfo.discountTitle" class="member-advertisement"
+      @click="go('/pages/vip')">{{
+        userStore.userInfo.discountTitle }}</text>
 
     <!-- 广告轮播 -->
     <swiper class="advs" v-if="advs.length" autoplay circular :interval="4000" :duration="300">
@@ -86,6 +86,9 @@
         </view>
       </view>
     </view>
+
+    <!-- 登录弹窗 -->
+    <LoginModal ref="loginModalRef" v-model:show="loginModalShow" @login-success="onLoginSuccess" />
   </view>
 </template>
 
@@ -93,17 +96,32 @@
 import { computed, ref, reactive } from 'vue'
 import { onShow, onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
+import { useAppStore } from '@/store/app'
 import { getMemberDynamic } from '@/api/init'
+import { formatMoney } from '@/utils'
+import LoginModal from '@/components/login-modal/login-modal.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
+const appStore = useAppStore()
+
+// ===== 登录弹窗 =====
+const loginModalShow = ref(false)
+const loginModalRef = ref(null)
+
+const openLoginModal = () => {
+  loginModalShow.value = true
+}
+
+const onLoginSuccess = async () => {
+  await refreshData()
+}
 
 // ===== 状态 =====
 const advs = ref([])
 const serviceList = ref([])
 const beerCardOpened = ref(false)
 const unreadCount = ref(0)
-const vipInfo = reactive({ discountCouponCount: 0, exchangeCouponCount: 0, discountTitle: '' })
 const btnMsgStyle = ref({})
 
 // ===== 计算 =====
@@ -141,22 +159,29 @@ const propertyImgs = computed(() => {
   }
 })
 
-// ===== 工具 =====
-const moneyFormat = (n) => {
-  const num = Number(n) || 0
-  return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-}
-
 // ===== 刷新数据 =====
+// 登录成功 / onShow 时调: initData + userInfo + memberDynamic 三项并行刷新
 async function refreshData() {
   if (!userStore.isLogin) return
   try {
-    const res = await getMemberDynamic()
-    const icons = res.data?.icons || {}
-    serviceList.value = icons.svr || []
-    beerCardOpened.value = res.data?.icons?.header?.[0]?.ext?.opened ?? false
-    Object.assign(vipInfo, res.data || {})
-  } catch (_) { }
+    const [, , dynamic] = await Promise.allSettled([
+      // 1) 刷新用户信息(钱包/啤酒卡余额等) — request.js 已解包 data.data
+      userStore.fetchInfo(),
+      // 2) 刷新 appInit(首页品类/depot 等) — 更新到 appStore.initData
+      appStore.fetchInitByLocation(),
+      // 3) 刷新会员动态(服务列表/啤酒卡开通状态等)
+      getMemberDynamic({ withIcon: true }),
+    ])
+    // 只处理 getMemberDynamic 的结果(另外两个已经各自 store 内部 set)
+    if (dynamic.status === 'fulfilled') {
+      const res = dynamic.value
+      const icons = res?.icons || {}
+      serviceList.value = icons.svr || []
+      beerCardOpened.value = icons?.header?.[0]?.ext?.opened ?? false
+    }
+  } catch (_) {
+    // Promise.allSettled 已经吞掉单个失败, 这里兜底静默
+  }
 }
 
 // ===== 跳转 =====
@@ -176,17 +201,16 @@ function goWallet() {
 }
 
 function handleLogin() {
-  uni.showToast({ title: '登录页待创建', icon: 'none' })
+  openLoginModal()
 }
 
 // ===== 生命周期 =====
 onLoad(() => {
   try {
     const menu = uni.getMenuButtonBoundingClientRect()
-    const sys = uni.getSystemInfoSync()
     btnMsgStyle.value = {
       top: menu.top + 'px',
-      right: (sys.screenWidth - menu.left + 12) + 'px',
+      left: menu.left - 50 + 'px',
       width: menu.height + 'px',
       height: menu.height + 'px',
     }
@@ -195,20 +219,12 @@ onLoad(() => {
 
 onShow(async () => {
   if (userStore.isLogin) {
-    await userStore.fetchInfo()
     refreshData()
   }
 })
 </script>
 
 <style>
-/* ===== 页面容器 ===== */
-.root {
-  min-height: 100vh;
-  padding-bottom: 160rpx;
-  background-color: #F5F5F5;
-}
-
 /* ===== 顶部背景 ===== */
 .pagetop {
   height: 500rpx;
@@ -335,7 +351,7 @@ onShow(async () => {
 }
 
 .welcome-left text {
-  line-height: 52rpx;
+  line-height: 102rpx;
   font-size: 36rpx;
   font-weight: 700;
 }
@@ -348,7 +364,6 @@ onShow(async () => {
 .property {
   display: flex;
   justify-content: space-between;
-  margin-top: 30rpx;
 }
 
 .property-child {

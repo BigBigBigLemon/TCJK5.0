@@ -2,16 +2,23 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getUserInfo as fetchUserInfo, logout as apiLogout, changeMobile, verifyOldMobile, updateUserInfo, genMemberCode, activeCarCoupon, sendSmsCode, sendTtsCode, sendChangeMobileCode, smsCodeLogin, uploadAvatar } from '@/api/user'
 import { phoneLogin, bindTel, wechatLogin, getOpenId } from '@/api/wxa'
-import { getToken, setToken, removeToken, getUserInfo, setUserInfo, removeUserInfo, setHasLogin, getHasLogin, setMemberId, removeMemberId, setClientId, setCustomerId, setVIPInfo, clearAll } from '@/utils/auth'
+import { getToken, setToken, removeToken, getUserInfo, setUserInfo, removeUserInfo, setHasLogin, getHasLogin, clearAll } from '@/utils/auth'
+import { vipType2Short } from '@/utils'
 import { setCommonParams } from '@/utils/request'
 
 export const useUserStore = defineStore('user', () => {
   const hasLogin = ref(getHasLogin())
   const token = ref(getToken())
   const userInfo = ref(getUserInfo())
-  const vipType = ref(uni.getStorageSync('vipType') || '')
 
   const isLogin = computed(() => !!token.value)
+
+  const vipType = computed(() => vipType2Short(userInfo.value?.type))
+
+  // memberId / customerId / clientId 从 userInfo 直接取, 不单独持久化
+  const memberId = computed(() => userInfo.value?.memberId || '')
+  const customerId = computed(() => userInfo.value?.customerId || '')
+  const clientId = computed(() => userInfo.value?.clientId || '')
 
   const setLoginState = ({ token: t, userInfo: info = null }) => {
     token.value = t
@@ -21,38 +28,37 @@ export const useUserStore = defineStore('user', () => {
     if (info) {
       userInfo.value = info
       setUserInfo(info)
-      if (info.memberId) setMemberId(info.memberId)
-      if (info.clientId) setClientId(info.clientId)
-      if (info.customerId) setCustomerId(info.customerId)
-      if (info.type) {
-        vipType.value = vipType2(info.type)
-        uni.setStorageSync('vipType', vipType.value)
-      }
+      // memberId / customerId / clientId 已在 info 里, 无需单独持久化
+      // 公参从 info 直接拼
+      const extraParams = {}
+      if (info.memberId) extraParams.memberId = info.memberId
+      if (info.clientId) extraParams.clientId = info.clientId
+      if (info.customerId) extraParams.customerId = info.customerId
+      setCommonParams(extraParams)
     }
-    setCommonParams({ token: t })
   }
 
   const smsLoginAction = async (form) => {
     const data = await smsCodeLogin(form)
-    setLoginState({ token: data.access_token || data.token, userInfo: data })
+    setLoginState({ token: data.userToken, userInfo: data })
     return data
   }
 
   const wxPhoneLoginAction = async (form) => {
     const data = await phoneLogin(form)
-    setLoginState({ token: data.access_token || data.token, userInfo: data })
+    setLoginState({ token: data.userToken, userInfo: data })
     return data
   }
 
   const wxBindTelAction = async (form) => {
     const data = await bindTel(form)
-    setLoginState({ token: data.access_token || data.token, userInfo: data })
+    setLoginState({ token: data.userToken, userInfo: data })
     return data
   }
 
   const wechatLoginAction = async (params) => {
     const data = await wechatLogin(params)
-    setLoginState({ token: data.access_token || data.token, userInfo: data })
+    setLoginState({ token: data.userToken, userInfo: data })
     return data
   }
 
@@ -60,10 +66,6 @@ export const useUserStore = defineStore('user', () => {
     const data = await fetchUserInfo()
     userInfo.value = data
     setUserInfo(data)
-    if (data.type) {
-      vipType.value = vipType2(data.type)
-      uni.setStorageSync('vipType', vipType.value)
-    }
     return data
   }
 
@@ -74,10 +76,8 @@ export const useUserStore = defineStore('user', () => {
     clearAll()
     token.value = ''
     userInfo.value = null
-    vipType.value = ''
     hasLogin.value = false
     uni.removeStorageSync('depotCode')
-    uni.removeStorageSync('vipType')
   }
 
   const changeMobileAction = async (data) => {
@@ -120,6 +120,9 @@ export const useUserStore = defineStore('user', () => {
     token,
     userInfo,
     vipType,
+    memberId,
+    customerId,
+    clientId,
     isLogin,
     smsLoginAction,
     wxPhoneLoginAction,
@@ -137,8 +140,3 @@ export const useUserStore = defineStore('user', () => {
     sendChangeMobileSms
   }
 })
-
-const vipType2 = (type) => {
-  const map = { 'PLUS': 'plus', 'VIP': 'vip', 'SVIP': 'svip', 'NORMAL': 'normal' }
-  return map[type] || ''
-}

@@ -170,16 +170,23 @@ onBackPress(() => {
   background-color: var(--color-card);
   border-top-left-radius: var(--radius-xl);
   border-top-right-radius: var(--radius-xl);
-  box-sizing: border-box; overflow: hidden;
+  box-sizing: border-box;
   transform: translateY(100%);
   transition: transform cubic-bezier(0.16, 1, 0.3, 1);
   display: flex; flex-direction: column;
+  overflow: hidden;  /* 裁剪圆角 */
 }
 .half-sheet__panel--show { transform: translateY(0); }
 
 .half-sheet__header { flex-shrink: 0; }
 
-.half-sheet__body { flex: 1; overflow-y: auto; }
+/* body: 填满 panel, 内容超出时滚动, 同时裁剪圆角防止内容漏出 */
+.half-sheet__body {
+  flex: 1;
+  overflow-y: auto;
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+}
 .hide-scrollbar, .half-sheet__body { scrollbar-width: none; }
 .hide-scrollbar::-webkit-scrollbar, .half-sheet__body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 

@@ -1,14 +1,19 @@
-import { getToken, removeToken } from './auth'
+import { getToken, removeToken, getUserInfo } from './auth'
 import md5 from 'md5'
 
 const BASE_URL = import.meta.env.VITE_BASE_URL
 
+// 初始公参: 固定值 + 从 storage 恢复用户维度的 id(冷启动重建)
+const savedUserInfo = getUserInfo() || {}
 let commonParams = {
   os: 'wxa', osVersion: 12, ver: '4.7.6', userAgent: 'wechat',
   lat: '37.788308',
-	lon: '112.56496',
+  lon: '112.56496',
   depotCode: '1161',
-  deliveryRange: ''
+  deliveryRange: '',
+  ...(savedUserInfo.memberId ? { memberId: savedUserInfo.memberId } : {}),
+  ...(savedUserInfo.customerId ? { customerId: savedUserInfo.customerId } : {}),
+  ...(savedUserInfo.clientId ? { clientId: savedUserInfo.clientId } : {}),
 }
 
 let loadingCount = 0
@@ -52,7 +57,7 @@ const appendQuery = (url, params) => {
 }
 
 const requestInterceptor = (options) => {
-  const { showLoading: showLoadingOpt, skipCommonParams, commonParams: customCommonParams, data: requestData, method } = options
+  const { showLoading: showLoadingOpt, skipCommonParams, commonParams: customCommonParams, data: requestData, method, query: customQuery } = options
 
   if (showLoadingOpt) {
     showGlobalLoading()
@@ -75,11 +80,14 @@ const requestInterceptor = (options) => {
     }
   }
 
+  // query 参数（所有 HTTP 方法都支持，用于 POST/PUT 需要 query 但 body 又不同的场景）
+  const queryParams = { ...(customQuery || {}), ...finalCommonParams }
+
   if (method === 'GET' || method === 'DELETE') {
-    options.url = appendQuery(options.url, { ...requestData, ...finalCommonParams })
+    options.url = appendQuery(options.url, { ...requestData, ...queryParams })
     options.data = {}
   } else {
-    options.url = appendQuery(options.url, finalCommonParams)
+    options.url = appendQuery(options.url, queryParams)
   }
 
   return options
@@ -149,7 +157,8 @@ const request = (options) => {
     timeout: opts.timeout,
     showLoading: opts.showLoading,
     skipCommonParams: opts.skipCommonParams,
-    commonParams: opts.commonParams
+    commonParams: opts.commonParams,
+    query: opts.query
   })
 
   return new Promise((resolve, reject) => {

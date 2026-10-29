@@ -1,7 +1,7 @@
 ﻿import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getMemberDynamic, initAppByLocation, getMemberEquity, getAppInit } from '@/api/init'
-import { setVIPInfo, getVIPInfo, setInitData, getInitData, getMemberId } from '@/utils/auth'
+import { setVIPInfo, getVIPInfo, setInitData, getInitData, getUserInfo } from '@/utils/auth'
 import { setCommonParams } from '@/utils/request'
 
 export const useAppStore = defineStore('app', () => {
@@ -42,10 +42,10 @@ export const useAppStore = defineStore('app', () => {
 
   const initCommonParams = (location = {}) => {
     const params = { platform: 'wx', version: '5.0' }
-    const token = uni.getStorageSync('token')
-    const memberId = getMemberId()
-    if (token) params.token = token
-    if (memberId) params.memberId = memberId
+    const info = getUserInfo()
+    if (info?.memberId) params.memberId = info.memberId
+    if (info?.customerId) params.customerId = info.customerId
+    if (info?.clientId) params.clientId = info.clientId
     if (location.lat) params.lat = location.lat
     if (location.lng) params.lng = location.lng
     setCommonParams(params)
