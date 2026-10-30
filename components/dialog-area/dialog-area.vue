@@ -2,35 +2,35 @@
   <half-sheet :show="show" height="70vh" :maskClosable="true" @update:show="emit('update:show', $event)"
     @close="handleClose">
     <template #header>
-      <view class="da-header">
-        <text class="da-title">选择城市</text>
-        <text class="da-close" @tap="emit('update:show', false)">✕</text>
+      <view class="da-header flex-center relative py-lg">
+        <text class="da-title text-xl font-medium text-primary">选择城市</text>
+        <text class="da-close absolute text-lg text-tertiary" @tap="emit('update:show', false)">✕</text>
       </view>
     </template>
 
     <!-- Tab 条 -->
-    <view class="da-tabs">
-      <text :class="{ active: levelIdx === 0 }" @tap="switchLevel(0)">{{ selects[0].name || '请选择省' }}</text>
-      <text v-if="selects[0].id" :class="{ active: levelIdx === 1 }" @tap="switchLevel(1)">{{ selects[1].name || '请选择市'
+    <view class="da-tabs flex px-lg border-b">
+      <text :class="{ active: levelIdx === 0, 'font-bold text-brand': levelIdx === 0 }" class="relative text-lg text-secondary" @tap="switchLevel(0)">{{ selects[0].name || '请选择省' }}</text>
+      <text v-if="selects[0].id" :class="{ active: levelIdx === 1, 'font-bold text-brand': levelIdx === 1 }" class="relative text-lg text-secondary" @tap="switchLevel(1)">{{ selects[1].name || '请选择市'
       }}</text>
     </view>
 
     <!-- 列表 + 字母索引 -->
-    <view class="da-body">
-      <scroll-view class="da-scroll" scroll-y :scroll-into-view="scrollTargetId" @scroll="onScroll"
+    <view class="da-body flex">
+      <scroll-view class="da-scroll flex-1 h-full px-sm hide-scrollbar" scroll-y :scroll-into-view="scrollTargetId" @scroll="onScroll"
         :show-scrollbar="false">
-        <view v-for="(items, letter) in groupedList" :key="letter" :id="`da-group-${letter}`" class="da-group">
-          <text class="da-index">{{ letter }}</text>
+        <view v-for="(items, letter) in groupedList" :key="letter" :id="`da-group-${letter}`" class="da-group overflow-hidden">
+          <text class="da-index mt-md px-sm text-sm text-tertiary">{{ letter }}</text>
           <view class="da-items">
-            <text v-for="item in items" :key="item.id" :class="{ active: item.id === selects[levelIdx].id }"
-              @tap="onPick(item)">{{ item.name }}</text>
+            <text v-for="item in items" :key="item.id" :class="{ active: item.id === selects[levelIdx].id, 'text-brand font-medium': item.id === selects[levelIdx].id }"
+              class="py-md px-sm text-lg text-regular" @tap="onPick(item)">{{ item.name }}</text>
           </view>
         </view>
       </scroll-view>
 
-      <view class="da-side">
-        <text v-for="letter in alphabet" :key="letter" :class="{ active: activeLetter === letter }"
-          @tap="onLetterTap(letter)">{{ letter }}</text>
+      <view class="da-side flex-col-center">
+        <text v-for="letter in alphabet" :key="letter" :class="{ active: activeLetter === letter, 'text-white bg-brand': activeLetter === letter }"
+          class="text-center text-xs radius-xs" @tap="onLetterTap(letter)">{{ letter }}</text>
       </view>
     </view>
   </half-sheet>
@@ -174,28 +174,24 @@ function handleClose() { clearTimeout(measureTimer) }
 
 <style scoped>
 /* dialog-area: 前缀 da-，BEM 结构 da-__element--modifier */
-.da-header { display: flex; align-items: center; justify-content: center; position: relative; padding: var(--spacing-lg) 0; }
-.da-title  { font-size: var(--font-xl); font-weight: 500; color: var(--color-text-primary); }
-.da-close  { position: absolute; right: var(--spacing-lg); font-size: var(--font-lg); color: var(--color-text-tertiary); padding: 8rpx var(--spacing-sm); }
+.da-header { padding: var(--spacing-lg) 0; }
 
-.da-tabs { display: flex; align-items: center; padding: 0 var(--spacing-lg); border-bottom: 1rpx solid var(--color-border); }
-.da-tabs text { position: relative; padding: 24rpx var(--spacing-sm); font-size: var(--font-lg); color: var(--color-text-secondary); }
+.da-close  { right: var(--spacing-lg); padding: 8rpx var(--spacing-sm); }
+
+.da-tabs text { padding: 24rpx var(--spacing-sm); }
 .da-tabs text+text { margin-left: 40rpx; }
-.da-tabs text.active { font-weight: 700; color: var(--brand-primary); }
+
 .da-tabs text.active::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0;
   height: 4rpx; margin: 0 auto; width: calc(100% - 20rpx); background-color: var(--brand-primary);
 }
 
-.da-body { display: flex; height: calc(70vh - 100rpx); }
-.da-scroll { flex: 1; height: 100%; padding: 0 var(--spacing-sm); scrollbar-width: none; }
+.da-body { height: calc(70vh - 100rpx); }
 
-.da-group { overflow: hidden; }
-.da-index { display: block; margin-top: var(--spacing-md); padding: 0 var(--spacing-sm); font-size: var(--font-sm); color: var(--color-text-tertiary); }
-.da-items text { display: block; padding: var(--spacing-md) var(--spacing-sm); border-bottom: 1rpx solid var(--color-divider); font-size: var(--font-lg); color: var(--color-text-regular); }
-.da-items text.active { color: var(--brand-primary); font-weight: 500; }
+.da-index { display: block; }
 
-.da-side { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 48rpx; padding: 0 8rpx; }
-.da-side text { width: 32rpx; height: 32rpx; line-height: 32rpx; text-align: center; font-size: var(--font-xs); color: #757575; border-radius: var(--radius-sm); }
-.da-side text.active { color: var(--color-text-inverse); background-color: var(--brand-primary); }
+.da-items text { display: block; border-bottom: 1rpx solid var(--color-divider); }
+
+.da-side { width: 48rpx; padding: 0 8rpx; }
+.da-side text { width: 32rpx; height: 32rpx; line-height: 32rpx; color: #757575; }
 </style>

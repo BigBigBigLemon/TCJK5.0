@@ -1,15 +1,17 @@
 /* wine.css — 酒库页 */
 .container {
-  padding: var(--spacing-page);
   min-height: 100vh;
-  background-color: var(--color-bg);
-  box-sizing: border-box;
 }
 
-.header { text-align: center; padding: 60rpx 0; }
-.header .title { display: block; font-size: var(--font-hero); font-weight: 700; color: var(--color-text-regular); margin: var(--spacing-sm) 0 var(--spacing-xs); }
-.header .subtitle { font-size: var(--font-md); color: var(--color-text-tertiary); }
+.header {
+  padding: 60rpx 0;
+}
 
-/* 空态 */
-.placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100rpx 0; }
-.placeholder .placeholder-text { margin-top: var(--spacing-sm); font-size: var(--font-lg); color: var(--color-text-tertiary); }
+.title {
+  display: block;
+  margin: var(--spacing-sm) 0 var(--spacing-xs);
+}
+
+.placeholder {
+  padding: 100rpx 0;
+}

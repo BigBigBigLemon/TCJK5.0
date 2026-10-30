@@ -9,56 +9,56 @@
 
       <!-- 未登录 -->
       <view v-if="!userStore.isLogin" class="pagetop-nologin">
-        <view class="flex">
-          <text>Hi，等你好酒了\n欢迎来到同城酒库～</text>
-          <view class="login-btn" @click="handleLogin">登录/注册</view>
+        <view class="flex-between pagetop-row">
+          <text class="font-bold">Hi，等你好酒了\n欢迎来到同城酒库～</text>
+          <view class="login-btn bg-brand text-white radius-pill">登录/注册</view>
         </view>
-        <text class="tip">登录后查看更多精彩内容</text>
+        <text class="tip text-base" @click="handleLogin">登录后查看更多精彩内容</text>
       </view>
 
       <!-- 已登录 -->
       <view v-else-if="userStore.userInfo" class="pagetop-haslogin">
-        <view class="welcome">
-          <view class="welcome-left">
+        <view class="welcome flex-between overflow-hidden">
+          <view class="welcome-left flex-col">
             <image :src="tagImg" mode="heightFix" />
-            <text>你好，{{ userName }}</text>
+            <text class="font-bold">你好，{{ userName }}</text>
           </view>
           <!-- 会员二维码图标（点击暂未实现弹窗） -->
           <image class="member-code-icon" :src="memberCodeIcon" mode="aspectFill" />
         </view>
 
-        <view class="property">
-          <view class="property-child" @click="goWallet">
-            <image :src="propertyImgs.dzqb" mode="scaleToFill" />
-            <text class="label">电子钱包</text>
-            <text class="num"><text>￥</text>{{ formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
+        <view class="property flex-between">
+          <view class="property-child flex-col-center" @click="goWallet">
+            <image class="flex-shrink-0" :src="propertyImgs.dzqb" mode="scaleToFill" />
+            <text class="label font-medium">电子钱包</text>
+            <text class="num font-semibold"><text class="num-font font-bold">￥</text>{{ formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
-          <view class="property-child" @click="go('/package/beerCard/index')">
-            <image :src="propertyImgs.pjk" mode="scaleToFill" />
-            <text class="label">啤酒卡</text>
-            <text v-if="beerCardOpened" class="num"><text>￥</text>{{ formatMoney(userStore.userInfo.beercardBalance ||
+          <view class="property-child flex-col-center" @click="go('/package/beerCard/index')">
+            <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
+            <text class="label font-medium">啤酒卡</text>
+            <text v-if="beerCardOpened" class="num font-semibold"><text class="num-font font-bold">￥</text>{{ formatMoney(userStore.userInfo.beercardBalance ||
               0) }}</text>
-            <text v-else class="num dectivated">未开通</text>
+            <text v-else class="num dectivated font-bold">未开通</text>
           </view>
 
-          <view class="property-child" @click="go('/pages_user/coupon/coupon')">
-            <image :src="propertyImgs.yhq" mode="scaleToFill" />
-            <text class="label">优惠券</text>
-            <text class="num">{{ userStore.userInfo.discountCouponCount || 0 }}</text>
+          <view class="property-child flex-col-center" @click="go('/pages_user/coupon/coupon')">
+            <image class="flex-shrink-0" :src="propertyImgs.yhq" mode="scaleToFill" />
+            <text class="label font-medium">优惠券</text>
+            <text class="num font-semibold">{{ userStore.userInfo.discountCouponCount || 0 }}</text>
           </view>
 
-          <view class="property-child" @click="go('/pages_user/coupon/coupon')">
-            <image :src="propertyImgs.dhq" mode="scaleToFill" />
-            <text class="label">兑换券</text>
-            <text class="num">{{ userStore.userInfo.exchangeCouponCount || 0 }}</text>
+          <view class="property-child flex-col-center" @click="go('/pages_user/coupon/coupon')">
+            <image class="flex-shrink-0" :src="propertyImgs.dhq" mode="scaleToFill" />
+            <text class="label font-medium">兑换券</text>
+            <text class="num font-semibold">{{ userStore.userInfo.exchangeCouponCount || 0 }}</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 会员广告条 -->
-    <text v-if="userStore.isLogin && userStore.userInfo.discountTitle" class="member-advertisement"
+    <text v-if="userStore.isLogin && userStore.userInfo.discountTitle" class="member-advertisement flex-center"
       @click="go('/pages/vip')">{{
         userStore.userInfo.discountTitle }}</text>
 
@@ -71,16 +71,16 @@
 
     <!-- 我的服务 -->
     <view class="myservice">
-      <text class="myservice-title">我的服务</text>
-      <view class="myservice-list">
+      <text class="myservice-title text-xl font-bold">我的服务</text>
+      <view class="myservice-list flex flex-wrap">
         <template v-for="item in serviceList" :key="item.name">
-          <view v-if="item.notLoginShow || userStore.isLogin" class="myservice-list-child"
+          <view v-if="item.notLoginShow || userStore.isLogin" class="myservice-list-child flex-col-center"
             @click="item.url && go(item.url)">
             <image :src="imgPrefix + item.icon" mode="scaleToFill" />
             <text>{{ item.name }}</text>
           </view>
         </template>
-        <view class="myservice-list-child" @click="go('/pages_user/setting/setting')">
+        <view class="myservice-list-child flex-col-center" @click="go('/pages_user/setting/setting')">
           <image :src="imgPrefix + 'wxa4.0/my/icon-setting.png'" mode="scaleToFill" />
           <text>设置</text>
         </view>
@@ -225,7 +225,12 @@ onShow(async () => {
 </script>
 
 <style>
-/* ===== 顶部背景 ===== */
+/* ================================================================
+   my/index — 仅保留 background-image / 固定尺寸 / 主题覆盖 / 伪类 / 非 token 值
+   flex / font / color / bg / radius 已在模板用全局原子类
+   ================================================================ */
+
+/* ===== 顶部背景 (v-if 动态切换 VIP 主题图, 必须保留) ===== */
 .pagetop {
   height: 500rpx;
   background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/my/index-topbgimg.png") center no-repeat;
@@ -245,20 +250,12 @@ onShow(async () => {
   background-image: url("https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/my/index-topbgimg-svip.png");
 }
 
-.root.svip {
-  background-color: #16171F;
-}
+.root.svip { background-color: #16171F; }
+.root.svip .myservice { background-color: #16171F; }
 
-.root.svip .myservice {
-  background-color: #16171F;
-}
-
-/* ===== 消息按钮 ===== */
+/* ===== 消息按钮 (position:absolute + 自定义 border + 背景图) ===== */
 .btn-msg {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   border: 1rpx solid rgba(0, 0, 0, .08);
   border-radius: 50%;
   background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/my/icon-message.png") center no-repeat;
@@ -275,8 +272,7 @@ onShow(async () => {
 
 .btn-msg text {
   position: absolute;
-  top: -2rpx;
-  right: -2rpx;
+  top: -2rpx; right: -2rpx;
   height: 26rpx;
   min-width: 26rpx;
   padding: 0 4rpx;
@@ -291,121 +287,47 @@ onShow(async () => {
 }
 
 /* ===== 未登录 ===== */
-.pagetop-nologin {
-  padding: 0 52rpx;
-  margin-top: 232rpx;
-}
+.pagetop-nologin { padding: 0 52rpx; margin-top: 232rpx; }
 
-.pagetop-nologin>.flex {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 104rpx;
-}
+.pagetop-row { height: 104rpx; }
+.pagetop-row text { line-height: 52rpx; font-size: 36rpx; font-weight: 700; }
 
-.pagetop-nologin>.flex text {
-  line-height: 52rpx;
-  font-size: 36rpx;
-  font-weight: 700;
-}
-
-.pagetop-nologin>.flex .login-btn {
+.pagetop-nologin .login-btn {
   height: 64rpx;
-  border-radius: 32rpx;
-  background-color: #241DC2;
-  color: #fff;
   line-height: 64rpx;
-  text-align: center;
   padding: 0 24rpx;
 }
 
-.pagetop-nologin>.tip {
-  display: block;
+.pagetop-nologin .tip {
   margin-top: 24rpx;
   line-height: 36rpx;
-  font-size: 24rpx;
   color: #757575;
 }
 
 /* ===== 已登录 ===== */
-.pagetop-haslogin {
-  padding: 0 64rpx;
-  margin-top: 176rpx;
-}
+.pagetop-haslogin { padding: 0 64rpx; margin-top: 176rpx; }
 
-.welcome {
-  overflow: hidden;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+.welcome-left image { height: 44rpx; margin-bottom: 6rpx; }
+.welcome-left text { line-height: 102rpx; font-size: 36rpx; font-weight: 700; }
 
-.welcome-left {
-  display: flex;
-  flex-direction: column;
-}
+.welcome .member-code-icon { width: 64rpx; height: 64rpx; }
 
-.welcome-left image {
-  height: 44rpx;
-  margin-bottom: 6rpx;
-}
-
-.welcome-left text {
-  line-height: 102rpx;
-  font-size: 36rpx;
-  font-weight: 700;
-}
-
-.welcome .member-code-icon {
-  width: 64rpx;
-  height: 64rpx;
-}
-
-.property {
-  display: flex;
-  justify-content: space-between;
-}
-
-.property-child {
-  width: 140rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10rpx;
-}
-
-.property-child image {
-  width: 60rpx;
-  height: 60rpx;
-  flex-shrink: 0;
-}
+/* property 四列 (flex-between 已在模板) */
+.property-child { width: 140rpx; padding: 10rpx; }
+.property-child image { width: 60rpx; height: 60rpx; }
 
 .property-child .label {
   line-height: 28rpx;
   font-size: 20rpx;
-  font-weight: 500;
   color: #11111199;
   margin: 8rpx 0 6rpx;
 }
 
-.property-child .num {
-  line-height: 40rpx;
-  font-size: 32rpx;
-  font-weight: 600;
-}
+.property-child .num { line-height: 40rpx; font-size: 32rpx; }
+.property-child .num text { font-size: 24rpx; margin-right: 4rpx; }
+.property-child .dectivated { font-size: 26rpx; }
 
-.property-child .num text {
-  font-size: 24rpx;
-  font-weight: 700;
-  margin-right: 4rpx;
-}
-
-.property-child .dectivated {
-  font-size: 26rpx;
-  font-weight: 700;
-}
-
-/* vip 深色主题文字颜色 */
+/* VIP 深色主题文字颜色 (用组合选择器, 无法原子化) */
 .root.plus .welcome text,
 .root.vip .welcome text,
 .root.svip .welcome text,
@@ -414,20 +336,14 @@ onShow(async () => {
 .root.svip .property-child .num,
 .root.plus .property-child .num text,
 .root.vip .property-child .num text,
-.root.svip .property-child .num text {
-  color: #fff;
-}
+.root.svip .property-child .num text { color: #fff; }
 
 .root.plus .property-child .label,
 .root.vip .property-child .label,
-.root.svip .property-child .label {
-  color: #ffffff99;
-}
+.root.svip .property-child .label { color: #ffffff99; }
 
 /* ===== 会员广告条 ===== */
 .member-advertisement {
-  display: flex;
-  align-items: center;
   height: 80rpx;
   padding: 0 52rpx;
   font-size: 20rpx;
@@ -436,10 +352,10 @@ onShow(async () => {
   background-color: #172CE5;
 }
 
+/* 伪类装饰 (无法原子化) */
 .member-advertisement::before {
   content: '';
-  width: 32rpx;
-  height: 32rpx;
+  width: 32rpx; height: 32rpx;
   margin-right: 16rpx;
   background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/gift.png") center;
   background-size: cover;
@@ -447,49 +363,24 @@ onShow(async () => {
 
 .member-advertisement::after {
   content: '';
-  width: 32rpx;
-  height: 32rpx;
+  width: 32rpx; height: 32rpx;
   margin-left: auto;
   background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right1.png") center;
   background-size: cover;
 }
 
-.root.plus .member-advertisement {
-  color: #241DC2;
-  background-color: #FFD01C;
-}
-
-.root.plus .member-advertisement::before {
-  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-gift-plus.png");
-}
-
-.root.plus .member-advertisement::after {
-  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right2.png");
-}
+.root.plus .member-advertisement { color: #241DC2; background-color: #FFD01C; }
+.root.plus .member-advertisement::before { background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-gift-plus.png"); }
+.root.plus .member-advertisement::after { background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right2.png"); }
 
 .root.vip .member-advertisement,
-.root.svip .member-advertisement {
-  color: #FFD293;
-  background-color: #242222;
-}
-
+.root.svip .member-advertisement { color: #FFD293; background-color: #242222; }
 .root.vip .member-advertisement::after,
-.root.svip .member-advertisement::after {
-  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right3.png");
-}
+.root.svip .member-advertisement::after { background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right3.png"); }
 
 /* ===== 广告轮播 ===== */
-.advs {
-  height: 182rpx;
-  margin: 32rpx;
-  overflow: hidden;
-  border-radius: 12rpx;
-}
-
-.advs image {
-  width: 100%;
-  height: 100%;
-}
+.advs { height: 182rpx; margin: 32rpx; overflow: hidden; border-radius: 12rpx; }
+.advs image { width: 100%; height: 100%; }
 
 /* ===== 我的服务 ===== */
 .myservice {
@@ -499,42 +390,20 @@ onShow(async () => {
   border-radius: 12rpx;
 }
 
-.myservice-title {
-  padding: 0 32rpx;
-  line-height: 42rpx;
-  font-size: 28rpx;
-  font-weight: 700;
-}
+.myservice-title { padding: 0 32rpx; line-height: 42rpx; font-size: 28rpx; }
 
-.myservice-list {
-  margin-top: 30rpx;
-  display: flex;
-  flex-wrap: wrap;
-}
+.myservice-list { margin-top: 30rpx; }
 
 .myservice-list-child {
-  position: relative;
   width: 25%;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   padding: 24rpx 0;
 }
 
-.myservice-list-child:active {
-  background-color: #fafafa;
-}
+.myservice-list-child:active { background-color: #fafafa; }
+.root.svip .myservice-list-child:active { background-color: #222; }
 
-.root.svip .myservice-list-child:active {
-  background-color: #222;
-}
-
-.myservice-list-child image {
-  width: 40rpx;
-  height: 40rpx;
-}
+.myservice-list-child image { width: 40rpx; height: 40rpx; }
 
 .myservice-list-child text {
   display: block;
@@ -544,7 +413,5 @@ onShow(async () => {
   color: #4D4D4D;
 }
 
-.root.svip .myservice-list-child text {
-  color: #ccc;
-}
+.root.svip .myservice-list-child text { color: #ccc; }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <view class="home-interval" :style="{ height: height }"></view>
+  <view class="home-interval w-full" :style="{ height: height }"></view>
 </template>
 
 <script setup>
@@ -16,7 +16,4 @@ const height = computed(() => {
 </script>
 
 <style scoped>
-.home-interval {
-  width: 100%;
-}
 </style>

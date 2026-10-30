@@ -1,24 +1,46 @@
 /* vip.css — VIP 会员页 */
 .container {
-  padding: var(--spacing-page);
   min-height: 100vh;
-  background-color: var(--color-bg);
-  box-sizing: border-box;
 }
 
 /* VIP 卡片 */
-.vip-card { background: linear-gradient(135deg, var(--color-warning) 0%, #FF7A45 100%); border-radius: var(--radius-xl); padding: var(--spacing-xl); color: #fff; }
-.vip-card .card-header { display: flex; align-items: center; margin-bottom: 10rpx; }
-.vip-card .card-header .card-title { font-size: var(--font-xxl); font-weight: 700; margin-right: 10rpx; }
-.vip-card .card-subtitle { font-size: var(--font-md); opacity: 0.9; }
-.vip-card .card-btn { margin-top: var(--spacing-lg); background-color: rgba(255,255,255,0.25); padding: 16rpx var(--spacing-xl); border-radius: 40rpx; display: inline-block; font-size: var(--font-lg); }
+.vip-card {
+  background: linear-gradient(135deg, var(--color-warning) 0%, #FF7A45 100%);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-xl);
+  color: #fff;
+}
+
+.vip-card .card-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.vip-card .card-header .card-title {
+  margin-right: 10rpx;
+}
+
+.vip-card .card-subtitle {
+  opacity: 0.9;
+}
+
+.vip-card .card-btn {
+  background-color: rgba(255, 255, 255, 0.25);
+  padding: 16rpx var(--spacing-xl);
+  border-radius: 40rpx;
+  display: inline-block;
+}
 
 /* 权益列表 */
-.benefits { margin-top: var(--spacing-lg); background-color: var(--color-card); border-radius: var(--radius-lg); padding: var(--spacing-lg); }
-.benefits .section-title { font-size: var(--font-xl); font-weight: 700; color: var(--color-text-regular); margin-bottom: var(--spacing-sm); }
-.benefit-list { display: flex; flex-wrap: wrap; gap: var(--spacing-md); }
 .benefit-item {
-  width: calc(50% - 10rpx); display: flex; align-items: center; padding: var(--spacing-md);
-  background-color: #F8F8F8; border-radius: var(--radius-md); font-size: var(--font-lg); color: var(--color-text-regular);
+  width: calc(50% - 10rpx);
+  padding: var(--spacing-md);
+  background-color: #F8F8F8;
+  font-size: var(--font-lg);
+  color: var(--color-text-regular);
 }
-.benefit-item text { margin-left: var(--spacing-sm); }
+
+.benefit-item text {
+  margin-left: var(--spacing-sm);
+}

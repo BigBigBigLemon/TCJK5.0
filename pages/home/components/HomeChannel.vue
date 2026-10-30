@@ -1,40 +1,35 @@
 <template>
-  <!-- Channel: 商品频道, 多 tab + 两列瀑布流, Items 同时含 goods 和 advs -->
+  <!-- Channel: 商品频道, 多 tab + 两列瀑布流 -->
   <view class="cg-channel" v-if="tabs.length">
-    <!-- tab 横滑 (sticky 灰底) -->
-    <scroll-view scroll-x class="cg-channel__tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab"
+    <!-- tab 横滑 -->
+    <scroll-view scroll-x class="cg-channel__tabs w-full box-border" scroll-with-animation :scroll-into-view="'nav' + currentTab"
       :show-scrollbar="false">
-      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="cg-channel__tab"
+      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i"
+        class="cg-channel__tab inline-block text-center font-medium transition-colors"
         :class="{ active: currentTab === i }" @tap="switchTab(i)">
         {{ tab.firstTitle }}
         <view class="cg-channel__active-bg"></view>
       </view>
     </scroll-view>
 
-    <!-- swiper: 按 tab 切换显示对应两列 -->
-    <swiper class="cg-channel__swiper" :current="currentTab" @change="onSwiperChange"
+    <swiper class="cg-channel__swiper w-full" :current="currentTab" @change="onSwiperChange"
       :style="{ height: swiperHeight + 'px' }">
       <swiper-item v-for="(content, ci) in tabs" :key="ci">
-        <view :id="'cg-channel-' + ci" class="cg-channel__grid">
-          <view class="cg-channel__col">
+        <view :id="'cg-channel-' + ci" class="cg-channel__grid flex">
+          <view class="cg-channel__col flex-1 flex-col">
             <template v-for="(item, idx) in getColItems(content.Items, 0)" :key="'l' + idx">
-              <!-- 商品卡片 -->
-              <view v-if="item.Type === 'goods'" class="cg-channel__card" @click="goDetail(item)">
+              <view v-if="item.Type === 'goods'" class="cg-channel__card overflow-hidden" @click="goDetail(item)">
                 <image class="cg-channel__card-img"
                   :src="item.logo ? imgPrefix + item.logo : ''" mode="widthFix" lazy-load
                   :lazy-load-margin="1" />
-                <view class="cg-channel__card-title">{{ item.name }}</view>
-                <!-- 原价划线 -->
-                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-channel__card-original">
+                <view class="cg-channel__card-title text-clamp-2 text-primary">{{ item.name }}</view>
+                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-channel__card-original text-xs text-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
                 </view>
-                <!-- 主价 -->
-                <view class="cg-channel__card-price">
-                  <text class="cg-channel__card-yuan">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
+                <view class="cg-channel__card-price text-brand text-xl font-bold">
+                  <text class="cg-channel__card-yuan text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
                 </view>
-                <!-- TODO: MemberPrice 组件接入 -->
               </view>
-              <!-- 广告卡片 -->
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
                 <image v-if="item.Advcon?.[0]?.Pic" class="cg-channel__adv-img"
@@ -42,20 +37,19 @@
               </view>
             </template>
           </view>
-          <view class="cg-channel__col">
+          <view class="cg-channel__col flex-1 flex-col">
             <template v-for="(item, idx) in getColItems(content.Items, 1)" :key="'r' + idx">
-              <view v-if="item.Type === 'goods'" class="cg-channel__card" @click="goDetail(item)">
+              <view v-if="item.Type === 'goods'" class="cg-channel__card overflow-hidden" @click="goDetail(item)">
                 <image class="cg-channel__card-img"
                   :src="item.logo ? imgPrefix + item.logo : ''" mode="widthFix" lazy-load
                   :lazy-load-margin="1" />
-                <view class="cg-channel__card-title">{{ item.name }}</view>
-                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-channel__card-original">
+                <view class="cg-channel__card-title text-clamp-2 text-primary">{{ item.name }}</view>
+                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-channel__card-original text-xs text-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
                 </view>
-                <view class="cg-channel__card-price">
-                  <text class="cg-channel__card-yuan">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
+                <view class="cg-channel__card-price text-brand text-xl font-bold">
+                  <text class="cg-channel__card-yuan text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
                 </view>
-                <!-- TODO: MemberPrice 组件接入 -->
               </view>
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
@@ -130,19 +124,10 @@ const goAdv = (item) => {
 
 <style scoped>
 /* ====== tab 横滑 ====== */
-.cg-channel__tabs {
-  width: 100%;
-  box-sizing: border-box;
-  white-space: nowrap;
-  padding: 6rpx 0;
-}
+.cg-channel__tabs { white-space: nowrap; padding: 6rpx 0; }
 
 .cg-channel__tab {
   width: 140rpx;
-  display: inline-block;
-  text-align: center;
-  font-weight: 500;
-  font-size: 28rpx;
   line-height: 42rpx;
   padding: 12rpx;
   margin-left: 16rpx;
@@ -150,52 +135,29 @@ const goAdv = (item) => {
   position: relative;
   transition: color 0.3s;
 }
+.cg-channel__tab:first-child { margin-left: 0; }
+.cg-channel__tab.active { color: #241DC2; font-weight: 700; }
 
-.cg-channel__tab:first-child {
-  margin-left: 0;
-}
-
-.cg-channel__tab.active {
-  color: #241DC2;
-  font-weight: 700;
-}
-
-/* 激活态黄色圆角徽章: 基态藏在 tab 左侧边缘外, 激活时从左到右滑入右下角 */
+/* 激活态徽章 (动画无法原子化) */
 .cg-channel__active-bg {
-  width: 44rpx;
-  height: 24rpx;
+  width: 44rpx; height: 24rpx;
   background: #FFD01C;
   border-radius: 4rpx 16rpx 4rpx 4rpx;
   position: absolute;
-  top: 50%;
-  right: 10rpx;
+  top: 50%; right: 10rpx;
   z-index: -1;
   opacity: 0;
   transform: translate(-194rpx, -50%);
   transition: transform 0.3s ease-out, opacity 0.3s ease-out;
 }
-
 .cg-channel__tab.active .cg-channel__active-bg {
   transform: translate(0, -50%);
   opacity: 1;
 }
 
-/* ====== swiper + 两列瀑布流 ====== */
-.cg-channel__swiper {
-  width: 100%;
-}
-
-.cg-channel__grid {
-  display: flex;
-  gap: 16rpx;
-}
-
-.cg-channel__col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-}
+/* ====== grid ====== */
+.cg-channel__grid { gap: 16rpx; }
+.cg-channel__col { gap: 16rpx; }
 
 /* ====== 商品卡片 ====== */
 .cg-channel__card {
@@ -204,7 +166,6 @@ const goAdv = (item) => {
 }
 
 .cg-channel__card-img {
-  width: 100%;
   min-height: 300rpx;
   border-radius: 16rpx 16rpx 0 0;
   background: #f5f5f5;
@@ -212,11 +173,9 @@ const goAdv = (item) => {
 
 .cg-channel__card-title {
   font-size: 24rpx;
-  color: #111;
   line-height: 32rpx;
   display: -webkit-box;
   -webkit-line-clamp: 2;
-  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -229,14 +188,12 @@ const goAdv = (item) => {
   padding: 0 8rpx;
   margin-top: 4rpx;
   font-size: 20rpx;
-  color: #999;
   text-decoration: line-through;
 }
 
 .cg-channel__card-price {
   padding: 0 8rpx;
   margin-top: 4rpx;
-  color: #241DC2;
   font-size: 32rpx;
   font-weight: 700;
 }
@@ -248,7 +205,6 @@ const goAdv = (item) => {
 
 /* ====== 广告卡片 ====== */
 .cg-channel__adv-img {
-  width: 100%;
   border-radius: 16rpx;
   background: #f5f5f5;
 }

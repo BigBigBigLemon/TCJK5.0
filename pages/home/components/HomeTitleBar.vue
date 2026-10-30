@@ -1,7 +1,7 @@
 <template>
-  <view class="home-title-bar">
-    <text class="home-title-bar__main">{{ data.mainTitle }}</text>
-    <text v-if="data.subTitle" class="home-title-bar__sub">{{ data.subTitle }}</text>
+  <view class="home-title-bar flex-col">
+    <text class="home-title-bar__main text-xl font-bold text-primary">{{ data.mainTitle }}</text>
+    <text v-if="data.subTitle" class="home-title-bar__sub text-base text-tertiary">{{ data.subTitle }}</text>
   </view>
 </template>
 
@@ -11,19 +11,6 @@ defineProps({ data: { type: Object, default: () => ({}) } })
 
 <style scoped>
 .home-title-bar {
-  display: flex;
-  flex-direction: column;
   gap: 8rpx;
-}
-
-.home-title-bar__main {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #111;
-}
-
-.home-title-bar__sub {
-  font-size: 24rpx;
-  color: #999;
 }
 </style>

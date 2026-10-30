@@ -1,20 +1,20 @@
 ﻿<template>
-  <view class="custom-navbar" :style="navbarStyle">
-    <view class="custom-navbar__content" :style="{ height: nav.navigationBarHeight + 'px' }">
+  <view class="custom-navbar fixed top-0 left-0 right-0 box-border" :style="navbarStyle">
+    <view class="custom-navbar__content relative" :style="{ height: nav.navigationBarHeight + 'px' }">
       <!-- 左侧返回按钮 -->
-      <view v-if="showBack" class="custom-navbar__back" :style="{ width: nav.menuHeight + 'px' }" @tap="handleBack">
+      <view v-if="showBack" class="custom-navbar__back flex-center h-full text-regular" :style="{ width: nav.menuHeight + 'px' }" @tap="handleBack">
         <text class="custom-navbar__arrow">‹</text>
       </view>
 
       <!-- 中间：搜索框 or 标题 -->
-      <view class="custom-navbar__main"
+      <view class="custom-navbar__main absolute top-0 bottom-0"
         :style="{ left: showBack ? nav.menuHeight + 'px' : '0', right: nav.menuAvoidWidth + 'px' }">
-        <view v-if="showSearch" class="custom-navbar__search" :style="{ height: nav.menuHeight + 'px' }"
+        <view v-if="showSearch" class="custom-navbar__search w-full radius-pill bg-bg text-md text-tertiary box-border" :style="{ height: nav.menuHeight + 'px' }"
           @tap="handleSearch">
-          <text class="custom-navbar__search-icon">⌕</text>
-          <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>
+          <text class="custom-navbar__search-icon text-lg">⌕</text>
+          <text class="custom-navbar__search-placeholder flex-1">{{ searchPlaceholder }}</text>
         </view>
-        <view v-else class="custom-navbar__title">
+        <view v-else class="custom-navbar__title flex-1 text-center text-xl font-semibold text-regular overflow-hidden text-ellipsis">
           <slot>{{ title }}</slot>
         </view>
       </view>
@@ -108,28 +108,17 @@ const handleSearch = () => {
 
 <style scoped>
 .custom-navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
   z-index: 999;
-  box-sizing: border-box;
   transition: background-color 0.08s linear;
 }
 
 .custom-navbar__content {
-  position: relative;
   display: flex;
   align-items: center;
 }
 
 .custom-navbar__back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
   font-size: 48rpx;
-  color: #333;
 }
 
 .custom-navbar__arrow {
@@ -137,42 +126,19 @@ const handleSearch = () => {
 }
 
 .custom-navbar__main {
-  position: absolute;
-  top: 0;
-  bottom: 0;
   display: flex;
   align-items: center;
 }
 
 .custom-navbar__title {
-  flex: 1;
-  text-align: center;
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333;
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .custom-navbar__search {
-  display: flex;
-  align-items: center;
-  width: 100%;
   padding: 0 20rpx;
-  border-radius: 999rpx;
-  background-color: #f5f5f5;
-  font-size: 26rpx;
-  color: #999;
-  box-sizing: border-box;
 }
 
 .custom-navbar__search-icon {
   margin-right: 8rpx;
-  font-size: 28rpx;
-}
-
-.custom-navbar__search-placeholder {
-  flex: 1;
 }
 </style>

@@ -1,20 +1,21 @@
 ﻿<template>
-  <view v-if="state.show" class="dialog-mask" @tap="handleMask">
-    <view class="dialog-box" @tap.stop>
-      <image v-if="state.icon === 'success'" class="dialog-icon" :src="iconSuccess" mode="aspectFit" />
-      <image v-else-if="state.icon === 'fail'" class="dialog-icon" :src="iconFail" mode="aspectFit" />
+  <view v-if="state.show" class="dialog-mask fixed inset-0 flex-center z-max" @tap="handleMask">
+    <view class="dialog-box bg-white radius-xl">
+      <image v-if="state.icon === 'success'" class="dialog-icon mb-md" :src="iconSuccess" mode="aspectFit" />
+      <image v-else-if="state.icon === 'fail'" class="dialog-icon mb-md" :src="iconFail" mode="aspectFit" />
 
-      <text v-if="state.title" class="dialog-title">{{ state.title }}</text>
-      <text v-if="state.content" class="dialog-content">{{ state.content }}</text>
+      <text v-if="state.title" class="dialog-title font-semibold text-regular mb-sm text-center">{{ state.title }}</text>
+      <text v-if="state.content" class="dialog-content text-lg text-secondary text-center mb-lg">{{ state.content }}</text>
 
-      <view v-if="state.buttons.length" class="dialog-buttons">
+      <view v-if="state.buttons.length" class="dialog-buttons flex w-full gap-md">
         <view
           v-for="(btn, index) in state.buttons"
           :key="index"
-          class="dialog-btn"
+          class="dialog-btn flex-1 text-center bg-white box-border"
           :class="{
             'dialog-btn--plain': btn.plain,
-            'dialog-btn--solid': !btn.plain
+            'dialog-btn--solid': !btn.plain,
+            'text-white': !btn.plain
           }"
           @tap="handleAction(btn)"
         >{{ btn.text }}</view>
@@ -40,20 +41,12 @@ const handleAction = (btn) => {
 
 <style scoped>
 .dialog-mask {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 9999;
 }
 
 .dialog-box {
   width: 600rpx;
   padding: 48rpx 40rpx 32rpx;
-  background-color: #ffffff;
-  border-radius: 24rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -62,43 +55,24 @@ const handleAction = (btn) => {
 .dialog-icon {
   width: 120rpx;
   height: 120rpx;
-  margin-bottom: 24rpx;
 }
 
 .dialog-title {
   font-size: 34rpx;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 16rpx;
-  text-align: center;
 }
 
 .dialog-content {
-  font-size: 28rpx;
-  color: #666;
   line-height: 1.6;
-  text-align: center;
-  margin-bottom: 32rpx;
-}
-
-.dialog-buttons {
-  display: flex;
-  width: 100%;
-  gap: 24rpx;
 }
 
 .dialog-btn {
-  flex: 1;
   height: 80rpx;
   line-height: 80rpx;
-  text-align: center;
   font-size: 30rpx;
   color: #1890ff;
-  background-color: #ffffff;
   border: 2rpx solid #1890ff;
   border-radius: 40rpx;
   transition: opacity 0.15s;
-  box-sizing: border-box;
 }
 
 .dialog-btn:active {
@@ -106,7 +80,6 @@ const handleAction = (btn) => {
 }
 
 .dialog-btn--solid {
-  color: #ffffff;
   background-color: #1890ff;
   border-color: #1890ff;
 }

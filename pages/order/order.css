@@ -1,21 +1,16 @@
 /* order.css — 订单页 */
 .container {
-  padding: var(--spacing-page);
   min-height: 100vh;
-  background-color: var(--color-bg);
-  box-sizing: border-box;
 }
 
-/* Header 公用 */
-.header { text-align: center; padding: var(--spacing-xl) 0; }
-.header .title { display: block; font-size: var(--font-hero); font-weight: 700; color: var(--color-text-regular); margin: var(--spacing-sm) 0 var(--spacing-xs); }
-.header .subtitle { font-size: var(--font-md); color: var(--color-text-tertiary); }
+.header {
+  padding: var(--spacing-xl) 0;
+}
 
-/* Tabs */
-.tabs { display: flex; background-color: var(--color-card); border-radius: var(--radius-md); padding: 10rpx; margin-bottom: var(--spacing-lg); }
-.tabs .tab { flex: 1; text-align: center; padding: var(--spacing-md) 0; font-size: var(--font-md); color: var(--color-text-secondary); border-radius: var(--radius-sm); }
-.tabs .tab.active { background-color: var(--brand-primary); color: var(--color-text-inverse); font-weight: 600; }
+.tabs {
+  padding: 10rpx;
+}
 
-/* 空态 */
-.placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100rpx 0; }
-.placeholder .placeholder-text { margin-top: var(--spacing-sm); font-size: var(--font-lg); color: var(--color-text-tertiary); }
+.placeholder {
+  padding: 100rpx 0;
+}

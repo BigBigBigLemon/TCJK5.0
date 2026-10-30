@@ -1,7 +1,7 @@
 <template>
   <view
     v-if="visible || closing"
-    class="half-sheet"
+    class="half-sheet fixed inset-0 pointer-events-none"
     :class="{ 'half-sheet--show': animating }"
     :style="{ zIndex: zIndex }"
     @touchmove.stop.prevent="handleTouchmove"
@@ -9,24 +9,24 @@
     <!-- 蒙层 -->
     <view
       v-if="maskClosable"
-      class="half-sheet__mask"
+      class="half-sheet__mask absolute inset-0"
       :class="{ 'half-sheet__mask--show': animating }"
       @tap="handleMask"
     ></view>
 
     <!-- 弹窗面板 -->
     <view
-      class="half-sheet__panel"
+      class="half-sheet__panel absolute left-0 right-0 bottom-0 bg-card box-border flex-col overflow-hidden"
       :class="{ 'half-sheet__panel--show': animating }"
       :style="{ transitionDuration: duration + 'ms' }"
     >
       <!-- header slot -->
-      <view v-if="$slots.header" class="half-sheet__header">
+      <view v-if="$slots.header" class="half-sheet__header flex-shrink-0">
         <slot name="header" />
       </view>
 
       <!-- default slot -->
-      <view class="half-sheet__body">
+      <view class="half-sheet__body flex-1 hide-scrollbar">
         <slot />
       </view>
 
@@ -157,38 +157,29 @@ onBackPress(() => {
 
 <style scoped>
 /* half-sheet: 前缀 half-sheet-，BEM 结构 half-sheet__element--modifier */
-.half-sheet { position: fixed; inset: 0; pointer-events: none; }
 .half-sheet--show { pointer-events: auto; }
 
 /* 蒙层 */
-.half-sheet__mask { position: absolute; inset: 0; background-color: rgba(0, 0, 0, 0); transition: background-color 0.2s linear; }
+.half-sheet__mask {
+  background-color: rgba(0, 0, 0, 0);
+  transition: background-color 0.2s linear;
+}
 .half-sheet__mask--show { background-color: rgba(0, 0, 0, 0.5); }
 
 /* 弹窗面板 */
 .half-sheet__panel {
-  position: absolute; left: 0; right: 0; bottom: 0;
-  background-color: var(--color-card);
   border-top-left-radius: var(--radius-xl);
   border-top-right-radius: var(--radius-xl);
-  box-sizing: border-box;
   transform: translateY(100%);
   transition: transform cubic-bezier(0.16, 1, 0.3, 1);
-  display: flex; flex-direction: column;
-  overflow: hidden;  /* 裁剪圆角 */
 }
 .half-sheet__panel--show { transform: translateY(0); }
 
-.half-sheet__header { flex-shrink: 0; }
-
-/* body: 填满 panel, 内容超出时滚动, 同时裁剪圆角防止内容漏出 */
 .half-sheet__body {
-  flex: 1;
   overflow-y: auto;
   border-top-left-radius: var(--radius-xl);
   border-top-right-radius: var(--radius-xl);
 }
-.hide-scrollbar, .half-sheet__body { scrollbar-width: none; }
-.hide-scrollbar::-webkit-scrollbar, .half-sheet__body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 /* iPhone 安全区 */
 .half-sheet__safe { height: constant(safe-area-inset-bottom); height: env(safe-area-inset-bottom); }

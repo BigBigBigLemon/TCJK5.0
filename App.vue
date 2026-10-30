@@ -99,173 +99,246 @@ page {
   font-display: swap;
 }
 
-/* ===== 4. 全局工具类 ===== */
+/* ===== 4. 全局工具类（Atomic CSS） =====
+   所有 class 不带 !important，按源码顺序覆盖
+   scoped 组件模板中直接使用即可（App.vue 是全局非 scoped）
+------------------------------------------------ */
 
-/* --- 页面容器 --- */
-.page-container {
-  padding: var(--spacing-page);
-  box-sizing: border-box;
-}
+/* --------- 页面容器 --------- */
+.page-container { padding: var(--spacing-page); box-sizing: border-box; }
+.page-card       { background: var(--color-card); border-radius: var(--radius-lg); padding: var(--spacing-lg); margin-bottom: var(--spacing-lg); }
 
-.page-card {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  margin-bottom: var(--spacing-lg);
-}
+/* --------- 字号 --------- */
+.text-xs   { font-size: var(--font-xs); }
+.text-sm   { font-size: var(--font-sm); }
+.text-base { font-size: var(--font-base); }
+.text-md   { font-size: var(--font-md); }
+.text-lg   { font-size: var(--font-lg); }
+.text-xl   { font-size: var(--font-xl); }
+.text-xxl  { font-size: var(--font-xxl); }
+.text-hero { font-size: var(--font-hero); }
 
-/* --- 字号 --- */
-.text-xs {
-  font-size: var(--font-xs);
-}
+/* --------- 颜色 --------- */
+.text-primary   { color: var(--color-text-primary); }
+.text-regular   { color: var(--color-text-regular); }
+.text-secondary { color: var(--color-text-secondary); }
+.text-tertiary  { color: var(--color-text-tertiary); }
+.text-white     { color: var(--color-text-inverse); }
+.text-brand     { color: var(--brand-primary); }
+.text-brand-light { color: var(--brand-primary-light); }
+.text-price     { color: var(--color-price); }
+.text-success   { color: var(--color-success); }
+.text-warning   { color: var(--color-warning); }
+.text-error     { color: var(--color-error); }
+.text-accent    { color: var(--brand-accent); }
+.text-gold      { color: var(--brand-gold); }
 
-.text-sm {
-  font-size: var(--font-sm);
-}
+/* --------- 字重 --------- */
+.font-normal    { font-weight: 400; }
+.font-medium    { font-weight: 500; }
+.font-semibold  { font-weight: 600; }
+.font-bold      { font-weight: 700; }
+.font-extrabold { font-weight: 800; }
 
-.text-base {
-  font-size: var(--font-base);
-}
+/* --------- 字体家族 --------- */
+.num-font { font-family: 'NumFont-600'; }
+.home-font { font-family: 'homeFont-95W'; }
 
-.text-md {
-  font-size: var(--font-md);
-}
+/* --------- 行高 --------- */
+.leading-tight   { line-height: 1.25; }
+.leading-normal  { line-height: 1.5; }
+.leading-relaxed { line-height: 1.75; }
 
-.text-lg {
-  font-size: var(--font-lg);
-}
+/* ================================================================
+   Flex 布局
+   ================================================================ */
 
-.text-xl {
-  font-size: var(--font-xl);
-}
+/* --- 主轴水平 (默认 row) + align:center --- */
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between{ display: flex; align-items: center; justify-content: space-between; }
+.flex-start  { display: flex; align-items: center; justify-content: flex-start; }
+.flex-end    { display: flex; align-items: center; justify-content: flex-end; }
+.flex-around { display: flex; align-items: center; justify-content: space-around; }
 
-/* --- 颜色 --- */
-.text-primary {
-  color: var(--color-text-primary);
-}
+/* --- 主轴垂直 (column) --- */
+.flex-col         { display: flex; flex-direction: column; }
+.flex-col-center  { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.flex-col-between { display: flex; flex-direction: column; justify-content: space-between; }
+.flex-col-start   { display: flex; flex-direction: column; align-items: flex-start; }
 
-.text-regular {
-  color: var(--color-text-regular);
-}
+/* --- align-items 变种（与上面配合，覆盖 align:center 默认）--- */
+.items-start    { align-items: flex-start; }
+.items-end      { align-items: flex-end; }
+.items-baseline { align-items: baseline; }
+.items-stretch  { align-items: stretch; }
 
-.text-secondary {
-  color: var(--color-text-secondary);
-}
+/* --- 独立 display:flex（不带 align/justify, 可自由组合）--- */
+.flex { display: flex; }
 
-.text-tertiary {
-  color: var(--color-text-tertiary);
-}
+/* --- 换行 --- */
+.flex-wrap   { flex-wrap: wrap; }
+.flex-nowrap { flex-wrap: nowrap; }
 
-.text-white {
-  color: var(--color-text-inverse);
-}
+/* --- 伸缩 --- */
+.flex-1       { flex: 1; min-width: 0; }
+.flex-auto    { flex: auto; }
+.flex-shrink-0{ flex-shrink: 0; }
 
-.text-brand {
-  color: var(--brand-primary);
-}
+/* --- gap (间距值太多, 提供高频几个) --- */
+.gap-xs { gap: var(--spacing-xs); }
+.gap-sm { gap: var(--spacing-sm); }
+.gap-md { gap: var(--spacing-md); }
+.gap-lg { gap: var(--spacing-lg); }
 
-.text-price {
-  color: var(--color-price);
-}
+/* ================================================================
+   背景
+   ================================================================ */
+.bg-transparent { background: transparent; }
+.bg-card        { background: var(--color-card); }
+.bg-white       { background: var(--color-text-inverse); }
+.bg-bg          { background: var(--color-bg); }
+.bg-brand       { background: var(--brand-primary); }
+.bg-brand-light { background: var(--brand-primary-light); }
+.bg-gold        { background: var(--brand-gold); }
+.bg-accent      { background: var(--brand-accent); }
+.bg-success     { background: var(--color-success); }
+.bg-warning     { background: var(--color-warning); }
+.bg-error       { background: var(--color-error); }
 
-.text-success {
-  color: var(--color-success);
-}
+/* ================================================================
+   边框
+   ================================================================ */
+.border       { border: 1rpx solid var(--color-border); }
+.border-b     { border-bottom: 1rpx solid var(--color-border); }
+.border-t     { border-top: 1rpx solid var(--color-border); }
+.border-l     { border-left: 1rpx solid var(--color-border); }
+.border-r     { border-right: 1rpx solid var(--color-border); }
+.border-brand { border-color: var(--brand-primary); }
+.border-gold  { border-color: var(--brand-gold); }
 
-.text-accent {
-  color: var(--brand-accent);
-}
+/* ================================================================
+   圆角
+   ================================================================ */
+.radius-xs  { border-radius: var(--radius-sm); }   /* 8rpx */
+.radius-sm  { border-radius: var(--radius-md); }   /* 12rpx */
+.radius-md  { border-radius: var(--radius-lg); }   /* 16rpx */
+.radius-lg  { border-radius: var(--radius-xl); }   /* 20rpx */
+.radius-xl  { border-radius: 24rpx; }
+.radius-pill{ border-radius: 9999rpx; }             /* 胶囊 */
+.radius-none{ border-radius: 0; }
 
-/* --- 字重 --- */
-.font-normal {
-  font-weight: 400;
-}
+/* ================================================================
+   间距 (margin / padding) — 基于 spacing token
+   x/y 两个方向分别写, 避免 !important
+   ================================================================ */
+/* --- Padding 四向 --- */
+.p-0  { padding: 0; }
+.p-xs { padding: var(--spacing-xs); }
+.p-sm { padding: var(--spacing-sm); }
+.p-md { padding: var(--spacing-md); }
+.p-lg { padding: var(--spacing-lg); }
+.p-xl { padding: var(--spacing-xl); }
 
-.font-medium {
-  font-weight: 500;
-}
+/* --- Padding 横向 --- */
+.px-0  { padding-left: 0; padding-right: 0; }
+.px-xs { padding-left: var(--spacing-xs); padding-right: var(--spacing-xs); }
+.px-sm { padding-left: var(--spacing-sm); padding-right: var(--spacing-sm); }
+.px-md { padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
+.px-lg { padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); }
+.px-xl { padding-left: var(--spacing-xl); padding-right: var(--spacing-xl); }
 
-.font-semibold {
-  font-weight: 600;
-}
+/* --- Padding 纵向 --- */
+.py-0  { padding-top: 0; padding-bottom: 0; }
+.py-xs { padding-top: var(--spacing-xs); padding-bottom: var(--spacing-xs); }
+.py-sm { padding-top: var(--spacing-sm); padding-bottom: var(--spacing-sm); }
+.py-md { padding-top: var(--spacing-md); padding-bottom: var(--spacing-md); }
+.py-lg { padding-top: var(--spacing-lg); padding-bottom: var(--spacing-lg); }
+.py-xl { padding-top: var(--spacing-xl); padding-bottom: var(--spacing-xl); }
 
-.font-bold {
-  font-weight: 700;
-}
+/* --- Padding 单边 (高频方向) --- */
+.pt-0  { padding-top: 0; }
+.pt-sm { padding-top: var(--spacing-sm); }
+.pt-md { padding-top: var(--spacing-md); }
+.pt-lg { padding-top: var(--spacing-lg); }
+.pb-0  { padding-bottom: 0; }
+.pb-sm { padding-bottom: var(--spacing-sm); }
+.pb-md { padding-bottom: var(--spacing-md); }
+.pb-lg { padding-bottom: var(--spacing-lg); }
 
-/* --- Flex --- */
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+/* --- Margin 四向 --- */
+.m-0  { margin: 0; }
+.m-xs { margin: var(--spacing-xs); }
+.m-sm { margin: var(--spacing-sm); }
+.m-md { margin: var(--spacing-md); }
+.m-lg { margin: var(--spacing-lg); }
+.m-xl { margin: var(--spacing-xl); }
 
-.flex-between {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+/* --- Margin 纵向 --- */
+.my-0  { margin-top: 0; margin-bottom: 0; }
+.my-xs { margin-top: var(--spacing-xs); margin-bottom: var(--spacing-xs); }
+.my-sm { margin-top: var(--spacing-sm); margin-bottom: var(--spacing-sm); }
+.my-md { margin-top: var(--spacing-md); margin-bottom: var(--spacing-md); }
+.my-lg { margin-top: var(--spacing-lg); margin-bottom: var(--spacing-lg); }
 
-.flex-start {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
+/* --- Margin 单边 (高频) --- */
+.mt-0  { margin-top: 0; }
+.mt-xs { margin-top: var(--spacing-xs); }
+.mt-sm { margin-top: var(--spacing-sm); }
+.mt-md { margin-top: var(--spacing-md); }
+.mt-lg { margin-top: var(--spacing-lg); }
+.mb-0  { margin-bottom: 0; }
+.mb-xs { margin-bottom: var(--spacing-xs); }
+.mb-sm { margin-bottom: var(--spacing-sm); }
+.mb-md { margin-bottom: var(--spacing-md); }
+.mb-lg { margin-bottom: var(--spacing-lg); }
 
-.flex-end {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
+/* ================================================================
+   尺寸
+   ================================================================ */
+.w-full    { width: 100%; }
+.w-half    { width: 50%; }
+.w-3q      { width: 75%; }
+.w-auto    { width: auto; }
+.h-full    { height: 100%; }
+.h-auto    { height: auto; }
+.min-h-full{ min-height: 100%; }
 
-.flex-col {
-  display: flex;
-  flex-direction: column;
-}
+/* ================================================================
+   Overflow
+   ================================================================ */
+.overflow-hidden { overflow: hidden; }
+.overflow-auto   { overflow: auto; }
+.overflow-scroll { overflow: scroll; }
 
-.flex-1 {
-  flex: 1;
-  min-width: 0;
-}
+/* ================================================================
+   定位
+   ================================================================ */
+.relative { position: relative; }
+.absolute { position: absolute; }
+.fixed    { position: fixed; }
+.sticky   { position: sticky; }
 
-/* --- 间距 --- */
-.mt-xs {
-  margin-top: var(--spacing-xs);
-}
+/* 四向 zero (常配 absolute/fixed 撑满) */
+.inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+.top-0   { top: 0; }
+.left-0  { left: 0; }
+.right-0 { right: 0; }
+.bottom-0{ bottom: 0; }
 
-.mt-sm {
-  margin-top: var(--spacing-sm);
-}
+/* z-index 阶梯 */
+.z-0   { z-index: 0; }
+.z-10  { z-index: 10; }
+.z-50  { z-index: 50; }
+.z-100 { z-index: 100; }
+.z-max { z-index: 9999; }
 
-.mt-md {
-  margin-top: var(--spacing-md);
-}
+/* ================================================================
+   文本
+   ================================================================ */
+.text-center { text-align: center; }
+.text-left   { text-align: left; }
+.text-right  { text-align: right; }
 
-.mt-lg {
-  margin-top: var(--spacing-lg);
-}
-
-.mb-xs {
-  margin-bottom: var(--spacing-xs);
-}
-
-.mb-sm {
-  margin-bottom: var(--spacing-sm);
-}
-
-.mb-md {
-  margin-bottom: var(--spacing-md);
-}
-
-.mb-lg {
-  margin-bottom: var(--spacing-lg);
-}
-
-.pt-lg {
-  padding-top: var(--spacing-lg);
-}
-
-/* --- 文本省略（小程序需同时写多行写法）--- */
 .text-ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -288,32 +361,28 @@ page {
   overflow: hidden;
 }
 
-/* --- 圆角 --- */
-.radius-sm {
-  border-radius: var(--radius-sm);
-}
+/* ================================================================
+   其他
+   ================================================================ */
+.box-border    { box-sizing: border-box; }
+.box-content   { box-sizing: content-box; }
 
-.radius-md {
-  border-radius: var(--radius-md);
-}
+.shadow-sm { box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.06); }
+.shadow-md { box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1); }
+.shadow-lg { box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15); }
 
-.radius-lg {
-  border-radius: var(--radius-lg);
-}
-
-/* --- 滚动条隐藏（小程序 scroll-view 用 show-scrollbar="false"）--- */
 .hide-scrollbar {
   scrollbar-width: none;
 }
-
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
 }
 
-/* --- 禁止点击 --- */
-.no-tap-highlight {
-  -webkit-tap-highlight-color: transparent;
-}
+.no-tap-highlight { -webkit-tap-highlight-color: transparent; }
+.no-select { user-select: none; }
+
+.pointer-events-none { pointer-events: none; }
+.cursor-pointer      { cursor: pointer; }
 </style>

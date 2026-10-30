@@ -1,10 +1,10 @@
 <template>
   <!-- SlideAdvertisement: swiper 多图滑动 banner -->
-  <view class="home-slide">
-    <swiper class="home-slide__swiper" :style="{ height: height }" autoplay interval="3000" circular
+  <view class="home-slide relative">
+    <swiper class="home-slide__swiper w-full radius-md overflow-hidden" :style="{ height: height }" autoplay interval="3000" circular
       @change="current = $event.detail.current">
       <swiper-item v-for="(ad, i) in advertisements" :key="i">
-        <image class="home-slide__img" :src="ad.logo" mode="scaleToFill" @click="handleJump(ad)" />
+        <image class="home-slide__img w-full h-full" :src="ad.logo" mode="scaleToFill" @click="handleJump(ad)" />
       </swiper-item>
     </swiper>
     <view v-if="advertisements.length > 1" class="indicator">
@@ -36,19 +36,7 @@ const handleJump = (ad) => {
 </script>
 
 <style scoped>
-.home-slide {
-  position: relative;
-}
-
-.home-slide__swiper {
-  width: 100%;
-  border-radius: 16rpx;
-  overflow: hidden;
-}
-
 .home-slide__img {
-  width: 100%;
-  height: 100%;
   display: block;
 }
 

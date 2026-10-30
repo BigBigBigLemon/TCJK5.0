@@ -78,16 +78,16 @@
         "selectedIconPath": "static/images/tabbar/wine-active.png"
       },
       {
-        "pagePath": "pages/order/index",
-        "text": "订单",
-        "iconPath": "static/images/tabbar/order.png",
-        "selectedIconPath": "static/images/tabbar/order-active.png"
-      },
-      {
         "pagePath": "pages/vip/index",
         "text": "会员",
         "iconPath": "static/images/tabbar/vip.png",
         "selectedIconPath": "static/images/tabbar/vip-active.png"
+      },
+      {
+        "pagePath": "pages/order/index",
+        "text": "订单",
+        "iconPath": "static/images/tabbar/order.png",
+        "selectedIconPath": "static/images/tabbar/order-active.png"
       },
       {
         "pagePath": "pages/my/index",

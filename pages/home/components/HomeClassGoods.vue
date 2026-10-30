@@ -1,37 +1,37 @@
 <template>
   <!-- ClassGoods: 精选推荐, 3 列 flex-wrap 网格 + tab 切换 -->
   <view class="class-goods" v-if="tabs.length">
-    <!-- tab 横滑 (sticky 灰底) -->
-    <scroll-view scroll-x class="cg-tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab"
+    <!-- tab 横滑 -->
+    <scroll-view scroll-x class="cg-tabs w-full box-border" scroll-with-animation :scroll-into-view="'nav' + currentTab"
       :show-scrollbar="false">
-      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="cg-tab" :class="{ active: currentTab === i }"
-        @tap="switchTab(i)">
+      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i"
+        class="cg-tab inline-block text-center font-medium transition-colors"
+        :class="{ active: currentTab === i }" @tap="switchTab(i)">
         {{ tab.firstTitle }}
         <view class="cg-tab__active-bg"></view>
       </view>
     </scroll-view>
 
-    <!-- swiper: 按 tab 切换显示对应 grid -->
-    <swiper class="cg-swiper" :current="currentTab" @change="onSwiperChange" :style="{ height: swiperHeight + 'px' }">
+    <!-- swiper -->
+    <swiper class="cg-swiper w-full" :current="currentTab" @change="onSwiperChange" :style="{ height: swiperHeight + 'px' }">
       <swiper-item v-for="(content, ci) in tabs" :key="ci">
-        <view :id="'cg-content-' + ci" class="cg-grid">
-          <view v-for="(item, ii) in content.Items" :key="ii" class="cg-item" @click="goDetail(item)">
-            <view class="cg-item__img-box">
+        <view :id="'cg-content-' + ci" class="cg-grid flex flex-wrap flex-start">
+          <view v-for="(item, ii) in content.Items" :key="ii" class="cg-item overflow-hidden" @click="goDetail(item)">
+            <view class="cg-item__img-box flex-center">
               <image lazy-load :lazy-load-margin="1" class="cg-item__img"
                 :src="item.logo ? imgPrefix + item.logo : defaultImg" mode="aspectFill" />
             </view>
-            <view class="cg-item__info">
-              <view class="cg-item__title">{{ item.name }}</view>
-              <view class="cg-item__price-row">
-                <view class="cg-item__price">
-                  <text class="cg-item__yuan">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
+            <view class="cg-item__info w-full box-border">
+              <view class="cg-item__title text-clamp-2 text-primary font-medium">{{ item.name }}</view>
+              <view class="cg-item__price-row flex items-center mt-sm">
+                <view class="cg-item__price text-brand text-xl font-bold">
+                  <text class="cg-item__yuan text-brand text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
                 </view>
-                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-item__price-original">
+                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-item__price-original text-xs text-tertiary">
                   ￥{{ priceYuan(item.normalFinalPrice) }}
                 </view>
               </view>
-              <!-- TODO: MemberPrice 组件接入 -->
-              <view class="cg-item__member">
+              <view class="cg-item__member flex mt-xs">
                 <text v-if="item.vipPrice !== undefined">会员价 ￥{{ priceYuan(item.vipPrice) }}</text>
               </view>
             </view>
@@ -39,7 +39,7 @@
         </view>
       </swiper-item>
     </swiper>
-    <view v-if="!hasItems" class="cg-empty">暂无数据</view>
+    <view v-if="!hasItems" class="cg-empty text-center text-base text-tertiary">暂无数据</view>
   </view>
 </template>
 
@@ -96,20 +96,14 @@ const goDetail = (item) => {
 </script>
 
 <style scoped>
-/* ====== tab 横滑 (sticky 灰底) ====== */
+/* ====== tab 横滑 ====== */
 .cg-tabs {
-  width: 100%;
-  box-sizing: border-box;
   white-space: nowrap;
   padding: 6rpx 0;
 }
 
 .cg-tab {
   width: 140rpx;
-  display: inline-block;
-  text-align: center;
-  font-weight: 500;
-  font-size: 28rpx;
   line-height: 42rpx;
   padding: 12rpx;
   color: #666;
@@ -122,7 +116,7 @@ const goDetail = (item) => {
   font-weight: 700;
 }
 
-/* 激活态黄色圆角徽章: 基态藏在 tab 左侧边缘外, 激活时从左到右滑入右下角 */
+/* 激活态黄色圆角徽章 (伪元素/动画, 无法原子化) */
 .cg-tab__active-bg {
   width: 44rpx;
   height: 24rpx;
@@ -142,17 +136,8 @@ const goDetail = (item) => {
   opacity: 1;
 }
 
-/* ====== swiper + 3 列 flex-wrap 网格 ====== */
-.cg-swiper {
-  width: 100%;
-}
-
-.cg-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  padding-top: 20rpx;
-}
+/* ====== grid ====== */
+.cg-grid { padding-top: 20rpx; }
 
 /* ====== 商品卡片 ====== */
 .cg-item {
@@ -161,19 +146,12 @@ const goDetail = (item) => {
   margin-bottom: 20rpx;
   margin-right: 20rpx;
   background: #fff;
-  overflow: hidden;
 }
 
-.cg-item:nth-child(3n) {
-  margin-right: 0;
-}
+.cg-item:nth-child(3n) { margin-right: 0; }
 
 .cg-item__img-box {
-  position: relative;
   height: 218rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   border-radius: 0 0 10rpx 10rpx;
   background: #f5f5f5;
 }
@@ -184,60 +162,42 @@ const goDetail = (item) => {
 }
 
 .cg-item__info {
-  width: 100%;
   padding: 24rpx 16rpx;
-  box-sizing: border-box;
 }
 
 .cg-item__title {
-  color: #111;
   font-size: 24rpx;
-  font-weight: 500;
-  min-height: 68rpx;
   line-height: 36rpx;
+  min-height: 68rpx;
+  color: #111;
+  font-weight: 500;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.cg-item__price-row {
-  display: flex;
-  align-items: center;
-  margin-top: 16rpx;
-}
+.cg-item__price-row { margin-top: 16rpx; }
 
 .cg-item__price {
-  color: #241DC2;
   font-size: 32rpx;
   font-weight: 700;
 }
 
 .cg-item__yuan {
-  color: #241DC2;
   font-size: 20rpx;
   font-weight: 700;
 }
 
 .cg-item__price-original {
-  color: #999;
   font-size: 20rpx;
   font-weight: 400;
   text-decoration: line-through;
   margin-left: 4rpx;
 }
 
-.cg-item__member {
-  margin-top: 8rpx;
-  display: flex;
-}
+.cg-item__member { margin-top: 8rpx; }
 
-.cg-empty {
-  padding: 150rpx;
-  text-align: center;
-  color: #999;
-  font-size: 24rpx;
-}
+.cg-empty { padding: 150rpx; }
 </style>

@@ -1,91 +1,89 @@
 <template>
   <!-- KVPlate: 首页最顶部的运营板, banner + 地址栏 + 搜索 + 用户卡 + 入口 + 二级菜单 -->
-  <view class="home-kv-plate top-area">
+  <view class="home-kv-plate">
     <!-- 滚动联动渐显渐隐的 sticky 顶栏 -->
-    <view class="MainContents" :style="mainContentsStyle">
-      <view class="menuItem" v-for="(item, i) in mainContents" :key="i">
+    <view class="MainContents fixed top-0 left-0 w-full z-100 bg-card shadow-md flex" :style="mainContentsStyle">
+      <view class="menuItem flex-col items-center gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i">
         <image class="menuIcon" :src="item.Pic" mode="widthFix"
           :style="{ marginTop: menuButtonInfo.menuButtonTop + 'px' }"></image>
-        <view class="name homef95">{{ item.firstTitle }}</view>
+        <view class="name home-font text-primary">{{ item.firstTitle }}</view>
       </view>
-
     </view>
     <!-- 背景 banner - 绝对定位铺满整块 -->
-    <image v-if="bannerUrl" class="home-kv-plate__banner" :src="bannerUrl" mode="scaleToFill" />
+    <image v-if="bannerUrl" class="home-kv-plate__banner absolute top-0 left-0 w-full z-neg" :src="bannerUrl" mode="scaleToFill" />
 
     <!-- 地址栏 -->
-    <view class="header" :style="{ height: menuButtonInfo.menuButtonBottom + 'px' }">
-      <view class="address-content" @click="uni.navigateTo({ url: '/pages-sub/pages_user/address/selectAddress' })">
+    <view class="header flex items-end justify-start mb-20rpx" :style="{ height: menuButtonInfo.menuButtonBottom + 'px' }">
+      <view class="address-content flex items-center gap-xs pl-10rpx" @click="uni.navigateTo({ url: '/pages-sub/pages_user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
-        <text class="address">{{ locateStore.currentAddress || '定位中...' }}</text>
+        <text class="address text-md font-extrabold text-primary">{{ locateStore.currentAddress || '定位中...' }}</text>
         <uni-icons type="right" color="#111" size="14" />
       </view>
     </view>
 
     <!-- 搜索栏 -->
-    <view class="searchBox">
+    <view class="searchBox flex items-center height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
       <uni-icons type="search" color="#111" size="18" />
-      <text class="searchText">试试搜索 送礼推荐</text>
+      <text class="searchText text-base pl-12rpx text-tertiary">试试搜索 送礼推荐</text>
     </view>
 
     <!-- 用户卡片 -->
-    <view class="section user-card">
-      <view class="user-card-login" v-if="!userStore.isLogin">
-        <text class="welcome">欢迎您，请登录</text>
-        <view class="login-btn" @click="handleLogin">立即登录</view>
+    <view class="section user-card bg-card radius-md p-lg mb-sm">
+      <view class="user-card-login flex-between height-80rpx" v-if="!userStore.isLogin">
+        <text class="welcome text-lg font-bold text-primary">欢迎您，请登录</text>
+        <view class="login-btn px-md py-sm text-white text-base font-bold bg-brand" @click="handleLogin">立即登录</view>
       </view>
-      <view v-else class="user-card-info">
-        <view class="user-card-left">
-          <image class="vip-code" :src="`${imgPrefix}wxa4.0/other/vip-code.png`" @click="handleVipCodeClick"
+      <view v-else class="user-card-info flex-between">
+        <view class="user-card-left flex-center">
+          <image class="vip-code mr-20rpx" :src="`${imgPrefix}wxa4.0/other/vip-code.png`" @click="handleVipCodeClick"
             mode="widthFix"></image>
-          <view class="vip-info">
-            <text class="vip-nickname">Hi {{ userStore.userInfo.nickName }}</text>
+          <view class="vip-info flex-col items-start justify-center font-extrabold text-lg leading-48rpx">
+            <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName }}</text>
             <view class="vip-type">{{ vipType2Label(userStore.userInfo.type) }}</view>
           </view>
         </view>
-        <view class="user-card-right">
-          <view class="user-card-right-item">
-            <view class="text">优惠劵</view>
-            <view class="num nf600">{{ userStore.userInfo.couponQuantity || 0 }}</view>
+        <view class="user-card-right flex-center">
+          <view class="user-card-right-item flex-col-center">
+            <view class="text text-base text-primary">优惠劵</view>
+            <view class="num num-font">{{ userStore.userInfo.couponQuantity || 0 }}</view>
           </view>
           <view class="border"></view>
-          <view class="user-card-right-item">
-            <view class="text">余额</view>
-            <view class="num nf600">{{ formatMoney(userStore.userInfo.walletBalance) }}</view>
+          <view class="user-card-right-item flex-col-center">
+            <view class="text text-base text-primary">余额</view>
+            <view class="num num-font">{{ formatMoney(userStore.userInfo.walletBalance) }}</view>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- SecondContents 入口 (4.0 里 10 个一组切片成二维数组用 swiper) -->
-    <view v-if="secondContents.length" class="home-kv-plate__second-box">
+    <!-- SecondContents 入口 -->
+    <view v-if="secondContents.length" class="home-kv-plate__second-box bg-card radius-md">
       <swiper class="home-kv-plate__second-swiper" :autoplay="false" circular v-if="secondPages.length > 1">
         <swiper-item v-for="(page, pi) in secondPages" :key="pi">
-          <view class="home-kv-plate__second-page">
-            <view v-for="(item, i) in page" :key="i" class="home-kv-plate__second-item" @click="handleJump(item)">
-              <image class="home-kv-plate__second-img" :src="item.Pic" mode="scaleToFill" />
-              <text class="home-kv-plate__second-title">{{ item.firstTitle }}</text>
+          <view class="home-kv-plate__second-page flex flex-wrap">
+            <view v-for="(item, i) in page" :key="i" class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
+              <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
+              <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{ item.firstTitle }}</text>
             </view>
           </view>
         </swiper-item>
       </swiper>
-      <!-- 少于等于 10 项直接平铺 -->
-      <view v-else class="home-kv-plate__second-page">
-        <view v-for="(item, i) in secondContents" :key="i" class="home-kv-plate__second-item" @click="handleJump(item)">
-          <image class="home-kv-plate__second-img" :src="item.Pic" mode="scaleToFill" />
-          <text class="home-kv-plate__second-title">{{ item.firstTitle }}</text>
+      <view v-else class="home-kv-plate__second-page flex flex-wrap">
+        <view v-for="(item, i) in secondContents" :key="i" class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
+          <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
+          <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{ item.firstTitle }}</text>
         </view>
       </view>
     </view>
 
     <!-- MainContents 二级菜单 (外卖配送 / 到店自取 / 附近门店) -->
-    <view v-if="mainContents.length" class="menu">
-      <image class="menu-bg" src="/static/images/other/kv-bg.png" mode="scaleToFill" />
-      <view v-for="(item, i) in mainContents" :key="i" class="menu-item" @click="handleJump(item)">
-        <image class="menu-img" :src="item.Pic" mode="widthFix" />
+    <view v-if="mainContents.length" class="menu relative flex overflow-hidden">
+      <image class="menu-bg absolute inset-0 z-neg" src="/static/images/other/kv-bg.png" mode="scaleToFill" />
+      <view v-for="(item, i) in mainContents" :key="i" class="menu-item flex-around" @click="handleJump(item)">
+        <image class="menu-img mt-6rpx mr-16rpx" :src="item.Pic" mode="widthFix" />
         <view class="menu-text">
-          <text class="menu-title homef95">{{ item.firstTitle }}</text>
-          <text class="menu-sub">{{ item.secTitle }}</text>
+          <text class="menu-title home-font text-lg text-primary">{{ item.firstTitle }}</text>
+          <text class="menu-sub text-xs text-tertiary text-ellipsis">{{ item.secTitle }}</text>
         </view>
       </view>
     </view>
@@ -125,8 +123,6 @@ const bannerUrl = computed(() => props.data?.Contents?.[0]?.Items?.[0]?.Pic || '
 const secondContents = computed(() => props.data?.SecondContents || [])
 const mainContents = computed(() => props.data?.MainContents || [])
 
-const vipLabel = computed(() => vipType2Label(userStore.userInfo?.type))
-
 const secondPages = computed(() => {
   const list = secondContents.value
   if (!list.length) return []
@@ -143,6 +139,10 @@ const handleLogin = () => {
   emit('open-login')
 }
 
+const handleVipCodeClick = () => {
+  uni.showToast({ title: '会员码', icon: 'none' })
+}
+
 const handleJump = (item) => {
   if (!item?.url && !item?.ActionVal) return
   uni.showToast({ title: '跳转: ' + (item.firstTitle || ''), icon: 'none' })
@@ -150,33 +150,30 @@ const handleJump = (item) => {
 </script>
 
 <style scoped>
-.home-kv-plate.top-area {
+/* ================================================================
+   HomeKVPlate — 仅保留无法原子化的自定义值
+   （Gap 非 token、固定尺寸、自定义 border-radius、rgba 半透明、
+    z-index 负值、伪选择器、过渡动画、组件独有 padding）
+   ================================================================ */
+
+/* --- 根容器: 左右贴边 30rpx --- */
+.home-kv-plate {
   position: relative;
   margin: 0 -30rpx;
   padding-left: 30rpx;
   padding-right: 30rpx;
 }
 
+/* --- Sticky 顶栏: gap:90rpx 非 token, transition 非原子化 --- */
 .MainContents {
-  background-color: #fff;
-  padding: 0 30rpx 20rpx;
-  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 100;
   flex-direction: row;
   gap: 90rpx;
-  justify-content: left;
-  /* opacity 平滑渐变, display 不参与 transition */
+  padding: 0 30rpx 20rpx;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
   transition: opacity 0.1s linear;
 }
 
 .MainContents .menuItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 10rpx;
   padding: 8rpx 0;
 }
@@ -190,38 +187,21 @@ const handleJump = (item) => {
   height: 68rpx;
 }
 
+/* --- 组件独有尺寸 / 间距 / 颜色 --- */
 .home-kv-plate__banner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
   height: 50%;
   z-index: -1;
 }
 
-/* ===== 从 home.css 搬过来的 top-area 相关样式 ===== */
 .header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
   margin-bottom: 20rpx;
 }
 
 .address-content {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
   padding-left: 10rpx;
 }
 
-.address-content .address {
-  font-size: 26rpx;
-  font-weight: 800;
-}
-
 .searchBox {
-  display: flex;
-  align-items: center;
   height: 60rpx;
   padding: 0 20rpx;
   margin-bottom: 20rpx;
@@ -232,53 +212,11 @@ const handleJump = (item) => {
 }
 
 .searchText {
-  font-size: 24rpx;
   padding-left: 12rpx;
-  color: #999;
-}
-
-.section {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 16rpx;
 }
 
 .user-card-login {
   height: 80rpx;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.user-card-login .welcome {
-  font-size: 28rpx;
-  font-weight: 700;
-}
-
-.user-card-login .login-btn {
-  padding: 16rpx 24rpx;
-  color: #fff;
-  font-size: 24rpx;
-  font-weight: 700;
-  line-height: 32rpx;
-  border-radius: 32rpx 32rpx 8rpx 32rpx;
-  background: #241DC2;
-}
-
-.user-card-info {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.user-card-left {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
 }
 
 .user-card-left .vip-code {
@@ -288,34 +226,16 @@ const handleJump = (item) => {
 }
 
 .vip-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  font-weight: 800;
-  font-size: 28rpx;
   line-height: 48rpx;
 }
 
-.user-card-right {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
+/* --- 登录按钮 四角不对称圆角, 无法原子化 --- */
+.login-btn {
+  line-height: 32rpx;
+  border-radius: 32rpx 32rpx 8rpx 32rpx;
 }
 
-.user-card-right-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.user-card-right-item .text {
-  font-size: 24rpx;
-  color: #111;
-}
-
+/* --- 用户卡中间分隔线 --- */
 .border {
   width: 2rpx;
   height: 36rpx;
@@ -323,24 +243,12 @@ const handleJump = (item) => {
   margin: 0 24rpx;
 }
 
-/* ===== 搬移结束 ===== */
-
 .home-kv-plate__second-box {
-  background: #fff;
-  border-radius: 16rpx;
   padding: 16rpx;
-}
-
-.home-kv-plate__second-page {
-  display: flex;
-  flex-wrap: wrap;
 }
 
 .home-kv-plate__second-item {
   width: 20%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 8rpx;
   padding: 16rpx 0;
 }
@@ -352,36 +260,17 @@ const handleJump = (item) => {
 }
 
 .home-kv-plate__second-title {
-  font-size: 22rpx;
-  color: #666;
   max-width: 110rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
 }
 
+/* --- 二级菜单 padding: 26rpx 12rpx (非对称) --- */
 .menu {
-  position: relative;
-  display: flex;
   padding: 26rpx 12rpx;
   margin-top: 10rpx;
-  overflow: hidden;
 }
 
 .menu-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
   z-index: -1;
-}
-
-.menu-item {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
 }
 
 .menu-img {
@@ -390,16 +279,13 @@ const handleJump = (item) => {
   margin-right: 16rpx;
 }
 
-.menu-title {
-  font-size: 28rpx;
-  color: #111;
-}
-
-.menu-sub {
+/* --- VIP 标签胶囊 (组件独有样式) --- */
+.vip-type {
   font-size: 20rpx;
-  color: #999;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: #fff;
+  background: #241DC2;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+  line-height: 1.6;
 }
 </style>
