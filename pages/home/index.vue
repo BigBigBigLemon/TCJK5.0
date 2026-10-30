@@ -88,6 +88,7 @@ onShow(async () => {
 })
 
 const onLoginSuccess = async () => {
+  uni.showTabBar({ animation: true })
   await homepageStore.fetchData()
 }
 </script>

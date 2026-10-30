@@ -16,7 +16,8 @@
     {
       "path": "pages/vip/index",
       "style": {
-        "navigationBarTitleText": "会员"
+        "navigationBarTitleText": "会员",
+        "navigationStyle": "custom"
       }
     },
     {

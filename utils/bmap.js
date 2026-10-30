@@ -48,7 +48,7 @@ export const bmapInstance = new BMapWX({ ak: AK, sk: SK })
  * @returns {string|null} "纬度,经度" 或 null
  * @private
  */
-function getCachedLocation() {
+const getCachedLocation = () => {
   try {
     const { lat, lng } = useLocateStore().bMapLocation
     if (lat && lng) return `${lat},${lng}`
@@ -68,7 +68,7 @@ function getCachedLocation() {
  * @returns {Promise<Object>}  SDK 成功回调的 payload
  * @private
  */
-function callSDK(method, param = {}, opts = {}) {
+const callSDK = (method, param = {}, opts = {}) => {
   return new Promise((resolve, reject) => {
     bmapInstance[method]({
       ...param,

@@ -1,16 +1,343 @@
-/* order.css — 订单页 */
-.container {
+/* ================================================================
+   order/index — 订单页样式
+   设计 token 来自 App.vue 全局变量, 此处只写无法原子化的规则
+   ================================================================ */
+
+.root {
   min-height: 100vh;
+  padding: 0 var(--spacing-page) 200rpx;
+  background-color: var(--color-bg);
+  overflow: hidden;
 }
 
-.header {
-  padding: var(--spacing-xl) 0;
+.no-login {
+  min-height: 100vh;
+  transition: all 0.3s ease;
 }
 
+.btn-login {
+  margin: 24rpx auto;
+  width: 204rpx;
+  height: 88rpx;
+  background-size: 100%;
+}
+
+/* ================================================================
+   猜你喜欢
+   ================================================================ */
+.like {
+  height: 356rpx;
+  margin: var(--spacing-lg) 0 var(--spacing-md);
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/order/like-bgimg.png") center / 100% 100% no-repeat;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.like-title {
+  display: block;
+  width: 160rpx;
+  height: 32rpx;
+  margin: var(--spacing-lg) 0 0 var(--spacing-lg);
+  font-size: 0;
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/text-changmai.png") center / 100% 100% no-repeat;
+}
+
+.like-list {
+  white-space: nowrap;
+  margin-top: 14rpx;
+}
+
+.likelist-child {
+  width: 160rpx;
+  flex-shrink: 0;
+}
+
+.likelist-child+.likelist-child {
+  margin-left: var(--spacing-sm);
+}
+
+.likelist-child image {
+  width: 160rpx;
+  height: 160rpx;
+  background-color: #F6F6F6;
+}
+
+.likelist-child .name,
+.likelist-child .num {
+  display: block;
+  line-height: 36rpx;
+  font-size: var(--font-base);
+  font-weight: 500;
+}
+
+.likelist-child .name {
+  margin-top: var(--spacing-sm);
+}
+
+/* ================================================================
+   tabs 切换
+   ================================================================ */
 .tabs {
-  padding: 10rpx;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: 86rpx;
+  padding: 0 12rpx;
+  margin: 0 calc(-1 * var(--spacing-page));
+  gap: 40rpx;
 }
 
-.placeholder {
-  padding: 100rpx 0;
+.tabs.tabsFixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  padding-left: var(--spacing-page);
+  padding-right: var(--spacing-page);
+  background-color: var(--color-card);
+  box-shadow: 0 10rpx 40rpx rgba(31, 40, 51, 0.05);
+}
+
+.tabs text {
+  position: relative;
+  height: 100%;
+  padding: 4rpx 20rpx 0;
+  font-size: var(--font-lg);
+  line-height: 86rpx;
+  color: var(--color-text-secondary);
+}
+
+.tabs text.active {
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.tabs text.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: calc(100% - 40rpx);
+  height: 4rpx;
+  margin: 0 auto;
+  background-color: var(--brand-primary);
+}
+
+/* tabs 吸顶时给下方加间距, 防止内容被挡住 */
+.root.tabsFixed {
+  padding-top: 110rpx;
+}
+
+/* ================================================================
+   订单列表容器
+   ================================================================ */
+.orderlist {
+  margin-top: var(--spacing-md);
+}
+
+/* ================================================================
+   订单卡片
+   ================================================================ */
+.order-child {
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: var(--color-card);
+  border-radius: var(--radius-md);
+}
+
+.order-child+.order-child {
+  margin-top: var(--spacing-lg);
+}
+
+/* 卡片头部 */
+.order-child .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.order-child .status {
+  line-height: 36rpx;
+  font-size: var(--font-base);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.order-child .status.text-accent {
+  color: var(--brand-accent);
+}
+
+/* 店铺行 */
+.order-child .dianpu {
+  display: flex;
+  align-items: center;
+  height: 36rpx;
+  margin-top: 8rpx;
+}
+
+.order-child .delivery-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32rpx;
+  padding: 0 12rpx;
+  margin-right: 8rpx;
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  background-color: #F5F5F5;
+  border-radius: 24rpx 12rpx 2rpx 24rpx;
+}
+
+/* 商品 + 金额区 */
+.order-child-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 144rpx;
+  margin-top: var(--spacing-lg);
+  gap: var(--spacing-sm);
+}
+
+.order-child-count .imgbox {
+  display: flex;
+  height: 144rpx;
+  gap: var(--spacing-sm);
+}
+
+.order-child-count .imgbox image {
+  width: 144rpx;
+  height: 144rpx;
+  background-color: #F6F6F6;
+  border-radius: 4rpx;
+}
+
+.order-child-count .pricebox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.order-child-count .pricebox text:first-child {
+  line-height: 32rpx;
+  font-size: var(--font-xl);
+  font-weight: 600;
+}
+
+.order-child-count .pricebox text:first-child::before {
+  content: '￥';
+  margin-right: 4rpx;
+  font-size: var(--font-base);
+  font-weight: 700;
+}
+
+.order-child-count .pricebox text:nth-child(2) {
+  margin-top: 8rpx;
+  line-height: 30rpx;
+}
+
+/* 底部按钮区 */
+.order-child .footer {
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+  margin-top: 40rpx;
+}
+
+.order-child .btnbox {
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+  margin-left: auto;
+  gap: 24rpx;
+}
+
+.order-child .btnbox button,
+.btn-more {
+  height: 64rpx;
+  padding: 0 24rpx;
+  font-size: var(--font-base);
+  font-weight: 700;
+  line-height: 64rpx;
+  border: none;
+  background-color: transparent;
+}
+
+/* 覆盖 uni-app button 默认样式 */
+.order-child button::after {
+  border: none;
+}
+
+/* 主按钮 (实心) */
+.btn-primary {
+  color: #fff;
+  background-color: var(--brand-primary) !important;
+  border-radius: 32rpx 32rpx 8rpx 32rpx !important;
+}
+
+/* 次按钮 (描边) */
+.btn-plain {
+  color: var(--brand-primary) !important;
+  background-color: #fff !important;
+  border: 1rpx solid var(--brand-primary) !important;
+  border-radius: 32rpx !important;
+}
+
+.btn-more {
+  padding: 0 16rpx;
+  color: var(--brand-primary);
+  background-color: transparent !important;
+}
+
+/* 售后状态文字 */
+.order-child .after-sale-state {
+  margin-right: auto;
+  font-size: var(--font-base);
+  font-weight: 500;
+}
+
+/* 更多按钮下拉层 */
+.morebox {
+  position: relative;
+  height: 64rpx;
+}
+
+.morebox .mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-color: transparent;
+}
+
+.morebox .btnlist {
+  position: absolute;
+  top: 76rpx;
+  left: 0;
+  z-index: 2;
+  width: 260rpx;
+  background-color: #fff;
+  border-radius: var(--radius-lg);
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.1));
+}
+
+.morebox .btnlist::before {
+  content: '';
+  position: absolute;
+  top: -24rpx;
+  left: 20rpx;
+  width: 0;
+  height: 0;
+  border: 12rpx solid transparent;
+  border-bottom-color: #fff;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.1));
+}
+
+.morebox .btnlist text {
+  display: block;
+  padding: 0 var(--spacing-lg);
+  line-height: 90rpx;
+  font-size: var(--font-base);
+  font-weight: 700;
+  color: var(--brand-primary);
 }

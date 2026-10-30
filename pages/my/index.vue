@@ -114,6 +114,7 @@ const openLoginModal = () => {
 }
 
 const onLoginSuccess = async () => {
+  uni.showTabBar({ animation: true })
   await refreshData()
 }
 
@@ -160,47 +161,39 @@ const propertyImgs = computed(() => {
 })
 
 // ===== 刷新数据 =====
-// 登录成功 / onShow 时调: initData + userInfo + memberDynamic 三项并行刷新
-async function refreshData() {
+const refreshData = async () => {
   if (!userStore.isLogin) return
   try {
     const [, , dynamic] = await Promise.allSettled([
-      // 1) 刷新用户信息(钱包/啤酒卡余额等) — request.js 已解包 data.data
       userStore.fetchInfo(),
-      // 2) 刷新 appInit(首页品类/depot 等) — 更新到 appStore.initData
       appStore.fetchInitByLocation(),
-      // 3) 刷新会员动态(服务列表/啤酒卡开通状态等)
       getMemberDynamic({ withIcon: true }),
     ])
-    // 只处理 getMemberDynamic 的结果(另外两个已经各自 store 内部 set)
     if (dynamic.status === 'fulfilled') {
       const res = dynamic.value
       const icons = res?.icons || {}
       serviceList.value = icons.svr || []
       beerCardOpened.value = icons?.header?.[0]?.ext?.opened ?? false
     }
-  } catch (_) {
-    // Promise.allSettled 已经吞掉单个失败, 这里兜底静默
-  }
+  } catch (_) {}
 }
 
 // ===== 跳转 =====
-function go(url) {
+const go = (url) => {
   if (!url) return
   uni.navigateTo({ url, fail: () => uni.switchTab({ url }) })
 }
 
-function goWallet() {
+const goWallet = () => {
   const info = userStore.userInfo
   if (info?.hasTurnedOnWallet) {
     go('/pages_user/wallet/wallet')
-    // 订阅消息（简化，可后续补）
     return
   }
   go('/pages_user/wallet/amendPwd?viewType=walletRegister')
 }
 
-function handleLogin() {
+const handleLogin = () => {
   openLoginModal()
 }
 

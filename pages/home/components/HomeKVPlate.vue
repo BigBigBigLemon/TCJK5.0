@@ -167,8 +167,8 @@ const handleJump = (item) => {
 /* --- Sticky 顶栏: gap:90rpx 非 token, transition 非原子化 --- */
 .MainContents {
   flex-direction: row;
-  gap: 90rpx;
-  padding: 0 30rpx 20rpx;
+  gap: 80rpx;
+  padding: 0 50rpx 30rpx;
   box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
   transition: opacity 0.1s linear;
 }
@@ -199,6 +199,7 @@ const handleJump = (item) => {
 
 .address-content {
   padding-left: 10rpx;
+  align-items: center;
 }
 
 .searchBox {
@@ -213,6 +214,7 @@ const handleJump = (item) => {
 
 .searchText {
   padding-left: 12rpx;
+  line-height: 60rpx;
 }
 
 .user-card-login {

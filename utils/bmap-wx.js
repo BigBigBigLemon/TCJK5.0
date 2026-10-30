@@ -55,7 +55,7 @@ const isBaiduOk = res => (res.status === 0);
 /**
  * 将字符串编码为 UTF-8 字节数组（含代理对处理）。
  */
-function utf8Bytes(str) {
+const utf8Bytes = (str) => {
   const bytes = [];
   for (let i = 0; i < str.length; i++) {
     let c = str.charCodeAt(i);
@@ -109,7 +109,7 @@ const MD5 = (function () {
     0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
   ];
 
-  function toHex(w) {
+  const toHex = (w) => {
     let hex = '';
     for (let i = 0; i < 4; i++) {
       const b = (w >>> (i * 8)) & 0xff;
@@ -196,7 +196,7 @@ const MD5 = (function () {
  * 解析定位参数：支持显式传经纬度，否则走 wx.getLocation。
  * @private
  */
-function resolveLocation(location) {
+const resolveLocation = (location) => {
   if (!location) {
     return new Promise((resolve, reject) => {
       wx.getLocation({
@@ -226,7 +226,7 @@ function resolveLocation(location) {
  * 构造小程序规范的 marker 对象。
  * @private
  */
-function buildMarker(attrs, style = {}) {
+const buildMarker = (attrs, style = {}) => {
   const marker = Object.assign({}, attrs);
   ['iconPath', 'iconTapPath', 'width', 'height', 'alpha'].forEach(key => {
     if (style[key] !== undefined) {
@@ -248,7 +248,7 @@ function buildMarker(attrs, style = {}) {
  * @returns {string} queryString
  * @private
  */
-function signedQuery(params, sk) { // eslint-disable-line no-unused-vars
+const signedQuery = (params, sk) => { // eslint-disable-line no-unused-vars
   return Object.keys(params)
     .filter(k => k !== 'sn' && k !== 'timestamp')
     .filter(k => params[k] !== '' && params[k] !== undefined && params[k] !== null)
@@ -269,7 +269,7 @@ function signedQuery(params, sk) { // eslint-disable-line no-unused-vars
  * @returns {Object} 追加 timestamp + sn 的请求参数（剔除空值）
  * @private
  */
-function signParams(params, sk) {
+const signParams = (params, sk) => {
   // 剔除空值与非签名参数，保证返回值与签名串一致（空参无意义，URL 更干净）
   const clean = {};
   Object.keys(params).forEach(key => {
@@ -288,7 +288,7 @@ function signParams(params, sk) {
  * @returns {Promise<Object>} 响应体（res.data）
  * @private
  */
-function requestApi(url, data) {
+const requestApi = (url, data) => {
   return new Promise((resolve, reject) => {
     wx.request({
       url,

@@ -74,11 +74,11 @@ const groupedList = computed(() => groupByLetter(currentRawList.value))
 const alphabet = computed(() => sortedKeys(groupedList.value))
 
 // ===== 工具 =====
-function sortedKeys(obj) {
+const sortedKeys = (obj) => {
   return Object.keys(obj).sort((a, b) => a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b))
 }
 
-function groupByLetter(list) {
+const groupByLetter = (list) => {
   if (!list.length) return {}
   const bucket = {}
   for (const item of list) {
@@ -92,7 +92,7 @@ function groupByLetter(list) {
   return ordered
 }
 
-function measureGroups() {
+const measureGroups = () => {
   const keys = sortedKeys(groupedList.value)
   let top = 0
   const positions = {}
@@ -104,12 +104,12 @@ function measureGroups() {
   groupPositions.value = positions
   activeLetter.value = keys[0] || ''
 }
-function measureDelayed() {
+const measureDelayed = () => {
   clearTimeout(measureTimer)
   measureTimer = setTimeout(() => nextTick(measureGroups), 150)
 }
 
-async function loadLevel(idx) {
+const loadLevel = async (idx) => {
   const conf = LEVELS[idx]
   if (conf.get()?.length) return
   const idParam = idx === 0 ? undefined : selects[0].id
@@ -119,20 +119,20 @@ async function loadLevel(idx) {
 }
 
 // ===== 交互 =====
-function switchLevel(idx) {
+const switchLevel = (idx) => {
   if (idx > levelIdx.value) return
   levelIdx.value = idx
   activeLetter.value = ''
   measureDelayed()
 }
 
-function onLetterTap(letter) {
+const onLetterTap = (letter) => {
   scrollTargetId.value = `da-group-${letter}`
   activeLetter.value = letter
   setTimeout(() => { scrollTargetId.value = '' }, 50)
 }
 
-function onScroll(e) {
+const onScroll = (e) => {
   const top = e.detail.scrollTop
   for (const k in groupPositions.value) {
     const { top: t, bottom } = groupPositions.value[k]
@@ -140,17 +140,15 @@ function onScroll(e) {
   }
 }
 
-async function onPick(item) {
+const onPick = async (item) => {
   const idx = levelIdx.value
   selects[idx] = { id: item.id, name: item.name }
   if (idx === 0) {
-    // 选中省 → 清空市 + 切 tab + 加载市
     selects[1] = { id: '', name: '' }
     levelIdx.value = 1
     await loadLevel(1)
     measureDelayed()
   } else {
-    // 选中市 → 完成
     emit('select', { id: item.id, name: item.name, province: selects[0], city: selects[1] })
     emit('update:show', false)
   }
@@ -169,7 +167,7 @@ watch(() => props.show, (val) => {
 
 watch(groupedList, measureDelayed)
 
-function handleClose() { clearTimeout(measureTimer) }
+const handleClose = () => { clearTimeout(measureTimer) }
 </script>
 
 <style scoped>
