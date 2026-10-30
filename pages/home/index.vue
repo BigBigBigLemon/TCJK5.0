@@ -12,10 +12,6 @@
       <HomeFlipEffect v-else-if="item.type === 'FlipEffect'" :data="item" />
       <HomeChannel v-else-if="item.type === 'Channel'" :data="item" />
       <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item" />
-      <!-- 未知 type 兜底, 方便调试接口新返回的类型 -->
-      <view v-else class="home-module home-module--unknown" v-if="item.type">
-        <text>未识别的模块类型: {{ item.type }}</text>
-      </view>
     </template>
 
     <!-- 登录弹窗 -->
@@ -95,16 +91,5 @@ const onLoginSuccess = async () => {
   await homepageStore.fetchData()
 }
 </script>
-
-<style scoped>
-.home-module--unknown {
-  padding: 20rpx;
-  background: #fff3cd;
-  color: #856404;
-  font-size: 12px;
-  margin: 8rpx;
-  text-align: center;
-}
-</style>
 
 <style src="./home.css" scoped></style>

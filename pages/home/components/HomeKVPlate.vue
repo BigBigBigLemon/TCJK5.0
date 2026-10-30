@@ -34,11 +34,25 @@
         <text class="welcome">欢迎您，请登录</text>
         <view class="login-btn" @click="handleLogin">立即登录</view>
       </view>
-      <view v-else>
-        <view class="user-card-info">
-          <view class="user-card-left">{{ userStore.userInfo.nickname }}</view>
-          
-          <view class="user-card-right">{{ vipLabel }}</view>
+      <view v-else class="user-card-info">
+        <view class="user-card-left">
+          <image class="vip-code" :src="`${imgPrefix}wxa4.0/other/vip-code.png`" @click="handleVipCodeClick"
+            mode="widthFix"></image>
+          <view class="vip-info">
+            <text class="vip-nickname">Hi {{ userStore.userInfo.nickName }}</text>
+            <view class="vip-type">{{ vipType2Label(userStore.userInfo.type) }}</view>
+          </view>
+        </view>
+        <view class="user-card-right">
+          <view class="user-card-right-item">
+            <view class="text">优惠劵</view>
+            <view class="num nf600">{{ userStore.userInfo.couponQuantity || 0 }}</view>
+          </view>
+          <view class="border"></view>
+          <view class="user-card-right-item">
+            <view class="text">余额</view>
+            <view class="num nf600">{{ formatMoney(userStore.userInfo.walletBalance) }}</view>
+          </view>
         </view>
       </view>
     </view>
@@ -83,7 +97,9 @@ import { computed } from 'vue'
 import { useUserStore } from '@/store/user'
 import { useLocateStore } from '@/store/locate'
 import { getNavInfo } from '@/utils/nav'
-import { vipType2Label } from '@/utils'
+import { vipType2Label, formatMoney } from '@/utils'
+
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
 const props = defineProps({
   data: { type: Object, default: () => ({}) },
@@ -144,7 +160,7 @@ const handleJump = (item) => {
 .MainContents {
   background-color: #fff;
   padding: 0 30rpx 20rpx;
-  box-shadow: 0 4px 12px -2px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
   position: fixed;
   top: 0;
   left: 0;
@@ -251,6 +267,62 @@ const handleJump = (item) => {
   background: #241DC2;
 }
 
+.user-card-info {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.user-card-left {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.user-card-left .vip-code {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 20rpx;
+}
+
+.vip-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  font-weight: 800;
+  font-size: 28rpx;
+  line-height: 48rpx;
+}
+
+.user-card-right {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.user-card-right-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.user-card-right-item .text {
+  font-size: 24rpx;
+  color: #111;
+}
+
+.border {
+  width: 2rpx;
+  height: 36rpx;
+  background: #F6F6F6;
+  margin: 0 24rpx;
+}
+
 /* ===== 搬移结束 ===== */
 
 .home-kv-plate__second-box {
@@ -309,7 +381,7 @@ const handleJump = (item) => {
 .menu-item {
   display: flex;
   flex-direction: row;
-  align-items: space-around;
+  justify-content: space-around;
 }
 
 .menu-img {

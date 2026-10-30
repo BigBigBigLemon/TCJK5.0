@@ -14,15 +14,15 @@
       }
     },
     {
-      "path": "pages/order/index",
-      "style": {
-        "navigationBarTitleText": "订单"
-      }
-    },
-    {
       "path": "pages/vip/index",
       "style": {
         "navigationBarTitleText": "会员"
+      }
+    },
+    {
+      "path": "pages/order/index",
+      "style": {
+        "navigationBarTitleText": "订单"
       }
     },
     {
