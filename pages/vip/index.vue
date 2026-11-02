@@ -1,57 +1,27 @@
 <template>
   <!-- 根容器（主题 class 由当前卡类型自动切换） -->
-  <view class="vip-root" :class="vipBoxClass">
+  <view class="vip-root">
 
-    <!-- ========== A. 未登录空态 ========== -->
+    <!-- ========== 未登录空态 ========== -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">
-      <EmptyData first-line="您还没有登录" second-line="请登录后查看会员"
-        img-url="https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png" />
-      <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }" @click="loginModalShow = true"></view>
+      <EmptyData first-line="您还没有登录" second-line="请登录后查看会员" :img-url="`${imgPrefix}wxa4.0/noData.png`" />
+      <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
+        @click="loginModalShow = true"></view>
       <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
     </view>
 
     <!-- ========== 已登录 ========== -->
     <template v-else>
 
-      <!-- ========== B. 顶部会员卡片 swiper ========== -->
-      <VipCardSwiper :vip-list="vipList" :current="current" :top-bg="topBg" :show-rights-btn="showRightsBtn"
-        :plus-data="plusData" :vip-data="vipData" :is-svip-showing-vip-bg="isSvipShowingVipBg"
-        :validity-text="currentTextJson.validityText" :bottom-btn="bottomBtnConfig" :img-prefix="imgPrefix"
-        @update:current="current = $event" @view-save-detail="viewSaveDetail" @bottom-btn-click="handleBottomBtnClick"
-        @open-rights="openRightsAgreement" />
+      <!-- ========== 顶部会员卡片 swiper ========== -->
+      <VipCardSwiper :current="current" :img-prefix="imgPrefix" :equity-list="equityList" :vip-type="userVipType"
+        @update:current="current = $event" />
 
-      <!-- ========== C. 主体内容区 ========== -->
+      <!-- ========== 主体内容区 ========== -->
       <view class="vip-body">
 
-        <!-- C-1. 未开通引导 lock 区 -->
-        <view v-if="showLockArea" class="vip-lock">
-          <view class="vip-lock-banner" @click="openPopup(currentVipType)">
-            <image lazy-load :src="`${imgPrefix}wxa4.0/vip/vipGift${currentLockGiftIndex}.png`" mode="widthFix" />
-          </view>
-          <scroll-view class="vip-lock-coupons" scroll-x show-scrollbar="false">
-            <view v-for="item in couponDataSource" :key="item.couponId" class="vip-lock-coupon">
-              <image lazy-load :src="item.pic" mode="heightFix" />
-            </view>
-          </scroll-view>
-        </view>
-
-        <!-- C-2. 会员券包（已开通 PLUS/VIP/SVIP 才显示）-->
-        <VipGiftBag v-if="showVipCoupon" :gift-bag-all="giftBagAll" :coupon-received="couponReceived"
-          :gift-bag-raw="giftBagRaw" :img-prefix="imgPrefix" @receive="receiveGiftBag" />
-
-        <!-- C-3. 专享权益 -->
-        <VipRights :rights-name="rightsName" :rights-list="rightsAllItems" :rights-right-image="rightsRightImage"
-          :img-prefix="imgPrefix" @item-click="rightsItemClick" @navigate="navigateStub" />
 
       </view>
-
-      <!-- ========== D. 底部固定开通/升级按钮 ========== -->
-      <VipBottomBtn :current-card="currentCard" :vip-type="userStore.vipType"
-        :plus-price="plusData?.cardList?.[0]?.discountPrice / 100"
-        :vip-price="vipData?.cardList?.[0]?.discountPrice / 100"
-        :upgrade-price="upgradeData?.cardList?.[0]?.discountPrice / 100"
-        :card-price="upgradeData?.cardList?.[0]?.cardPrice / 100" :location-permission="locate.locationPermission"
-        @open-popup="tryOpenPopup" />
     </template>
 
     <!-- ========== E. 登录弹窗（全局浮层） ========== -->
@@ -70,35 +40,6 @@ import { toast } from '@/utils'
 import EmptyData from '@/components/empty-data/empty-data.vue'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 import VipCardSwiper from './components/VipCardSwiper.vue'
-import VipBottomBtn from './components/VipBottomBtn.vue'
-import VipGiftBag from './components/VipGiftBag.vue'
-import VipRights from './components/VipRights.vue'
-
-// ================================================================
-// 静态配置
-// ================================================================
-const VIP_TYPES = {
-  LOCAL: '同城会员', PLUS: 'PLUS会员', VIP: 'VIP会员', SVIP: 'SVIP会员',
-}
-const TAB_MAP = {
-  svip: [VIP_TYPES.SVIP],
-  vip: [VIP_TYPES.VIP],
-  plus: [VIP_TYPES.PLUS, VIP_TYPES.VIP],
-  normal: [VIP_TYPES.LOCAL, VIP_TYPES.PLUS, VIP_TYPES.VIP],
-}
-const BG_MAP = {
-  [VIP_TYPES.LOCAL]: `${import.meta.env.VITE_IMG_PREFIX}/wxa4.0/vip/vipBg.png`,
-  [VIP_TYPES.PLUS]: `${import.meta.env.VITE_IMG_PREFIX}/wxa4.0/vip/plusBg.png`,
-  [VIP_TYPES.VIP]: `${import.meta.env.VITE_IMG_PREFIX}/wxa4.0/vip/svipBg.png`,
-  [VIP_TYPES.SVIP]: `${import.meta.env.VITE_IMG_PREFIX}/wxa4.0/vip/svipBg.png`,
-}
-const THEME_CLASS_MAP = {
-  [VIP_TYPES.PLUS]: 'vipPlusBox',
-  [VIP_TYPES.SVIP]: 'ssvipBox',
-  [VIP_TYPES.VIP]: 'svipBox',
-}
-const RIGHTS_ARROW_MAP = { [VIP_TYPES.VIP]: 3, [VIP_TYPES.SVIP]: 3 }
-const LOCK_GIFT_MAP = { [VIP_TYPES.PLUS]: 2, [VIP_TYPES.VIP]: 3, [VIP_TYPES.SVIP]: 3 }
 
 // ================================================================
 // Store & 基础状态
@@ -109,9 +50,6 @@ const locate = useLocateStore()
 
 const loginModalShow = ref(false)
 const current = ref(0)
-const vipList = ref(TAB_MAP.normal.slice())
-const topBg = ref('')
-const rightsName = ref('我的权益')
 
 // API 原始数据
 const plusData = ref({})
@@ -119,11 +57,9 @@ const vipData = ref({})
 const upgradeData = ref({})
 
 // 权益
-const rightsData = ref([])
+const equityList = ref([])
 const currentTextJson = ref({})
-const experienceList = ref([])
-const useCount = ref(0)
-const allCount = ref(0)
+
 
 // 券包
 const giftBagRaw = ref([])
@@ -133,64 +69,17 @@ const couponReceived = ref(false)
 // ================================================================
 // Computed
 // ================================================================
-const currentCard = computed(() => vipList.value[current.value] || VIP_TYPES.LOCAL)
 
-const vipBoxClass = computed(() => THEME_CLASS_MAP[currentCard.value] || 'vipBox')
-
-const showRightsBtn = computed(() => {
-  const card = currentCard.value
-  return card !== VIP_TYPES.LOCAL &&
-    userStore.userInfo?.type !== 'VIP_MEMBER' &&
-    userStore.userInfo?.type !== 'SVIP_MEMBER'
-})
-
-const showLockArea = computed(() => {
-  const card = currentCard.value
-  return (card === VIP_TYPES.PLUS && userStore.vipType !== 'plus') ||
-    (card === VIP_TYPES.VIP && userStore.vipType !== 'vip' && userStore.vipType !== 'svip')
-})
-
-const showVipCoupon = computed(() => {
-  const card = currentCard.value
-  return (card === VIP_TYPES.PLUS && userStore.vipType === 'plus') ||
-    (card === VIP_TYPES.VIP && userStore.vipType === 'vip') ||
-    (card === VIP_TYPES.SVIP && userStore.vipType === 'svip')
-})
-
-const bottomBtnConfig = computed(() => {
-  const card = currentCard.value
-  if (card === VIP_TYPES.LOCAL) return { show: true, text: '立即升级' }
-  if (card === VIP_TYPES.PLUS) {
-    return { show: true, text: userStore.vipType === 'plus' ? '立即续费' : '立即开通' }
-  }
-  if (card === VIP_TYPES.VIP) {
-    const show = userStore.vipType !== 'svip' && userStore.userInfo?.type !== 'VIP_MEMBER'
-    return { show, text: userStore.vipType === 'vip' ? '立即续费' : '立即开通' }
-  }
-  return { show: false }
-})
-
-const rightsRightImage = computed(() => RIGHTS_ARROW_MAP[currentCard.value] || '')
-
-const couponDataSource = computed(() =>
-  currentCard.value === VIP_TYPES['VIP会员'] ? vipData.value.couponList : plusData.value.couponList
-)
-
-const currentLockGiftIndex = computed(() => LOCK_GIFT_MAP[currentCard.value] || 2)
-const currentVipType = currentCard
-const isSvipShowingVipBg = computed(() =>
-  currentCard.value === VIP_TYPES.VIP && userStore.vipType === 'svip'
-)
-
+const userVipType = computed(() => userStore.vipType)
 // 权益数组合并：sort=6 体验卡移到最前
-const rightsAllItems = computed(() => {
-  const list = currentTextJson.value?.svr || []
-  if (userStore.vipType === 'normal') return list
-  const filtered = list.filter(i => i.sort !== '6')
-  const expCard = list.find(i => i.sort === '6')
-  if (expCard) return [{ ...expCard, isExperience: true }, ...filtered]
-  return [{ sort: '6', title: userStore.vipType === 'plus' ? 'PLUS会员体验卡' : 'VIP会员体验卡', simUrl: '', isExperience: true }, ...filtered]
-})
+// const rightsAllItems = computed(() => {
+//   const list = currentTextJson.value?.svr || []
+//   if (userStore.vipType === 'normal') return list
+//   const filtered = list.filter(i => i.sort !== '6')
+//   const expCard = list.find(i => i.sort === '6')
+//   if (expCard) return [{ ...expCard, isExperience: true }, ...filtered]
+//   return [{ sort: '6', title: userStore.vipType === 'plus' ? 'PLUS会员体验卡' : 'VIP会员体验卡', simUrl: '', isExperience: true }, ...filtered]
+// })
 
 // ================================================================
 // API 函数
@@ -213,8 +102,7 @@ const fetchMemberInfo = async () => {
 const fetchRights = async () => {
   try {
     const res = await getMemberEquity()
-    rightsData.value = res?.equityList || []
-    applyCurrentTab()
+    equityList.value = res?.equityList || []
   } catch (e) { console.error('fetchRights failed:', e) }
 }
 
@@ -229,39 +117,8 @@ const fetchGiftBag = async () => {
   } catch (e) { console.error('fetchGiftBag failed:', e) }
 }
 
-// ================================================================
-// tab 切换 / 刷新
-// ================================================================
-const applyCurrentTab = () => {
-  const card = currentCard.value
-  topBg.value = BG_MAP[card] || BG_MAP[VIP_TYPES.LOCAL]
-
-  const myFlag =
-    (card === VIP_TYPES.PLUS && userStore.vipType === 'plus') ||
-    (card === VIP_TYPES.VIP && userStore.vipType === 'vip') ||
-    (card === VIP_TYPES.SVIP && userStore.vipType === 'svip')
-  rightsName.value = myFlag ? '我的权益' : '专属权益'
-
-  const match = rightsData.value.find(i => i.typeName === card)
-  if (match) {
-    currentTextJson.value = match
-    experienceList.value = (userStore.vipType === 'plus' || userStore.vipType === 'vip') ? (match.list || []) : []
-    useCount.value = match.useCount || 0
-    allCount.value = match.allCount || 0
-    if (match.validityDesc) {
-      const parts = match.validityDesc.split('-')
-      if (parts.length === 3) {
-        const [d, m, y] = parts
-        currentTextJson.value.validityText = `有效期至${y}年${m}月${d}日`
-      }
-    }
-  }
-}
-
 const refreshVipTabs = () => {
-  vipList.value = (TAB_MAP[userStore.vipType] || TAB_MAP.normal).slice()
   current.value = 0
-  applyCurrentTab()
 }
 
 const refreshAll = async () => {
@@ -279,8 +136,6 @@ const onLoginSuccess = () => {
   uni.showTabBar({ animation: true })
   refreshAll()
 }
-
-const handleBottomBtnClick = () => { tryOpenPopup(currentCard.value) }
 
 const tryOpenPopup = (type, _fromUpgrade = false) => {
   if (!locate.locationPermission) {
