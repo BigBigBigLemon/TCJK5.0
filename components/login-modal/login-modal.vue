@@ -60,7 +60,7 @@
           <text class="divider-text text-base">其他登录方式</text>
           <view class="divider-line flex-1" />
         </view>
-        <view class="other-icon flex-col-center">
+        <view class="other-icon flex-col-center" @click="switchView(currentView === 'quick' ? 'input' : 'quick')">
           <image class="icon-circle" :src="currentView === 'quick'
             ? `${imgPrefix}wxa4.0/other/login-phone.png`
             : `${imgPrefix}wxa4.0/other/login-wechat.png`" mode="aspectFit" />

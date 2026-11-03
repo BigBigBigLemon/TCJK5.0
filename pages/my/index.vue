@@ -1,9 +1,9 @@
 ﻿<template>
-  <view class="root" :class="userStore.vipType">
+  <view class="root" :class="vipType" :style="themeVars">
     <!-- 顶部区域 -->
-    <view class="pagetop">
+    <view class="pagetop" :style="{ backgroundImage: pagetopBg }">
       <!-- 消息按钮 -->
-      <view class="btn-msg" :style="btnMsgStyle" @click="go('/pages/message/index')">
+      <view class="btn-msg" :style="{ ...btnMsgStyle, ...btnMsgTheme }" @click="go('/pages/message/index')">
         <text v-if="unreadCount">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
       </view>
 
@@ -57,11 +57,6 @@
       </view>
     </view>
 
-    <!-- 会员广告条 -->
-    <text v-if="userStore.isLogin && userStore.userInfo.discountTitle" class="member-advertisement flex-center"
-      @click="go('/pages/vip')">{{
-        userStore.userInfo.discountTitle }}</text>
-
     <!-- 广告轮播 -->
     <swiper class="advs" v-if="advs.length" autoplay circular :interval="4000" :duration="300">
       <swiper-item v-for="(item, i) in advs" :key="i" @click="item.url && go(item.url)">
@@ -105,9 +100,93 @@ const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const appStore = useAppStore()
 
+// ===== 主题配置 (vipType → 视觉属性集, 统一数据源) =====
+const THEME_CONFIG = {
+  normal: {
+    rootBg: '#F5F6F8',
+    myserviceBg: '#fff',
+    welcomeText: '#111',
+    propertyNum: '#111',
+    propertyNumLabel: '#11111199',
+    serviceText: '#4D4D4D',
+    serviceActiveBg: '#fafafa',
+    msgBorder: 'rgba(0, 0, 0, .08)',
+    msgIcon: 'wxa4.0/my/icon-message.png',
+    advColor: '#fff',
+    advBg: '#172CE5',
+    advBeforeIcon: 'wxa4.0/other/gift.png',
+    advAfterIcon: 'wxa4.0/other/right1.png',
+  },
+  plus: {
+    rootBg: '#241DC2',
+    myserviceBg: '#fff',
+    welcomeText: '#fff',
+    propertyNum: '#fff',
+    propertyNumLabel: '#ffffff99',
+    serviceText: '#4D4D4D',
+    serviceActiveBg: '#fafafa',
+    msgBorder: 'rgba(0, 0, 0, .08)',
+    msgIcon: 'wxa4.0/my/icon-message.png',
+    advColor: '#241DC2',
+    advBg: '#FFD01C',
+    advBeforeIcon: 'wxa4.0/other/icon-gift-plus.png',
+    advAfterIcon: 'wxa4.0/other/right2.png',
+  },
+  vip: {
+    rootBg: '#0D0C0C',
+    myserviceBg: '#fff',
+    welcomeText: '#fff',
+    propertyNum: '#fff',
+    propertyNumLabel: '#ffffff99',
+    serviceText: '#4D4D4D',
+    serviceActiveBg: '#fafafa',
+    msgBorder: 'rgba(255, 255, 255, .08)',
+    msgIcon: 'wxa4.0/my/icon-message-white.png',
+    advColor: '#FFD293',
+    advBg: '#242222',
+    advBeforeIcon: 'wxa4.0/other/gift.png',
+    advAfterIcon: 'wxa4.0/other/right3.png',
+  },
+  svip: {
+    rootBg: '#16171F',
+    myserviceBg: '#16171F',
+    welcomeText: '#fff',
+    propertyNum: '#fff',
+    propertyNumLabel: '#ffffff99',
+    serviceText: '#ccc',
+    serviceActiveBg: '#222',
+    msgBorder: 'rgba(255, 255, 255, .08)',
+    msgIcon: 'wxa4.0/my/icon-message-white.png',
+    advColor: '#FFD293',
+    advBg: '#242222',
+    advBeforeIcon: 'wxa4.0/other/gift.png',
+    advAfterIcon: 'wxa4.0/other/right3.png',
+  },
+}
+const DEFAULT_THEME = THEME_CONFIG.normal
+
+// ===== 主题 CSS 变量 (根节点一次绑定, 所有子元素用 var() 消费) =====
+const themeVars = computed(() => {
+  const t = THEME_CONFIG[vipType.value] || DEFAULT_THEME
+  return {
+    '--root-bg': t.rootBg,
+    '--myservice-bg': t.myserviceBg,
+    '--welcome-text': t.welcomeText,
+    '--property-num': t.propertyNum,
+    '--property-num-label': t.propertyNumLabel,
+    '--service-text': t.serviceText,
+    '--service-active-bg': t.serviceActiveBg,
+    '--msg-border': t.msgBorder,
+    '--msg-icon': `url("${imgPrefix}${t.msgIcon}")`,
+    '--adv-color': t.advColor,
+    '--adv-bg': t.advBg,
+    '--adv-before-icon': `url("${imgPrefix}${t.advBeforeIcon}")`,
+    '--adv-after-icon': `url("${imgPrefix}${t.advAfterIcon}")`,
+  }
+})
+
 // ===== 登录弹窗 =====
 const loginModalShow = ref(false)
-const loginModalRef = ref(null)
 
 const openLoginModal = () => {
   loginModalShow.value = true
@@ -124,12 +203,26 @@ const serviceList = ref([])
 const beerCardOpened = ref(false)
 const unreadCount = ref(0)
 const btnMsgStyle = ref({})
+const btnMsgTheme = computed(() => {
+  const t = THEME_CONFIG[vipType.value] || DEFAULT_THEME
+  return { borderColor: t.msgBorder, backgroundImage: `url("${imgPrefix}${t.msgIcon}")` }
+})
 
 // ===== 计算 =====
 const userName = computed(() => userStore.userInfo?.nickName || '微信用户')
 const vipType = computed(() => userStore.vipType)
 
 // ===== vip 类型 → 图片映射 =====
+const PAGETOP_BG_MAP = {
+  normal: 'wxa4.0/my/index-topbgimg.png',
+  plus:   'wxa4.0/my/index-topbgimg-plus.png',
+  vip:    'wxa4.0/my/index-topbgimg-vip.png',
+  svip:   'wxa4.0/my/index-topbgimg-svip.png',
+}
+const pagetopBg = computed(() => {
+  return `url("${imgPrefix}${PAGETOP_BG_MAP[vipType.value] || PAGETOP_BG_MAP.normal}")`
+})
+
 const tagImg = computed(() => {
   const expired = userStore.userInfo?.memberExpire
   const map = {
@@ -218,35 +311,19 @@ onShow(async () => {
 </script>
 
 <style>
-/* ================================================================
-   my/index — 仅保留 background-image / 固定尺寸 / 主题覆盖 / 伪类 / 非 token 值
-   flex / font / color / bg / radius 已在模板用全局原子类
-   ================================================================ */
 
-/* ===== 顶部背景 (v-if 动态切换 VIP 主题图, 必须保留) ===== */
+/* ===== 顶部背景 (只保留布局属性, 背景图由 JS pagetopBg 绑定) ===== */
 .pagetop {
   height: 500rpx;
-  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/my/index-topbgimg.png") center no-repeat;
   background-size: 100% 500rpx;
   overflow: hidden;
 }
 
-.root.plus .pagetop {
-  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/my/index-topbgimg-plus.png");
-}
+/* ===== 根节点 & 我的服务 背景 (vipType 主题由 --root-bg / --myservice-bg 变量控制) ===== */
+.root { background-color: var(--root-bg); }
+.myservice { background-color: var(--myservice-bg); }
 
-.root.vip .pagetop {
-  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/my/index-topbgimg-vip.png");
-}
-
-.root.svip .pagetop {
-  background-image: url("https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/my/index-topbgimg-svip.png");
-}
-
-.root.svip { background-color: #16171F; }
-.root.svip .myservice { background-color: #16171F; }
-
-/* ===== 消息按钮 (position:absolute + 自定义 border + 背景图) ===== */
+/* ===== 消息按钮 (主题边框/图标由 inline btnMsgTheme 绑定, 这里只留布局 + 硬编码基类) ===== */
 .btn-msg {
   position: absolute;
   border: 1rpx solid rgba(0, 0, 0, .08);
@@ -255,12 +332,6 @@ onShow(async () => {
   background-size: 36rpx;
   background-color: transparent;
   overflow: visible;
-}
-
-.root.vip .btn-msg,
-.root.svip .btn-msg {
-  border-color: rgba(255, 255, 255, .08);
-  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/my/icon-message-white.png");
 }
 
 .btn-msg text {
@@ -312,64 +383,16 @@ onShow(async () => {
 .property-child .label {
   line-height: 28rpx;
   font-size: 20rpx;
-  color: #11111199;
+  color: var(--property-num-label);
   margin: 8rpx 0 6rpx;
 }
 
-.property-child .num { line-height: 40rpx; font-size: 32rpx; }
-.property-child .num text { font-size: 24rpx; margin-right: 4rpx; }
+.property-child .num { line-height: 40rpx; font-size: 32rpx; color: var(--property-num); }
+.property-child .num text { font-size: 24rpx; margin-right: 4rpx; color: var(--property-num); }
 .property-child .dectivated { font-size: 26rpx; }
 
-/* VIP 深色主题文字颜色 (用组合选择器, 无法原子化) */
-.root.plus .welcome text,
-.root.vip .welcome text,
-.root.svip .welcome text,
-.root.plus .property-child .num,
-.root.vip .property-child .num,
-.root.svip .property-child .num,
-.root.plus .property-child .num text,
-.root.vip .property-child .num text,
-.root.svip .property-child .num text { color: #fff; }
-
-.root.plus .property-child .label,
-.root.vip .property-child .label,
-.root.svip .property-child .label { color: #ffffff99; }
-
-/* ===== 会员广告条 ===== */
-.member-advertisement {
-  height: 80rpx;
-  padding: 0 52rpx;
-  font-size: 20rpx;
-  font-weight: 500;
-  color: #fff;
-  background-color: #172CE5;
-}
-
-/* 伪类装饰 (无法原子化) */
-.member-advertisement::before {
-  content: '';
-  width: 32rpx; height: 32rpx;
-  margin-right: 16rpx;
-  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/gift.png") center;
-  background-size: cover;
-}
-
-.member-advertisement::after {
-  content: '';
-  width: 32rpx; height: 32rpx;
-  margin-left: auto;
-  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right1.png") center;
-  background-size: cover;
-}
-
-.root.plus .member-advertisement { color: #241DC2; background-color: #FFD01C; }
-.root.plus .member-advertisement::before { background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-gift-plus.png"); }
-.root.plus .member-advertisement::after { background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right2.png"); }
-
-.root.vip .member-advertisement,
-.root.svip .member-advertisement { color: #FFD293; background-color: #242222; }
-.root.vip .member-advertisement::after,
-.root.svip .member-advertisement::after { background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right3.png"); }
+/* welcome / property 文字颜色 (vipType 主题由 --welcome-text 变量控制) */
+.welcome text { color: var(--welcome-text); }
 
 /* ===== 广告轮播 ===== */
 .advs { height: 182rpx; margin: 32rpx; overflow: hidden; border-radius: 12rpx; }
@@ -393,8 +416,7 @@ onShow(async () => {
   padding: 24rpx 0;
 }
 
-.myservice-list-child:active { background-color: #fafafa; }
-.root.svip .myservice-list-child:active { background-color: #222; }
+.myservice-list-child:active { background-color: var(--service-active-bg); }
 
 .myservice-list-child image { width: 40rpx; height: 40rpx; }
 
@@ -403,8 +425,6 @@ onShow(async () => {
   margin-top: 12rpx;
   font-size: 26rpx;
   text-align: center;
-  color: #4D4D4D;
+  color: var(--service-text);
 }
-
-.root.svip .myservice-list-child text { color: #ccc; }
 </style>

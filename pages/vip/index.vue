@@ -12,16 +12,12 @@
 
     <!-- ========== 已登录 ========== -->
     <template v-else>
-
-      <!-- ========== 顶部会员卡片 swiper ========== -->
-      <VipCardSwiper :current="current" :img-prefix="imgPrefix" :equity-list="equityList" :vip-type="userVipType"
+      <!-- ========== 会员卡片 swiper ========== -->
+      <VipCardSwiper :current="current" :img-prefix="imgPrefix" :equity-list="equityList" :vip-type="userStore.vipType"
         @update:current="current = $event" />
 
-      <!-- ========== 主体内容区 ========== -->
-      <view class="vip-body">
-
-
-      </view>
+      <!-- ========== 会员专属券包 ========== -->
+      <VipGiftBag :img-prefix="imgPrefix" :swiper-vip-type="equityList[current]?.type" />
     </template>
 
     <!-- ========== E. 登录弹窗（全局浮层） ========== -->
@@ -33,13 +29,14 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useLocateStore } from '@/store/locate'
-import { getPlusMemberInfo, getVipMemberInfo, getPlusUpgradeVipInfo } from '@/api/memberCard'
+import { useMemberStore } from '@/store/member'
 import { getMemberEquity } from '@/api/init'
 import { getMonthCouponList, receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
 import EmptyData from '@/components/empty-data/empty-data.vue'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 import VipCardSwiper from './components/VipCardSwiper.vue'
+import VipGiftBag from './components/VipGiftBag.vue'
 
 // ================================================================
 // Store & 基础状态
@@ -47,17 +44,13 @@ import VipCardSwiper from './components/VipCardSwiper.vue'
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const locate = useLocateStore()
+const memberStore = useMemberStore()
 
 const loginModalShow = ref(false)
 const current = ref(0)
 
-// API 原始数据
-const plusData = ref({})
-const vipData = ref({})
-const upgradeData = ref({})
-
 // 权益
-const equityList = ref([])
+const equityListRaw = ref([])
 const currentTextJson = ref({})
 
 
@@ -70,42 +63,41 @@ const couponReceived = ref(false)
 // Computed
 // ================================================================
 
-const userVipType = computed(() => userStore.vipType)
-// 权益数组合并：sort=6 体验卡移到最前
-// const rightsAllItems = computed(() => {
-//   const list = currentTextJson.value?.svr || []
-//   if (userStore.vipType === 'normal') return list
-//   const filtered = list.filter(i => i.sort !== '6')
-//   const expCard = list.find(i => i.sort === '6')
-//   if (expCard) return [{ ...expCard, isExperience: true }, ...filtered]
-//   return [{ sort: '6', title: userStore.vipType === 'plus' ? 'PLUS会员体验卡' : 'VIP会员体验卡', simUrl: '', isExperience: true }, ...filtered]
-// })
-
+// 权益列表：按 vipType 从全量数组中 slice 出对应展示的卡片列表
+const VIP_EQUITY_SLICE = { normal: [0, 3], plus: [1, 3], vip: [2, 3], fvip: [2, 3], svip: [3, 4] }
+const equityList = computed(() => {
+  const list = equityListRaw.value
+  const type = userStore.vipType
+  const [s, e] = VIP_EQUITY_SLICE[type] || [0, list.length]
+  return list.slice(s, e)
+})
 // ================================================================
 // API 函数
 // ================================================================
+
+// 获取开通/升级会员信息（数据统一写入 memberStore，子组件按需读取）
 const fetchMemberInfo = async () => {
   const params = {
     lat: locate.bMapLocation.lat || '37.788308',
     lon: locate.bMapLocation.lng || '112.56496',
   }
   try {
-    const [plus, vip] = await Promise.all([getPlusMemberInfo(params), getVipMemberInfo(params)])
-    plusData.value = plus || {}
-    vipData.value = vip || {}
+    await Promise.all([memberStore.fetchPlusCardInfo(params), memberStore.fetchVipCardInfo(params)])
     if (userStore.vipType === 'plus') {
-      try { upgradeData.value = (await getPlusUpgradeVipInfo(params)) || {} } catch (_) { }
+      try { await memberStore.fetchPlusUpgradeInfo(params) } catch (_) { }
     }
   } catch (e) { console.error('fetchMemberInfo failed:', e) }
 }
 
+// 获取权益列表
 const fetchRights = async () => {
   try {
     const res = await getMemberEquity()
-    equityList.value = res?.equityList || []
+    equityListRaw.value = res?.equityList || []
   } catch (e) { console.error('fetchRights failed:', e) }
 }
 
+// 获取券包列表
 const fetchGiftBag = async () => {
   if (userStore.vipType === 'normal' || !userStore.isLogin) return
   try {

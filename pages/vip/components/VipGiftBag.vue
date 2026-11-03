@@ -1,52 +1,53 @@
 <template>
-  <view class="bag">
-    <!-- 标题行 -->
-    <view class="bag-head">
-      <view class="bag-title">会员专属券包</view>
-      <view v-if="giftBagAll" class="bag-sub">¥{{ giftBagAll / 100 }}通用券！红白洋啤都能省！</view>
-    </view>
-
-    <!-- 2 张方券 grid -->
-    <view v-if="firstTwoCoupons.length" class="bag-grid">
-      <view
-        v-for="item in firstTwoCoupons"
-        :key="item.eventId"
-        class="bag-coupon"
-        :class="{ received: couponReceived }"
-        @click="!couponReceived && $emit('receive')"
-      >
-        <view class="bag-c-left">
-          <view class="bag-c-name">{{ item.typeName }}</view>
-          <view class="bag-c-num" v-if="item.promotionTypeCode !== 'DISCOUNT'">￥{{ item.faceValue / 100 }}</view>
-          <view class="bag-c-num" v-else>{{ (item.faceValue / 10).toFixed(1) }}折</view>
-          <view class="bag-c-cond">{{ item.conditionMoney || '' }}</view>
-        </view>
-        <view class="bag-c-right">
-          <text v-if="couponReceived">已领取</text>
-          <text v-else>一键领取</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 空态 -->
-    <view v-else class="bag-empty">
-      <uni-icons type="cart" size="64" color="#ccc" />
-      <text>暂无券包</text>
-    </view>
+  <view class="gift-bag"
+    v-if="swiperVipType === 'PAID_MEMBER' || swiperVipType === 'VIP_MEMBER' || swiperVipType === 'FRANCHISEE_MEMBER'">
+    <image class="gift-bag-top-image" :src="`${imgPrefix}wxa4.0/vip/vipGift2.png`" mode="widthFix"></image>
+    <scroll-view class="coupon" scroll-x :show-scrollbar="false">
+      <image v-for="item in plusCardInfo.couponList" class="coupon-item" :src="item.pic" mode="heightFix" />
+    </scroll-view>
   </view>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { useMemberStore } from '@/store/member'
+
+const plusCardInfo = computed(() => useMemberStore().plusCardInfo) // 开通plus数据
+console.log(plusCardInfo.value)
+const vipCardInfo = computed(() => useMemberStore().vipCardInfo) // 开通vip数据
 
 const props = defineProps({
-  giftBagAll: { type: Number, default: 0 },
-  couponReceived: { type: Boolean, default: false },
-  giftBagRaw: { type: Array, default: () => [] },
+  imgPrefix: { type: String, required: true },
+  swiperVipType: { type: String, default: 'NORMAL_MEMBER' },
 })
 
 defineEmits(['receive'])
-const firstTwoCoupons = computed(() => props.giftBagRaw.slice(0, 2))
 </script>
 
-<style scoped></style>
+<style scoped>
+.gift-bag {
+  margin: 112rpx 32rpx 0 32rpx;
+  box-sizing: border-box;
+  border-radius: 24rpx;
+}
+
+.gift-bag-top-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.coupon {
+  white-space: nowrap;
+  padding: 24rpx;
+  box-sizing: border-box;
+  background-color: #fff;
+}
+
+.coupon-item {
+  display: inline-block;
+  flex-shrink: 0;
+  min-width: 120rpx;
+  height: 352rpx;
+}
+</style>
