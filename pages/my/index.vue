@@ -1,5 +1,5 @@
 ﻿<template>
-  <view class="root" :class="vipType" :style="themeVars">
+  <view :class="vipType" :style="themeVars">
     <!-- 顶部区域 -->
     <view class="pagetop" :style="{ backgroundImage: pagetopBg }">
       <!-- 消息按钮 -->
@@ -320,7 +320,6 @@ onShow(async () => {
 }
 
 /* ===== 根节点 & 我的服务 背景 (vipType 主题由 --root-bg / --myservice-bg 变量控制) ===== */
-.root { background-color: var(--root-bg); }
 .myservice { background-color: var(--myservice-bg); }
 
 /* ===== 消息按钮 (主题边框/图标由 inline btnMsgTheme 绑定, 这里只留布局 + 硬编码基类) ===== */

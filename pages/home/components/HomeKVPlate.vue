@@ -39,7 +39,7 @@
             mode="widthFix"></image>
           <view class="vip-info flex-col items-start justify-center font-extrabold text-lg leading-48rpx">
             <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName }}</text>
-            <view class="vip-type">{{ vipType2Label(userStore.userInfo.type) }}</view>
+            <image class="vip-type" :src="vipTypeImg" mode="heightFix" />
           </view>
         </view>
         <view class="user-card-right flex-center">
@@ -122,6 +122,18 @@ const mainContentsStyle = computed(() => {
 const bannerUrl = computed(() => props.data?.Contents?.[0]?.Items?.[0]?.Pic || '')
 const secondContents = computed(() => props.data?.SecondContents || [])
 const mainContents = computed(() => props.data?.MainContents || [])
+
+// VIP 类型 → 图标映射
+const VIP_TYPE_IMG_MAP = {
+  NORMAL_MEMBER: 'wxa4.0/other/tcVip2.png',
+  PAID_MEMBER: 'wxa4.0/other/plusIcon2.png',
+  VIP_MEMBER: 'wxa4.0/other/vipIcon.png',
+  FRANCHISEE_MEMBER: 'wxa4.0/other/vipIcon.png',
+  SVIP_MEMBER: 'wxa4.0/other/svipIcon-black.png',
+}
+const vipTypeImg = computed(() =>
+  `${imgPrefix}${VIP_TYPE_IMG_MAP[userStore.userInfo?.type] || VIP_TYPE_IMG_MAP.NORMAL_MEMBER}`
+)
 
 const secondPages = computed(() => {
   const list = secondContents.value
@@ -281,13 +293,9 @@ const handleJump = (item) => {
   margin-right: 16rpx;
 }
 
-/* --- VIP 标签胶囊 (组件独有样式) --- */
+/* --- VIP 类型图标 --- */
 .vip-type {
-  font-size: 20rpx;
-  color: #fff;
-  background: #241DC2;
-  padding: 4rpx 16rpx;
-  border-radius: 20rpx;
-  line-height: 1.6;
+  height: 32rpx;
+  width: auto;
 }
 </style>

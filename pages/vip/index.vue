@@ -1,6 +1,6 @@
 <template>
   <!-- 根容器（主题 class 由当前卡类型自动切换） -->
-  <view class="vip-root">
+  <view class="vip-root" :style="{ backgroundColor: rootBgColor }">
 
     <!-- ========== 未登录空态 ========== -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">
@@ -13,11 +13,18 @@
     <!-- ========== 已登录 ========== -->
     <template v-else>
       <!-- ========== 会员卡片 swiper ========== -->
-      <VipCardSwiper :current="current" :img-prefix="imgPrefix" :equity-list="equityList" :vip-type="userStore.vipType"
+      <VipCardSwiper :img-prefix="imgPrefix" :equity-list="equityList" :current="current" :vip-type="userStore.vipType"
         @update:current="current = $event" />
 
       <!-- ========== 会员专属券包 ========== -->
-      <VipGiftBag :img-prefix="imgPrefix" :swiper-vip-type="equityList[current]?.type" />
+      <VipGiftBag :img-prefix="imgPrefix" :swiper-vip-type="currentType" @receive="receiveGiftBag" />
+      <!-- ========== 会员专属权益 ========== -->
+      <VipRights :img-prefix="imgPrefix" :rights-list="equityList[current]?.svr" />
+
+      <!-- ========== 会员开通按钮 (始终渲染, 组件内部做淡入淡出) ========== -->
+      <VipBottomBtn :visible="showBottomBtn" :vip-type="userStore.vipType" :swiper-vip-type="currentType"
+        :location-permission="locate.locationPermission"
+        @open-popup="openPopup" />
     </template>
 
     <!-- ========== E. 登录弹窗（全局浮层） ========== -->
@@ -31,12 +38,14 @@ import { useUserStore } from '@/store/user'
 import { useLocateStore } from '@/store/locate'
 import { useMemberStore } from '@/store/member'
 import { getMemberEquity } from '@/api/init'
-import { getMonthCouponList, receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
+import { receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
 import EmptyData from '@/components/empty-data/empty-data.vue'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 import VipCardSwiper from './components/VipCardSwiper.vue'
 import VipGiftBag from './components/VipGiftBag.vue'
+import VipRights from './components/VipRights.vue'
+import VipBottomBtn from './components/VipBottomBtn.vue'
 
 // ================================================================
 // Store & 基础状态
@@ -44,6 +53,7 @@ import VipGiftBag from './components/VipGiftBag.vue'
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const locate = useLocateStore()
+console.log(locate)
 const memberStore = useMemberStore()
 
 const loginModalShow = ref(false)
@@ -54,16 +64,27 @@ const equityListRaw = ref([])
 const currentTextJson = ref({})
 
 
-// 券包
-const giftBagRaw = ref([])
-const giftBagAll = ref(0)
-const couponReceived = ref(false)
-
 // ================================================================
 // Computed
 // ================================================================
 
-// 权益列表：按 vipType 从全量数组中 slice 出对应展示的卡片列表
+// 当前展示的会员类型
+const currentType = computed(() => equityList.value[current.value]?.type)
+
+// 是否显示开通/续费按钮 
+const showBottomBtn = computed(() => ['PAID_MEMBER', 'VIP_MEMBER', 'FRANCHISEE_MEMBER'].includes(currentType.value))
+
+// 根容器背景色: 按当前卡类型切
+const rootBgColor = computed(() => {
+  switch (currentType.value) {
+    case 'VIP_MEMBER':
+    case 'FRANCHISEE_MEMBER': return '#111'
+    case 'SVIP_MEMBER': return '#16171F'
+    default: return '#F5F6F8' // normal / paid 默认浅灰
+  }
+})
+
+// 卡片列表：按 vipType 从全量数组中 slice 出对应展示的卡片列表
 const VIP_EQUITY_SLICE = { normal: [0, 3], plus: [1, 3], vip: [2, 3], fvip: [2, 3], svip: [3, 4] }
 const equityList = computed(() => {
   const list = equityListRaw.value
@@ -97,15 +118,11 @@ const fetchRights = async () => {
   } catch (e) { console.error('fetchRights failed:', e) }
 }
 
-// 获取券包列表
+// 获取券包列表 (数据写入 memberStore.monthCouponList)
 const fetchGiftBag = async () => {
   if (userStore.vipType === 'normal' || !userStore.isLogin) return
   try {
-    const res = await getMonthCouponList()
-    giftBagAll.value = 0
-    res?.forEach(item => { if (item.promotionTypeCode !== 'DISCOUNT') giftBagAll.value += item.faceValue })
-    couponReceived.value = !!(res?.find(i => i.status === 'Y'))
-    giftBagRaw.value = res || []
+    await memberStore.fetchMonthCouponList()
   } catch (e) { console.error('fetchGiftBag failed:', e) }
 }
 
@@ -167,8 +184,8 @@ const viewSaveDetail = (memberType) => { toast(`保存明细页面开发中 (${m
 const navigateStub = (name) => { toast(`${name}页面开发中`) }
 
 const receiveGiftBag = async () => {
-  if (couponReceived.value) return
-  const eventIds = giftBagRaw.value.map(i => i.eventId).filter(Boolean)
+  if (memberStore.isCouponReceived) return
+  const eventIds = memberStore.monthCouponList.map(i => i.eventId).filter(Boolean)
   if (!eventIds.length) return
   try {
     await receiveMonthCoupon({ eventIds })

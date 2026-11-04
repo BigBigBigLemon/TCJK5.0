@@ -1,3 +1,7 @@
+.vip-root {
+    transition: background-color 0.3s ease;
+}
+
 /* 未登录状态 */
 .no-login {
     min-height: 100vh;

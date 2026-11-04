@@ -27,7 +27,6 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useUserStore } from '@/store/user'
 
 const props = defineProps({
   current: { type: Number, required: true },
@@ -37,7 +36,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:current'])
-const userStore = useUserStore()
 
 const VIP_CARD_CONFIG = {
   NORMAL_MEMBER: { outerBg: 'wxa4.0/vip/vipBg.png', itemBg: 'wxa4.0/vip/vip.png', bottomColor: '#241DC2', bottomTextColor: '#fff', logo: 'wxa4.0/other/tclog.png' },
@@ -87,6 +85,7 @@ const onSwiperChange = (e) => { emit('update:current', e.detail.current) }
 .card {
   height: 566rpx;
   position: relative;
+  margin-bottom: 80rpx;
   transition: background-image 0.3s ease-in-out;
 }
 
