@@ -10,19 +10,24 @@
       </view>
     </view>
     <!-- 背景 banner - 绝对定位铺满整块 -->
-    <image v-if="bannerUrl" class="home-kv-plate__banner absolute top-0 left-0 w-full z-neg" :src="bannerUrl" mode="scaleToFill" />
+    <image v-if="bannerUrl" class="home-kv-plate__banner absolute top-0 left-0 w-full z-neg" :src="bannerUrl"
+      mode="scaleToFill" />
 
     <!-- 地址栏 -->
-    <view class="header flex items-end justify-start mb-20rpx" :style="{ height: menuButtonInfo.menuButtonBottom + 'px' }">
-      <view class="address-content flex items-center gap-xs pl-10rpx" @click="uni.navigateTo({ url: '/pages-sub/pages_user/address/selectAddress' })">
+    <view class="header flex items-end justify-start mb-20rpx"
+      :style="{ height: menuButtonInfo.menuButtonBottom + 'px' }">
+      <view class="address-content flex items-center gap-xs pl-10rpx"
+        @click="uni.navigateTo({ url: '/pages-sub/pages_user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
-        <text class="address text-md font-extrabold text-primary">{{ locateStore.currentAddress || '定位中...' }}</text>
+        <text class="address text-md font-extrabold text-primary">{{ addressStore.chosenAddress?.addressName ||
+          locateStore.currentAddress || '定位中...' }}</text>
         <uni-icons type="right" color="#111" size="14" />
       </view>
     </view>
 
     <!-- 搜索栏 -->
-    <view class="searchBox flex items-center height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
+    <view
+      class="searchBox flex items-center height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
       <uni-icons type="search" color="#111" size="18" />
       <text class="searchText text-base pl-12rpx text-tertiary">试试搜索 送礼推荐</text>
     </view>
@@ -61,17 +66,21 @@
       <swiper class="home-kv-plate__second-swiper" :autoplay="false" circular v-if="secondPages.length > 1">
         <swiper-item v-for="(page, pi) in secondPages" :key="pi">
           <view class="home-kv-plate__second-page flex flex-wrap">
-            <view v-for="(item, i) in page" :key="i" class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
+            <view v-for="(item, i) in page" :key="i"
+              class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
               <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
-              <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{ item.firstTitle }}</text>
+              <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{
+                item.firstTitle }}</text>
             </view>
           </view>
         </swiper-item>
       </swiper>
       <view v-else class="home-kv-plate__second-page flex flex-wrap">
-        <view v-for="(item, i) in secondContents" :key="i" class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
+        <view v-for="(item, i) in secondContents" :key="i"
+          class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
           <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
-          <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{ item.firstTitle }}</text>
+          <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{
+            item.firstTitle }}</text>
         </view>
       </view>
     </view>
@@ -93,9 +102,10 @@
 <script setup>
 import { computed } from 'vue'
 import { useUserStore } from '@/store/user'
+import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { getNavInfo } from '@/utils/nav'
-import { vipType2Label, formatMoney } from '@/utils'
+import { formatMoney } from '@/utils'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
@@ -106,6 +116,7 @@ const props = defineProps({
 
 const menuButtonInfo = getNavInfo()
 const userStore = useUserStore()
+const addressStore = useAddressStore()
 const locateStore = useLocateStore()
 
 // ====== 滚动联动: 400px 阈值 ======
@@ -162,12 +173,6 @@ const handleJump = (item) => {
 </script>
 
 <style scoped>
-/* ================================================================
-   HomeKVPlate — 仅保留无法原子化的自定义值
-   （Gap 非 token、固定尺寸、自定义 border-radius、rgba 半透明、
-    z-index 负值、伪选择器、过渡动画、组件独有 padding）
-   ================================================================ */
-
 /* --- 根容器: 左右贴边 30rpx --- */
 .home-kv-plate {
   position: relative;

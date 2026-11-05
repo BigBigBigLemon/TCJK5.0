@@ -2,7 +2,8 @@
   <view class="container">
     <!-- 动态模块区: 根据 programs 数组渲染对应 type 的子组件 -->
     <template v-for="(item, i) in programs" :key="i">
-      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" @open-login="loginModalShow = true" />
+      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop"
+        @open-login="loginModalShow = true" />
       <HomeInterval v-else-if="item.type === 'Interval'" :data="item" />
       <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
       <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" />
@@ -24,6 +25,7 @@
 import { computed, ref, watch } from 'vue'
 import { onLoad, onShow, onPageScroll } from '@dcloudio/uni-app'
 import { useHomepageStore } from '@/store/homepage'
+import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { useDepotStore } from '@/store/depot'
 import { setCommonParams } from '@/utils/request'
@@ -41,6 +43,7 @@ import HomeMultiImageElastic from './components/HomeMultiImageElastic.vue'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 
 const homepageStore = useHomepageStore()
+const addressStore = useAddressStore()
 const locateStore = useLocateStore()
 const depotStore = useDepotStore()
 
@@ -48,11 +51,12 @@ const loginModalShow = ref(false)
 
 const programs = computed(() => homepageStore.data?.programs || [])
 
-// ====== depotCode 变更 → 刷新首页 (统一收敛所有触发点: 自动定位 / 手动选门店 / 选地址页回来) ======
+// ====== depotCode 变更 → 统一收敛更新公参 depotCode + 刷新首页 ======
 watch(
   () => depotStore.recommendDepot.depotCode,
   (newCode, oldCode) => {
     if (newCode && newCode !== oldCode) {
+      setCommonParams({ depotCode: newCode })
       homepageStore.fetchData()
     }
   }
@@ -75,14 +79,34 @@ onLoad(async () => {
   homepageStore.fetchData()
 })
 onShow(async () => {
+  // ====== 优先使用手动选择的地址 (从地址页 navigateBack 回来) ======
+  const chosen = addressStore.chosenAddress
+  if (chosen && Object.keys(chosen).length && chosen.loginLat && chosen.loginLon) {
+    setCommonParams({ lat: chosen.loginLat, lon: chosen.loginLon })
+    const prevCode = depotStore.recommendDepot.depotCode
+    await depotStore.fetchDepotList({ lat: chosen.loginLat, lon: chosen.loginLon })
+    // edge case: 选地址后推荐门店和之前一样 → depotCode 没变 → watch 不触发 fetchData
+    // 此时需要手动兜底一次刷新
+    if (depotStore.recommendDepot.depotCode === prevCode) {
+      await homepageStore.fetchData()
+    }
+    return
+  }
+
+  // ====== 没有手动选择 → 走自动定位 ======
   await locateStore.checkPermission()
   if (locateStore.locationPermission) {
     const res = await locateStore.getLocation()
     if (res) {
       const payload = await locateStore.reverseGeocodeAddress()
       if (payload) locateStore.applyGeocodeResult(payload)
+      // 同理: 先写 lat/lon, depotCode 由 watch 收敛
+      setCommonParams({ lat: res.latitude, lon: res.longitude })
+      const prevCode = depotStore.recommendDepot.depotCode
       await depotStore.fetchDepotList({ lat: res.latitude, lon: res.longitude })
-      setCommonParams({ lat: res.latitude, lon: res.longitude, depotCode: depotStore.recommendDepot.depotCode || '' })
+      if (depotStore.recommendDepot.depotCode === prevCode) {
+        await homepageStore.fetchData()
+      }
     }
   }
 })

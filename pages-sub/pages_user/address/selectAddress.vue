@@ -2,32 +2,33 @@
     <view class="root bg-bg hide-scrollbar">
         <!-- 顶部: 城市选择 + 搜索框 (sticky) -->
         <view class="pagetop-box">
-            <view class="pagetop flex-between bg-card px-lg box-border">
+            <view class="pagetop flex-center">
                 <uni-icons type="location-filled" color="#111" size="22" />
-                <text class="city flex-shrink-0 flex items-center text-base font-medium" @click="showDialogArea = true">{{ cityName || '定位中' }}</text>
+                <text class="city flex-shrink-0 flex items-center text-base font-medium"
+                    @click="showDialogArea = true">{{ cityName || '定位中' }}</text>
                 <uni-icons type="down" color="#111" size="14" />
-                <view class="inputbox flex items-center flex-1">
+                <view class="inputbox flex-center flex-1">
                     <uni-icons type="search" color="#111" size="20" />
-                    <input class="search-input flex-1 text-base" v-model="keyword" placeholder="请输入您的收货地址" placeholder-style="color:#999"
-                        @input="debouncedSearch" />
+                    <input class="search-input flex-1 text-base" v-model="keyword" placeholder="请输入您的收货地址"
+                        placeholder-style="color:#999" @input="debouncedSearch" />
                 </view>
             </view>
-            <text class="tip block text-center text-base text-accent">注：因各地区商品可能存在差异，请选择准确的收货地址</text>
+            <view class="tip text-center text-base text-accent">注：因各地区商品可能存在差异，请选择准确的收货地址</view>
         </view>
 
         <!-- 定位区域 -->
         <view class="card locatebox bg-card radius-md">
             <view class="locatebox-header flex-between">
                 <text class="locatebox-title text-base text-tertiary">当前定位</text>
-                <text class="locatebox-action text-base text-brand" @click="handleRepositioning">重新定位<uni-icons type="location-filled"
-                        color="#111" size="22" /></text>
+                <text class="locatebox-action text-base text-brand" @click="handleRepositioning">重新定位</text>
             </view>
             <view class="locatebox-address" @click="handleLocateSelect">
                 <template v-if="locateStore.locationPermission">
-                    <text class="name block text-lg font-medium">{{ locateAddress?.addressName || '--' }}</text>
-                    <text class="address block text-base" v-if="locateAddress?.detailAddress">{{ locateAddress.detailAddress }}</text>
+                    <view class="name text-lg">{{ locateAddress?.addressName }}</view>
+                    <view class="address text-base" v-if="locateAddress?.detailAddress">{{
+                        locateAddress.detailAddress }}</view>
                 </template>
-                <text v-else class="no-permission text-base text-tertiary">定位服务未授权</text>
+                <view v-else class="no-permission text-base text-tertiary">定位服务未授权</view>
             </view>
         </view>
 
@@ -43,8 +44,11 @@
                 <view class="myaddress-item" v-for="item in visibleAddressList" :key="item.addressId"
                     @click="handleSelectAddress(item, 'my')">
                     <view class="myaddress-item-header flex items-center">
-                        <text v-if="item.labelName" class="tag flex-shrink-0 flex items-center text-xs text-white bg-brand">{{ item.labelName }}</text>
-                        <text class="address flex-1 text-lg font-medium text-ellipsis">{{ shortAddress(item.addressName) }}</text>
+                        <text v-if="item.labelName"
+                            class="tag flex-shrink-0 flex items-center text-xs text-white bg-brand">{{
+                            item.labelName }}</text>
+                        <text class="address flex-1 text-lg font-medium text-ellipsis">{{ shortAddress(item.addressName)
+                            }}</text>
                     </view>
                     <text class="userinfo flex text-base">{{ item.consigneeName }}&ensp;{{ item.mobile }}</text>
                 </view>
@@ -57,7 +61,8 @@
             <!-- 空态 -->
             <view v-else class="empty flex-between">
                 <text class="text-base">当前暂未添加收货地址</text>
-                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goAddAddress">去添加</view>
+                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goAddAddress">去添加
+                </view>
             </view>
         </view>
         <!-- 未登录态 -->
@@ -67,7 +72,8 @@
             </view>
             <view class="empty flex-between">
                 <text class="text-base">登录后使用我的收货地址</text>
-                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goLogin">去登录</view>
+                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goLogin">去登录
+                </view>
             </view>
         </view>
 
@@ -79,8 +85,8 @@
             <view class="nearaddress-list" v-if="locateStore.nearbyPois.length">
                 <view class="nearaddress-item" v-for="(item, i) in locateStore.nearbyPois" :key="i"
                     @click="handleSelectAddress(item, 'near')">
-                    <text class="name block text-lg font-medium">{{ item.name }}</text>
-                    <text class="address block text-base">{{ item.addr }}</text>
+                    <view class="name text-lg">{{ item.name }}</view>
+                    <view class="address text-base">{{ item.addr }}</view>
                 </view>
             </view>
         </view>
@@ -90,8 +96,8 @@
             <view class="searchAddressList-child flex-between" v-for="(item, i) in searchResults" :key="i"
                 @click="handleSelectAddress(item, 'search')">
                 <view class="left">
-                    <text class="name block text-lg font-medium text-ellipsis">{{ item.title }}</text>
-                    <text class="address block text-base text-ellipsis">{{ item.address }}</text>
+                    <view class="name text-lg font-medium">{{ item.name }}</view>
+                    <view class="address text-base">{{ item.address }}</view>
                 </view>
             </view>
             <view v-if="!searchResults.length" class="da-empty text-center text-base text-tertiary">未找到相关地址</view>
@@ -135,18 +141,12 @@ const visibleAddressList = computed(() => {
 // ===== 工具 =====
 const shortAddress = (name) => name?.replace(/&&/g, ' - ') || ''
 
-const refreshDepot = async (lat, lon) => {
-    depotStore.clearChosenDelivery()
-    await depotStore.fetchDepotList({ lat, lon })
-    depotStore.setChosenDelivery(depotStore.recommendDepot)
-}
-
 // ===== 类型 → 归一化映射 =====
 const NORMALIZERS = {
     search: (a) => ({
         loginLat: a.location.lat,
         loginLon: a.location.lng,
-        addressName: a.title,
+        addressName: a.title || a.name,
         detailAddress: a.address,
     }),
     location: (a) => a,
@@ -154,7 +154,7 @@ const NORMALIZERS = {
     near: (a) => ({
         loginLat: a.point?.lat || a.point?.y,
         loginLon: a.point?.lng || a.point?.x,
-        addressName: a.name,
+        addressName: a.title || a.name,
         detailAddress: a.addr,
     }),
 }
@@ -224,15 +224,12 @@ const handleSelectAddress = async (address, type) => {
     if (!chosen) return
 
     addressStore.setChosenAddress(chosen)
-    await refreshDepot(chosen.loginLat, chosen.loginLon)
     uni.navigateBack()
 }
 
 // ===== 选中三级地区 =====
 const handleAreaSelect = async ({ city }) => {
     cityName.value = city?.name || ''
-    const { loginLat, loginLon } = locateAddress.value
-    if (loginLat && loginLon) await refreshDepot(loginLat, loginLon)
 }
 
 // ===== 跳转 =====
@@ -262,79 +259,195 @@ watch(
 /* selectAddress: 前缀 sa-，BEM 结构 —— 仅保留非原子化值 */
 .root {
     min-height: 100vh;
-    padding: 0 var(--spacing-page) var(--spacing-page);
 }
 
 /* ===== 顶部 sticky ===== */
-.pagetop-box { position: sticky; top: 0; left: 0; z-index: 10; }
+.pagetop-box {
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    background-color: #fff;
+}
 
 .pagetop {
-    height: 96rpx; margin: 0 calc(var(--spacing-lg) * -1); gap: 4rpx;
+    height: 96rpx;
+    padding: 0 var(--spacing-lg);
 }
-.pagetop .city { height: 64rpx; }
+
+.pagetop .city {
+    line-height: 96rpx;
+}
+
 .inputbox {
-    height: 64rpx; margin-left: var(--spacing-lg); padding: 0 var(--spacing-md);
-    border: 1rpx solid var(--color-text-tertiary); border-radius: 64rpx;
+    height: 64rpx;
+    margin-left: var(--spacing-lg);
+    padding: 0 var(--spacing-md);
+    border: 1rpx solid var(--color-text-tertiary);
+    border-radius: 64rpx;
 }
-.inputbox .search-input { padding-left: var(--spacing-sm); }
+
+.inputbox .search-input {
+    height: 64rpx;
+    padding-left: var(--spacing-sm);
+}
 
 .tip {
-    padding: var(--spacing-sm); margin: 0 calc(var(--spacing-lg) * -1);
+    padding: var(--spacing-sm);
+    margin: 0 calc(var(--spacing-lg) * -1);
     background-color: #FFF2ED;
 }
 
 /* ===== 卡片组合 ===== */
 .card {
-    padding: var(--spacing-lg); margin-top: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
 }
 
-.section-head { color: #757575; }
-.section-action { border-radius: 64rpx; padding: 16rpx 22rpx; }
+.section-head {
+    color: #757575;
+}
+
+.section-action {
+    border-radius: 64rpx;
+    padding: 16rpx 22rpx;
+}
 
 /* ===== 定位区 ===== */
-.locatebox-header text:last-child::after {
-    content: ''; width: 24rpx; height: 24rpx; margin-left: 8rpx;
+.locatebox-action {
+    display: inline-flex;
+    align-items: center;
+}
+
+.locatebox-action::after {
+    content: '';
+    width: 24rpx;
+    height: 24rpx;
+    margin-left: 8rpx;
     background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/Location4.png") center;
     background-size: 100% 100%;
 }
-.locatebox-address { margin-top: var(--spacing-xl); }
-.locatebox-address .name { line-height: 42rpx; }
-.locatebox-address .address { margin-top: 8rpx; line-height: 36rpx; color: #757575; }
+
+.locatebox-address {
+    margin-top: var(--spacing-xl);
+}
+
+.locatebox-address .name {
+    line-height: 46rpx;
+}
+
+.locatebox-address .address {
+    margin-top: 8rpx;
+    line-height: 36rpx;
+    color: #999;
+}
 
 /* ===== 我的收货地址 ===== */
-.myaddress-list { margin-top: var(--spacing-xl); }
-.myaddress-item+.myaddress-item { margin-top: var(--spacing-xl); }
-.myaddress-item-header { height: 42rpx; }
-.myaddress-item-header .tag {
-    height: 32rpx; padding: 0 12rpx; border-radius: 32rpx 32rpx 4rpx 32rpx;
+.myaddress-list {
+    margin-top: var(--spacing-xl);
 }
-.myaddress-item-header .address { margin-left: 8rpx; white-space: nowrap; }
-.myaddress-item .userinfo { margin-top: 8rpx; line-height: 36rpx; color: #757575; }
+
+.myaddress-item+.myaddress-item {
+    margin-top: var(--spacing-xl);
+}
+
+.myaddress-item-header {
+    height: 42rpx;
+}
+
+.myaddress-item-header .tag {
+    height: 32rpx;
+    padding: 0 12rpx;
+    border-radius: 32rpx 32rpx 4rpx 32rpx;
+}
+
+.myaddress-item-header .address {
+    margin-left: 8rpx;
+    white-space: nowrap;
+}
+
+.myaddress-item .userinfo {
+    margin-top: 8rpx;
+    line-height: 36rpx;
+    color: #757575;
+}
 
 .toggle {
-    width: fit-content; margin: var(--spacing-xl) auto 0; color: #757575;
+    width: fit-content;
+    margin: var(--spacing-xl) auto 0;
+    color: #757575;
 }
-.empty { margin-top: var(--spacing-xl); }
-.empty text { color: #757575; }
-.empty-btn { height: 64rpx; border-radius: 64rpx; }
+
+.empty {
+    margin-top: var(--spacing-xl);
+}
+
+.empty text {
+    color: #757575;
+}
+
+.empty-btn {
+    border-radius: 64rpx;
+}
 
 /* ===== 附近地址 ===== */
-.nearaddress-list { margin-top: var(--spacing-xl); }
-.nearaddress-item+.nearaddress-item { margin-top: var(--spacing-xl); }
-.nearaddress-item .name { line-height: 42rpx; }
-.nearaddress-item .address { margin-top: 8rpx; line-height: 36rpx; color: #757575; }
+.nearaddress-list {
+    margin-top: var(--spacing-xl);
+}
+
+.nearaddress-item+.nearaddress-item {
+    margin-top: var(--spacing-xl);
+}
+
+.nearaddress-item .name {
+    line-height: 46rpx;
+}
+
+.nearaddress-item .address {
+    margin-top: 8rpx;
+    line-height: 36rpx;
+    color: #999;
+}
 
 /* ===== 搜索结果 ===== */
 .searchAddressList {
-    position: fixed; z-index: 10; top: 96rpx; left: 0; right: 0; bottom: 0;
-    padding: 16rpx var(--spacing-page) var(--spacing-page); overflow-y: auto;
+    position: fixed;
+    z-index: 10;
+    top: 96rpx;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 16rpx var(--spacing-page) var(--spacing-page);
+    overflow-y: auto;
 }
+
 .searchAddressList-child {
-    padding: var(--spacing-lg) 0; border-top: 1rpx solid var(--color-divider);
+    padding: var(--spacing-lg) 0;
+    border-top: 1rpx solid var(--color-divider);
 }
-.searchAddressList-child:first-child { border-top: none; }
-.searchAddressList-child .left { flex: 1; overflow: hidden; }
-.searchAddressList-child .name { line-height: 42rpx; white-space: nowrap; }
-.searchAddressList-child .address { margin-top: 8rpx; line-height: 36rpx; color: #757575; white-space: nowrap; }
-.searchAddressList .da-empty { padding-top: 120rpx; }
+
+.searchAddressList-child:first-child {
+    border-top: none;
+}
+
+.searchAddressList-child .left {
+    flex: 1;
+    overflow: hidden;
+}
+
+.searchAddressList-child .name {
+    line-height: 46rpx;
+    white-space: nowrap;
+}
+
+.searchAddressList-child .address {
+    margin-top: 8rpx;
+    line-height: 36rpx;
+    color: #999;
+    white-space: nowrap;
+}
+
+.searchAddressList .da-empty {
+    padding-top: 120rpx;
+}
 </style>

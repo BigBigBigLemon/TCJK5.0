@@ -61,6 +61,7 @@ export const useAddressStore = defineStore('address', () => {
 
   const setChosenAddress = (data) => {
     chosenAddress.value = data
+    console.log('chosenAddress:', chosenAddress.value)
   }
 
   const clearChosenAddress = () => {
