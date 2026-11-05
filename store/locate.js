@@ -1,5 +1,5 @@
 /**
- * 定位 Store — 只做定位 + 逆地理, 一函数一事
+ * 定位 Store
  *
  * 典型用法 (home/index.vue, selectAddress.vue):
  *   await locateStore.checkPermission()

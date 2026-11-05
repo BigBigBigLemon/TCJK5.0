@@ -19,8 +19,7 @@
       <view class="address-content flex items-center gap-xs pl-10rpx"
         @click="uni.navigateTo({ url: '/pages-sub/pages_user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
-        <text class="address text-md font-extrabold text-primary">{{ addressStore.chosenAddress?.addressName ||
-          locateStore.currentAddress || '定位中...' }}</text>
+        <text class="address text-md font-extrabold text-primary">{{ displayAddress }}</text>
         <uni-icons type="right" color="#111" size="14" />
       </view>
     </view>
@@ -145,6 +144,13 @@ const VIP_TYPE_IMG_MAP = {
 const vipTypeImg = computed(() =>
   `${imgPrefix}${VIP_TYPE_IMG_MAP[userStore.userInfo?.type] || VIP_TYPE_IMG_MAP.NORMAL_MEMBER}`
 )
+
+// ====== 地址展示: addressName 格式为 "POI title && 门牌号", 只展示 && 之前的 POI 名称 ======
+const displayAddress = computed(() => {
+  const raw = addressStore.chosenAddress?.addressName
+  if (raw) return raw.split('&&')[0]
+  return locateStore.currentAddress || '未开启定位权限'
+})
 
 const secondPages = computed(() => {
   const list = secondContents.value

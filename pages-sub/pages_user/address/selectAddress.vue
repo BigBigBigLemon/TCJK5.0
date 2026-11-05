@@ -5,7 +5,7 @@
             <view class="pagetop flex-center">
                 <uni-icons type="location-filled" color="#111" size="22" />
                 <text class="city flex-shrink-0 flex items-center text-base font-medium"
-                    @click="showDialogArea = true">{{ cityName || '定位中' }}</text>
+                    @click="showDialogArea = true">{{ cityName || '未开启定位权限' }}</text>
                 <uni-icons type="down" color="#111" size="14" />
                 <view class="inputbox flex-center flex-1">
                     <uni-icons type="search" color="#111" size="20" />
@@ -36,7 +36,7 @@
         <view class="card myaddress bg-card radius-md" v-if="userStore.isLogin">
             <view class="section-head flex-between text-base">
                 <text class="section-title flex items-center">我的收货地址</text>
-                <text class="section-action text-brand border" @click="goAddAddress">新增收货地址</text>
+                <text class="section-action text-brand border" @click="goEditAddress">新增收货地址</text>
             </view>
 
             <!-- 列表 -->
@@ -44,8 +44,7 @@
                 <view class="myaddress-item" v-for="item in visibleAddressList" :key="item.addressId"
                     @click="handleSelectAddress(item, 'my')">
                     <view class="myaddress-item-header flex items-center">
-                        <text v-if="item.labelName"
-                            class="tag flex-shrink-0 flex items-center text-xs text-white bg-brand">{{
+                        <text v-if="item.labelName" class="tag">{{
                             item.labelName }}</text>
                         <text class="address flex-1 text-lg font-medium text-ellipsis">{{ shortAddress(item.addressName)
                             }}</text>
@@ -61,7 +60,7 @@
             <!-- 空态 -->
             <view v-else class="empty flex-between">
                 <text class="text-base">当前暂未添加收货地址</text>
-                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goAddAddress">去添加
+                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goEditAddress">去添加
                 </view>
             </view>
         </view>
@@ -72,7 +71,8 @@
             </view>
             <view class="empty flex-between">
                 <text class="text-base">登录后使用我的收货地址</text>
-                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goLogin">去登录
+                <view class="empty-btn flex-center text-base font-medium text-white bg-brand"
+                    @click="loginModalShow = true">去登录
                 </view>
             </view>
         </view>
@@ -106,6 +106,8 @@
 
     <!-- 城市选择弹窗 -->
     <dialog-area :show="showDialogArea" @update:show="showDialogArea = $event" @select="handleAreaSelect" />
+    <!-- 登录弹窗 -->
+    <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
 </template>
 
 <script setup>
@@ -113,17 +115,17 @@ import { computed, ref, watch } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAddressStore } from '@/store/address'
-import { useDepotStore } from '@/store/depot'
 import { useLocateStore } from '@/store/locate'
 import { suggest } from '@/utils/bmap'
 import { debounce } from '@/utils/index'
 import dialogArea from '@/components/dialog-area/dialog-area.vue'
+import LoginModal from '@/components/login-modal/login-modal.vue'
 
 const userStore = useUserStore()
 const addressStore = useAddressStore()
-const depotStore = useDepotStore()
 const locateStore = useLocateStore()
 
+const loginModalShow = ref(false)
 // ===== 状态 =====
 const keyword = ref('')
 const searchResults = ref([])
@@ -233,8 +235,7 @@ const handleAreaSelect = async ({ city }) => {
 }
 
 // ===== 跳转 =====
-const goAddAddress = () => uni.navigateTo({ url: '/pages-sub/pages_user/address/add' })
-const goLogin = () => uni.showToast({ title: '登录页待创建', icon: 'none' })
+const goEditAddress = () => uni.navigateTo({ url: '/pages-sub/pages_user/address/editAddress?mode=add' })
 
 // ===== onLoad =====
 onLoad(async () => {
@@ -249,10 +250,10 @@ onLoad(async () => {
 })
 
 // ===== 登录后自动刷新 =====
-watch(
-    () => userStore.isLogin,
-    (val) => { if (val) addressStore.fetchAddressList() }
-)
+const onLoginSuccess = async () => {
+    await addressStore.fetchAddressList()
+    loginModalShow.value = false
+}
 </script>
 
 <style scoped>
@@ -357,7 +358,11 @@ watch(
 
 .myaddress-item-header .tag {
     height: 32rpx;
-    padding: 0 12rpx;
+    line-height: 32rpx;
+    padding: 2rpx 14rpx;
+    font-size: 20rpx;
+    color: #fff;
+    background-color: #241DC2;
     border-radius: 32rpx 32rpx 4rpx 32rpx;
 }
 
@@ -387,6 +392,7 @@ watch(
 }
 
 .empty-btn {
+    padding: 16rpx 22rpx;
     border-radius: 64rpx;
 }
 
