@@ -52,6 +52,12 @@
       "name": "pages_user",
       "pages": [
         {
+          "path": "address/addressList",
+          "style": {
+            "navigationBarTitleText": "我的收货地址"
+          }
+        },
+        {
           "path": "address/selectAddress",
           "style": {
             "navigationBarTitleText": "选择收货地址"
@@ -113,6 +119,7 @@
   "easycom": {
     "autoscan": true,
     "custom": {
+      "^uni-swipe-action-item$": "@dcloudio/uni-ui/uni_modules/uni-swipe-action/components/uni-swipe-action-item/uni-swipe-action-item.vue",
       "^uni-(.*)": "@dcloudio/uni-ui/uni_modules/uni-$1/components/uni-$1/uni-$1.vue",
       "^custom-(.*)": "@/components/custom-$1/custom-$1.vue",
       "^public-(.*)": "@/components/public-$1/public-$1.vue",

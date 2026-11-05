@@ -31,13 +31,15 @@
           <view class="property-child flex-col-center" @click="goWallet">
             <image class="flex-shrink-0" :src="propertyImgs.dzqb" mode="scaleToFill" />
             <text class="label font-medium">电子钱包</text>
-            <text class="num font-semibold"><text class="num-font font-bold">￥</text>{{ formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
+            <text class="num font-semibold"><text class="num-font font-bold">￥</text>{{
+              formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/package/beerCard/index')">
             <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
             <text class="label font-medium">啤酒卡</text>
-            <text v-if="beerCardOpened" class="num font-semibold"><text class="num-font font-bold">￥</text>{{ formatMoney(userStore.userInfo.beercardBalance ||
+            <text v-if="beerCardOpened" class="num font-semibold"><text class="num-font font-bold">￥</text>{{
+              formatMoney(userStore.userInfo.beercardBalance ||
               0) }}</text>
             <text v-else class="num dectivated font-bold">未开通</text>
           </view>
@@ -195,6 +197,12 @@ const openLoginModal = () => {
 const onLoginSuccess = async () => {
   uni.showTabBar({ animation: true })
   await refreshData()
+  // 登录前有待跳转页面 → 补上
+  if (pendingNavUrl) {
+    const url = pendingNavUrl
+    pendingNavUrl = ''
+    uni.navigateTo({ url })
+  }
 }
 
 // ===== 状态 =====
@@ -215,9 +223,9 @@ const vipType = computed(() => userStore.vipType)
 // ===== vip 类型 → 图片映射 =====
 const PAGETOP_BG_MAP = {
   normal: 'wxa4.0/my/index-topbgimg.png',
-  plus:   'wxa4.0/my/index-topbgimg-plus.png',
-  vip:    'wxa4.0/my/index-topbgimg-vip.png',
-  svip:   'wxa4.0/my/index-topbgimg-svip.png',
+  plus: 'wxa4.0/my/index-topbgimg-plus.png',
+  vip: 'wxa4.0/my/index-topbgimg-vip.png',
+  svip: 'wxa4.0/my/index-topbgimg-svip.png',
 }
 const pagetopBg = computed(() => {
   return `url("${imgPrefix}${PAGETOP_BG_MAP[vipType.value] || PAGETOP_BG_MAP.normal}")`
@@ -268,13 +276,34 @@ const refreshData = async () => {
       serviceList.value = icons.svr || []
       beerCardOpened.value = icons?.header?.[0]?.ext?.opened ?? false
     }
-  } catch (_) {}
+  } catch (_) { }
 }
 
-// ===== 跳转 =====
+
+let pendingNavUrl = ''
+
+
 const go = (url) => {
   if (!url) return
-  uni.navigateTo({ url, fail: () => uni.switchTab({ url }) })
+  if (typeof url !== 'string') return
+
+  // 解析 needLogin 参数
+  const needLogin = url.includes('needLogin=true')
+
+  // hash → 本地页面 (目前只有 memberAddr)
+  let targetUrl = url
+  if (url.includes('#memberAddr')) {
+    targetUrl = '/pages-sub/pages_user/address/addressList'
+  }
+
+  // 需要登录 + 未登录 → 弹登录框, 成功后补跳
+  if (needLogin && !userStore.isLogin) {
+    pendingNavUrl = targetUrl
+    openLoginModal()
+    return
+  }
+
+  uni.navigateTo({ url: targetUrl })
 }
 
 const goWallet = () => {
@@ -311,7 +340,6 @@ onShow(async () => {
 </script>
 
 <style>
-
 /* ===== 顶部背景 (只保留布局属性, 背景图由 JS pagetopBg 绑定) ===== */
 .pagetop {
   height: 500rpx;
@@ -320,7 +348,9 @@ onShow(async () => {
 }
 
 /* ===== 根节点 & 我的服务 背景 (vipType 主题由 --root-bg / --myservice-bg 变量控制) ===== */
-.myservice { background-color: var(--myservice-bg); }
+.myservice {
+  background-color: var(--myservice-bg);
+}
 
 /* ===== 消息按钮 (主题边框/图标由 inline btnMsgTheme 绑定, 这里只留布局 + 硬编码基类) ===== */
 .btn-msg {
@@ -335,7 +365,8 @@ onShow(async () => {
 
 .btn-msg text {
   position: absolute;
-  top: -2rpx; right: -2rpx;
+  top: -2rpx;
+  right: -2rpx;
   height: 26rpx;
   min-width: 26rpx;
   padding: 0 4rpx;
@@ -350,10 +381,20 @@ onShow(async () => {
 }
 
 /* ===== 未登录 ===== */
-.pagetop-nologin { padding: 0 52rpx; margin-top: 232rpx; }
+.pagetop-nologin {
+  padding: 0 52rpx;
+  margin-top: 232rpx;
+}
 
-.pagetop-row { height: 104rpx; }
-.pagetop-row text { line-height: 52rpx; font-size: 36rpx; font-weight: 700; }
+.pagetop-row {
+  height: 104rpx;
+}
+
+.pagetop-row text {
+  line-height: 52rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+}
 
 .pagetop-nologin .login-btn {
   height: 64rpx;
@@ -368,16 +409,37 @@ onShow(async () => {
 }
 
 /* ===== 已登录 ===== */
-.pagetop-haslogin { padding: 0 64rpx; margin-top: 176rpx; }
+.pagetop-haslogin {
+  padding: 0 64rpx;
+  margin-top: 176rpx;
+}
 
-.welcome-left image { height: 44rpx; margin-bottom: 6rpx; }
-.welcome-left text { line-height: 102rpx; font-size: 36rpx; font-weight: 700; }
+.welcome-left image {
+  height: 44rpx;
+  margin-bottom: 6rpx;
+}
 
-.welcome .member-code-icon { width: 64rpx; height: 64rpx; }
+.welcome-left text {
+  line-height: 102rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.welcome .member-code-icon {
+  width: 64rpx;
+  height: 64rpx;
+}
 
 /* property 四列 (flex-between 已在模板) */
-.property-child { width: 140rpx; padding: 10rpx; }
-.property-child image { width: 60rpx; height: 60rpx; }
+.property-child {
+  width: 140rpx;
+  padding: 10rpx;
+}
+
+.property-child image {
+  width: 60rpx;
+  height: 60rpx;
+}
 
 .property-child .label {
   line-height: 28rpx;
@@ -386,16 +448,39 @@ onShow(async () => {
   margin: 8rpx 0 6rpx;
 }
 
-.property-child .num { line-height: 40rpx; font-size: 32rpx; color: var(--property-num); }
-.property-child .num text { font-size: 24rpx; margin-right: 4rpx; color: var(--property-num); }
-.property-child .dectivated { font-size: 26rpx; }
+.property-child .num {
+  line-height: 40rpx;
+  font-size: 32rpx;
+  color: var(--property-num);
+}
+
+.property-child .num text {
+  font-size: 24rpx;
+  margin-right: 4rpx;
+  color: var(--property-num);
+}
+
+.property-child .dectivated {
+  font-size: 26rpx;
+}
 
 /* welcome / property 文字颜色 (vipType 主题由 --welcome-text 变量控制) */
-.welcome text { color: var(--welcome-text); }
+.welcome text {
+  color: var(--welcome-text);
+}
 
 /* ===== 广告轮播 ===== */
-.advs { height: 182rpx; margin: 32rpx; overflow: hidden; border-radius: 12rpx; }
-.advs image { width: 100%; height: 100%; }
+.advs {
+  height: 182rpx;
+  margin: 32rpx;
+  overflow: hidden;
+  border-radius: 12rpx;
+}
+
+.advs image {
+  width: 100%;
+  height: 100%;
+}
 
 /* ===== 我的服务 ===== */
 .myservice {
@@ -405,9 +490,15 @@ onShow(async () => {
   border-radius: 12rpx;
 }
 
-.myservice-title { padding: 0 32rpx; line-height: 42rpx; font-size: 28rpx; }
+.myservice-title {
+  padding: 0 32rpx;
+  line-height: 42rpx;
+  font-size: 28rpx;
+}
 
-.myservice-list { margin-top: 30rpx; }
+.myservice-list {
+  margin-top: 30rpx;
+}
 
 .myservice-list-child {
   width: 25%;
@@ -415,9 +506,14 @@ onShow(async () => {
   padding: 24rpx 0;
 }
 
-.myservice-list-child:active { background-color: var(--service-active-bg); }
+.myservice-list-child:active {
+  background-color: var(--service-active-bg);
+}
 
-.myservice-list-child image { width: 40rpx; height: 40rpx; }
+.myservice-list-child image {
+  width: 40rpx;
+  height: 40rpx;
+}
 
 .myservice-list-child text {
   display: block;
