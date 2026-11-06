@@ -40,7 +40,6 @@ import { useMemberStore } from '@/store/member'
 import { getMemberEquity } from '@/api/init'
 import { receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
-import { DEFAULT_LAT_STR, DEFAULT_LON_STR } from '@/utils/constants'
 import EmptyData from '@/components/empty-data/empty-data.vue'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 import VipCardSwiper from './components/VipCardSwiper.vue'
@@ -100,8 +99,8 @@ const equityList = computed(() => {
 // 获取开通/升级会员信息（数据统一写入 memberStore，子组件按需读取）
 const fetchMemberInfo = async () => {
   const params = {
-    lat: locate.bMapLocation.lat || DEFAULT_LAT_STR,
-    lon: locate.bMapLocation.lng || DEFAULT_LON_STR,
+    lat: locate.bMapLocation.lat || '37.788308',
+    lon: locate.bMapLocation.lng || '112.56496',
   }
   try {
     await Promise.all([memberStore.fetchPlusCardInfo(params), memberStore.fetchVipCardInfo(params)])

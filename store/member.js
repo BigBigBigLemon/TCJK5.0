@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { getPlusMemberInfo, getVipMemberInfo, getPlusUpgradeVipInfo } from '@/api/memberCard'
+import { getPlusMemberInfo, getVipMemberInfo, getPlusUpgradeVipInfo } from '@/api/member'
 import { getMonthCouponList } from '@/api/coupon'
 
 export const useMemberStore = defineStore('member', () => {

@@ -44,7 +44,7 @@
 <script setup>
 import { ref, reactive, computed, watch, nextTick } from 'vue'
 import halfSheet from '@/components/half-sheet/half-sheet.vue'
-import { findAllProvince, findCitiesByProvince } from '@/api/geo'
+import { findAllProvince, findCitiesByProvince } from '@/api/address'
 
 const props = defineProps({ show: { type: Boolean, default: false } })
 const emit = defineEmits(['update:show', 'select'])

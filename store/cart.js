@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { addCartItem, changeCartItem, deleteCartItems, getCartInfo, selectAllCart, setSelectedItem, switchCartScale } from '@/api/cart'
-import { buyAgain } from '@/api/scan'
+import { addCartItem, changeCartItem, deleteCartItems, getCartInfo, selectAllCart, setSelectedItem, switchCartScale, buyAgain } from '@/api/cart'
 
 export const useCartStore = defineStore('cart', () => {
   const cartInfo = ref({})

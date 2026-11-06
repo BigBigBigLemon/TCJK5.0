@@ -1,22 +1,16 @@
-export * from './auth'
+export * from './auth'       // + wxa (phoneLogin, bindTel, wechatLogin, getOpenId)
 export * from './user'
-export * from './wxa'
+export * from './member'     // 原 memberCard
+export * from './coupon'     // + discount
+export * from './wallet'     // + beercard
+export * from './address'    // + geo
+export * from './cart'       // + scan (buyAgain)
+export * from './order'
+export * from './pickup'
+export * from './mallOrder'
+export * from './guestOrder'
+export * from './activity'   // + invited
 export * from './homepage'
-export * from './address'
-export * from './geo'
 export * from './init'
 export * from './depot'
 export * from './product'
-export * from './cart'
-export * from './order'
-export * from './mallOrder'
-export * from './pickup'
-export * from './guestOrder'
-export * from './memberCard'
-export * from './coupon'
-export * from './wallet'
-export * from './beercard'
-export * from './discount'
-export * from './activity'
-export * from './invited'
-export * from './scan'

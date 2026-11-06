@@ -4,13 +4,11 @@ import {
   getWalletBalance, getRechargeAmount, walletRecharge,
   getWalletFrozens, getConsumeDetail,
   sendWalletSms, sendChangePwdSms, changeWalletPassword,
-  registerWallet, verifyConsumePassword
-} from '@/api/wallet'
-import {
+  registerWallet, verifyConsumePassword,
   registerBeerCard, rechargeBeerCard, getBeerCardBalance,
   getBeerCardFrozens, getBeerCardConsumeDetail,
   sendBeerCardChangePwdSms
-} from '@/api/beercard'
+} from '@/api/wallet'
 
 export const useWalletStore = defineStore('wallet', () => {
   const balance = ref(null)

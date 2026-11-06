@@ -104,7 +104,7 @@ import { onShow, onLoad, onPageScroll, onPullDownRefresh, onReachBottom } from '
 import { useUserStore } from '@/store/user'
 import { getOrderList, getOrderByCode, confirmReceipt, cancelOrder as apiCancelOrder, deleteOrder, getPaymentType } from '@/api/order'
 import { getRecommendProducts } from '@/api/product'
-import { buyAgain } from '@/api/scan'
+import { buyAgain } from '@/api/cart'
 import { formatMoney, toast } from '@/utils'
 
 import EmptyData from '@/components/empty-data/empty-data.vue'

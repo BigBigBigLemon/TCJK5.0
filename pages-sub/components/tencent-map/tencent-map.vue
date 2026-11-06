@@ -63,7 +63,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick, getCurrentInstance } from 'vue'
 import { bd09ToGcj02 } from '@/utils/coord'
-import { DEFAULT_LAT, DEFAULT_LON } from '@/utils/constants'
 
 // ==============================================================
 // Props
@@ -73,9 +72,9 @@ import { DEFAULT_LAT, DEFAULT_LON } from '@/utils/constants'
 // ==============================================================
 const props = defineProps({
   /** 地图中心纬度 */
-  latitude: { type: Number, default: DEFAULT_LAT },
+  latitude: { type: Number, default: 37.788308 },
   /** 地图中心经度 */
-  longitude: { type: Number, default: DEFAULT_LON },
+  longitude: { type: Number, default: 112.56496 },
   /** 缩放级别, 范围 3-20, 默认 16 */
   scale: { type: Number, default: 16 },
   /** 标记点数组, 格式同 uniapp 原生 markers */

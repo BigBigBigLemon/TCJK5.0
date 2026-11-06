@@ -1,5 +1,6 @@
-import { post } from '@/utils/request'
+import { get, post } from '@/utils/request'
 
+// ====== 优惠券 ======
 export function getMonthCouponList(data) {
   return post('/coupon/monthCouponStatusList', data)
 }
@@ -54,4 +55,21 @@ export function getThirdCouponTemplate(data) {
 
 export function getThirdCouponShops(data) {
   return post('/coupon/queryThirdCouponShopList', data)
+}
+
+// ====== 折扣 (原 discount.js) ======
+export function getDiscountStatisticsSummary(params) {
+  return get('/discount/findAllDiscountStatisticsByMemberId', params)
+}
+
+export function getDiscountStatisticsPage(data) {
+  return post('/discount/findAllDiscountStatisticsPage', data)
+}
+
+export function getDiscountSummary(params) {
+  return get('/discount/findDiscountStatisticsByMemberId', params)
+}
+
+export function getDiscountPage(data) {
+  return post('/discount/findDiscountStatisticsPage', data)
 }

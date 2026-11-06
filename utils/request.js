@@ -1,6 +1,5 @@
 import { getToken, removeToken, getUserInfo } from './auth'
 import md5 from 'md5'
-import { DEFAULT_LAT_STR, DEFAULT_LON_STR, DEFAULT_DEPOT_CODE } from './constants'
 
 const BASE_URL = import.meta.env.VITE_BASE_URL
 
@@ -8,9 +7,9 @@ const BASE_URL = import.meta.env.VITE_BASE_URL
 const savedUserInfo = getUserInfo() || {}
 let commonParams = {
   os: 'wxa', osVersion: 12, ver: '4.7.6', userAgent: 'wechat',
-  lat: DEFAULT_LAT_STR,
-  lon: DEFAULT_LON_STR,
-  depotCode: DEFAULT_DEPOT_CODE,
+  lat: '37.788308',
+  lon: '112.56496',
+  depotCode: '1161',
   deliveryRange: '',
   ...(savedUserInfo.memberId ? { memberId: savedUserInfo.memberId } : {}),
   ...(savedUserInfo.customerId ? { customerId: savedUserInfo.customerId } : {}),

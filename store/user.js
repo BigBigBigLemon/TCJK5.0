@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getUserInfo as fetchUserInfo, logout as apiLogout, changeMobile, verifyOldMobile, updateUserInfo, genMemberCode, activeCarCoupon, sendSmsCode, sendTtsCode, sendChangeMobileCode, smsCodeLogin, uploadAvatar } from '@/api/user'
-import { phoneLogin, bindTel, wechatLogin, getOpenId } from '@/api/wxa'
+import { phoneLogin, bindTel, wechatLogin, getOpenId } from '@/api/auth'
 import { getToken, setToken, removeToken, getUserInfo, setUserInfo, removeUserInfo, setHasLogin, getHasLogin, clearAll } from '@/utils/auth'
 import { vipType2Short } from '@/utils'
 import { setCommonParams } from '@/utils/request'
