@@ -10,27 +10,32 @@
 
     <!-- Tab 条 -->
     <view class="da-tabs flex px-lg border-b">
-      <text :class="{ active: levelIdx === 0, 'font-bold text-brand': levelIdx === 0 }" class="relative text-lg text-secondary" @tap="switchLevel(0)">{{ selects[0].name || '请选择省' }}</text>
-      <text v-if="selects[0].id" :class="{ active: levelIdx === 1, 'font-bold text-brand': levelIdx === 1 }" class="relative text-lg text-secondary" @tap="switchLevel(1)">{{ selects[1].name || '请选择市'
-      }}</text>
+      <text :class="{ active: levelIdx === 0, 'font-bold text-brand': levelIdx === 0 }"
+        class="da-tab relative text-lg text-secondary" @tap="switchLevel(0)">{{ selects[0].name || '请选择省' }}</text>
+      <text v-if="selects[0].id" :class="{ active: levelIdx === 1, 'font-bold text-brand': levelIdx === 1 }"
+        class="da-tab relative text-lg text-secondary" @tap="switchLevel(1)">{{ selects[1].name || '请选择市'
+        }}</text>
     </view>
 
     <!-- 列表 + 字母索引 -->
     <view class="da-body flex">
-      <scroll-view class="da-scroll flex-1 h-full px-sm hide-scrollbar" scroll-y :scroll-into-view="scrollTargetId" @scroll="onScroll"
-        :show-scrollbar="false">
-        <view v-for="(items, letter) in groupedList" :key="letter" :id="`da-group-${letter}`" class="da-group overflow-hidden">
+      <scroll-view class="da-scroll flex-1 h-full hide-scrollbar" scroll-y :scroll-into-view="scrollTargetId"
+        @scroll="onScroll" :show-scrollbar="false">
+        <view v-for="(items, letter) in groupedList" :key="letter" :id="`da-group-${letter}`"
+          class="da-group overflow-hidden">
           <text class="da-index mt-md px-sm text-sm text-tertiary">{{ letter }}</text>
           <view class="da-items">
-            <text v-for="item in items" :key="item.id" :class="{ active: item.id === selects[levelIdx].id, 'text-brand font-medium': item.id === selects[levelIdx].id }"
-              class="py-md px-sm text-lg text-regular" @tap="onPick(item)">{{ item.name }}</text>
+            <text v-for="item in items" :key="item.id"
+              :class="{ active: item.id === selects[levelIdx].id, 'text-brand font-medium': item.id === selects[levelIdx].id }"
+              class="da-item py-md px-sm text-lg text-regular" @tap="onPick(item)">{{ item.name }}</text>
           </view>
         </view>
       </scroll-view>
 
       <view class="da-side flex-col-center">
-        <text v-for="letter in alphabet" :key="letter" :class="{ active: activeLetter === letter, 'text-white bg-brand': activeLetter === letter }"
-          class="text-center text-xs radius-xs" @tap="onLetterTap(letter)">{{ letter }}</text>
+        <text v-for="letter in alphabet" :key="letter"
+          :class="{ active: activeLetter === letter, 'text-white bg-brand': activeLetter === letter }"
+          class="da-side-item text-center text-xs radius-xs" @tap="onLetterTap(letter)">{{ letter }}</text>
       </view>
     </view>
   </half-sheet>
@@ -172,24 +177,65 @@ const handleClose = () => { clearTimeout(measureTimer) }
 
 <style scoped>
 /* dialog-area: 前缀 da-，BEM 结构 da-__element--modifier */
-.da-header { padding: var(--spacing-lg) 0; }
-
-.da-close  { right: var(--spacing-lg); padding: 8rpx var(--spacing-sm); }
-
-.da-tabs text { padding: 24rpx var(--spacing-sm); }
-.da-tabs text+text { margin-left: 40rpx; }
-
-.da-tabs text.active::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
-  height: 4rpx; margin: 0 auto; width: calc(100% - 20rpx); background-color: var(--brand-primary);
+.da-header {
+  padding: var(--spacing-lg) 0;
 }
 
-.da-body { height: calc(70vh - 100rpx); }
+.da-close {
+  right: var(--spacing-lg);
+  padding: 8rpx var(--spacing-sm);
+}
 
-.da-index { display: block; }
+.da-tabs {
+  gap: 40rpx;
+}
 
-.da-items text { display: block; border-bottom: 1rpx solid var(--color-divider); }
+.da-tab {
+  padding: 24rpx var(--spacing-sm);
+}
 
-.da-side { width: 48rpx; padding: 0 8rpx; }
-.da-side text { width: 32rpx; height: 32rpx; line-height: 32rpx; color: #757575; }
+.da-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4rpx;
+  margin: 0 auto;
+  width: calc(100% - 20rpx);
+  background-color: var(--brand-primary);
+}
+
+.da-body {
+  height: calc(70vh - 100rpx);
+}
+
+.da-scroll {
+  padding: 0 10rpx 0 36rpx;
+}
+
+.da-index {
+  display: block;
+}
+
+.da-item {
+  display: block;
+  border-bottom: 1rpx solid var(--color-divider);
+}
+
+.da-side {
+  width: 48rpx;
+  padding: 0 8rpx;
+}
+
+.da-side-item {
+  width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  color: #757575;
+}
+
+.da-side-item.active {
+  color: var(--color-text-inverse);
+}
 </style>

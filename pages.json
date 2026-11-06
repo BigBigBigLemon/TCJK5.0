@@ -64,6 +64,12 @@
           }
         },
         {
+          "path": "address/mapAddress",
+          "style": {
+            "navigationBarTitleText": "选择收货地址"
+          }
+        },
+        {
           "path": "address/editAddress",
           "style": {
             "navigationBarTitleText": ""

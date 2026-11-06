@@ -47,7 +47,7 @@
                         <text v-if="item.labelName" class="tag">{{
                             item.labelName }}</text>
                         <text class="address flex-1 text-lg font-medium text-ellipsis">{{ shortAddress(item.addressName)
-                            }}</text>
+                        }}</text>
                     </view>
                     <text class="userinfo flex text-base">{{ item.consigneeName }}&ensp;{{ item.mobile }}</text>
                 </view>
@@ -111,7 +111,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAddressStore } from '@/store/address'
@@ -278,6 +278,7 @@ const onLoginSuccess = async () => {
 
 .pagetop .city {
     line-height: 96rpx;
+    padding: 0 10rpx;
 }
 
 .inputbox {

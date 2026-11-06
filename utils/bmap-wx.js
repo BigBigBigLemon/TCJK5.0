@@ -466,7 +466,7 @@ class BMapWX {
         page_num: param.page_num || '',
         output: param.output || '',
         ak: this.ak,
-        ret_coordtype: 'gcj02ll',
+        ret_coordtype: 'bd09ll',
       }),
       ok: isBaiduOk,
       parse: res => ({
@@ -504,7 +504,7 @@ class BMapWX {
         location: param.location || '',
         output: param.output || '',
         ak: this.ak,
-        ret_coordtype: 'gcj02ll',
+        ret_coordtype: 'bd09ll',
       }),
       ok: isBaiduOk,
       parse: res => ({
@@ -530,13 +530,14 @@ class BMapWX {
       buildParams: loc => ({
         location: loc.latLng,
         coordtype: param.coordtype || 'gcj02ll',
-        ret_coordtype: 'gcj02ll',
+        // poi_types: '美食|酒店|购物|生活服务',
+        ret_coordtype: 'bd09ll',
         // 与文档一致：未传不补默认；extensions_poi 保持 SDK 默认 1（官方默认 0，为既有行为）
         radius: param.radius || '',
         // 官方默认 output 为 XML，必须补 json（否则响应无法解析）
         output: param.output || 'json',
         ak: this.ak,
-        extensions_poi: param.extensions_poi !== undefined ? param.extensions_poi : 1,
+        extensions_poi: 1,
         extensions_road: param.extensions_road ? 'true' : '',
         extensions_town: param.extensions_town ? 'true' : '',
         language: param.language || '',

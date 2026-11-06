@@ -11,23 +11,19 @@
             <view class="addressbox" v-if="locateStore.locationPermission">
                 <view class="leftbox">
                     <view class="title">{{ addressInfo.title }}</view>
-                    <view class="address">{{ addressInfo.address }}</view>
+                    <view class="address">{{ addressInfo.detailTitle }}</view>
                 </view>
-                <view class="modify-btn"
-                    @click="$navigate.to(`/pages_user/address/select?locationInfo=${JSON.stringify(addressInfo.location)}`)">
-                    修改地址</view>
+                <view class="modify-btn" @click="goMapAddress">修改地址</view>
             </view>
             <view class="addressbox noPermission" v-else>
-                <view class="modify-btn"
-                    @click="$navigate.to(`/pages_user/address/select?locationInfo=${JSON.stringify(addressInfo.location)}`)">
-                    请选择定位地址</view>
+                <view class="modify-btn" @click="goMapAddress">请选择定位地址</view>
             </view>
 
 
             <!-- 门牌号 -->
             <view class="form-item">
                 <text class="label">门牌号</text>
-                <input class="value" v-model="detailAddress" placeholder="详细地址, 例2单元2401"
+                <input class="value" v-model="addressInfo.streetMember" placeholder="详细地址, 例2单元2401"
                     placeholder-class="placeholder" />
             </view>
 
@@ -67,7 +63,7 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { useLocateStore } from '@/store/locate'
 import { useAddressStore } from '@/store/address'
 import { decodeGeo } from '@/api/geo'
@@ -88,10 +84,13 @@ const tags = ref([])
 // ===== 表单核心对象 (addressInfo 完整结构) =====
 const addressInfo = reactive({
     addressName: '',
+    title: '',
+    detailTitle: '',
     provinceId: '',
     provinceName: '',
     cityId: '',
     cityName: '',
+    detailAddress: '',
     defaultAddress: false,
     districtId: '',
     districtName: '',
@@ -101,9 +100,6 @@ const addressInfo = reactive({
     consigneeName: '',
     mobile: '',
 })
-
-// ===== 详细地址 (门牌号: addressName 中 && 后面的部分) =====
-const detailAddress = ref('')
 
 // ===== 地图 marker =====
 const markers = computed(() => {
@@ -118,14 +114,30 @@ const markers = computed(() => {
     }]
 })
 
+/** 接收地图选点回传: 更新坐标 + 标题地址 */
+const handleMapPicked = (chosen) => {
+    addressInfo.loginLat = chosen.loginLat
+    addressInfo.loginLon = chosen.loginLon
+    addressInfo.title = chosen.addressName || ''
+    addressInfo.detailTitle = chosen.detailAddress || ''
+}
+
+/** 跳转地图选点页 (携带当前经纬度) */
+const goMapAddress = () => {
+    const location = { lat: addressInfo.loginLat, lng: addressInfo.loginLon, cityName: addressInfo.cityName }
+    uni.navigateTo({
+        url: `/pages-sub/pages_user/address/mapAddress?locationInfo=${encodeURIComponent(JSON.stringify(location))}`,
+    })
+}
+
 // ===== 保存 =====
 const handleSave = async () => {
-    if (!detailAddress.value) return uni.showToast({ title: '请输入门牌号', icon: 'none' })
+    if (!addressInfo.streetMember) return uni.showToast({ title: '请输入门牌号', icon: 'none' })
     if (!addressInfo.consigneeName) return uni.showToast({ title: '请输入联系人', icon: 'none' })
     if (!/^1\d{10}$/.test(addressInfo.mobile)) return uni.showToast({ title: '请输入正确的手机号', icon: 'none' })
 
 
-    addressInfo.addressName = addressInfo.title + '&&' + detailAddress.value
+    addressInfo.addressName = addressInfo.title + '&&' + addressInfo.streetMember
 
     try {
         // 调保存接口 (新增 / 编辑统一)
@@ -165,6 +177,9 @@ const handleDelete = () => {
 
 // ===== onLoad: 解析 mode + addressInfo =====
 onLoad(async (options) => {
+    // 接收地图选点页回传 (onUnload 时成对移除, 防止重复触发/泄漏)
+    uni.$on('selectAddress', handleMapPicked)
+
     // 0. 拉取标签列表
     try {
         const list = await getAllLabels()
@@ -183,9 +198,9 @@ onLoad(async (options) => {
             const info = JSON.parse(decodeURIComponent(options.addressInfo))
             // 拷贝已知字段
             Object.assign(addressInfo, info)
-            // 解析 addressName: 省市区&&门牌号
-            const detail = addressInfo.addressName.split('&&')[1] || ''
-            detailAddress.value = detail
+            addressInfo.detailTitle = addressInfo.detailAddress.split('&&')[0] || ''
+            addressInfo.title = addressInfo.addressName.split('&&')[0] || ''
+            addressInfo.streetMember = addressInfo.addressName.split('&&')[1] || ''
         } catch (e) {
             console.warn('解析 addressInfo 失败:', e)
         }
@@ -206,7 +221,7 @@ onLoad(async (options) => {
                 if (payload?.originalData?.result?.pois?.[0]) {
                     const poi = payload.originalData.result.pois[0]
                     addressInfo.title = poi.name || ''
-                    addressInfo.address = poi.addr || ''
+                    addressInfo.detailTitle = poi.addr || ''
                 }
 
                 // 2. /geo/decode → 拿标准省市区 ID/Name
@@ -228,13 +243,16 @@ onLoad(async (options) => {
         addressInfo.defaultAddress = true
     }
 })
+
+// 离开页面时移除监听 (与 onLoad 中的 $on 成对)
+onUnload(() => uni.$off('selectAddress', handleMapPicked))
 </script>
 
 <style scoped>
 .root {
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
     background: #fff;
-    padding-bottom: 140rpx;
 }
 
 .map-wrap {
@@ -369,7 +387,7 @@ onLoad(async (options) => {
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 24rpx 32rpx 48rpx;
+    padding-bottom: 48rpx;
     display: flex;
     flex-direction: column;
     gap: 20rpx;

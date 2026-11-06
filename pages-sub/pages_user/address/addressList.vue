@@ -43,7 +43,7 @@ import EmptyData from '@/components/empty-data/empty-data.vue'
 
 const addressStore = useAddressStore()
 
-// ====== 地址列表 (Pinia) ======
+// ====== 地址列表 ======
 const addressList = computed(() => addressStore.addressList || [])
 
 // ====== 可用 / 不可用 分组 ======

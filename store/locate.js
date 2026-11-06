@@ -4,7 +4,8 @@
  * 典型用法 (home/index.vue, selectAddress.vue):
  *   await locateStore.checkPermission()
  *   await locateStore.getLocation()                         // 拿坐标 + 存 bMapLocation (bd09)
- *   const payload = await locateStore.reverseGeocodeAddress() // 纯 API 调用
+ *   const payload = await locateStore.reverseGeocodeAddress() // 纯 API 调用, 不传参用定位坐标
+ *   const payload2 = await locateStore.reverseGeocodeAddress({ lat, lng }) // 也可指定坐标
  *   if (payload) locateStore.applyGeocodeResult(payload)      // 写 state + 持久化
  */
 
@@ -67,9 +68,12 @@ export const useLocateStore = defineStore('locate', () => {
     }
   }
 
-  // ===== 3. 纯 API 调用 — 直接调 SDK 单例, 显式传 location + coordtype =====
-  const reverseGeocodeAddress = async () => {
-    const { lat, lng } = bMapLocation.value
+  // ===== 3. 纯 API 调用 — 优先用传入坐标, 未传则用定位坐标 =====
+  /**
+   * @param {{ lat: number, lng: number }} [location] 可选坐标 (bd09), 缺省取 bMapLocation
+   */
+  const reverseGeocodeAddress = async (location) => {
+    const { lat, lng } = location || bMapLocation.value
     if (!lat || !lng) return null
     try {
       const payload = await new Promise((resolve, reject) => {
@@ -87,20 +91,24 @@ export const useLocateStore = defineStore('locate', () => {
     }
   }
 
-  // ===== 4. 纯状态写入 — POI 归一化 + 三处 state 赋值 + 持久化 =====
-  // 注意: bmap-wx.js 的 wxMarkerData[0] 只含 id/latitude/longitude/address/desc/business
-  // pois / city / 完整 address 都在 originalData.result 里, 从那里取
-  const applyGeocodeResult = (payload) => {
+  // ===== 4a. 仅更新 nearbyPois — POI 字段归一化: name / point.x(y) → name / point.lng(lat) =====
+  const applyNearbyPois = (payload) => {
     const result = payload?.originalData?.result || {}
-    const addr = result.pois?.[0]?.name || result.formatted_address || ''
-
-    // POI 字段归一化: name / point.x(y) → name / point.lng(lat)
     nearbyPois.value = (result.pois || []).map((p) => ({
       name: p.name || '',
       addr: p.addr || '',
       point: { lat: p.point?.y, lng: p.point?.x },
       distance: p.distance || '',
     }))
+  }
+
+  // ===== 4b. 纯状态写入 — POI 归一化 + 三处 state 赋值 + 持久化 =====
+  // 注意: bmap-wx.js 的 wxMarkerData[0] 只含 id/latitude/longitude/address/desc/business
+  // pois / city / 完整 address 都在 originalData.result 里, 从那里取
+  const applyGeocodeResult = (payload) => {
+    applyNearbyPois(payload)
+    const result = payload?.originalData?.result || {}
+    const addr = result.pois?.[0]?.name || result.formatted_address || ''
 
     if (!addr) return
 
@@ -124,6 +132,7 @@ export const useLocateStore = defineStore('locate', () => {
     checkPermission,
     getLocation,
     reverseGeocodeAddress,
+    applyNearbyPois,
     applyGeocodeResult,
   }
 })

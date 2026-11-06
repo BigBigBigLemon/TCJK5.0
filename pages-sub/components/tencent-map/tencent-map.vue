@@ -61,7 +61,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick, getCurrentInstance } from 'vue'
 import { bd09ToGcj02 } from '@/utils/coord'
 
 // ==============================================================
@@ -152,10 +152,12 @@ watch(
 // ==============================================================
 let mapContext = null
 const contextReady = ref(false)
+const instance = getCurrentInstance()
 
 const initMapContext = () => {
   try {
-    mapContext = uni.createMapContext('tencentMap')
+    // mp-weixin: 地图在自定义组件内, 必须传组件实例, 否则 getCenterLocation 等找不到节点
+    mapContext = uni.createMapContext('tencentMap', instance?.proxy)
     contextReady.value = true
   } catch (e) {
     console.warn('[TencentMap] createMapContext failed:', e)
