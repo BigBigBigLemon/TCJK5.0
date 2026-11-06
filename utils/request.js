@@ -192,7 +192,6 @@ const createMethod = (method) => {
 
 export const get = createMethod('GET')
 export const post = createMethod('POST')
-export const put = createMethod('PUT')
 export const del = createMethod('DELETE')
 
 export const upload = (url, filePath, name = 'file', formData = {}, options = {}) => {

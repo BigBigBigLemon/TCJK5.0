@@ -33,7 +33,3 @@ export function getNavInfo() {
 
   return cached
 }
-
-export function clearNavCache() {
-  cached = null
-}

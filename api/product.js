@@ -1,11 +1,7 @@
-import { post } from '@/utils/request'
+import { get, post } from '@/utils/request'
 
 export function searchProductByCategory(data) {
   return post('/product/searchAllProductWithBrandByCategory', data)
-}
-
-export function searchPickupProduct(data) {
-  return post('/product/searchPickupPage', data)
 }
 
 export function getProductDetail(data) {

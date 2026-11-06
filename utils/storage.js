@@ -29,18 +29,3 @@ export const removeStorage = (key) => {
     return false
   }
 }
-
-export const clearStorage = () => {
-  try {
-    const res = uni.getStorageInfoSync()
-    res.keys.forEach(key => {
-      if (key.startsWith(PREFIX)) {
-        uni.removeStorageSync(key)
-      }
-    })
-    return true
-  } catch (e) {
-    console.error('clearStorage error:', e)
-    return false
-  }
-}

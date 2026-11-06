@@ -46,62 +46,6 @@ export function genMemberCode() {
   return get('/users/genMemberCode')
 }
 
-export function getMemberCardIconInfo() {
-  return get('/users/getMemberCardIconInfo')
-}
-
 export function activeCarCoupon(data) {
   return post('/users/activeCarCoupon', data, { showLoading: true })
-}
-
-export function getAllNotice(data) {
-  return post('/users/allnotice', data)
-}
-
-export function updateNotice(noticeId, data = {}) {
-  return post(`/users/updateNotice?noticeId=${noticeId}`, data)
-}
-
-export function getNoticeTitle(data) {
-  return post('/users/remaidnoticetitle', data)
-}
-
-export function rechargeMember(data) {
-  return post('/users/recharge', data, { showLoading: true })
-}
-
-export function paidMember(data) {
-  return post('/users/paidMember', data, { showLoading: true })
-}
-
-export function paidMemberPro(data) {
-  return post('/users/paidMemberPro', data, { showLoading: true })
-}
-
-export function getPaidMemberAB(params) {
-  return get('/users/paidMemberAB', params)
-}
-
-export function getPaidOrderInfo(params) {
-  return get('/users/paidOrderInfo', params)
-}
-
-export function getMemberChangeRecord(data) {
-  return post('/users/findMemberALLChangeRecord', data)
-}
-
-export function expireVipRefund(data) {
-  return post('/users/expireVipRefund', data, { showLoading: true })
-}
-
-export function expirePlusRefund(data) {
-  return post('/users/expirePlusRefund', data, { showLoading: true })
-}
-
-export function logoff(data) {
-  return post('/users/logoff', data, { showLoading: true })
-}
-
-export function getAllLogOffCodes() {
-  return post('/users/allLogOffCodes')
 }

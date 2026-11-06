@@ -5,7 +5,6 @@
 
 export const PHONE_REGEX = /^1[3-9]\d{9}$/
 export const CODE_MIN_LEN = 4
-export const CHANNEL_CODE = 'WXA'
 export const COUNTDOWN_SECONDS = 60
 
 export const isValidPhone = (phone) => {
