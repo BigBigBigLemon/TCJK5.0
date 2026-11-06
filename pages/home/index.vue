@@ -1,19 +1,15 @@
 <template>
   <view class="container">
-    <!-- 动态模块区: 根据 programs 数组渲染对应 type 的子组件 -->
-    <template v-for="(item, i) in programs" :key="i">
-      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop"
-        @open-login="loginModalShow = true" />
-      <HomeInterval v-else-if="item.type === 'Interval'" :data="item" />
-      <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
-      <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" />
-      <HomeTodayPush v-else-if="item.type === 'TodayPush'" :data="item" />
-      <HomeClassGoods v-else-if="item.type === 'ClassGoods'" :data="item" />
-      <HomeList v-else-if="item.type === 'List'" :data="item" />
-      <HomeFlipEffect v-else-if="item.type === 'FlipEffect'" :data="item" />
-      <HomeChannel v-else-if="item.type === 'Channel'" :data="item" />
-      <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item" />
-    </template>
+    <!-- 动态模块区: 通过 homeModules 映射表渲染, 新增 type 只需改 home-modules.js -->
+    <component
+      :is="homeModules[item.type]"
+      v-for="(item, i) in programs"
+      v-if="homeModules[item.type]"
+      :key="i"
+      :data="item"
+      :scroll-top="item.type === 'KVPlate' ? pageScrollTop : undefined"
+      @open-login="loginModalShow = true"
+    />
 
     <!-- 登录弹窗 -->
     <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
@@ -29,17 +25,7 @@ import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { useDepotStore } from '@/store/depot'
 import { setCommonParams } from '@/utils/request'
-
-import HomeKVPlate from './components/HomeKVPlate.vue'
-import HomeInterval from './components/HomeInterval.vue'
-import HomeTitleBar from './components/HomeTitleBar.vue'
-import HomeSlideAdvertisement from './components/HomeSlideAdvertisement.vue'
-import HomeTodayPush from './components/HomeTodayPush.vue'
-import HomeClassGoods from './components/HomeClassGoods.vue'
-import HomeList from './components/HomeList.vue'
-import HomeFlipEffect from './components/HomeFlipEffect.vue'
-import HomeChannel from './components/HomeChannel.vue'
-import HomeMultiImageElastic from './components/HomeMultiImageElastic.vue'
+import homeModules from './home-modules'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 
 const homepageStore = useHomepageStore()

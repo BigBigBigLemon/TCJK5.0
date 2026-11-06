@@ -2,10 +2,9 @@
   <!-- ClassGoods: 精选推荐, 3 列 flex-wrap 网格 + tab 切换 -->
   <view class="class-goods" v-if="tabs.length">
     <!-- tab 横滑 -->
-    <scroll-view scroll-x class="cg-tabs w-full box-border" scroll-with-animation :scroll-into-view="'nav' + currentTab"
+    <scroll-view scroll-x class="cg-tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab"
       :show-scrollbar="false">
-      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i"
-        class="cg-tab inline-block text-center font-medium transition-colors"
+      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="cg-tab text-center font-medium transition-colors"
         :class="{ active: currentTab === i }" @tap="switchTab(i)">
         {{ tab.firstTitle }}
         <view class="cg-tab__active-bg"></view>
@@ -13,7 +12,8 @@
     </scroll-view>
 
     <!-- swiper -->
-    <swiper class="cg-swiper w-full" :current="currentTab" @change="onSwiperChange" :style="{ height: swiperHeight + 'px' }">
+    <swiper class="cg-swiper w-full" :current="currentTab" @change="onSwiperChange"
+      :style="{ height: swiperHeight + 'px' }">
       <swiper-item v-for="(content, ci) in tabs" :key="ci">
         <view :id="'cg-content-' + ci" class="cg-grid flex flex-wrap flex-start">
           <view v-for="(item, ii) in content.Items" :key="ii" class="cg-item overflow-hidden" @click="goDetail(item)">
@@ -25,9 +25,11 @@
               <view class="cg-item__title text-clamp-2 text-primary font-medium">{{ item.name }}</view>
               <view class="cg-item__price-row flex items-center mt-sm">
                 <view class="cg-item__price text-brand text-xl font-bold">
-                  <text class="cg-item__yuan text-brand text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice) }}
+                  <text class="cg-item__yuan text-brand text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice)
+                  }}
                 </view>
-                <view v-if="item.normalFinalPrice > item.normalFinalTPrice" class="cg-item__price-original text-xs text-tertiary">
+                <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
+                  class="cg-item__price-original text-xs text-tertiary">
                   ￥{{ priceYuan(item.normalFinalPrice) }}
                 </view>
               </view>
@@ -103,6 +105,7 @@ const goDetail = (item) => {
 }
 
 .cg-tab {
+  display: inline-block;
   width: 140rpx;
   line-height: 42rpx;
   padding: 12rpx;
@@ -137,7 +140,9 @@ const goDetail = (item) => {
 }
 
 /* ====== grid ====== */
-.cg-grid { padding-top: 20rpx; }
+.cg-grid {
+  padding-top: 20rpx;
+}
 
 /* ====== 商品卡片 ====== */
 .cg-item {
@@ -148,7 +153,9 @@ const goDetail = (item) => {
   background: #fff;
 }
 
-.cg-item:nth-child(3n) { margin-right: 0; }
+.cg-item:nth-child(3n) {
+  margin-right: 0;
+}
 
 .cg-item__img-box {
   height: 218rpx;
@@ -173,12 +180,15 @@ const goDetail = (item) => {
   font-weight: 500;
   display: -webkit-box;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.cg-item__price-row { margin-top: 16rpx; }
+.cg-item__price-row {
+  margin-top: 16rpx;
+}
 
 .cg-item__price {
   font-size: 32rpx;
@@ -197,7 +207,11 @@ const goDetail = (item) => {
   margin-left: 4rpx;
 }
 
-.cg-item__member { margin-top: 8rpx; }
+.cg-item__member {
+  margin-top: 8rpx;
+}
 
-.cg-empty { padding: 150rpx; }
+.cg-empty {
+  padding: 150rpx;
+}
 </style>

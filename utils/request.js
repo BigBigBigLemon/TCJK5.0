@@ -1,5 +1,6 @@
 import { getToken, removeToken, getUserInfo } from './auth'
 import md5 from 'md5'
+import { DEFAULT_LAT_STR, DEFAULT_LON_STR, DEFAULT_DEPOT_CODE } from './constants'
 
 const BASE_URL = import.meta.env.VITE_BASE_URL
 
@@ -7,9 +8,9 @@ const BASE_URL = import.meta.env.VITE_BASE_URL
 const savedUserInfo = getUserInfo() || {}
 let commonParams = {
   os: 'wxa', osVersion: 12, ver: '4.7.6', userAgent: 'wechat',
-  lat: '37.788308',
-  lon: '112.56496',
-  depotCode: '1161',
+  lat: DEFAULT_LAT_STR,
+  lon: DEFAULT_LON_STR,
+  depotCode: DEFAULT_DEPOT_CODE,
   deliveryRange: '',
   ...(savedUserInfo.memberId ? { memberId: savedUserInfo.memberId } : {}),
   ...(savedUserInfo.customerId ? { customerId: savedUserInfo.customerId } : {}),
@@ -45,6 +46,17 @@ export const encryptPassword = (password) => {
   return md5(password || '')
 }
 
+/**
+ * 解析最终公参 (request / upload 共用)
+ * @param {{ skipCommonParams?: boolean, commonParams?: object }} opts
+ */
+const resolveCommonParams = (opts = {}) => {
+  if (opts.skipCommonParams) return {}
+  return opts.commonParams
+    ? { ...commonParams, ...opts.commonParams }
+    : { ...commonParams }
+}
+
 const appendQuery = (url, params) => {
   if (!params || !Object.keys(params).length) return url
   const searchParams = Object.keys(params)
@@ -57,20 +69,13 @@ const appendQuery = (url, params) => {
 }
 
 const requestInterceptor = (options) => {
-  const { showLoading: showLoadingOpt, skipCommonParams, commonParams: customCommonParams, data: requestData, method, query: customQuery } = options
+  const { showLoading: showLoadingOpt, data: requestData, method, query: customQuery } = options
 
   if (showLoadingOpt) {
     showGlobalLoading()
   }
 
-  let finalCommonParams
-  if (skipCommonParams) {
-    finalCommonParams = {}
-  } else if (customCommonParams) {
-    finalCommonParams = { ...commonParams, ...customCommonParams }
-  } else {
-    finalCommonParams = { ...commonParams }
-  }
+  const finalCommonParams = resolveCommonParams(options)
 
   const token = getToken()
   if (token) {
@@ -192,21 +197,13 @@ export const put = createMethod('PUT')
 export const del = createMethod('DELETE')
 
 export const upload = (url, filePath, name = 'file', formData = {}, options = {}) => {
-  const { showLoading: showLoadingOpt, skipCommonParams, commonParams: customCommonParams } = options
+  const { showLoading: showLoadingOpt } = options
 
   if (showLoadingOpt) {
     showGlobalLoading()
   }
 
-  let finalCommonParams
-  if (skipCommonParams) {
-    finalCommonParams = {}
-  } else if (customCommonParams) {
-    finalCommonParams = { ...commonParams, ...customCommonParams }
-  } else {
-    finalCommonParams = { ...commonParams }
-  }
-
+  const finalCommonParams = resolveCommonParams(options)
   const token = getToken()
   const header = token ? { 'Authorization': `Bearer ${token}` } : {}
 

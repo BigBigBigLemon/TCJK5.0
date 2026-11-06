@@ -69,6 +69,7 @@ import { useAddressStore } from '@/store/address'
 import { decodeGeo } from '@/api/geo'
 import { getAllLabels, deleteAddress, saveOrUpdateAddress } from '@/api/address'
 import TencentMap from '@/pages-sub/components/tencent-map/tencent-map.vue'
+import { DEFAULT_LAT, DEFAULT_LON } from '@/utils/constants'
 
 const locateStore = useLocateStore()
 const addressStore = useAddressStore()
@@ -238,8 +239,8 @@ onLoad(async (options) => {
     }
     // 未开启定位权限 or 定位失败 → 默认坐标
     if (!addressInfo.loginLat) {
-        addressInfo.loginLat = 37.788308
-        addressInfo.loginLon = 112.56496
+        addressInfo.loginLat = DEFAULT_LAT
+        addressInfo.loginLon = DEFAULT_LON
         addressInfo.defaultAddress = true
     }
 })

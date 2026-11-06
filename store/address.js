@@ -1,6 +1,7 @@
 ﻿import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getAllAddress, saveOrUpdateAddress, deleteAddress, getUserNearAddress, getAllLabels, updateOrSaveLabel, deleteLabel } from '@/api/address'
+import { DEFAULT_LAT, DEFAULT_LON } from '@/utils/constants'
 
 export const useAddressStore = defineStore('address', () => {
   const addressList = ref([])
@@ -8,8 +9,8 @@ export const useAddressStore = defineStore('address', () => {
   const userNearAddress = ref({})
   const chosenAddress = ref({})
   const defaultAddress = ref({
-    loginLat: 37.788308,
-    loginLon: 112.56496,
+    loginLat: DEFAULT_LAT,
+    loginLon: DEFAULT_LON,
     addressName: '万立科技大厦',
     systemDefault: true
   })

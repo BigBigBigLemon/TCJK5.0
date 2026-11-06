@@ -102,7 +102,7 @@
 import { ref, computed, onUnmounted } from 'vue'
 import { onShow, onLoad, onPageScroll, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
-import { getOrderList, confirmReceipt, cancelOrder as apiCancelOrder, deleteOrder, getPaymentType } from '@/api/order'
+import { getOrderList, getOrderByCode, confirmReceipt, cancelOrder as apiCancelOrder, deleteOrder, getPaymentType } from '@/api/order'
 import { getRecommendProducts } from '@/api/product'
 import { buyAgain } from '@/api/scan'
 import { formatMoney, toast } from '@/utils'
@@ -367,8 +367,7 @@ const deleteConfirm = (item) => {
 
 const reOrder = async (item) => {
   try {
-    const orderStore = await import('@/store/order').then(m => m.useOrderStore())
-    const detail = await orderStore.fetchByCode({ orderCode: item.orderCode })
+    const detail = await getOrderByCode({ orderCode: item.orderCode })
     const key = `reOrderItems_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`
     detail.orderItems = (detail.orderItems || []).filter(i => i.type === 'normal')
     uni.setStorageSync(key, detail)

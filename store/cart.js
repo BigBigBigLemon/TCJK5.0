@@ -1,4 +1,4 @@
-﻿import { defineStore } from 'pinia'
+import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { addCartItem, changeCartItem, deleteCartItems, getCartInfo, selectAllCart, setSelectedItem, switchCartScale } from '@/api/cart'
 import { buyAgain } from '@/api/scan'
@@ -17,9 +17,17 @@ export const useCartStore = defineStore('cart', () => {
     return count
   })
 
-  const cartTotalPrice = computed(() => {
-    return cartInfo.value?.totalPrice || 0
-  })
+  const cartTotalPrice = computed(() => cartInfo.value?.totalPrice || 0)
+
+  /**
+   * 购物车动作工厂: 变更类接口返回 { normal } 包裹结构, 统一解包 + 写入 cartInfo
+   * 模板: 调 apiFn(data) → cartInfo = res.normal ?? res → return res
+   */
+  const wrapCartAction = (apiFn) => async (data) => {
+    const res = await apiFn(data)
+    cartInfo.value = res?.normal || res
+    return res
+  }
 
   const fetchCartInfo = async () => {
     const data = await getCartInfo()
@@ -27,51 +35,15 @@ export const useCartStore = defineStore('cart', () => {
     return data
   }
 
-  const addItem = async (data) => {
-    const res = await addCartItem(data)
-    cartInfo.value = res?.normal || res
-    return res
-  }
+  const addItem = wrapCartAction(addCartItem)
+  const changeItem = wrapCartAction(changeCartItem)
+  const deleteItems = wrapCartAction(deleteCartItems)
+  const selectAll = wrapCartAction(selectAllCart)
+  const selectItem = wrapCartAction(setSelectedItem)
+  const switchScale = wrapCartAction(switchCartScale)
+  const buyAgainAction = wrapCartAction(buyAgain)
 
-  const changeItem = async (data) => {
-    const res = await changeCartItem(data)
-    cartInfo.value = res?.normal || res
-    return res
-  }
-
-  const deleteItems = async (data) => {
-    const res = await deleteCartItems(data)
-    cartInfo.value = res?.normal || res
-    return res
-  }
-
-  const selectAll = async (data) => {
-    const res = await selectAllCart(data)
-    cartInfo.value = res?.normal || res
-    return res
-  }
-
-  const selectItem = async (data) => {
-    const res = await setSelectedItem(data)
-    cartInfo.value = res?.normal || res
-    return res
-  }
-
-  const switchScale = async (data) => {
-    const res = await switchCartScale(data)
-    cartInfo.value = res?.normal || res
-    return res
-  }
-
-  const buyAgainAction = async (data) => {
-    const res = await buyAgain(data)
-    cartInfo.value = res?.normal || res
-    return res
-  }
-
-  const clearCart = () => {
-    cartInfo.value = {}
-  }
+  const clearCart = () => { cartInfo.value = {} }
 
   return {
     cartInfo,
