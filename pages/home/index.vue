@@ -1,15 +1,28 @@
 <template>
   <view class="container">
-    <!-- 动态模块区: 通过 homeModules 映射表渲染, 新增 type 只需改 home-modules.js -->
-    <component
-      :is="homeModules[item.type]"
-      v-for="(item, i) in programs"
-      v-if="homeModules[item.type]"
-      :key="i"
-      :data="item"
-      :scroll-top="item.type === 'KVPlate' ? pageScrollTop : undefined"
-      @open-login="loginModalShow = true"
-    />
+    <!-- ========== 首页模块区 ========== -->
+    <template v-for="(item, i) in programs" :key="i">
+      <!-- KV板 (需要滚动位置) -->
+      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" @open-login="loginModalShow = true" />
+      <!-- 标题栏 -->
+      <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
+      <!-- 公告条 -->
+      <HomeInterval v-else-if="item.type === 'Interval'" :data="item" />
+      <!-- 今日主推 -->
+      <HomeTodayPush v-else-if="item.type === 'TodayPush'" :data="item" @open-login="loginModalShow = true" />
+      <!-- 分类商品 -->
+      <HomeClassGoods v-else-if="item.type === 'ClassGoods'" :data="item" @open-login="loginModalShow = true" />
+      <!-- 频道 (多 tab 瀑布流) -->
+      <HomeChannel v-else-if="item.type === 'Channel'" :data="item" @open-login="loginModalShow = true" />
+      <!-- 商品列表 -->
+      <HomeList v-else-if="item.type === 'List'" :data="item" @open-login="loginModalShow = true" />
+      <!-- 幻灯广告 -->
+      <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" />
+      <!-- 翻牌特效 -->
+      <HomeFlipEffect v-else-if="item.type === 'FlipEffect'" :data="item" @open-login="loginModalShow = true" />
+      <!-- 多图弹性 -->
+      <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item" />
+    </template>
 
     <!-- 登录弹窗 -->
     <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
@@ -25,8 +38,17 @@ import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { useDepotStore } from '@/store/depot'
 import { setCommonParams } from '@/utils/request'
-import homeModules from './home-modules'
 import LoginModal from '@/components/login-modal/login-modal.vue'
+import HomeTitleBar from './components/HomeTitleBar.vue'
+import HomeInterval from './components/HomeInterval.vue'
+import HomeSlideAdvertisement from './components/HomeSlideAdvertisement.vue'
+import HomeKVPlate from './components/HomeKVPlate.vue'
+import HomeTodayPush from './components/HomeTodayPush.vue'
+import HomeClassGoods from './components/HomeClassGoods.vue'
+import HomeList from './components/HomeList.vue'
+import HomeFlipEffect from './components/HomeFlipEffect.vue'
+import HomeChannel from './components/HomeChannel.vue'
+import HomeMultiImageElastic from './components/HomeMultiImageElastic.vue'
 
 const homepageStore = useHomepageStore()
 const addressStore = useAddressStore()

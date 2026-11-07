@@ -25,9 +25,10 @@
 <script setup>
 import { computed } from 'vue'
 
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
+
 const props = defineProps({
   rightsList: { type: Array, default: () => [] },
-  imgPrefix: { type: String, required: true },
 })
 
 // 一次遍历分左右列, 模板里直接用 splitLR.L / splitLR.R

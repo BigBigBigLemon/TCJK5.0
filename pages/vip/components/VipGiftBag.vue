@@ -67,6 +67,12 @@ import { useMemberStore } from '@/store/member'
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const memberStore = useMemberStore()
 
+const props = defineProps({
+  swiperVipType: { type: String, default: 'NORMAL_MEMBER' },
+})
+
+defineEmits(['receive'])
+
 // 开卡礼: 根据 swiperVipType 选数据源
 const plusCardInfo = computed(() => memberStore.plusCardInfo)
 const vipCardInfo = computed(() => memberStore.vipCardInfo)
@@ -109,13 +115,6 @@ const giftBagTotalAmount = computed(() => memberStore.giftBagTotalAmount)
 const giftBagTotalAmountYuan = computed(() => (giftBagTotalAmount.value / 100).toFixed(0))
 const isCouponReceived = computed(() => memberStore.isCouponReceived)
 const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
-
-const props = defineProps({
-  imgPrefix: { type: String, required: true },
-  swiperVipType: { type: String, default: 'NORMAL_MEMBER' },
-})
-
-defineEmits(['receive'])
 </script>
 
 <style scoped>

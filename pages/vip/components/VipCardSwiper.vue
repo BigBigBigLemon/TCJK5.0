@@ -28,9 +28,10 @@
 <script setup>
 import { computed } from 'vue'
 
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
+
 const props = defineProps({
   current: { type: Number, required: true },
-  imgPrefix: { type: String, required: true },
   equityList: { type: Array, default: () => [] },
   vipType: { type: String, default: 'NORMAL_MEMBER' }
 })
@@ -59,7 +60,7 @@ const getTagStyle = (type) => TAG_STYLE_CONFIG[type] || DEFAULT_TAG
 
 const cardBg = computed(() => {
   const cfg = getCardConfig(props.equityList[props.current]?.type)
-  return `${props.imgPrefix}${cfg.outerBg}`
+  return `${imgPrefix}${cfg.outerBg}`
 })
 const getTagInfo = (item) => {
   const style = getTagStyle(item?.type)
@@ -73,7 +74,7 @@ const getTagInfo = (item) => {
 const equityListWithBg = computed(() => {
   return props.equityList.map(item => {
     const cfg = getCardConfig(item?.type)
-    return { ...item, itemBg: `${props.imgPrefix}${cfg.itemBg}`, bottomColor: cfg.bottomColor, bottomTextColor: cfg.bottomTextColor, logoSrc: `${props.imgPrefix}${cfg.logo}`, tagInfo: getTagInfo(item) }
+    return { ...item, itemBg: `${imgPrefix}${cfg.itemBg}`, bottomColor: cfg.bottomColor, bottomTextColor: cfg.bottomTextColor, logoSrc: `${imgPrefix}${cfg.logo}`, tagInfo: getTagInfo(item) }
   })
 })
 

@@ -13,15 +13,15 @@
     <!-- ========== 已登录 ========== -->
     <template v-else>
       <!-- ========== 会员卡片 swiper ========== -->
-      <VipCardSwiper :img-prefix="imgPrefix" :equity-list="equityList" :current="current" :vip-type="userStore.vipType"
+      <VipCardSwiper :equity-list="equityList" :current="current" :vip-type="userStore.vipType"
         @update:current="current = $event" />
 
       <!-- ========== 会员专属券包 ========== -->
-      <VipGiftBag :img-prefix="imgPrefix" :swiper-vip-type="currentType" @receive="receiveGiftBag" />
+      <VipGiftBag :swiper-vip-type="currentType" @receive="receiveGiftBag" />
       <!-- ========== 会员专属权益 ========== -->
-      <VipRights :img-prefix="imgPrefix" :rights-list="equityList[current]?.svr" />
+      <VipRights :rights-list="equityList[current]?.svr" />
 
-      <!-- ========== 会员开通按钮 (始终渲染, 组件内部做淡入淡出) ========== -->
+      <!-- ========== 会员开通按钮 ========== -->
       <VipBottomBtn :visible="showBottomBtn" :vip-type="userStore.vipType" :swiper-vip-type="currentType"
         :location-permission="locate.locationPermission"
         @open-popup="openPopup" />
@@ -33,7 +33,7 @@
 
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
-import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
+import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useLocateStore } from '@/store/locate'
 import { useMemberStore } from '@/store/member'
@@ -53,7 +53,6 @@ import VipBottomBtn from './components/VipBottomBtn.vue'
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const locate = useLocateStore()
-console.log(locate)
 const memberStore = useMemberStore()
 
 const loginModalShow = ref(false)
@@ -220,11 +219,6 @@ onShow(async () => {
   if (!userStore.isLogin) return
   await locate.checkPermission()
   await refreshAll()
-})
-
-onPullDownRefresh(async () => {
-  await refreshAll()
-  uni.stopPullDownRefresh()
 })
 
 onMounted(() => uni.$on('locationUpdated', handleLocationUpdate))
