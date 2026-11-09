@@ -22,10 +22,43 @@
       <VipRights :rights-list="equityList[current]?.svr" />
 
       <!-- ========== 会员开通按钮 ========== -->
-      <VipBottomBtn :visible="showBottomBtn" :vip-type="userStore.vipType" :swiper-vip-type="currentType"
+      <VipBottomBtn v-if="!popupShow" :visible="showBottomBtn" :swiper-vip-type="currentType"
+        :is-plus-upgrade="isPlusUpgrade"
         :location-permission="locate.locationPermission"
         @open-popup="openPopup" />
     </template>
+
+    <!-- ========== 开通/续费弹窗 ========== -->
+    <VipPopup v-model:show="popupShow" :title="popupTitle">
+      <!-- plus 升级 vip -->
+      <template v-if="isPlusUpgrade">
+        <view class="popup-content">
+          <text class="popup-desc">plus 会员升级为 VIP 会员</text>
+          <text class="popup-price">升级价 ￥{{ memberStore.plusUpgradePrice / 100 }}</text>
+        </view>
+      </template>
+      <!-- 普通 plus 开通 -->
+      <template v-else-if="currentType === 'PAID_MEMBER'">
+        <view class="popup-content">
+          <text class="popup-desc">开通 PLUS 会员</text>
+          <text class="popup-price">￥{{ memberStore.plusCardPrice / 100 }} /年</text>
+        </view>
+      </template>
+      <!-- VIP / 加盟商开通 -->
+      <template v-else-if="currentType === 'VIP_MEMBER' || currentType === 'FRANCHISEE_MEMBER'">
+        <view class="popup-content">
+          <text class="popup-desc">开通 VIP 会员</text>
+          <text class="popup-price">￥{{ memberStore.vipCardPrice / 100 }} /年</text>
+        </view>
+      </template>
+
+      <!-- 弹窗内的开通按钮 -->
+      <VipBottomBtn :visible="showBottomBtn" :swiper-vip-type="currentType"
+        :is-plus-upgrade="isPlusUpgrade"
+        :location-permission="locate.locationPermission"
+        inline
+        @confirm="onConfirmVip" />
+    </VipPopup>
 
     <!-- ========== E. 登录弹窗（全局浮层） ========== -->
   </view>
@@ -46,6 +79,7 @@ import VipCardSwiper from './components/VipCardSwiper.vue'
 import VipGiftBag from './components/VipGiftBag.vue'
 import VipRights from './components/VipRights.vue'
 import VipBottomBtn from './components/VipBottomBtn.vue'
+import VipPopup from './components/VipPopup.vue'
 
 // ================================================================
 // Store & 基础状态
@@ -56,6 +90,7 @@ const locate = useLocateStore()
 const memberStore = useMemberStore()
 
 const loginModalShow = ref(false)
+const popupShow = ref(false)
 const current = ref(0)
 
 // 权益
@@ -69,6 +104,20 @@ const currentTextJson = ref({})
 
 // 当前展示的会员类型
 const currentType = computed(() => equityList.value[current.value]?.type)
+
+// 是否 plus 升级 vip 场景
+const isPlusUpgrade = computed(() => userStore.vipType === 'plus' && currentType.value === 'PAID_MEMBER')
+
+// 弹窗标题
+const popupTitle = computed(() => {
+  if (isPlusUpgrade.value) return '升级为VIP会员'
+  switch (currentType.value) {
+    case 'PAID_MEMBER': return 'PLUS会员开通'
+    case 'VIP_MEMBER': return 'VIP会员开通'
+    case 'FRANCHISEE_MEMBER': return '加盟商会员开通'
+    default: return '会员开通'
+  }
+})
 
 // 是否显示开通/续费按钮 
 const showBottomBtn = computed(() => ['PAID_MEMBER', 'VIP_MEMBER', 'FRANCHISEE_MEMBER'].includes(currentType.value))
@@ -145,26 +194,13 @@ const onLoginSuccess = () => {
   refreshAll()
 }
 
-const tryOpenPopup = (type, _fromUpgrade = false) => {
-  if (!locate.locationPermission) {
-    uni.showModal({
-      title: '定位服务未授权/未开启',
-      content: '无法获取门店信息，会员不可办理，请开启定位',
-      confirmText: '开启定位',
-      success: r => { if (r.confirm) openSettings() },
-    })
-    return
-  }
-  openPopup(type)
+const openPopup = () => {
+  popupShow.value = true
 }
 
-const openPopup = (type) => {
-  uni.showModal({
-    title: `${type}开通/续费`,
-    content: '会员支付流程开发中，后续接入 playVipPopup / playPlusPopup 弹窗组件',
-    showCancel: false,
-    confirmText: '知道了',
-  })
+const onConfirmVip = () => {
+  // TODO: 接入支付流程
+  toast('支付流程开发中')
 }
 
 const openSettings = () => {

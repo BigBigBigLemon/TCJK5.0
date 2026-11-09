@@ -97,14 +97,15 @@ watch(() => props.show, (val) => {
     animating.value = false   // 移除 --show class → transform 100%，CSS 自动播放退出
     emit('close')
 
-    // 退出动画结束后清理 DOM + 恢复 tabBar
+    // 恢复 tabBar —— 和关闭动画同时开始, 不再等动画结束
+    if (props.hideTabBar && _isCurrentTabBarPage()) {
+      uni.showTabBar({ animation: true })
+    }
+
+    // 退出动画结束后清理 DOM
     setTimeout(() => {
       closing.value = false
       visible.value = false
-      // 恢复 tabBar
-      if (props.hideTabBar && _isCurrentTabBarPage()) {
-        uni.showTabBar({ animation: true })
-      }
     }, props.duration + 50)
 
     // 解锁背景滚动
