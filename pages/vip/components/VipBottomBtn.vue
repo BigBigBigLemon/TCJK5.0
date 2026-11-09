@@ -1,7 +1,6 @@
 <template>
   <view class="bottom-btn" :class="{ 'bottom-btn--show': visible, 'bottom-btn--inline': inline }"
-    :style="{ backgroundImage: btnBgImage, color: btnTextColor }"
-    @click="inline ? emit('confirm') : emit('open-popup')">
+    @click="handleClick">
     <!-- 定位权限已开启 -->
     <view v-if="locationPermission" class="locationPermission flex-col-center">
       <view class="location-top text-xl font-bold">
@@ -26,57 +25,64 @@
 <script setup>
 import { computed } from 'vue'
 import { useMemberStore } from '@/store/member'
+import { useLocateStore } from '@/store/locate'
+import { TYPE, VIP_FAMILY } from '../constants'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
-  swiperVipType: { type: String, required: true },
+  swiperVipType: { type: String, default: '' },
   isPlusUpgrade: { type: Boolean, default: false },
   locationPermission: { type: Boolean, default: false },
   inline: { type: Boolean, default: false },
 })
 
 const memberStore = useMemberStore()
+const locate = useLocateStore()
+
+// 统一判断当前业务模式, 避免两处重复 switch
+// 返回: 'upgrade' | 'plus' | 'vip' | ''
+const _btnMode = () => {
+  if (props.isPlusUpgrade) return 'upgrade'
+  if (props.swiperVipType === TYPE.PAID) return 'plus'
+  if (VIP_FAMILY.includes(props.swiperVipType)) return 'vip'
+  return ''
+}
 
 const vipPrice = computed(() => {
-  if (props.isPlusUpgrade) return memberStore.plusUpgradePrice / 100
-  switch (props.swiperVipType) {
-    case 'PAID_MEMBER': return memberStore.plusCardPrice / 100
-    case 'VIP_MEMBER':
-    case 'FRANCHISEE_MEMBER': return memberStore.vipCardPrice / 100
-    default: return 0
-  }
+  const m = _btnMode()
+  const src = m === 'upgrade' ? memberStore.plusUpgradePrice
+            : m === 'plus' ? memberStore.plusCardPrice
+            : memberStore.vipCardPrice
+  return (src || 0) / 100
 })
 
 const vipPriceUnderline = computed(() => {
-  if (props.isPlusUpgrade) return memberStore.plusUpgradePriceUnderline / 100
-  switch (props.swiperVipType) {
-    case 'PAID_MEMBER': return memberStore.plusCardPriceUnderline / 100
-    case 'VIP_MEMBER':
-    case 'FRANCHISEE_MEMBER': return memberStore.vipCardPriceUnderline / 100
-    default: return 0
-  }
+  const m = _btnMode()
+  const src = m === 'upgrade' ? memberStore.plusUpgradePriceUnderline
+            : m === 'plus' ? memberStore.plusCardPriceUnderline
+            : memberStore.vipCardPriceUnderline
+  return (src || 0) / 100
 })
 
-const btnBgImage = computed(() => {
-  if (props.isPlusUpgrade) return 'url(/static/images/other/btn-vip.png)'
-  switch (props.swiperVipType) {
-    case 'PAID_MEMBER': return 'url(/static/images/other/btn-plus.png)'
-    case 'VIP_MEMBER':
-    case 'FRANCHISEE_MEMBER': return 'url(/static/images/other/btn-vip.png)'
-    default: return 'url(/static/images/other/btn-plus.png)'
-  }
-})
+const openSettings = () => {
+  // #ifdef MP-WEIXIN
+  wx.openSetting({
+    success: res => {
+      locate.locationPermission = res.authSetting?.['scope.userLocation'] || false
+      if (locate.locationPermission) { locate.getLocation(); uni.$emit('locationUpdated', true) }
+    },
+  })
+  // #endif
+}
 
-const btnTextColor = computed(() => {
-  if (props.isPlusUpgrade) return '#FFD293'
-  switch (props.swiperVipType) {
-    case 'PAID_MEMBER': return '#111'
-    case 'VIP_MEMBER':
-    case 'FRANCHISEE_MEMBER': return '#FFD293'
-    default: return '#111'
+const handleClick = () => {
+  if (!props.locationPermission) {
+    openSettings()
+    return
   }
-})
-
+  if (props.inline) emit('confirm')
+  else emit('open-popup')
+}
 
 const emit = defineEmits(['open-popup', 'confirm'])
 </script>
@@ -84,7 +90,7 @@ const emit = defineEmits(['open-popup', 'confirm'])
 <style scoped>
 .bottom-btn {
   position: fixed;
-  bottom: 0;
+  bottom: 24rpx;
   left: 50%;
   transform: translateX(-50%);
   width: 702rpx;
@@ -126,9 +132,11 @@ const emit = defineEmits(['open-popup', 'confirm'])
   font-size: 18rpx;
   opacity: 0.7;
 }
+
 .open-text {
   margin: 0 14rpx;
 }
+
 .price {
   font-size: 42rpx;
   font-weight: 600;

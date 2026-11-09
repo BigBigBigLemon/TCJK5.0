@@ -2,8 +2,8 @@
   <view class="rights">
     <!-- 标题栏 -->
     <view class="title-box flex-between items-center">
-      <view class="title text-primary font-bold">专属权益</view>
-      <view class="desc text-tertiary text-sm">查看权益详情<uni-icons type="right" color="#999" size="14" /></view>
+      <view class="title font-bold">专属权益</view>
+      <view class="desc text-sm">查看权益详情<uni-icons type="right" size="14" /></view>
     </view>
 
     <!-- 权益方卡: 两列 -->

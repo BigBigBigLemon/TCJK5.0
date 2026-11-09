@@ -14,6 +14,14 @@ export const useMemberStore = defineStore('member', () => {
   const vipCardPriceUnderline = ref(0) // 开通vip会员划线价，单位分
   const plusUpgradePriceUnderline = ref(0) // plus升级vip会员划线价，单位分
 
+  // 从接口返回中提取 price / priceUnderline (三处 fetch 共用)
+  const extractPrice = (res) => {
+    const po = res?.cardList?.[0] || {}
+    return {
+      price: po.discountPrice || 0,
+      underline: (po.cardPrice && po.cardPrice !== po.discountPrice) ? po.cardPrice : 0,
+    }
+  }
 
   // 会员月券包
   const monthCouponList = ref([])
@@ -36,27 +44,27 @@ export const useMemberStore = defineStore('member', () => {
   const fetchPlusCardInfo = async (data) => {
     const res = await getPlusMemberInfo(data)
     plusCardInfo.value = res || {}
-    const priceObject = res?.cardList?.[0] || {}
-    plusCardPrice.value = priceObject.discountPrice || 0
-    plusCardPriceUnderline.value = (priceObject.cardPrice && priceObject.cardPrice !== priceObject.discountPrice) ? priceObject.cardPrice : 0
+    const { price, underline } = extractPrice(res)
+    plusCardPrice.value = price
+    plusCardPriceUnderline.value = underline
     return res
   }
 
   const fetchVipCardInfo = async (data) => {
     const res = await getVipMemberInfo(data)
     vipCardInfo.value = res || {}
-    const priceObject = res?.cardList?.[0] || {}
-    vipCardPrice.value = priceObject.discountPrice || 0
-    vipCardPriceUnderline.value = (priceObject.cardPrice && priceObject.cardPrice !== priceObject.discountPrice) ? priceObject.cardPrice : 0
+    const { price, underline } = extractPrice(res)
+    vipCardPrice.value = price
+    vipCardPriceUnderline.value = underline
     return res
   }
 
   const fetchPlusUpgradeInfo = async (data) => {
     const res = await getPlusUpgradeVipInfo(data)
     plusUpgradeInfo.value = res || {}
-    const priceObject = res?.cardList?.[0] || {}
-    plusUpgradePrice.value = priceObject.discountPrice || 0
-    plusUpgradePriceUnderline.value = (priceObject.cardPrice && priceObject.cardPrice !== priceObject.discountPrice) ? priceObject.cardPrice : 0
+    const { price, underline } = extractPrice(res)
+    plusUpgradePrice.value = price
+    plusUpgradePriceUnderline.value = underline
     return res
   }
 

@@ -1,8 +1,19 @@
+/* ========== 根 & 空态 ========== */
 .vip-root {
     transition: background-color 0.3s ease;
+    background-color: #F5F6F8;  /* 默认 / plus: 浅灰 */
 }
 
-/* 未登录状态 */
+/* VIP 主题: 深色背景 */
+.vip-theme-vip {
+    background-color: #111;
+}
+
+/* SVIP 主题 */
+.vip-theme-svip {
+    background-color: #16171F;
+}
+
 .no-login {
     min-height: 100vh;
     transition: all 0.3s ease;
@@ -13,4 +24,94 @@
     width: 204rpx;
     height: 88rpx;
     background-size: 100%;
+}
+
+/* ========== Bottom-btn 主题化 ========== */
+/* 默认 / plus 主题: 深色按钮 */
+.bottom-btn {
+    background-image: url(/static/images/other/btn-plus.png);
+    color: #111;
+}
+
+/* VIP / plus升级VIP 主题: 金色按钮 */
+.vip-theme-vip .bottom-btn {
+    background-image: url(/static/images/other/btn-vip.png);
+    color: #FFD293;
+}
+
+/* SVIP 主题: 暂时沿用 plus 按钮样式 */
+.vip-theme-svip .bottom-btn {
+    background-image: url(/static/images/other/btn-plus.png);
+    color: #111;
+}
+
+/* ========== 权益标题 ========== */
+.vip-theme-vip .rights .title,
+.vip-theme-vip .rights .desc {
+    color: #FFD293;
+}
+
+.vip-theme-vip .rights .desc uni-icons {
+    color: #FFD293;
+}
+
+.vip-theme-svip .rights .title,
+.vip-theme-svip .rights .desc {
+    color: #C4CFF6;
+}
+
+.vip-theme-svip .rights .desc uni-icons {
+    color: #C4CFF6;
+}
+
+/* ========== Popup 开卡礼选中态 ========== */
+/* 默认 / plus 主题: 金色渐变 —— 由 VipPopup.vue scoped 样式处理 */
+
+/* VIP / plus升级VIP 主题: 深色背景 + 金色边框 + 金色文字 */
+.vip-theme-vip .gift-item--active {
+    background: #191616 !important;
+    border-color: #FFD293 !important;
+}
+
+.vip-theme-vip .gift-item--active .gift-name {
+    color: #FFD293 !important;
+}
+
+/* SVIP 主题: 深色背景 + 淡紫边框 */
+.vip-theme-svip .gift-item--active {
+    background: #191616 !important;
+    border-color: #C4CFF6 !important;
+}
+
+.vip-theme-svip .gift-item--active .gift-name {
+    color: #C4CFF6 !important;
+}
+
+/* ========== 协议勾选 ========== */
+.agreement {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 6rpx;
+    font-size: 24rpx;
+    color: #666;
+}
+
+.agreement-text {
+    margin: 0 6rpx;
+}
+
+.agreement-link {
+    color: #241DC2;
+}
+
+/* shake 动画 */
+.agreement.shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-10rpx); }
+    20%, 40%, 60%, 80% { transform: translateX(10rpx); }
 }

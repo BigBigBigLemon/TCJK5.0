@@ -11,3 +11,15 @@ export function getVipMemberInfo(data) {
 export function getPlusUpgradeVipInfo(data) {
   return post('/memberCard/findMemberVipCardInfoPro', data)
 }
+
+export function rechargePlus(data) {
+  return post('/users/recharge', data)
+}
+
+export function rechargeVip(data) {
+  return post('/users/paidMember', data)
+}
+
+export function rechargePlusUpgradeVip(data) {
+  return post('/users/paidMemberPro', data)
+}

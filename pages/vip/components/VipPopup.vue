@@ -12,8 +12,30 @@
       </view>
     </template>
 
-    <!-- body wrapper: 统一左右 36rpx padding -->
     <view class="vip-popup__body box-border">
+      <!-- 公用: 推荐人输入框 -->
+      <view class="recommender">
+        <text class="recommender-label">推荐人：</text>
+        <input class="recommender-input" :value="recommenderValue" @input="onRecommenderInput" type="number"
+          maxlength="6" placeholder="选填，请填写推荐人" />
+      </view>
+
+      <!-- 公用: 选择开卡礼 -->
+      <view v-if="couponList.length" class="gift">
+        <view class="gift-label">请选择开卡礼</view>
+        <scroll-view scroll-x class="gift-scroll" show-scrollbar="false">
+          <view class="gift-row">
+            <view v-for="item in couponList" :key="item.couponId" class="gift-item"
+              :class="{ 'gift-item--active': selectedGift === item.couponId, 'gift-item--disabled': !item.couponStatus }"
+              @tap="selectGift(item)">
+              <image class="gift-img" :src="item.pic" mode="heightFix" />
+              <view class="gift-name">{{ item.couponName }}</view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 业务内容 slot -->
       <slot />
     </view>
   </half-sheet>
@@ -26,8 +48,13 @@ import halfSheet from '@/components/half-sheet/half-sheet.vue'
 const props = defineProps({
   show: { type: Boolean, default: false },
   title: { type: String, default: '' },
+  recommenderValue: { type: String, default: '' },
+  // 开卡礼列表, 为空时整个选择区隐藏
+  couponList: { type: Array, default: () => [] },
+  // 父组件 v-model 回传: 选中的 couponId
+  selectedGift: { type: [String, Number, null], default: null },
 })
-const emit = defineEmits(['update:show', 'close'])
+const emit = defineEmits(['update:show', 'close', 'update:recommenderValue', 'update:selectedGift'])
 
 const sheetShow = ref(props.show)
 watch(() => props.show, (val) => { sheetShow.value = val })
@@ -35,6 +62,15 @@ watch(() => props.show, (val) => { sheetShow.value = val })
 const handleClose = () => {
   emit('update:show', false)
   emit('close')
+}
+
+const onRecommenderInput = (e) => {
+  emit('update:recommenderValue', e.detail.value)
+}
+
+const selectGift = (item) => {
+  if (!item.couponStatus) return   // disabled 不可选
+  emit('update:selectedGift', item.couponId)
 }
 </script>
 
@@ -72,5 +108,100 @@ const handleClose = () => {
   font-size: 36rpx;
   color: #999;
   line-height: 1;
+}
+
+/* 推荐人输入框 */
+.recommender {
+  display: flex;
+  align-items: center;
+  padding: 42rpx 0;
+}
+
+.recommender-label {
+  color: #111;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 42rpx;
+  flex-shrink: 0;
+}
+
+.recommender-input {
+  flex: 1;
+  border-bottom: 2rpx solid #f5f5f5;
+  font-size: 28rpx;
+  line-height: 58rpx;
+  height: 58rpx;
+}
+
+/* 开卡礼选择 */
+.gift {
+  margin-bottom: 60rpx;
+}
+
+.gift-label {
+  font-size: 28rpx;
+  color: #111;
+  font-weight: 500;
+  line-height: 42rpx;
+  margin-bottom: 16rpx;
+}
+
+.gift-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.gift-row {
+  display: inline-flex;
+  flex-direction: row;
+  padding-right: 36rpx;
+  /* 末尾留白, 与右边距对齐 */
+}
+
+.gift-item {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  width: 213rpx;
+  margin-right: 20rpx;
+  padding: 16rpx 12rpx;
+  background: #F6F6F8;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.gift-item--active {
+  /* 默认 / plus 主题: 金色渐变 */
+  border-color: #FFD01C;
+  background: linear-gradient(180deg, rgba(255, 225, 111, 0.3) 0%, rgba(255, 208, 28, 0.3) 100%);
+}
+
+.gift-item--disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.gift-img {
+  width: 192rpx;
+  height: 281rpx;
+  align-self: center;
+}
+
+.gift-name {
+  width: 100%;
+  padding-top: 8rpx;
+  color: #111;
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 36rpx;
+  white-space: normal;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

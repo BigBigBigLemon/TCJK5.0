@@ -27,6 +27,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { TYPE } from '../constants'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
@@ -39,23 +40,23 @@ const props = defineProps({
 const emit = defineEmits(['update:current'])
 
 const VIP_CARD_CONFIG = {
-  NORMAL_MEMBER: { outerBg: 'wxa4.0/vip/vipBg.png', itemBg: 'wxa4.0/vip/vip.png', bottomColor: '#241DC2', bottomTextColor: '#fff', logo: 'wxa4.0/other/tclog.png' },
-  PAID_MEMBER: { outerBg: 'wxa4.0/vip/plusBg.png', itemBg: 'wxa4.0/vip/vipPlus.png', bottomColor: '#FFD01C', bottomTextColor: '#000', logo: 'wxa4.0/other/pluslog.png' },
-  VIP_MEMBER: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', bottomColor: '#333', bottomTextColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
-  FRANCHISEE_MEMBER: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', bottomColor: '#333', bottomTextColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
-  SVIP_MEMBER: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/ssvip.png', bottomColor: '#020C1D', bottomTextColor: '#C4CFF6', logo: 'wxa4.0/other/sviplog.png' },
+  [TYPE.NORMAL]: { outerBg: 'wxa4.0/vip/vipBg.png', itemBg: 'wxa4.0/vip/vip.png', bottomColor: '#241DC2', bottomTextColor: '#fff', logo: 'wxa4.0/other/tclog.png' },
+  [TYPE.PAID]:   { outerBg: 'wxa4.0/vip/plusBg.png', itemBg: 'wxa4.0/vip/vipPlus.png', bottomColor: '#FFD01C', bottomTextColor: '#000', logo: 'wxa4.0/other/pluslog.png' },
+  [TYPE.VIP]:    { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', bottomColor: '#333', bottomTextColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
+  [TYPE.FRANCHISEE]: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', bottomColor: '#333', bottomTextColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
+  [TYPE.SVIP]:   { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/ssvip.png', bottomColor: '#020C1D', bottomTextColor: '#C4CFF6', logo: 'wxa4.0/other/sviplog.png' },
 }
-const DEFAULT_CARD = VIP_CARD_CONFIG.NORMAL_MEMBER
+const DEFAULT_CARD = VIP_CARD_CONFIG[TYPE.NORMAL]
 const getCardConfig = (type) => VIP_CARD_CONFIG[type] || DEFAULT_CARD
 
 const TAG_STYLE_CONFIG = {
-  NORMAL_MEMBER: { textColor: '#265EF9', bg: '#EFF4FE', lockIcon: null },
-  PAID_MEMBER: { textColor: '#265EF9', bg: '#EFF4FE', lockIcon: 'wxa4.0/other/lock3.png' },
-  VIP_MEMBER: { textColor: '#493420', bg: '#E0CAB4', lockIcon: 'wxa4.0/other/lock2.png' },
-  FRANCHISEE_MEMBER: { textColor: '#493420', bg: '#E0CAB4', lockIcon: 'wxa4.0/other/lock2.png' },
-  SVIP_MEMBER: { textColor: '#050A11', bg: 'linear-gradient(113.94deg, #E2E0FC 23.48%, #C4CFF6 56.16%, #FBF2E0 81.59%)', lockIcon: null },
+  [TYPE.NORMAL]:     { textColor: '#265EF9', bg: '#EFF4FE', lockIcon: null },
+  [TYPE.PAID]:       { textColor: '#265EF9', bg: '#EFF4FE', lockIcon: 'wxa4.0/other/lock3.png' },
+  [TYPE.VIP]:        { textColor: '#493420', bg: '#E0CAB4', lockIcon: 'wxa4.0/other/lock2.png' },
+  [TYPE.FRANCHISEE]: { textColor: '#493420', bg: '#E0CAB4', lockIcon: 'wxa4.0/other/lock2.png' },
+  [TYPE.SVIP]:       { textColor: '#050A11', bg: 'linear-gradient(113.94deg, #E2E0FC 23.48%, #C4CFF6 56.16%, #FBF2E0 81.59%)', lockIcon: null },
 }
-const DEFAULT_TAG = TAG_STYLE_CONFIG.NORMAL_MEMBER
+const DEFAULT_TAG = TAG_STYLE_CONFIG[TYPE.NORMAL]
 const getTagStyle = (type) => TAG_STYLE_CONFIG[type] || DEFAULT_TAG
 
 const cardBg = computed(() => {

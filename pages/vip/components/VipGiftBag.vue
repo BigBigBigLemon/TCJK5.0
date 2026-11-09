@@ -63,12 +63,13 @@
 <script setup>
 import { computed } from 'vue'
 import { useMemberStore } from '@/store/member'
+import { TYPE, VIP_FAMILY } from '../constants'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const memberStore = useMemberStore()
 
 const props = defineProps({
-  swiperVipType: { type: String, default: 'NORMAL_MEMBER' },
+  swiperVipType: { type: String, default: TYPE.NORMAL },
 })
 
 defineEmits(['receive'])
@@ -79,22 +80,16 @@ const vipCardInfo = computed(() => memberStore.vipCardInfo)
 
 // 头部banner: 按会员类型切图
 const welcomeGiftBanner = computed(() => {
-  switch (props.swiperVipType) {
-    case 'PAID_MEMBER': return `${imgPrefix}wxa4.0/vip/vipGift2.png`
-    case 'VIP_MEMBER':
-    case 'FRANCHISEE_MEMBER': return `${imgPrefix}wxa4.0/vip/vipGift3.png`
-    default: return ''
-  }
+  if (props.swiperVipType === TYPE.PAID) return `${imgPrefix}wxa4.0/vip/vipGift2.png`
+  if (VIP_FAMILY.includes(props.swiperVipType)) return `${imgPrefix}wxa4.0/vip/vipGift3.png`
+  return ''
 })
 
 // 券列表: 按会员类型切数据源
 const welcomeGiftList = computed(() => {
-  switch (props.swiperVipType) {
-    case 'PAID_MEMBER': return plusCardInfo.value?.couponList || []
-    case 'VIP_MEMBER':
-    case 'FRANCHISEE_MEMBER': return vipCardInfo.value?.couponList || []
-    default: return []
-  }
+  if (props.swiperVipType === TYPE.PAID) return plusCardInfo.value?.couponList || []
+  if (VIP_FAMILY.includes(props.swiperVipType)) return vipCardInfo.value?.couponList || []
+  return []
 })
 const hasWelcomeGift = computed(() => welcomeGiftList.value.length > 0)
 

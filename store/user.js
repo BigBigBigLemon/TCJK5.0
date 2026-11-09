@@ -36,7 +36,28 @@ export const useUserStore = defineStore('user', () => {
       if (info.customerId) extraParams.customerId = info.customerId
       setCommonParams(extraParams)
     }
+    // 登录成功后异步补拉 openid 并缓存(不阻塞主流程)
+    fetchAndCacheOpenId()
   }
+
+  // #ifdef MP-WEIXIN
+  const fetchAndCacheOpenId = () => {
+    uni.login({
+      provider: 'weixin',
+      success: async (loginRes) => {
+        try {
+          const data = await wechatLogin({ code: loginRes.code })
+          // 旧项目取 data.ext[0].openId, 这里兼容两种结构
+          const openid = data?.ext?.[0]?.openId || ''
+          if (openid) uni.setStorageSync('openid', openid)
+        } catch (err) {
+          console.warn('获取 openid 失败:', err)
+        }
+      },
+      fail: () => {},
+    })
+  }
+  // #endif
 
   const smsLoginAction = async (form) => {
     const data = await smsCodeLogin(form)

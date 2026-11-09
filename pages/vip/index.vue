@@ -1,6 +1,6 @@
 <template>
   <!-- 根容器（主题 class 由当前卡类型自动切换） -->
-  <view class="vip-root" :style="{ backgroundColor: rootBgColor }">
+  <view class="vip-root" :class="themeClass">
 
     <!-- ========== 未登录空态 ========== -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">
@@ -23,41 +23,22 @@
 
       <!-- ========== 会员开通按钮 ========== -->
       <VipBottomBtn v-if="!popupShow" :visible="showBottomBtn" :swiper-vip-type="currentType"
-        :is-plus-upgrade="isPlusUpgrade"
-        :location-permission="locate.locationPermission"
-        @open-popup="openPopup" />
+        :is-plus-upgrade="isPlusUpgrade" :location-permission="locate.locationPermission" @open-popup="openPopup" />
     </template>
 
     <!-- ========== 开通/续费弹窗 ========== -->
-    <VipPopup v-model:show="popupShow" :title="popupTitle">
-      <!-- plus 升级 vip -->
-      <template v-if="isPlusUpgrade">
-        <view class="popup-content">
-          <text class="popup-desc">plus 会员升级为 VIP 会员</text>
-          <text class="popup-price">升级价 ￥{{ memberStore.plusUpgradePrice / 100 }}</text>
-        </view>
-      </template>
-      <!-- 普通 plus 开通 -->
-      <template v-else-if="currentType === 'PAID_MEMBER'">
-        <view class="popup-content">
-          <text class="popup-desc">开通 PLUS 会员</text>
-          <text class="popup-price">￥{{ memberStore.plusCardPrice / 100 }} /年</text>
-        </view>
-      </template>
-      <!-- VIP / 加盟商开通 -->
-      <template v-else-if="currentType === 'VIP_MEMBER' || currentType === 'FRANCHISEE_MEMBER'">
-        <view class="popup-content">
-          <text class="popup-desc">开通 VIP 会员</text>
-          <text class="popup-price">￥{{ memberStore.vipCardPrice / 100 }} /年</text>
-        </view>
-      </template>
-
+    <VipPopup v-model:show="popupShow" :title="popupTitle" v-model:recommender-value="recommenderValue"
+      :coupon-list="couponList" v-model:selected-gift="selectedGiftId">
       <!-- 弹窗内的开通按钮 -->
-      <VipBottomBtn :visible="showBottomBtn" :swiper-vip-type="currentType"
-        :is-plus-upgrade="isPlusUpgrade"
-        :location-permission="locate.locationPermission"
-        inline
-        @confirm="onConfirmVip" />
+      <VipBottomBtn :visible="showBottomBtn" :swiper-vip-type="currentType" :is-plus-upgrade="isPlusUpgrade"
+        :location-permission="locate.locationPermission" inline @confirm="onConfirmVip" />
+
+      <!-- 勾选协议 -->
+      <view class="agreement" :class="{ shake: shakeAgreement }" @click="agreed = !agreed">
+        <uni-icons :type="agreed ? 'checkbox-filled' : 'circle'" :size="18" :color="agreed ? '#241DC2' : '#ccc'" />
+        <text class="agreement-text">购买即视为同意</text>
+        <text class="agreement-link" @click.stop="openAgreement">《{{ agreementTitle }}》</text>
+      </view>
     </VipPopup>
 
     <!-- ========== E. 登录弹窗（全局浮层） ========== -->
@@ -65,14 +46,16 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useLocateStore } from '@/store/locate'
 import { useMemberStore } from '@/store/member'
 import { getMemberEquity } from '@/api/init'
 import { receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
+import { rechargePlus, rechargeVip, rechargePlusUpgradeVip } from '@/api/member'
 import { toast } from '@/utils'
+import { MODES, TYPE, typeToMode, EQUITY_SLICE } from './constants'
 import EmptyData from '@/components/empty-data/empty-data.vue'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 import VipCardSwiper from './components/VipCardSwiper.vue'
@@ -91,7 +74,11 @@ const memberStore = useMemberStore()
 
 const loginModalShow = ref(false)
 const popupShow = ref(false)
+const recommenderValue = ref('')
+const selectedGiftId = ref(null)
 const current = ref(0)
+const agreed = ref(false) // 同意协议
+const shakeAgreement = ref(false)
 
 // 权益
 const equityListRaw = ref([])
@@ -99,45 +86,107 @@ const currentTextJson = ref({})
 
 
 // ================================================================
+// 会员模式 Config —— 所有业务分支的唯一真相源
+// src 字段在下面 _buildModeConfig() 中注入 (需要 memberStore 实例)
+// 注意: MODES 已从 ./constants 导入
+// ================================================================
+
+// 每个 mode 的非数据源属性 (纯配置, 可被其他组件 import 复用)
+const MODE_CONFIG = {
+  [MODES.PLUS_UPGRADE_VIP]: {
+    title: '升级为VIP会员',
+    theme: 'vip-theme-vip',
+    agreement: 'plus',           // PLUS 协议
+    showBtn: true,
+    payApi: 'upgradeVip',        // rechargePlusUpgradeVip
+  },
+  [MODES.PLUS]: {
+    title: '开通 PLUS 会员套餐',
+    theme: 'vip-theme-plus',
+    agreement: 'plus',
+    showBtn: true,
+    payApi: 'plus',              // rechargePlus
+  },
+  [MODES.VIP]: {
+    title: 'VIP套餐',
+    theme: 'vip-theme-vip',
+    agreement: 'vip',
+    showBtn: true,
+    payApi: 'vip',               // rechargeVip
+  },
+  [MODES.SVIP]: {
+    title: 'SVIP套餐',
+    theme: 'vip-theme-svip',
+    agreement: 'vip',
+    showBtn: false,
+    payApi: 'vip',
+  },
+  [MODES.NONE]: {
+    title: '会员开通',
+    theme: '',
+    agreement: 'vip',
+    showBtn: false,
+    payApi: '',
+  },
+}
+
+// 将 memberStore 数据源注入, 得到完整 config
+const _buildModeConfig = () => ({
+  ...MODE_CONFIG,
+  [MODES.PLUS_UPGRADE_VIP]: { ...MODE_CONFIG[MODES.PLUS_UPGRADE_VIP], src: memberStore.plusUpgradeInfo },
+  [MODES.PLUS]:             { ...MODE_CONFIG[MODES.PLUS],             src: memberStore.plusCardInfo },
+  [MODES.VIP]:              { ...MODE_CONFIG[MODES.VIP],              src: memberStore.vipCardInfo },
+  [MODES.SVIP]:             { ...MODE_CONFIG[MODES.SVIP],             src: memberStore.vipCardInfo },
+  [MODES.NONE]:             { ...MODE_CONFIG[MODES.NONE],             src: null },
+})
+
+// ================================================================
 // Computed
 // ================================================================
 
 // 当前展示的会员类型
-const currentType = computed(() => equityList.value[current.value]?.type)
+const currentType = computed(() => equityList.value[current.value]?.type || '')
 
 // 是否 plus 升级 vip 场景
-const isPlusUpgrade = computed(() => userStore.vipType === 'plus' && currentType.value === 'PAID_MEMBER')
+const isPlusUpgrade = computed(() => userStore.vipType === 'plus' && currentType.value === TYPE.PAID)
+
+// 根据当前状态计算 memberMode
+const memberMode = computed(() => {
+  if (isPlusUpgrade.value) return MODES.PLUS_UPGRADE_VIP
+  return typeToMode(currentType.value)
+})
+
+// 查表: 当前 mode 的完整配置对象 (含 src / title / theme / ...)
+const modeConfig = computed(() => _buildModeConfig()[memberMode.value])
+
+// —— 以下 computed 全部从 modeConfig 取值 ——
+
+// 开卡礼列表
+const couponList = computed(() => modeConfig.value.src?.couponList || [])
+
+// 当前场景的卡列表首项 (含 discountPrice / availableTime / cardCode)
+const currentCard = computed(() => modeConfig.value.src?.cardList?.[0] || {})
 
 // 弹窗标题
-const popupTitle = computed(() => {
-  if (isPlusUpgrade.value) return '升级为VIP会员'
-  switch (currentType.value) {
-    case 'PAID_MEMBER': return 'PLUS会员开通'
-    case 'VIP_MEMBER': return 'VIP会员开通'
-    case 'FRANCHISEE_MEMBER': return '加盟商会员开通'
-    default: return '会员开通'
-  }
-})
+const popupTitle = computed(() => modeConfig.value.title)
 
-// 是否显示开通/续费按钮 
-const showBottomBtn = computed(() => ['PAID_MEMBER', 'VIP_MEMBER', 'FRANCHISEE_MEMBER'].includes(currentType.value))
+// 是否显示开通/续费按钮
+const showBottomBtn = computed(() => modeConfig.value.showBtn)
 
-// 根容器背景色: 按当前卡类型切
-const rootBgColor = computed(() => {
-  switch (currentType.value) {
-    case 'VIP_MEMBER':
-    case 'FRANCHISEE_MEMBER': return '#111'
-    case 'SVIP_MEMBER': return '#16171F'
-    default: return '#F5F6F8' // normal / paid 默认浅灰
-  }
-})
+// 协议
+const isPlusAgreement = computed(() => modeConfig.value.agreement === 'plus')
+const agreementTitle = computed(() =>
+  isPlusAgreement.value ? '同城酒库PLUS会员用户协议' : '同城酒库VIP会员用户协议'
+)
+
+// 主题 class
+const themeClass = computed(() => modeConfig.value.theme)
 
 // 卡片列表：按 vipType 从全量数组中 slice 出对应展示的卡片列表
-const VIP_EQUITY_SLICE = { normal: [0, 3], plus: [1, 3], vip: [2, 3], fvip: [2, 3], svip: [3, 4] }
 const equityList = computed(() => {
   const list = equityListRaw.value
   const type = userStore.vipType
-  const [s, e] = VIP_EQUITY_SLICE[type] || [0, list.length]
+  const [s, e] = EQUITY_SLICE[type] || [0, list.length]
   return list.slice(s, e)
 })
 // ================================================================
@@ -198,21 +247,76 @@ const openPopup = () => {
   popupShow.value = true
 }
 
-const onConfirmVip = () => {
-  // TODO: 接入支付流程
-  toast('支付流程开发中')
+// 弹窗打开时默认选第一项, 关闭时重置
+watch(popupShow, (val) => {
+  if (val) {
+    const first = couponList.value.find(i => i.couponStatus) || couponList.value[0]
+    selectedGiftId.value = first?.couponId ?? null
+  } else {
+    selectedGiftId.value = null
+  }
+})
+
+// 根据 selectedGiftId 从 couponList 中取完整对象
+const selectedGiftItem = computed(() =>
+  couponList.value.find(i => i.couponId === selectedGiftId.value) || null
+)
+
+// 构建支付接口 params
+const buildPayParams = () => {
+  const openid = uni.getStorageSync('openid') || userStore.userInfo?.openId || ''
+  const card = currentCard.value
+  const coupon = selectedGiftItem.value
+  return {
+    amount: card.discountPrice || 0,
+    chargeSource: 'WECHAT',
+    channel: 'WXA',
+    handler: recommenderValue.value,
+    vipDuration: card.availableTime || '',
+    cardCode: card.cardCode || '',
+    openid,
+    couponVoList: coupon
+      ? [{ activityId: coupon.activityId, couponId: coupon.couponId, couponName: coupon.couponName }]
+      : [],
+  }
 }
 
-const openSettings = () => {
-  // #ifdef MP-WEIXIN
-  wx.openSetting({
-    success: res => {
-      locate.locationPermission = res.authSetting?.['scope.userLocation'] || false
-      if (locate.locationPermission) { locate.getLocation(); uni.$emit('locationUpdated', true) }
-    },
-  })
-  // #endif
+const onConfirmVip = async () => {
+  if (!agreed.value) {
+    shakeAgreement.value = true
+    setTimeout(() => shakeAgreement.value = false, 600)
+    return
+  }
+  const params = buildPayParams()
+  try {
+    // payApi 由 modeConfig 决定: 'plus' | 'vip' | 'upgradeVip'
+    const apiMap = { plus: rechargePlus, vip: rechargeVip, upgradeVip: rechargePlusUpgradeVip }
+    const payData = await apiMap[modeConfig.value.payApi](params)
+
+    const payInfo = JSON.parse(payData.payInfo)
+    uni.requestPayment({
+      provider: 'wxpay',
+      timeStamp: payInfo.timeStamp,
+      nonceStr: payInfo.nonceStr,
+      package: payInfo.package,
+      signType: payInfo.signType,
+      paySign: payInfo.paySign,
+      success: () => {
+        toast('开通成功')
+        popupShow.value = false
+        refreshAll()
+      },
+      fail: () => {
+        toast('支付未完成')
+      },
+    })
+  } catch { return }  // 拦截器已 toast, 这里只负责短路
+
+const openAgreement = () => {
+  const file = isPlusAgreement.value ? 'userPLUS.html' : 'userVIP.html'
+  uni.navigateTo({ url: `/pages_order/webView?url=${import.meta.env.VITE_IMG_PREFIX}agreement/${file}` })
 }
+
 
 const openRightsAgreement = () => { navigateStub('权益细则') }
 const viewSaveDetail = (memberType) => { toast(`保存明细页面开发中 (${memberType})`) }
@@ -261,4 +365,4 @@ onMounted(() => uni.$on('locationUpdated', handleLocationUpdate))
 onBeforeUnmount(() => uni.$off('locationUpdated', handleLocationUpdate))
 </script>
 
-<style src="./vip.css" scoped></style>
+<style src="./vip.css"></style>
