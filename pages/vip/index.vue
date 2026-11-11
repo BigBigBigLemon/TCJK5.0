@@ -311,6 +311,7 @@ const onConfirmVip = async () => {
       },
     })
   } catch { return }  // 拦截器已 toast, 这里只负责短路
+}
 
 const openAgreement = () => {
   const file = isPlusAgreement.value ? 'userPLUS.html' : 'userVIP.html'

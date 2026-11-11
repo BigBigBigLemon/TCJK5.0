@@ -10,7 +10,8 @@
     {
       "path": "pages/wine/index",
       "style": {
-        "navigationBarTitleText": "酒库"
+        "navigationBarTitleText": "酒库",
+        "navigationStyle": "custom"
       }
     },
     {

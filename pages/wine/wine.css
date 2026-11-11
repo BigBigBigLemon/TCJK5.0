@@ -1,17 +1,274 @@
-/* wine.css — 酒库页 */
-.container {
-  min-height: 100vh;
+/* ========== 整体 ========== */
+/* scroll-view 必须 position: fixed 从 page y=0 开始
+   否则 custom-navbar 渲染的占位 view 会把它往下推 navHeight, 导致 sticky 双倍偏移 */
+.wine-page {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #f5f5f7;
+  box-sizing: border-box;
 }
 
-.header {
-  padding: 60rpx 0;
+/* ========== B. 广告轮播图 ========== */
+.banner {
+  width: 100%;
+  height: 500rpx;
+}
+.banner-img {
+  width: 100%;
+  height: 100%;
 }
 
-.title {
-  display: block;
-  margin: var(--spacing-sm) 0 var(--spacing-xs);
+/* ========== C. 配送 + 一级分类 (sticky 吸顶) ========== */
+.section-sticky {
+  position: sticky;
+  z-index: 100;
+  background: #fff;
 }
 
-.placeholder {
-  padding: 100rpx 0;
+/* C1: 地址门店 + 配送方式 */
+.delivery-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.addr {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex: 1;
+  overflow: hidden;
+}
+.addr-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #222;
+  white-space: nowrap;
+}
+.addr-dist {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 4rpx;
+  white-space: nowrap;
+}
+.mode-switch {
+  display: flex;
+  background: #f5f5f7;
+  border-radius: 30rpx;
+  padding: 4rpx;
+  flex-shrink: 0;
+}
+.mode-item {
+  padding: 10rpx 24rpx;
+  font-size: 24rpx;
+  color: #666;
+  border-radius: 26rpx;
+  transition: all 0.2s;
+}
+.mode-item.active {
+  background: #fff;
+  color: #241DC2;
+  font-weight: 500;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.08);
+}
+
+/* C2: 一级分类 */
+.top-cats {
+  display: flex;
+  align-items: center;
+  padding: 0 16rpx;
+  height: 88rpx;
+}
+.top-cats-scroll {
+  flex: 1;
+  white-space: nowrap;
+}
+.top-cat {
+  display: inline-block;
+  padding: 0 24rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 28rpx;
+  color: #666;
+  position: relative;
+  transition: color 0.2s;
+}
+.top-cat.active {
+  color: #222;
+  font-weight: 600;
+  font-size: 30rpx;
+}
+.top-cat-bar {
+  position: absolute;
+  bottom: 12rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36rpx;
+  height: 6rpx;
+  background: #241DC2;
+  border-radius: 3rpx;
+}
+.expand-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8rpx;
+  border-left: 1rpx solid #eee;
+  flex-shrink: 0;
+}
+
+/* ========== D. 左右联动 ========== */
+.section-body {
+  display: flex;
+  background: #f5f5f7;
+}
+
+/* D1: 左侧二级分类 */
+.side-cats {
+  width: 180rpx;
+  background: #fff;
+  flex-shrink: 0;
+  z-index: 99;
+}
+/* D1 在 C 下方吸顶 */
+.side-cats.side-cats--sticky {
+  position: sticky;
+  align-self: flex-start;   /* 关键! sticky 配合 flex 需要这个 */
+}
+.side-cat {
+  padding: 28rpx 16rpx;
+  font-size: 24rpx;
+  color: #666;
+  text-align: center;
+  position: relative;
+  border-left: 6rpx solid transparent;
+  transition: all 0.2s;
+}
+.side-cat.active {
+  background: #f5f5f7;
+  color: #241DC2;
+  font-weight: 600;
+  border-left-color: #241DC2;
+  font-size: 26rpx;
+}
+
+/* D2: 右侧商品列表 (普通 view, 不滚) */
+.product-list {
+  flex: 1;
+}
+/* scroll-into-view 滚到 group 时, 上面留空间避免被 D1 sticky 区域遮挡 */
+.product-group {
+  padding: 0 24rpx;
+}
+.group-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #222;
+  padding: 24rpx 0 16rpx;
+}
+.product-card {
+  display: flex;
+  gap: 16rpx;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #eee;
+}
+.product-img {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+  background: #eee;
+}
+.product-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.product-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #222;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.product-desc {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 4rpx;
+}
+.product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.product-price {
+  font-size: 32rpx;
+  color: #e4393c;
+  font-weight: 600;
+}
+.add-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #241DC2;
+  color: #fff;
+  font-size: 32rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-weight: 300;
+}
+
+/* ========== E. 展开一级分类弹窗 ========== */
+.cat-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 999;
+}
+.cat-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 520rpx;
+  height: 100%;
+  background: #fff;
+  padding: 40rpx 32rpx;
+  box-sizing: border-box;
+}
+.cat-panel-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 32rpx;
+}
+.cat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+.cat-grid-item {
+  width: calc((100% - 40rpx) / 3);
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  background: #f5f5f7;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+.cat-grid-item.active {
+  background: #241DC2;
+  color: #fff;
 }
