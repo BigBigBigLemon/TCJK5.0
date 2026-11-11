@@ -49,8 +49,8 @@
       ]
     },
     {
-      "root": "pages-sub/pages_user",
-      "name": "pages_user",
+      "root": "pages-sub/user",
+      "name": "user",
       "pages": [
         {
           "path": "address/addressList",
@@ -74,6 +74,24 @@
           "path": "address/editAddress",
           "style": {
             "navigationBarTitleText": ""
+          }
+        },
+        {
+          "path": "message/message",
+          "style": {
+            "navigationBarTitleText": "我的消息"
+          }
+        },
+        {
+          "path": "setting/setting",
+          "style": {
+            "navigationBarTitleText": "账号设置"
+          }
+        },
+        {
+          "path": "setting/phone",
+          "style": {
+            "navigationBarTitleText": "修改手机号"
           }
         }
       ]

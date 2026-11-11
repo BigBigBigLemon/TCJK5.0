@@ -12,6 +12,7 @@ export function getNavInfo() {
   const menuButtonBottom = menuButtonInfo.bottom
   const menuButtonLeft = menuButtonInfo.left
   const menuButtonRight = menuButtonInfo.right
+  const menuButtonHeight = menuButtonInfo.height
 
   let navigationBarHeight = 44
   let navHeight = statusBarHeight + navigationBarHeight
@@ -24,6 +25,7 @@ export function getNavInfo() {
     menuButtonBottom,
     menuButtonLeft,
     menuButtonRight,
+    menuButtonHeight,
     windowWidth,
     windowHeight,
     scrollHeight(extraTop = 0, extraBottom = 50) {

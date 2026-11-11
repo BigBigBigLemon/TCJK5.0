@@ -71,6 +71,10 @@ const _isCurrentTabBarPage = () => {
   return _cachedIsTabBarPage
 }
 
+// 首次挂载标记：watch 因 immediate:true 在组件创建时触发一次，此时 false 分支
+// （关闭流程）中的 tabBar 操作是多余的，需要跳过
+let _isFirstRun = true
+
 watch(() => props.show, (val) => {
   if (val) {
     // 打开流程
@@ -98,7 +102,8 @@ watch(() => props.show, (val) => {
     emit('close')
 
     // 恢复 tabBar —— 和关闭动画同时开始, 不再等动画结束
-    if (props.hideTabBar && _isCurrentTabBarPage()) {
+    // 注意：首次挂载时 show 已经是 false，此时不需要执行 tabBar 操作
+    if (!_isFirstRun && props.hideTabBar && _isCurrentTabBarPage()) {
       uni.showTabBar({ animation: true })
     }
 
@@ -111,6 +116,9 @@ watch(() => props.show, (val) => {
     // 解锁背景滚动
     _lockPageScroll(false)
   }
+
+  // 首次运行完毕后清除标记
+  _isFirstRun = false
 }, { immediate: true })
 
 // 打开时阻止页面 touchmove 穿透

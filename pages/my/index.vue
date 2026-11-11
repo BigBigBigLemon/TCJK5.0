@@ -1,27 +1,27 @@
 ﻿<template>
-  <view :class="vipType" :style="themeVars">
+  <view :class="themeKey" :style="themeVars">
     <!-- 顶部区域 -->
     <view class="pagetop" :style="{ backgroundImage: pagetopBg }">
       <!-- 消息按钮 -->
-      <view class="btn-msg" :style="{ ...btnMsgStyle, ...btnMsgTheme }" @click="go('/pages/message/index')">
-        <text v-if="unreadCount">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
+      <view v-if="userStore.isLogin" class="btn-msg" :style="{ ...btnMsgStyle, ...btnMsgTheme }"
+        @click="go('/pages-sub/user/message/message')">
       </view>
 
       <!-- 未登录 -->
       <view v-if="!userStore.isLogin" class="pagetop-nologin">
         <view class="flex-between pagetop-row">
           <text class="font-bold">Hi，等你好酒了\n欢迎来到同城酒库～</text>
-          <view class="login-btn bg-brand text-white radius-pill">登录/注册</view>
+          <view class="login-btn bg-brand text-white radius-pill" @click="handleLogin">登录/注册</view>
         </view>
-        <text class="tip text-base" @click="handleLogin">登录后查看更多精彩内容</text>
+        <text class="tip text-base">登录后查看更多精彩内容</text>
       </view>
 
       <!-- 已登录 -->
       <view v-else-if="userStore.userInfo" class="pagetop-haslogin">
         <view class="welcome flex-between overflow-hidden">
-          <view class="welcome-left flex-col">
-            <image :src="tagImg" mode="heightFix" />
-            <text class="font-bold">你好，{{ userName }}</text>
+          <view class="welcome-left flex-col" @click="go('/pages-sub/user/setting/setting')">
+            <image class="vip-icon" :src="tagImg" mode="heightFix" />
+            <text class="user-name font-bold">你好，{{ userName }}</text>
           </view>
           <!-- 会员二维码图标（点击暂未实现弹窗） -->
           <image class="member-code-icon" :src="memberCodeIcon" mode="aspectFill" />
@@ -35,25 +35,25 @@
               formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
-          <view class="property-child flex-col-center" @click="go('/package/beerCard/index')">
+          <view class="property-child flex-col-center" @click="go('/pages-sub/beerCard/beerCard')">
             <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
             <text class="label font-medium">啤酒卡</text>
             <text v-if="beerCardOpened" class="num font-semibold"><text class="num-font font-bold">￥</text>{{
               formatMoney(userStore.userInfo.beercardBalance ||
-              0) }}</text>
+                0) }}</text>
             <text v-else class="num dectivated font-bold">未开通</text>
           </view>
 
-          <view class="property-child flex-col-center" @click="go('/pages_user/coupon/coupon')">
+          <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.yhq" mode="scaleToFill" />
             <text class="label font-medium">优惠券</text>
-            <text class="num font-semibold">{{ userStore.userInfo.discountCouponCount || 0 }}</text>
+            <text class="num font-semibold">{{ appStore.vipInfo.discountCouponCount || 0 }}</text>
           </view>
 
-          <view class="property-child flex-col-center" @click="go('/pages_user/coupon/coupon')">
+          <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.dhq" mode="scaleToFill" />
             <text class="label font-medium">兑换券</text>
-            <text class="num font-semibold">{{ userStore.userInfo.exchangeCouponCount || 0 }}</text>
+            <text class="num font-semibold">{{ appStore.vipInfo.exchangeCouponCount || 0 }}</text>
           </view>
         </view>
       </view>
@@ -77,7 +77,7 @@
             <text>{{ item.name }}</text>
           </view>
         </template>
-        <view class="myservice-list-child flex-col-center" @click="go('/pages_user/setting/setting')">
+        <view class="myservice-list-child flex-col-center" @click="go('/user/setting/setting')">
           <image :src="imgPrefix + 'wxa4.0/my/icon-setting.png'" mode="scaleToFill" />
           <text>设置</text>
         </view>
@@ -90,100 +90,81 @@
 </template>
 
 <script setup>
-import { computed, ref, reactive } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow, onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAppStore } from '@/store/app'
-import { getMemberDynamic } from '@/api/init'
 import { formatMoney } from '@/utils'
 import LoginModal from '@/components/login-modal/login-modal.vue'
+import { getNavInfo } from '@/utils/nav'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const appStore = useAppStore()
 
-// ===== 主题配置 (vipType → 视觉属性集, 统一数据源) =====
+// ===== 统一主题配置: userInfo.type → 颜色 + 图片 + 后缀, 一处改全生效 =====
+const VIP_THEME = {
+  welcomeText: '#fff',
+  propertyNum: '#fff',
+  propertyNumLabel: '#ffffff99',
+  msgBorder: 'rgba(255, 255, 255, .08)',
+  pagetopBg: 'wxa4.0/my/index-topbgimg-vip.png',
+  msgIcon: 'wxa4.0/my/icon-message-white.png',
+  tagImg: 'vipIcon.png',
+  tagImgExpired: 'vipIcon-expire.png',
+  memberCodeIcon: 'icon-member-code-gold.png',
+  propertySuffix: '-vip.png',
+}
+
 const THEME_CONFIG = {
-  normal: {
-    rootBg: '#F5F6F8',
-    myserviceBg: '#fff',
+  NORMAL_MEMBER: {
     welcomeText: '#111',
     propertyNum: '#111',
     propertyNumLabel: '#11111199',
-    serviceText: '#4D4D4D',
-    serviceActiveBg: '#fafafa',
     msgBorder: 'rgba(0, 0, 0, .08)',
+    pagetopBg: 'wxa4.0/my/index-topbgimg.png',
     msgIcon: 'wxa4.0/my/icon-message.png',
-    advColor: '#fff',
-    advBg: '#172CE5',
-    advBeforeIcon: 'wxa4.0/other/gift.png',
-    advAfterIcon: 'wxa4.0/other/right1.png',
+    tagImg: 'tcVip2.png',
+    memberCodeIcon: 'icon-member-code-white.png',
+    propertySuffix: '.png',
   },
-  plus: {
-    rootBg: '#241DC2',
-    myserviceBg: '#fff',
+  PAID_MEMBER: {
     welcomeText: '#fff',
     propertyNum: '#fff',
     propertyNumLabel: '#ffffff99',
-    serviceText: '#4D4D4D',
-    serviceActiveBg: '#fafafa',
-    msgBorder: 'rgba(0, 0, 0, .08)',
-    msgIcon: 'wxa4.0/my/icon-message.png',
-    advColor: '#241DC2',
-    advBg: '#FFD01C',
-    advBeforeIcon: 'wxa4.0/other/icon-gift-plus.png',
-    advAfterIcon: 'wxa4.0/other/right2.png',
-  },
-  vip: {
-    rootBg: '#0D0C0C',
-    myserviceBg: '#fff',
-    welcomeText: '#fff',
-    propertyNum: '#fff',
-    propertyNumLabel: '#ffffff99',
-    serviceText: '#4D4D4D',
-    serviceActiveBg: '#fafafa',
     msgBorder: 'rgba(255, 255, 255, .08)',
+    pagetopBg: 'wxa4.0/my/index-topbgimg-plus.png',
     msgIcon: 'wxa4.0/my/icon-message-white.png',
-    advColor: '#FFD293',
-    advBg: '#242222',
-    advBeforeIcon: 'wxa4.0/other/gift.png',
-    advAfterIcon: 'wxa4.0/other/right3.png',
+    tagImg: 'plusIcon.png',
+    tagImgExpired: 'plusIcon-expire.png',
+    memberCodeIcon: 'icon-member-code-gold.png',
+    propertySuffix: '.png',
   },
-  svip: {
-    rootBg: '#16171F',
-    myserviceBg: '#16171F',
+  VIP_MEMBER: VIP_THEME,
+  FRANCHISEE_MEMBER: VIP_THEME,
+  SVIP_MEMBER: {
     welcomeText: '#fff',
     propertyNum: '#fff',
     propertyNumLabel: '#ffffff99',
-    serviceText: '#ccc',
-    serviceActiveBg: '#222',
     msgBorder: 'rgba(255, 255, 255, .08)',
+    pagetopBg: 'wxa4.0/my/index-topbgimg-svip.png',
     msgIcon: 'wxa4.0/my/icon-message-white.png',
-    advColor: '#FFD293',
-    advBg: '#242222',
-    advBeforeIcon: 'wxa4.0/other/gift.png',
-    advAfterIcon: 'wxa4.0/other/right3.png',
+    tagImg: 'svipIcon.png',
+    memberCodeIcon: 'icon-member-code-silver.png',
+    propertySuffix: '-svip.png',
   },
 }
-const DEFAULT_THEME = THEME_CONFIG.normal
+const DEFAULT_THEME = THEME_CONFIG.NORMAL_MEMBER
+// 消费方统一取当前主题, 带兜底
+const currentTheme = computed(() => THEME_CONFIG[themeKey.value] || DEFAULT_THEME)
 
 // ===== 主题 CSS 变量 (根节点一次绑定, 所有子元素用 var() 消费) =====
 const themeVars = computed(() => {
-  const t = THEME_CONFIG[vipType.value] || DEFAULT_THEME
+  const t = currentTheme.value
   return {
-    '--root-bg': t.rootBg,
-    '--myservice-bg': t.myserviceBg,
     '--welcome-text': t.welcomeText,
     '--property-num': t.propertyNum,
     '--property-num-label': t.propertyNumLabel,
-    '--service-text': t.serviceText,
-    '--service-active-bg': t.serviceActiveBg,
-    '--msg-border': t.msgBorder,
-    '--msg-icon': `url("${imgPrefix}${t.msgIcon}")`,
-    '--adv-color': t.advColor,
-    '--adv-bg': t.advBg,
-    '--adv-before-icon': `url("${imgPrefix}${t.advBeforeIcon}")`,
-    '--adv-after-icon': `url("${imgPrefix}${t.advAfterIcon}")`,
   }
 })
 
@@ -209,50 +190,30 @@ const onLoginSuccess = async () => {
 const advs = ref([])
 const serviceList = ref([])
 const beerCardOpened = ref(false)
-const unreadCount = ref(0)
 const btnMsgStyle = ref({})
 const btnMsgTheme = computed(() => {
-  const t = THEME_CONFIG[vipType.value] || DEFAULT_THEME
+  const t = currentTheme.value
   return { borderColor: t.msgBorder, backgroundImage: `url("${imgPrefix}${t.msgIcon}")` }
 })
 
 // ===== 计算 =====
 const userName = computed(() => userStore.userInfo?.nickName || '微信用户')
-const vipType = computed(() => userStore.vipType)
+const themeKey = computed(() => userStore.userInfo?.type)
 
-// ===== vip 类型 → 图片映射 =====
-const PAGETOP_BG_MAP = {
-  normal: 'wxa4.0/my/index-topbgimg.png',
-  plus: 'wxa4.0/my/index-topbgimg-plus.png',
-  vip: 'wxa4.0/my/index-topbgimg-vip.png',
-  svip: 'wxa4.0/my/index-topbgimg-svip.png',
-}
-const pagetopBg = computed(() => {
-  return `url("${imgPrefix}${PAGETOP_BG_MAP[vipType.value] || PAGETOP_BG_MAP.normal}")`
-})
+// ===== 图片类 computed (全部从 currentTheme 取值) =====
+const pagetopBg = computed(() => `url("${imgPrefix}${currentTheme.value.pagetopBg}")`)
 
 const tagImg = computed(() => {
-  const expired = userStore.userInfo?.memberExpire
-  const map = {
-    plus: expired ? 'plusIcon-expire.png' : 'plusIcon.png',
-    vip: expired ? 'vipIcon-expire.png' : 'vipIcon.png',
-    svip: 'svipIcon.png',
-  }
-  return imgPrefix + 'wxa4.0/other/' + (map[vipType.value] || 'tcVip2.png')
+  const t = currentTheme.value
+  // 过期会员优先取 tagImgExpired (PAID/VIP 有此字段, 无则回退 tagImg)
+  const file = userStore.userInfo?.memberExpire ? (t.tagImgExpired || t.tagImg) : t.tagImg
+  return imgPrefix + 'wxa4.0/other/' + file
 })
 
-const memberCodeIcon = computed(() => {
-  const map = {
-    normal: 'icon-member-code-white.png',
-    plus: 'icon-member-code-gold.png',
-    vip: 'icon-member-code-gold.png',
-    svip: 'icon-member-code-silver.png',
-  }
-  return imgPrefix + 'wxa4.0/other/' + (map[vipType.value] || 'icon-member-code-white.png')
-})
+const memberCodeIcon = computed(() => imgPrefix + 'wxa4.0/other/' + currentTheme.value.memberCodeIcon)
 
 const propertyImgs = computed(() => {
-  const suffix = ['vip', 'svip'].includes(vipType.value) ? `-${vipType.value}.png` : '.png'
+  const suffix = currentTheme.value.propertySuffix
   return {
     dzqb: imgPrefix + 'wxa4.0/my/property-dzqb' + suffix,
     pjk: imgPrefix + 'wxa4.0/my/property-pjk' + suffix,
@@ -264,19 +225,16 @@ const propertyImgs = computed(() => {
 // ===== 刷新数据 =====
 const refreshData = async () => {
   if (!userStore.isLogin) return
-  try {
-    const [, , dynamic] = await Promise.allSettled([
-      userStore.fetchInfo(),
-      appStore.fetchInitByLocation(),
-      getMemberDynamic({ withIcon: true }),
-    ])
-    if (dynamic.status === 'fulfilled') {
-      const res = dynamic.value
-      const icons = res?.icons || {}
-      serviceList.value = icons.svr || []
-      beerCardOpened.value = icons?.header?.[0]?.ext?.opened ?? false
-    }
-  } catch (_) { }
+  const results = await Promise.allSettled([
+    userStore.fetchInfo(), // 用户信息
+    appStore.fetchInitByLocation(), // 广告信息
+    appStore.fetchVIPInfo({ withIcon: true }), // 个人中心数据
+  ])
+  const memberDynamic = results[2]
+  if (memberDynamic.status !== 'fulfilled') return
+  const { icons = {} } = memberDynamic.value ?? {}
+  serviceList.value = icons.svr || []
+  beerCardOpened.value = icons?.header?.[0]?.ext?.opened ?? false
 }
 
 
@@ -284,16 +242,13 @@ let pendingNavUrl = ''
 
 
 const go = (url) => {
-  if (!url) return
-  if (typeof url !== 'string') return
-
   // 解析 needLogin 参数
   const needLogin = url.includes('needLogin=true')
 
-  // hash → 本地页面 (目前只有 memberAddr)
+  // hash → 本地页面
   let targetUrl = url
   if (url.includes('#memberAddr')) {
-    targetUrl = '/pages-sub/pages_user/address/addressList'
+    targetUrl = '/pages-sub/user/address/addressList'
   }
 
   // 需要登录 + 未登录 → 弹登录框, 成功后补跳
@@ -309,10 +264,10 @@ const go = (url) => {
 const goWallet = () => {
   const info = userStore.userInfo
   if (info?.hasTurnedOnWallet) {
-    go('/pages_user/wallet/wallet')
+    go('/user/wallet/wallet')
     return
   }
-  go('/pages_user/wallet/amendPwd?viewType=walletRegister')
+  go('/user/wallet/amendPwd?viewType=walletRegister')
 }
 
 const handleLogin = () => {
@@ -322,12 +277,13 @@ const handleLogin = () => {
 // ===== 生命周期 =====
 onLoad(() => {
   try {
-    const menu = uni.getMenuButtonBoundingClientRect()
+    const nav = getNavInfo()
+    const h = nav.menuButtonHeight
     btnMsgStyle.value = {
-      top: menu.top + 'px',
-      left: menu.left - 50 + 'px',
-      width: menu.height + 'px',
-      height: menu.height + 'px',
+      top: nav.menuButtonTop + 'px',
+      left: nav.menuButtonLeft - 50 + 'px',
+      width: h + 'px',
+      height: h + 'px',
     }
   } catch (_) { }
 })
@@ -337,6 +293,7 @@ onShow(async () => {
     refreshData()
   }
 })
+
 </script>
 
 <style>
@@ -345,11 +302,6 @@ onShow(async () => {
   height: 500rpx;
   background-size: 100% 500rpx;
   overflow: hidden;
-}
-
-/* ===== 根节点 & 我的服务 背景 (vipType 主题由 --root-bg / --myservice-bg 变量控制) ===== */
-.myservice {
-  background-color: var(--myservice-bg);
 }
 
 /* ===== 消息按钮 (主题边框/图标由 inline btnMsgTheme 绑定, 这里只留布局 + 硬编码基类) ===== */
@@ -410,16 +362,15 @@ onShow(async () => {
 
 /* ===== 已登录 ===== */
 .pagetop-haslogin {
-  padding: 0 64rpx;
+  padding: 0 52rpx;
   margin-top: 176rpx;
 }
 
-.welcome-left image {
+.welcome-left .vip-icon {
   height: 44rpx;
-  margin-bottom: 6rpx;
 }
 
-.welcome-left text {
+.welcome-left .user-name {
   line-height: 102rpx;
   font-size: 36rpx;
   font-weight: 700;
@@ -464,7 +415,7 @@ onShow(async () => {
   font-size: 26rpx;
 }
 
-/* welcome / property 文字颜色 (vipType 主题由 --welcome-text 变量控制) */
+/* welcome / property 文字颜色 (themeKey 主题由 --welcome-text 变量控制) */
 .welcome text {
   color: var(--welcome-text);
 }
@@ -506,10 +457,6 @@ onShow(async () => {
   padding: 24rpx 0;
 }
 
-.myservice-list-child:active {
-  background-color: var(--service-active-bg);
-}
-
 .myservice-list-child image {
   width: 40rpx;
   height: 40rpx;
@@ -520,6 +467,5 @@ onShow(async () => {
   margin-top: 12rpx;
   font-size: 26rpx;
   text-align: center;
-  color: var(--service-text);
 }
 </style>

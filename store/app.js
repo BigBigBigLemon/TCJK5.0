@@ -9,8 +9,8 @@ export const useAppStore = defineStore('app', () => {
   const initData = ref(getInitData())
   const memberEquity = ref(null)
 
-  const fetchVIPInfo = async () => {
-    const data = await getMemberDynamic()
+  const fetchVIPInfo = async (params) => {
+    const data = await getMemberDynamic(params)
     vipInfo.value = data
     setVIPInfo(data)
     return data

@@ -49,3 +49,11 @@ export function genMemberCode() {
 export function activeCarCoupon(data) {
   return post('/users/activeCarCoupon', data, { showLoading: true })
 }
+
+export function getAllNotice() {
+  return post('/users/allnotice')
+}
+
+export function updateNotice(noticeId) {
+  return post(`/users/updateNotice?noticeId=${noticeId}`)
+}
