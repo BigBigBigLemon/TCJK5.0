@@ -7,7 +7,7 @@
                     <view class="label">总资产(元)</view>
                     <view class="total nf600">{{ formatMoney(walletData.total) }}</view>
                 </view>
-                <view class="detail-link" @click="toast('功能开发中')">
+                <view class="detail-link" @click="toDetail">
                     <text>查看明细</text>
                     <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
                 </view>
@@ -61,7 +61,7 @@
             <view class="pay-item">
                 <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
                 <text class="pay-item-text">微信支付</text>
-                <view class="radio checked" />
+                <image class="radio-img" :src="payChecked" mode="aspectFit" />
             </view>
         </view>
 
@@ -83,7 +83,7 @@
                 <view class="modal-body">暂未开通电子钱包，请先开通再充值</view>
                 <view class="modal-btns">
                     <button class="modal-btns-btn btn-cancel" @click="walletPopup = false">不同意</button>
-                    <button class="modal-btns-btn btn-confirm" @click="goRegister">同意</button>
+                    <button class="modal-btns-btn btn-confirm" @click="toRegister">同意</button>
                 </view>
             </view>
         </view>
@@ -126,6 +126,11 @@ import { formatMoney, toast } from '@/utils'
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 
+// ===== 支付方式图片 =====
+const checkedImg = `${imgPrefix}wxa4.0/other/checkbox-checked.png`
+const uncheckedImg = `${imgPrefix}wxa4.0/other/checkbox.png`
+const payChecked = ref(checkedImg) // 当前选中的支付方式图片
+
 // ===== 状态 =====
 const walletData = ref({})
 const amountNum = ref({})
@@ -164,7 +169,7 @@ const pricePreview = computed(() => {
     return { usable: r.usable.toFixed(2), freeze: r.freeze.toFixed(2) }
 })
 
-function computePriceResult(num) {
+const computePriceResult = (num) => {
     const data = walletData.value
     const frozenRate = data?.frozenRule?.frozenRate || 0
     let freeze = num * frozenRate
@@ -209,7 +214,11 @@ const amendPwdHandler = () => {
     uni.navigateTo({ url: '/pages-sub/user/wallet/register' })
 }
 
-const goRegister = () => {
+const toDetail = () => {
+    uni.navigateTo({ url: '/pages-sub/user/wallet/detail' })
+}
+
+const toRegister = () => {
     walletPopup.value = false
     uni.navigateTo({ url: '/pages-sub/user/wallet/register?viewType=walletRegister' })
 }
@@ -447,17 +456,9 @@ onShow(() => {
     color: #111;
 }
 
-.pay-item .radio {
-    width: 32rpx;
-    height: 32rpx;
-    border-radius: 50%;
-    border: 2rpx solid #ccc;
-}
-
-.pay-item .radio.checked {
-    border-color: #241dc2;
-    background: #241dc2;
-    background-clip: padding-box;
+.pay-item .radio-img {
+    width: 36rpx;
+    height: 36rpx;
 }
 
 /* 充值规则 */

@@ -105,6 +105,12 @@
           "style": {
             "navigationBarTitleText": "修改支付密码"
           }
+        },
+        {
+          "path": "wallet/detail",
+          "style": {
+            "navigationBarTitleText": "消费明细"
+          }
         }
       ]
     }
