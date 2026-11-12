@@ -41,4 +41,13 @@ export const VIP_DICT = {
   SVIP_MEMBER:        { short: 'svip',   label: 'SVIP会员' },
 }
 
-export const vipType2Short = (apiType) => VIP_DICT[apiType]?.short || ''
+/**
+ * 手机号脱敏: 138****1234
+ * @param {string} mobile 手机号
+ * @returns {string} 脱敏后的手机号, 不足 11 位原样返回
+ */
+export const hidePhone = (mobile) => {
+  if (!mobile) return ''
+  if (mobile.length < 11) return mobile
+  return mobile.slice(0, 3) + '****' + mobile.slice(-4)
+}

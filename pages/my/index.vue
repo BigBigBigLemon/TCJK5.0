@@ -264,10 +264,10 @@ const go = (url) => {
 const goWallet = () => {
   const info = userStore.userInfo
   if (info?.hasTurnedOnWallet) {
-    go('/user/wallet/wallet')
+    go('/pages-sub/user/wallet/wallet')
     return
   }
-  go('/user/wallet/amendPwd?viewType=walletRegister')
+  go('/pages-sub/user/wallet/register?viewType=walletRegister')
 }
 
 const handleLogin = () => {

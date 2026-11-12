@@ -14,7 +14,7 @@
 
             <view class="list-item right-icon" @click="goChangePhone">
                 <view class="title">手机号码</view>
-                <view class="text">{{ hidePhone(userStore.userInfo?.mobile) }}</view>
+                <view class="text">{{ hidePhone(userStore.userInfo?.mobile) || '未设置' }}</view>
             </view>
 
             <view class="list-item right-icon" @click="openEditPopup('修改昵称')">
@@ -72,7 +72,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { updateUserInfo, uploadAvatar } from '@/api/user'
-import { VIP_DICT, toast } from '@/utils'
+import { VIP_DICT, toast, hidePhone } from '@/utils'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
@@ -171,13 +171,6 @@ const chooseAvatar = () => {
 // ===== 跳转修改手机号 =====
 const goChangePhone = () => {
     uni.navigateTo({ url: '/pages-sub/user/setting/phone' })
-}
-
-// ===== 工具: 手机号脱敏 =====
-const hidePhone = (mobile) => {
-    if (!mobile) return '未设置'
-    if (mobile.length < 11) return mobile
-    return mobile.slice(0, 3) + '****' + mobile.slice(-4)
 }
 
 // ===== 生命周期 =====

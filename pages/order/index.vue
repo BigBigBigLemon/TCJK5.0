@@ -218,6 +218,8 @@ const clearIntervalFor = (orderCode) => {
 }
 
 const startCountdown = (item) => {
+  // 定时器已在跑 → 跳过, 避免切 tab / 刷新列表时反复重建
+  if (intervalMap.has(item.orderCode)) return
   clearIntervalFor(item.orderCode)
   const endPayTime = Math.floor(item.endPayTime / 1000)
   const now = Math.floor(Date.now() / 1000)

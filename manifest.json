@@ -11,7 +11,7 @@
         "requiredPrivateInfos" : [ "getLocation" ],
         "setting" : {
             "urlCheck" : false,
-            "minified" : false
+            "minified" : true
         },
         "usingComponents" : true,
         "permission" : {
@@ -33,5 +33,14 @@
     "fallbackLocale" : "zh-Hans",
     "uniStatistics" : {
         "enable" : false
+    },
+    "h5" : {
+        "sdkConfigs" : {
+            "maps" : {
+                "tencent" : {
+                    "key" : ""
+                }
+            }
+        }
     }
 }

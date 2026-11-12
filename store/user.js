@@ -3,7 +3,6 @@ import { ref, computed } from 'vue'
 import { getUserInfo as fetchUserInfo, logout as apiLogout, changeMobile, verifyOldMobile, updateUserInfo, genMemberCode, activeCarCoupon, sendSmsCode, sendTtsCode, sendChangeMobileCode, smsCodeLogin, uploadAvatar } from '@/api/user'
 import { phoneLogin, bindTel, wechatLogin, getOpenId } from '@/api/auth'
 import { getToken, setToken, removeToken, getUserInfo, setUserInfo, removeUserInfo, setHasLogin, getHasLogin, clearAll } from '@/utils/auth'
-import { vipType2Short } from '@/utils'
 import { setCommonParams } from '@/utils/request'
 
 export const useUserStore = defineStore('user', () => {
@@ -12,8 +11,6 @@ export const useUserStore = defineStore('user', () => {
   const userInfo = ref(getUserInfo())
 
   const isLogin = computed(() => !!token.value)
-
-  const vipType = computed(() => vipType2Short(userInfo.value?.type))
 
   // memberId / customerId / clientId 从 userInfo 直接取, 不单独持久化
   const memberId = computed(() => userInfo.value?.memberId || '')
@@ -140,7 +137,6 @@ export const useUserStore = defineStore('user', () => {
     hasLogin,
     token,
     userInfo,
-    vipType,
     memberId,
     customerId,
     clientId,
