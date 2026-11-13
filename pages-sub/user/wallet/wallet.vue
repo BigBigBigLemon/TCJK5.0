@@ -9,7 +9,7 @@
                 </view>
                 <view class="detail-link" @click="toDetail">
                     <text>查看明细</text>
-                    <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
+                    <uni-icons type="right" size="14" color="#fff" />
                 </view>
             </view>
             <view class="balance-bottom">
@@ -18,8 +18,9 @@
                     <view class="num nf600">{{ formatMoney(walletData.balance) }}</view>
                 </view>
                 <view class="freeze" @click="toFrozen">
-                    <view class="label small">冻结中(元)
-                        <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
+                    <view class="label small">
+                        <text>冻结中(元)</text>
+                        <uni-icons type="right" size="14" color="#fff" />
                     </view>
                     <view class="num nf600">{{ formatMoney(walletData.frozen) }}</view>
                 </view>
@@ -45,7 +46,10 @@
                     <text class="value">¥{{ pricePreview.usable }}</text>
                 </view>
                 <view class="preview-row">
-                    <text>冻结(元)</text>
+                    <view class="flex-center" @click="freezeTipPopup = true">
+                        <text>冻结中(元)</text>
+                        <image class="tips-icon" :src="`${imgPrefix}wxa4.0/other/icon-help.png`" mode="widthFix" />
+                    </view>
                     <text class="value">¥{{ pricePreview.freeze }}</text>
                 </view>
             </view>
@@ -63,7 +67,7 @@
             <view class="pay-item">
                 <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
                 <text class="pay-item-text">微信支付</text>
-                <image class="radio-img" :src="payChecked" mode="aspectFit" />
+                <image class="radio-img" :src="payCheckedImg" mode="aspectFit" />
             </view>
         </view>
 
@@ -75,7 +79,7 @@
 
         <!-- 底部充值按钮 -->
         <view class="bottom-btn">
-            <view class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="payChange">充值</view>
+            <button class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="payChange">充值</button>
         </view>
 
         <!-- 弹窗: 开通钱包 -->
@@ -92,6 +96,8 @@
 
         <!-- 弹窗: 实名认证 -->
         <KycModal v-model:show="kycPopup" @submit="payOrder" />
+        <!-- 弹窗: 冻结规则 -->
+        <FreezeRuleModal v-model:show="freezeTipPopup" :frozen-rule="walletData.frozenRule" />
     </view>
 </template>
 
@@ -99,16 +105,21 @@
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
+import { useLocateStore } from '@/store/locate'
+import { useDepotStore } from '@/store/depot'
 import { getWalletBalance, getRechargeAmount, walletRecharge } from '@/api/wallet'
 import { formatMoney, toast } from '@/utils'
+import KycModal from '@/pages-sub/user/components/kyc-modal/kyc-modal.vue'
+import FreezeRuleModal from '@/pages-sub/user/components/freeze-rule-modal/freeze-rule-modal.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
+const locate = useLocateStore()
+const depotStore = useDepotStore()
 
 // ===== 支付方式图片 =====
 const checkedImg = `${imgPrefix}wxa4.0/other/checkbox-checked.png`
 const uncheckedImg = `${imgPrefix}wxa4.0/other/checkbox.png`
-const payChecked = ref(checkedImg) // 当前选中的支付方式图片
 
 // ===== 状态 =====
 const walletData = ref({})
@@ -116,11 +127,9 @@ const amountNum = ref({})
 const priceNum = ref('')
 const employeeCode = ref('')
 const walletPopup = ref(false)
+const freezeTipPopup = ref(false)
 const kycPopup = ref(false)
-
-// ===== 常量 =====
-const FIXED_LAT = 31.839549
-const FIXED_LON = 108.247175
+const payCheckedImg = ref(checkedImg)
 
 // ===== 计算 =====
 const price = computed(() => Number(priceNum.value) || 0)
@@ -172,9 +181,11 @@ const computePriceResult = (num) => {
 // ===== 数据加载 =====
 const loadData = async () => {
     try {
+        const { lat = '', lng = '' } = locate.bMapLocation || {}
+        const { depotCode = '' } = depotStore.recommendDepot || {}
         const [balance, amount] = await Promise.all([
             getWalletBalance(),
-            getRechargeAmount({ depotCode: '', lat: FIXED_LAT, lon: FIXED_LON }),
+            getRechargeAmount({ depotCode, lat, lon: lng }),
         ])
         walletData.value = balance || {}
         amountNum.value = amount || {}
@@ -229,10 +240,8 @@ const payOrder = async (kycInfo) => {
             chargeSource: 'WECHAT',
             mobile: userStore.userInfo?.mobile,
             handler: userStore.userInfo?.mobile,
-            identityNumber: kycInfo?.idCard || '',
-            realName: kycInfo?.realName || kycInfo?.name || '',
-            lon: FIXED_LON,
-            lat: FIXED_LAT,
+            identityNumber: kycInfo?.identityNumber || '',
+            realName: kycInfo?.realName || '',
             openid: uni.getStorageSync('openid') || '',
             employeeCode: employeeCode.value || '',
         })
@@ -271,7 +280,7 @@ onShow(() => {
 })
 </script>
 
-<style>
+<style scoped>
 .wallet-page {
     min-height: 100vh;
     background: #f5f5f5;
@@ -315,13 +324,6 @@ onShow(() => {
     align-items: center;
     font-size: 24rpx;
     opacity: 0.9;
-}
-
-.detail-link .right-icon,
-.label .right-icon {
-    width: 28rpx;
-    height: 28rpx;
-    margin-left: 4rpx;
 }
 
 .balance-bottom {
@@ -422,6 +424,12 @@ onShow(() => {
     color: #999;
 }
 
+.tips-icon {
+    width: 30rpx;
+    height: 30rpx;
+    margin-left: 4rpx;
+}
+
 /* 支付方式 */
 .pay-item {
     display: flex;
@@ -506,22 +514,12 @@ onShow(() => {
     justify-content: center;
 }
 
-.modal-mask.bottom-sheet {
-    align-items: flex-end;
-}
-
 .modal-content {
     width: 600rpx;
     background: #fff;
     border-radius: 32rpx;
     padding: 48rpx 40rpx;
     box-sizing: border-box;
-}
-
-.modal-mask.bottom-sheet .modal-content {
-    width: 100%;
-    border-radius: 32rpx 32rpx 0 0;
-    padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
 }
 
 .modal-title {
@@ -569,5 +567,4 @@ onShow(() => {
     background: #241dc2;
     color: #fff;
 }
-
 </style>

@@ -35,7 +35,7 @@
               formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
-          <view class="property-child flex-col-center" @click="go('/pages-sub/beerCard/beerCard')">
+          <view class="property-child flex-col-center" @click="go('/pages-sub/user/beerCard/beerCard')">
             <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
             <text class="label font-medium">啤酒卡</text>
             <text v-if="beerCardOpened" class="num font-semibold"><text class="num-font font-bold">￥</text>{{

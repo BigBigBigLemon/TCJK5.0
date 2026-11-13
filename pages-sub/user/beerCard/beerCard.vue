@@ -7,20 +7,20 @@
                     <view class="label">总资产(元)</view>
                     <view class="total nf600">{{ formatMoney(beerData.total) }}</view>
                 </view>
-                <view class="detail-link" @click="toDetail">
+                <view class="detail-link label" @click="toDetail">
                     <text>查看明细</text>
-                    <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right4.png`" mode="widthFix" />
+                    <uni-icons type="right" size="14" color="#000" />
                 </view>
             </view>
-            <view class="balance-bottom">
-                <view>
-                    <view class="label small">可用(元)</view>
+            <view class="balance-bottom flex">
+                <view class="flex-1">
+                    <view class="label"><text>可用(元)</text></view>
                     <view class="num nf600">{{ formatMoney(beerData.balance) }}</view>
                 </view>
-                <view class="freeze" @click="toFrozen">
-                    <view class="label small">
-                        冻结中(元)
-                        <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right4.png`" mode="widthFix" />
+                <view class="flex-1" @click="toFrozen">
+                    <view class="label">
+                        <text>冻结中(元)</text>
+                        <uni-icons type="right" size="14" color="#000" />
                     </view>
                     <view class="num nf600">{{ formatMoney(beerData.frozen) }}</view>
                 </view>
@@ -43,10 +43,10 @@
                     <text class="value">¥{{ pricePreview.usable }}</text>
                 </view>
                 <view class="preview-row">
-                    <text @click="openFreezeTip">
-                        冻结(元)
+                    <view class="flex-center" @click="freezeTipPopup = true">
+                        <text>冻结(元)</text>
                         <image class="tips-icon" :src="`${imgPrefix}wxa4.0/other/icon-help.png`" mode="widthFix" />
-                    </text>
+                    </view>
                     <text class="value">¥{{ pricePreview.freeze }}</text>
                 </view>
             </view>
@@ -94,26 +94,15 @@
         <KycModal v-model:show="kycPopup" @submit="payOrder" />
 
         <!-- 弹窗: 冻结规则 -->
-        <view class="modal-mask bottom-sheet" v-if="freezeTipPopup" @click="freezeTipPopup = false">
-            <view class="modal-content" @click.stop>
-                <view class="modal-title">冻结规则</view>
-                <view class="modal-body-bold">冻结金额规则</view>
-                <view class="modal-body">{{ beerData.frozenRule?.shortDescription || '' }}</view>
-                <template v-if="beerData.frozenRule?.descriptions?.length">
-                    <view class="modal-body-bold">冻结金额说明</view>
-                    <view class="modal-body" v-for="(item, i) in beerData.frozenRule.descriptions" :key="i">
-                        {{ i + 1 }}. {{ item }}
-                    </view>
-                </template>
-            </view>
-        </view>
+        <FreezeRuleModal v-model:show="freezeTipPopup" :frozen-rule="beerData.frozenRule" />
 
         <!-- 弹窗: 充值成功 -->
         <view class="modal-mask" v-if="successPopup">
             <view class="modal-content">
                 <view class="modal-title">充值成功</view>
                 <view class="modal-btns">
-                    <button class="modal-btns-btn btn-cancel" @click="successPopup = false; openFreezePopup">继续充值</button>
+                    <button class="modal-btns-btn btn-cancel"
+                        @click="successPopup = false; openFreezePopup">继续充值</button>
                     <button class="modal-btns-btn btn-confirm" @click="jumpToWine">去购物</button>
                 </view>
             </view>
@@ -127,13 +116,13 @@ import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { registerBeerCard, rechargeBeerCard, getBeerCardBalance } from '@/api/beerCard'
 import { formatMoney, toast } from '@/utils'
+import KycModal from '@/pages-sub/user/components/kyc-modal/kyc-modal.vue'
+import FreezeRuleModal from '@/pages-sub/user/components/freeze-rule-modal/freeze-rule-modal.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 
 // ===== 常量 =====
-const FIXED_LAT = 31.839549
-const FIXED_LON = 108.247175
 const checkedImg = `${imgPrefix}wxa4.0/other/checkbox-checked.png`
 const uncheckedImg = `${imgPrefix}wxa4.0/other/checkbox.png`
 
@@ -203,7 +192,6 @@ const openBeerCard = async () => {
 
 const toDetail = () => uni.navigateTo({ url: '/pages-sub/user/beerCard/detail' })
 const toFrozen = () => uni.navigateTo({ url: '/pages-sub/user/beerCard/frozen' })
-const openFreezeTip = () => { freezeTipPopup.value = true }
 
 const payChange = () => {
     if (!Object.keys(beerData.value).length) {
@@ -216,6 +204,7 @@ const payChange = () => {
         return
     }
     if (price.value >= 10000) {
+        console.log(3)
         kycPopup.value = true
         return
     }
@@ -230,10 +219,10 @@ const payOrder = async (kycInfo) => {
             chargeSource: 'WECHAT',
             mobile: userStore.userInfo?.mobile,
             handler: userStore.userInfo?.mobile,
-            identityNumber: kycInfo?.idCard || '',
-            realName: kycInfo?.realName || kycInfo?.name || '',
-            lon: FIXED_LON,
-            lat: FIXED_LAT,
+            identityNumber: kycInfo?.identityNumber || '',
+            realName: kycInfo?.realName || '',
+            // lon: FIXED_LON,
+            // lat: FIXED_LAT,
             openid: uni.getStorageSync('openid') || '',
             employeeCode: employeeCode.value || '',
         })
@@ -303,8 +292,13 @@ onShow(() => {
 }
 
 .balance-top .label {
-    font-size: 28rpx;
+    font-size: 24rpx;
     color: #000;
+    height: 36rpx;
+    line-height: 36rpx;
+    display: flex;
+    align-items: center;
+    gap: 4rpx;
 }
 
 .balance-top .total {
@@ -316,28 +310,20 @@ onShow(() => {
 
 .detail-link {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     font-size: 24rpx;
     color: #000;
 }
 
-.detail-link .right-icon,
-.label.small .right-icon {
-    width: 28rpx;
-    height: 28rpx;
-    margin-left: 4rpx;
-}
-
-.balance-bottom {
-    display: flex;
-}
-
-.balance-bottom .label.small {
+.balance-bottom .label {
     font-size: 24rpx;
     color: #000;
     opacity: 0.7;
+    height: 36rpx;
+    line-height: 36rpx;
     display: flex;
     align-items: center;
+    gap: 4rpx;
 }
 
 .balance-bottom .num {
@@ -345,10 +331,6 @@ onShow(() => {
     font-weight: 600;
     margin-top: 8rpx;
     color: #000;
-}
-
-.balance-bottom .freeze {
-    margin-left: auto;
 }
 
 /* ===== 通用卡片 ===== */
@@ -417,11 +399,6 @@ onShow(() => {
 
 .preview-row .value {
     color: #999;
-}
-
-.preview-row text:first-child {
-    display: flex;
-    align-items: center;
 }
 
 .tips-icon {
@@ -510,10 +487,6 @@ onShow(() => {
     justify-content: center;
 }
 
-.modal-mask.bottom-sheet {
-    align-items: flex-end;
-}
-
 .modal-content {
     width: 600rpx;
     background: #fff;
@@ -522,38 +495,12 @@ onShow(() => {
     box-sizing: border-box;
 }
 
-.modal-mask.bottom-sheet .modal-content {
-    width: 100%;
-    border-radius: 32rpx 32rpx 0 0;
-    padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
-}
-
 .modal-title {
     font-size: 32rpx;
     font-weight: 600;
     color: #111;
     text-align: center;
     margin-bottom: 32rpx;
-}
-
-.modal-body {
-    font-size: 28rpx;
-    color: #757575;
-    text-align: center;
-    line-height: 42rpx;
-}
-
-.modal-body-bold {
-    font-size: 28rpx;
-    font-weight: 600;
-    color: #111;
-    text-align: left;
-    padding: 16rpx 0;
-}
-
-.modal-mask.bottom-sheet .modal-body,
-.modal-mask.bottom-sheet .modal-body-bold {
-    text-align: left;
 }
 
 .modal-btns {
