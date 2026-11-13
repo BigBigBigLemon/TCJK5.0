@@ -5,7 +5,7 @@ import { setVIPInfo, getVIPInfo, setInitData, getInitData, getUserInfo } from '@
 import { setCommonParams } from '@/utils/request'
 
 export const useAppStore = defineStore('app', () => {
-  const vipInfo = ref(getVIPInfo())
+  const vipInfo = ref(getVIPInfo() || {})
   const initData = ref(getInitData())
   const memberEquity = ref(null)
 

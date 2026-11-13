@@ -23,11 +23,11 @@ export function getConsumeDetail(data) {
 }
 
 export function sendWalletSms(data) {
-  return post('/wallet/sendToMobile', data)
+  return post('/wallet/sendToMobile', {}, { query: data })
 }
 
 export function sendChangePwdSms(data) {
-  return post('/wallet/sendToMobileUpPwd', data)
+  return post('/wallet/sendToMobileUpPwd', {}, { query: data })
 }
 
 export function changeWalletPassword(data) {

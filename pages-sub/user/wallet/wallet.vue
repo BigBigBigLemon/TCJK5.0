@@ -17,8 +17,10 @@
                     <view class="label small">可用(元)</view>
                     <view class="num nf600">{{ formatMoney(walletData.balance) }}</view>
                 </view>
-                <view class="freeze" @click="toast('功能开发中')">
-                    <view class="label small">冻结中(元)</view>
+                <view class="freeze" @click="toFrozen">
+                    <view class="label small">冻结中(元)
+                        <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
+                    </view>
                     <view class="num nf600">{{ formatMoney(walletData.frozen) }}</view>
                 </view>
             </view>
@@ -73,7 +75,7 @@
 
         <!-- 底部充值按钮 -->
         <view class="bottom-btn">
-            <button class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="playChange">充值</button>
+            <view class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="payChange">充值</view>
         </view>
 
         <!-- 弹窗: 开通钱包 -->
@@ -108,7 +110,7 @@
                 </view>
                 <view class="modal-btns single">
                     <button class="modal-btns-btn" :disabled="!kycParams.name || !kycParams.idCard"
-                        @click="playOrder(kycParams)">确定</button>
+                        @click="payOrder(kycParams)">确定</button>
                 </view>
                 <view class="kyc-tip">根据国家相关法律法规，请务必真实准确填写，我们将严格保密!</view>
             </view>
@@ -217,13 +219,16 @@ const amendPwdHandler = () => {
 const toDetail = () => {
     uni.navigateTo({ url: '/pages-sub/user/wallet/detail' })
 }
+const toFrozen = () => {
+    uni.navigateTo({ url: '/pages-sub/user/wallet/frozen' })
+}
 
 const toRegister = () => {
     walletPopup.value = false
     uni.navigateTo({ url: '/pages-sub/user/wallet/register?viewType=walletRegister' })
 }
 
-const playChange = () => {
+const payChange = () => {
     if (!userStore.userInfo?.hasTurnedOnWallet) {
         walletPopup.value = true
         return
@@ -237,10 +242,10 @@ const playChange = () => {
         kycPopup.value = true
         return
     }
-    playOrder()
+    payOrder()
 }
 
-const playOrder = async (kycInfo) => {
+const payOrder = async (kycInfo) => {
     try {
         const ret = await walletRecharge({
             amount: price.value * 100,
@@ -252,13 +257,13 @@ const playOrder = async (kycInfo) => {
             realName: kycInfo?.realName || kycInfo?.name || '',
             lon: FIXED_LON,
             lat: FIXED_LAT,
-            openid: uni.getStorageSync('openId') || '',
+            openid: uni.getStorageSync('openid') || '',
             employeeCode: employeeCode.value || '',
         })
         kycPopup.value = false
         wxPay(ret?.payInfo)
     } catch (err) {
-        console.error('[playOrder]', err)
+        console.error('[payOrder]', err)
     }
 }
 
@@ -336,8 +341,10 @@ onShow(() => {
     opacity: 0.9;
 }
 
-.detail-link .right-icon {
+.detail-link .right-icon,
+.label .right-icon {
     width: 28rpx;
+    height: 28rpx;
     margin-left: 4rpx;
 }
 
@@ -348,6 +355,8 @@ onShow(() => {
 .balance-bottom .label.small {
     font-size: 24rpx;
     opacity: 0.7;
+    display: flex;
+    align-items: center;
 }
 
 .balance-bottom .num {
@@ -493,6 +502,7 @@ onShow(() => {
 .bottom-btn-btn {
     width: 100%;
     height: 88rpx;
+    text-align: center;
     line-height: 88rpx;
     background: #241dc2;
     color: #fff;

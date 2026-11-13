@@ -41,7 +41,7 @@
 
         <!-- 主按钮 -->
         <view class="btnBox">
-            <button class="main-btn" :disabled="!canSubmit" @click="submit">{{ isRegister ? '确认开通' : '确认修改' }}</button>
+            <view class="main-btn" :disabled="!canSubmit" @click="submit">{{ isRegister ? '确认开通' : '确认修改' }}</view>
             <view class="voice-tip" v-if="cooldown > 0" @click="sendVoiceCode">
                 没有收到短信？请尝试 <text>语音验证码</text>
             </view>
@@ -211,7 +211,8 @@ const submit = async () => {
 }
 
 .inputBox .eye {
-    width: 40rpx;
+    width: 35rpx;
+    padding: 15rpx;
     flex-shrink: 0;
 }
 
@@ -239,6 +240,7 @@ const submit = async () => {
     width: 100%;
     height: 88rpx;
     line-height: 88rpx;
+    text-align: center;
     background: #241dc2;
     color: #fff;
     border-radius: 44rpx;
