@@ -68,7 +68,7 @@ import { useLocateStore } from '@/store/locate'
 import { useAddressStore } from '@/store/address'
 import { decodeGeo } from '@/api/address'
 import { getAllLabels, deleteAddress, saveOrUpdateAddress } from '@/api/address'
-import TencentMap from '@/pages-sub/components/tencent-map/tencent-map.vue'
+import TencentMap from '@/pages-sub/user/components/tencent-map/tencent-map.vue'
 
 const locateStore = useLocateStore()
 const addressStore = useAddressStore()

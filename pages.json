@@ -51,6 +51,12 @@
     {
       "root": "pages-sub/user",
       "name": "user",
+      "easycom": {
+        "autoscan": true,
+        "custom": {
+          "^kyc-(.*)": "@/pages-sub/user/components/kyc-$1/kyc-$1.vue"
+        }
+      },
       "pages": [
         {
           "path": "address/addressList",
@@ -116,6 +122,24 @@
           "path": "wallet/frozen",
           "style": {
             "navigationBarTitleText": "电子钱包冻结明细"
+          }
+        },
+        {
+          "path": "beerCard/beerCard",
+          "style": {
+            "navigationBarTitleText": "啤酒卡"
+          }
+        },
+        {
+          "path": "beerCard/detail",
+          "style": {
+            "navigationBarTitleText": "啤酒卡详情"
+          }
+        },
+        {
+          "path": "beerCard/frozen",
+          "style": {
+            "navigationBarTitleText": "啤酒卡转账"
           }
         }
       ]

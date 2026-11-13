@@ -29,7 +29,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { onShow, onReachBottom } from '@dcloudio/uni-app'
-import { getWalletFrozens } from '@/api/wallet'
+import { getBeerCardFrozens } from '@/api/beerCard'
 import { formatMoney } from '@/utils'
 import EmptyData from '@/components/empty-data/empty-data.vue'
 
@@ -49,7 +49,6 @@ const groupedList = computed(() => {
     const nowYM = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`
     const map = new Map()
     allItems.value.forEach((item) => {
-        // frozenDateTime 是 "YYYY-MM-DD HH:mm:ss", 取前 7 位即 YYYY-MM
         const ym = (item.frozenDateTime || '').slice(0, 7)
         if (!ym) return
         const title = ym === nowYM ? '最近一个月' : ym
@@ -69,12 +68,12 @@ const loadList = async () => {
     if (loading.value) return
     loading.value = true
     try {
-        const ret = await getWalletFrozens({ page: page.value, pageSize })
+        const ret = await getBeerCardFrozens({ page: page.value, pageSize })
         const items = ret?.content || []
         hasMore.value = ret?.hasNextPage ?? false
         allItems.value = page.value === 0 ? items : [...allItems.value, ...items]
     } catch (err) {
-        console.error('[frozen]', err)
+        console.error('[beerFrozen]', err)
     } finally {
         loading.value = false
     }
@@ -115,7 +114,7 @@ onReachBottom(() => {
 }
 
 .group {
-	padding: 0 32rpx;
+    padding: 0 32rpx;
     margin-bottom: 48rpx;
 }
 

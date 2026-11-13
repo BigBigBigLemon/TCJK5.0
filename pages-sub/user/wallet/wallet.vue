@@ -91,35 +91,12 @@
         </view>
 
         <!-- 弹窗: 实名认证 -->
-        <view class="modal-mask bottom-sheet" v-if="kycPopup">
-            <view class="modal-content">
-                <view class="modal-title">完善个人信息</view>
-                <view class="modal-body">
-                    尊敬的客户，由于充值金额≥10000元，依商务部《单用途商业预付款管理办法》，需对您的身份进行校验。
-                </view>
-                <view class="kyc-form">
-                    <view class="kyc-item">
-                        <text class="kyc-item-label">姓名</text>
-                        <input class="kyc-item-input" v-model="kycParams.name" type="text" placeholder="请输入真实姓名" />
-                    </view>
-                    <view class="kyc-item">
-                        <text class="kyc-item-label">身份证号码</text>
-                        <input class="kyc-item-input" v-model="kycParams.idCard" type="idcard" maxlength="18"
-                            placeholder="请输入18位身份证号" />
-                    </view>
-                </view>
-                <view class="modal-btns single">
-                    <button class="modal-btns-btn" :disabled="!kycParams.name || !kycParams.idCard"
-                        @click="payOrder(kycParams)">确定</button>
-                </view>
-                <view class="kyc-tip">根据国家相关法律法规，请务必真实准确填写，我们将严格保密!</view>
-            </view>
-        </view>
+        <KycModal v-model:show="kycPopup" @submit="payOrder" />
     </view>
 </template>
 
 <script setup>
-import { computed, ref, reactive } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { getWalletBalance, getRechargeAmount, walletRecharge } from '@/api/wallet'
@@ -140,7 +117,6 @@ const priceNum = ref('')
 const employeeCode = ref('')
 const walletPopup = ref(false)
 const kycPopup = ref(false)
-const kycParams = reactive({ name: '', idCard: '' })
 
 // ===== 常量 =====
 const FIXED_LAT = 31.839549
@@ -569,10 +545,6 @@ onShow(() => {
     margin-top: 40rpx;
 }
 
-.modal-btns.single {
-    display: block;
-}
-
 .modal-btns-btn {
     flex: 1;
     height: 88rpx;
@@ -598,53 +570,4 @@ onShow(() => {
     color: #fff;
 }
 
-.modal-btns.single .modal-btns-btn {
-    width: 100%;
-    background: #241dc2;
-    color: #fff;
-}
-
-.modal-btns.single .modal-btns-btn.disabled {
-    background: #ccc;
-}
-
-/* KYC 表单 */
-.kyc-form {
-    margin-top: 32rpx;
-}
-
-.kyc-item {
-    display: flex;
-    align-items: center;
-    background: #f5f5f5;
-    border-radius: 12rpx;
-    padding: 0 24rpx;
-    height: 94rpx;
-}
-
-.kyc-item+.kyc-item {
-    margin-top: 16rpx;
-}
-
-.kyc-item-label {
-    font-size: 28rpx;
-    color: #111;
-    font-weight: 500;
-    margin-right: 16rpx;
-    flex-shrink: 0;
-}
-
-.kyc-item-input {
-    flex: 1;
-    font-size: 28rpx;
-    color: #111;
-}
-
-.kyc-tip {
-    font-size: 24rpx;
-    color: #999;
-    text-align: center;
-    margin-top: 16rpx;
-    line-height: 36rpx;
-}
 </style>

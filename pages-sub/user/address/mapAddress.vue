@@ -50,7 +50,7 @@ import { suggest } from '@/utils/bmap'
 import { gcj02ToBd09, bd09ToGcj02 } from '@/utils/coord'
 import { debounce } from '@/utils/index'
 import dialogArea from '@/components/dialog-area/dialog-area.vue'
-import TencentMap from '@/pages-sub/components/tencent-map/tencent-map.vue'
+import TencentMap from '@/pages-sub/user/components/tencent-map/tencent-map.vue'
 import { useLocateStore } from '@/store/locate'
 
 const locateStore = useLocateStore()

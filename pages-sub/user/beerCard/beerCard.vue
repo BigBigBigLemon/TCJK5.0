@@ -1,41 +1,41 @@
 <template>
-    <view class="wallet-page">
+    <view class="beer-page">
         <!-- 余额卡片 -->
-        <view class="balance-card" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/my/walletBg.png)` }">
+        <view class="balance-card">
             <view class="balance-top">
                 <view>
                     <view class="label">总资产(元)</view>
-                    <view class="total nf600">{{ formatMoney(walletData.total) }}</view>
+                    <view class="total nf600">{{ formatMoney(beerData.total) }}</view>
                 </view>
                 <view class="detail-link" @click="toDetail">
                     <text>查看明细</text>
-                    <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
+                    <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right4.png`" mode="widthFix" />
                 </view>
             </view>
             <view class="balance-bottom">
                 <view>
                     <view class="label small">可用(元)</view>
-                    <view class="num nf600">{{ formatMoney(walletData.balance) }}</view>
+                    <view class="num nf600">{{ formatMoney(beerData.balance) }}</view>
                 </view>
                 <view class="freeze" @click="toFrozen">
-                    <view class="label small">冻结中(元)</view>
-                    <view class="num nf600">{{ formatMoney(walletData.frozen) }}</view>
+                    <view class="label small">
+                        冻结中(元)
+                        <image class="right-icon" :src="`${imgPrefix}wxa4.0/other/right4.png`" mode="widthFix" />
+                    </view>
+                    <view class="num nf600">{{ formatMoney(beerData.frozen) }}</view>
                 </view>
             </view>
         </view>
 
         <!-- 充值金额 -->
         <view class="card">
-            <view class="card-title">
-                <text>充值金额(元)</text>
-                <text class="link" @click="amendPwdHandler">修改密码</text>
-            </view>
+            <view class="card-title">充值金额(元)</view>
             <view class="input-row">
                 <text class="symbol">￥</text>
                 <input class="input-row-input" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
             </view>
             <view class="rule-tip" :class="{ error: ruleError }">
-                {{ ruleTip }}
+                只能输入100的整数倍
             </view>
             <view class="preview-box">
                 <view class="preview-row">
@@ -43,7 +43,10 @@
                     <text class="value">¥{{ pricePreview.usable }}</text>
                 </view>
                 <view class="preview-row">
-                    <text>冻结(元)</text>
+                    <text @click="openFreezeTip">
+                        冻结(元)
+                        <image class="tips-icon" :src="`${imgPrefix}wxa4.0/other/icon-help.png`" mode="widthFix" />
+                    </text>
                     <text class="value">¥{{ pricePreview.freeze }}</text>
                 </view>
             </view>
@@ -61,108 +64,94 @@
             <view class="pay-item">
                 <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
                 <text class="pay-item-text">微信支付</text>
-                <image class="radio-img" :src="payChecked" mode="aspectFit" />
+                <image class="radio-img" :src="payCheckedImg" mode="aspectFit" />
             </view>
         </view>
 
         <!-- 充值规则 -->
         <view class="rules" v-if="descriptions.length">
             <view class="rules-title">充值规则</view>
-            <view class="rules-text" v-for="(item, i) in descriptions" :key="i">{{ item }}</view>
+            <view class="rules-text" v-for="(item, i) in descriptions" :key="i">{{ i + 1 }}. {{ item }}</view>
         </view>
 
         <!-- 底部充值按钮 -->
         <view class="bottom-btn">
-            <view class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="payChange">充值</view>
+            <button class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="payChange">充值</button>
         </view>
 
-        <!-- 弹窗: 开通钱包 -->
-        <view class="modal-mask" v-if="walletPopup">
+        <!-- 弹窗: 开通啤酒卡 -->
+        <view class="modal-mask" v-if="openPopup">
             <view class="modal-content">
-                <view class="modal-title">开通电子钱包</view>
-                <view class="modal-body">暂未开通电子钱包，请先开通再充值</view>
+                <view class="modal-title">同意开通啤酒卡吗?</view>
                 <view class="modal-btns">
-                    <button class="modal-btns-btn btn-cancel" @click="walletPopup = false">不同意</button>
-                    <button class="modal-btns-btn btn-confirm" @click="toRegister">同意</button>
+                    <button class="modal-btns-btn btn-cancel" @click="openPopup = false">再想想</button>
+                    <button class="modal-btns-btn btn-confirm" @click="openBeerCard">同意</button>
                 </view>
             </view>
         </view>
 
         <!-- 弹窗: 实名认证 -->
-        <view class="modal-mask bottom-sheet" v-if="kycPopup">
+        <KycModal v-model:show="kycPopup" @submit="payOrder" />
+
+        <!-- 弹窗: 冻结规则 -->
+        <view class="modal-mask bottom-sheet" v-if="freezeTipPopup" @click="freezeTipPopup = false">
+            <view class="modal-content" @click.stop>
+                <view class="modal-title">冻结规则</view>
+                <view class="modal-body-bold">冻结金额规则</view>
+                <view class="modal-body">{{ beerData.frozenRule?.shortDescription || '' }}</view>
+                <template v-if="beerData.frozenRule?.descriptions?.length">
+                    <view class="modal-body-bold">冻结金额说明</view>
+                    <view class="modal-body" v-for="(item, i) in beerData.frozenRule.descriptions" :key="i">
+                        {{ i + 1 }}. {{ item }}
+                    </view>
+                </template>
+            </view>
+        </view>
+
+        <!-- 弹窗: 充值成功 -->
+        <view class="modal-mask" v-if="successPopup">
             <view class="modal-content">
-                <view class="modal-title">完善个人信息</view>
-                <view class="modal-body">
-                    尊敬的客户，由于充值金额≥10000元，依商务部《单用途商业预付款管理办法》，需对您的身份进行校验。
+                <view class="modal-title">充值成功</view>
+                <view class="modal-btns">
+                    <button class="modal-btns-btn btn-cancel" @click="successPopup = false; openFreezePopup">继续充值</button>
+                    <button class="modal-btns-btn btn-confirm" @click="jumpToWine">去购物</button>
                 </view>
-                <view class="kyc-form">
-                    <view class="kyc-item">
-                        <text class="kyc-item-label">姓名</text>
-                        <input class="kyc-item-input" v-model="kycParams.name" type="text" placeholder="请输入真实姓名" />
-                    </view>
-                    <view class="kyc-item">
-                        <text class="kyc-item-label">身份证号码</text>
-                        <input class="kyc-item-input" v-model="kycParams.idCard" type="idcard" maxlength="18"
-                            placeholder="请输入18位身份证号" />
-                    </view>
-                </view>
-                <view class="modal-btns single">
-                    <button class="modal-btns-btn" :disabled="!kycParams.name || !kycParams.idCard"
-                        @click="payOrder(kycParams)">确定</button>
-                </view>
-                <view class="kyc-tip">根据国家相关法律法规，请务必真实准确填写，我们将严格保密!</view>
             </view>
         </view>
     </view>
 </template>
 
 <script setup>
-import { computed, ref, reactive } from 'vue'
+import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
-import { getWalletBalance, getRechargeAmount, walletRecharge } from '@/api/wallet'
+import { registerBeerCard, rechargeBeerCard, getBeerCardBalance } from '@/api/beerCard'
 import { formatMoney, toast } from '@/utils'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 
-// ===== 支付方式图片 =====
-const checkedImg = `${imgPrefix}wxa4.0/other/checkbox-checked.png`
-const uncheckedImg = `${imgPrefix}wxa4.0/other/checkbox.png`
-const payChecked = ref(checkedImg) // 当前选中的支付方式图片
-
-// ===== 状态 =====
-const walletData = ref({})
-const amountNum = ref({})
-const priceNum = ref('')
-const employeeCode = ref('')
-const walletPopup = ref(false)
-const kycPopup = ref(false)
-const kycParams = reactive({ name: '', idCard: '' })
-
 // ===== 常量 =====
 const FIXED_LAT = 31.839549
 const FIXED_LON = 108.247175
+const checkedImg = `${imgPrefix}wxa4.0/other/checkbox-checked.png`
+const uncheckedImg = `${imgPrefix}wxa4.0/other/checkbox.png`
+
+// ===== 状态 =====
+const beerData = ref({})
+const priceNum = ref('')
+const employeeCode = ref('')
+const openPopup = ref(false)
+const kycPopup = ref(false)
+const freezeTipPopup = ref(false)
+const successPopup = ref(false)
+const payCheckedImg = ref(checkedImg)
 
 // ===== 计算 =====
 const price = computed(() => Number(priceNum.value) || 0)
+const ruleError = computed(() => !!(price.value && !Number.isInteger(price.value / 100)))
+const descriptions = computed(() => beerData.value?.chargePromotion?.descriptions || [])
 
-const descriptions = computed(() => walletData.value?.chargePromotion?.descriptions || [])
-const ruleError = computed(() => {
-    const num = price.value
-    if (!num) return false
-    const rechargeMin = (amountNum.value.rechargeAmount || 0) / 100
-    const base = (amountNum.value.amount || 0) / 100
-    if (!base) return true
-    return num < rechargeMin || !Number.isInteger(num / base)
-})
-const ruleTip = computed(() => {
-    const rechargeMin = (amountNum.value.rechargeAmount || 0) / 100
-    const base = (amountNum.value.amount || 100) / 100
-    return `${rechargeMin}起充，仅充${base}的整数倍`
-})
-
-// 合并预览: 一次计算, 两边复用
 const pricePreview = computed(() => {
     if (!price.value || ruleError.value) return { usable: '0.00', freeze: '0.00' }
     const r = computePriceResult(price.value)
@@ -170,7 +159,7 @@ const pricePreview = computed(() => {
 })
 
 const computePriceResult = (num) => {
-    const data = walletData.value
+    const data = beerData.value
     const frozenRate = data?.frozenRule?.frozenRate || 0
     let freeze = num * frozenRate
     const rules = data?.chargePromotion?.rules
@@ -178,11 +167,9 @@ const computePriceResult = (num) => {
         const priceFen = num * 100
         const rule = rules.find(r => priceFen >= r.chargeMinAmount && priceFen <= r.chargeMaxAmount)
         if (rule) {
-            if (rule.presentAmount == null && rule.saleAmount == null) {
-                console.error('中台配置错误: 无可用金额和冻结金额')
-            } else if (rule.saleAmount != null) {
+            if (rule.saleAmount != null) {
                 freeze += num * rule.saleAmount / 100
-            } else {
+            } else if (rule.presentAmount != null) {
                 freeze += rule.presentAmount / 100
             }
         }
@@ -194,44 +181,36 @@ const computePriceResult = (num) => {
 // ===== 数据加载 =====
 const loadData = async () => {
     try {
-        const [balance, amount] = await Promise.all([
-            getWalletBalance(),
-            getRechargeAmount({ depotCode: '', lat: FIXED_LAT, lon: FIXED_LON }),
-        ])
-        walletData.value = balance || {}
-        amountNum.value = amount || {}
+        const ret = await getBeerCardBalance()
+        beerData.value = ret || {}
     } catch (err) {
-        console.error('[loadData]', err)
+        // 开通接口返回错误 = 未开通
+        openPopup.value = true
+        console.error('[beerCard]', err)
     }
 }
 
 // ===== 事件 =====
-const amendPwdHandler = () => {
-    if (!userStore.userInfo?.hasTurnedOnWallet) {
-        walletPopup.value = true
-        return
+const openBeerCard = async () => {
+    try {
+        await registerBeerCard({ channel: 'WXA', smsCode: '0', walletPassword: '0' })
+        openPopup.value = false
+        await loadData()
+    } catch (err) {
+        console.error('[openBeerCard]', err)
     }
-    uni.navigateTo({ url: '/pages-sub/user/wallet/register' })
 }
 
-const toDetail = () => {
-    uni.navigateTo({ url: '/pages-sub/user/wallet/detail' })
-}
-const toFrozen = () => {
-    uni.navigateTo({ url: '/pages-sub/user/wallet/frozen' })
-}
-
-const toRegister = () => {
-    walletPopup.value = false
-    uni.navigateTo({ url: '/pages-sub/user/wallet/register?viewType=walletRegister' })
-}
+const toDetail = () => uni.navigateTo({ url: '/pages-sub/user/beerCard/detail' })
+const toFrozen = () => uni.navigateTo({ url: '/pages-sub/user/beerCard/frozen' })
+const openFreezeTip = () => { freezeTipPopup.value = true }
 
 const payChange = () => {
-    if (!userStore.userInfo?.hasTurnedOnWallet) {
-        walletPopup.value = true
+    if (!Object.keys(beerData.value).length) {
+        openPopup.value = true
         return
     }
-    const base = (amountNum.value.amount || 100) / 100
+    const base = 100
     if (!Number.isInteger(price.value / base)) {
         toast(`充值金额必须是${base}的倍数`)
         return
@@ -245,7 +224,7 @@ const payChange = () => {
 
 const payOrder = async (kycInfo) => {
     try {
-        const ret = await walletRecharge({
+        const ret = await rechargeBeerCard({
             amount: price.value * 100,
             channel: 'WXA',
             chargeSource: 'WECHAT',
@@ -280,11 +259,17 @@ const wxPay = (payInfo) => {
         paySign: data.paySign,
         success: async () => {
             toast('充值成功', 'success')
+            priceNum.value = ''
             await loadData()
-            setTimeout(() => uni.switchTab({ url: '/pages/home/index' }), 800)
+            successPopup.value = true
         },
         fail: () => toast('支付已取消'),
     })
+}
+
+const jumpToWine = () => {
+    successPopup.value = false
+    uni.switchTab({ url: '/pages/home/index' })
 }
 
 // ===== 生命周期 =====
@@ -293,8 +278,8 @@ onShow(() => {
 })
 </script>
 
-<style>
-.wallet-page {
+<style scoped>
+.beer-page {
     min-height: 100vh;
     background: #f5f5f5;
     padding: 32rpx 32rpx 200rpx;
@@ -303,32 +288,29 @@ onShow(() => {
 
 /* ===== 余额卡片 ===== */
 .balance-card {
-    width: auto;
-    height: 264rpx;
-    background-size: 100% 100%;
+    background: linear-gradient(58deg, #FFD01C 0.01%, #FFB31C 100%);
     border-radius: 16rpx;
     padding: 32rpx;
-    color: #fff;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-height: 264rpx;
 }
 
 .balance-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
 }
 
 .balance-top .label {
     font-size: 28rpx;
-    opacity: 0.9;
+    color: #000;
 }
 
 .balance-top .total {
     font-size: 64rpx;
     font-weight: 600;
-    margin-top: 32rpx;
+    margin-top: 24rpx;
     line-height: 1;
 }
 
@@ -336,11 +318,13 @@ onShow(() => {
     display: flex;
     align-items: center;
     font-size: 24rpx;
-    opacity: 0.9;
+    color: #000;
 }
 
-.detail-link .right-icon {
+.detail-link .right-icon,
+.label.small .right-icon {
     width: 28rpx;
+    height: 28rpx;
     margin-left: 4rpx;
 }
 
@@ -350,13 +334,17 @@ onShow(() => {
 
 .balance-bottom .label.small {
     font-size: 24rpx;
+    color: #000;
     opacity: 0.7;
+    display: flex;
+    align-items: center;
 }
 
 .balance-bottom .num {
     font-size: 28rpx;
     font-weight: 600;
-    margin-top: 6rpx;
+    margin-top: 8rpx;
+    color: #000;
 }
 
 .balance-bottom .freeze {
@@ -375,15 +363,6 @@ onShow(() => {
     font-size: 28rpx;
     font-weight: 500;
     color: #111;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.card-title .link {
-    font-size: 24rpx;
-    color: #241dc2;
-    font-weight: 400;
 }
 
 /* 充值输入 */
@@ -438,6 +417,17 @@ onShow(() => {
 
 .preview-row .value {
     color: #999;
+}
+
+.preview-row text:first-child {
+    display: flex;
+    align-items: center;
+}
+
+.tips-icon {
+    width: 30rpx;
+    height: 30rpx;
+    margin-left: 4rpx;
 }
 
 /* 支付方式 */
@@ -496,17 +486,13 @@ onShow(() => {
 .bottom-btn-btn {
     width: 100%;
     height: 88rpx;
-    text-align: center;
     line-height: 88rpx;
     background: #241dc2;
     color: #fff;
     border-radius: 44rpx;
     font-size: 32rpx;
     font-weight: 500;
-}
-
-.bottom-btn-btn.disabled {
-    background: #ccc;
+    text-align: center;
 }
 
 .bottom-btn-btn::after {
@@ -557,14 +543,23 @@ onShow(() => {
     line-height: 42rpx;
 }
 
+.modal-body-bold {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #111;
+    text-align: left;
+    padding: 16rpx 0;
+}
+
+.modal-mask.bottom-sheet .modal-body,
+.modal-mask.bottom-sheet .modal-body-bold {
+    text-align: left;
+}
+
 .modal-btns {
     display: flex;
     gap: 24rpx;
     margin-top: 40rpx;
-}
-
-.modal-btns.single {
-    display: block;
 }
 
 .modal-btns-btn {
@@ -590,55 +585,5 @@ onShow(() => {
 .modal-btns .btn-confirm {
     background: #241dc2;
     color: #fff;
-}
-
-.modal-btns.single .modal-btns-btn {
-    width: 100%;
-    background: #241dc2;
-    color: #fff;
-}
-
-.modal-btns.single .modal-btns-btn.disabled {
-    background: #ccc;
-}
-
-/* KYC 表单 */
-.kyc-form {
-    margin-top: 32rpx;
-}
-
-.kyc-item {
-    display: flex;
-    align-items: center;
-    background: #f5f5f5;
-    border-radius: 12rpx;
-    padding: 0 24rpx;
-    height: 94rpx;
-}
-
-.kyc-item+.kyc-item {
-    margin-top: 16rpx;
-}
-
-.kyc-item-label {
-    font-size: 28rpx;
-    color: #111;
-    font-weight: 500;
-    margin-right: 16rpx;
-    flex-shrink: 0;
-}
-
-.kyc-item-input {
-    flex: 1;
-    font-size: 28rpx;
-    color: #111;
-}
-
-.kyc-tip {
-    font-size: 24rpx;
-    color: #999;
-    text-align: center;
-    margin-top: 16rpx;
-    line-height: 36rpx;
 }
 </style>

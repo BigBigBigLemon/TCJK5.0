@@ -1,6 +1,5 @@
 <template>
     <view class="root">
-        <!-- 空态 -->
         <EmptyData v-if="!groupedList.length" first-line="暂无明细记录" />
 
         <view v-else>
@@ -27,7 +26,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { onShow, onReachBottom } from '@dcloudio/uni-app'
-import { getConsumeDetail } from '@/api/wallet'
+import { getBeerCardConsumeDetail } from '@/api/beerCard'
 import { formatMoney } from '@/utils'
 import EmptyData from '@/components/empty-data/empty-data.vue'
 
@@ -74,12 +73,12 @@ const loadList = async () => {
     if (loading.value) return
     loading.value = true
     try {
-        const ret = await getConsumeDetail({ page: page.value, pageSize })
+        const ret = await getBeerCardConsumeDetail({ page: page.value, pageSize })
         const items = ret?.items || []
         hasMore.value = ret?.hasNextPage ?? false
         allItems.value = page.value === 0 ? items : [...allItems.value, ...items]
     } catch (err) {
-        console.error('[detail]', err)
+        console.error('[beerDetail]', err)
     } finally {
         loading.value = false
     }
