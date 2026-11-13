@@ -3,7 +3,7 @@
     <view class="topText">请在有效期内持本券到门店领取</view>
     <view class="content">
       <view class="cardBox">
-        <view class="price nf700">{{ info.couponValue }}元</view>
+        <view class="price nf600">{{ info.couponValue }}元</view>
         <view class="title">{{ info.couponName }}</view>
         <view class="timeText">有效期：{{ info.effectiveStartTime }} - {{ info.effectiveEndTime }}</view>
         <view class="fgx"></view>
@@ -72,91 +72,135 @@ onLoad((option) => {
 })
 </script>
 
-<style lang="less" scoped>
+<style scoped>
 .root {
   width: 100vw;
   min-height: 100vh;
   background: #f5f5f5;
+}
 
-  .topText {
-    width: 100%; height: 68rpx;
-    background: #FFF2ED; color: #FF581B;
-    font-size: 24rpx; text-align: center; line-height: 68rpx;
-  }
+.topText {
+  width: 100%;
+  height: 68rpx;
+  background: #FFF2ED;
+  color: #FF581B;
+  font-size: 24rpx;
+  text-align: center;
+  line-height: 68rpx;
+}
 
-  .content {
-    padding: 32rpx;
+.content {
+  padding: 32rpx;
+}
 
-    .cardBox {
-      border-radius: 12rpx; background: #FFF;
-      padding: 48rpx 0; position: relative;
+.cardBox {
+  border-radius: 12rpx;
+  background: #FFF;
+  padding: 48rpx 0;
+  position: relative;
+}
 
-      .price {
-        color: #FF581B; font-size: 80rpx; font-weight: 700;
-        text-align: center;
-      }
+.cardBox .price {
+  color: #FF581B;
+  font-size: 80rpx;
+  font-weight: 700;
+  text-align: center;
+}
 
-      .title {
-        width: 520rpx; margin: 32rpx auto 0;
-        text-align: center; color: #111;
-        font-size: 32rpx; font-weight: 700; line-height: 48rpx;
-      }
+.cardBox .title {
+  width: 520rpx;
+  margin: 32rpx auto 0;
+  text-align: center;
+  color: #111;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 48rpx;
+}
 
-      .timeText {
-        color: #999; font-size: 28rpx; line-height: 42rpx;
-        margin: 32rpx auto 0; text-align: center;
-      }
+.timeText {
+  color: #999;
+  font-size: 28rpx;
+  line-height: 42rpx;
+  margin: 32rpx auto 0;
+  text-align: center;
+}
 
-      .fgx {
-        width: 100%; height: 24rpx;
-        background: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/fgx.png') no-repeat;
-        background-size: 100% 100%;
-        margin: 36rpx 0;
-      }
+.fgx {
+  width: 100%;
+  height: 24rpx;
+  background: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/fgx.png') no-repeat;
+  background-size: 100% 100%;
+  margin: 36rpx 0;
+}
 
-      .qyCode {
-        .codeNum {
-          text-align: center; line-height: 42rpx;
-          color: #111; font-size: 28rpx; font-weight: 500;
-        }
-        .copyBtn {
-          margin: 24rpx auto 0;
-          width: 320rpx; height: 72rpx;
-          border-radius: 36rpx; background: #241DC2;
-          color: #fff; font-size: 26rpx; font-weight: 500;
-          text-align: center; line-height: 72rpx;
-        }
-        .failure-mask {
-          position: absolute; bottom: 0; left: 0;
-          width: 100%; height: 300rpx;
-          background-color: rgba(255, 255, 255, 0.8);
-          backdrop-filter: blur(4px);
-          display: flex; align-items: center; justify-content: center;
-          font-weight: 700;
-        }
-      }
-    }
+.qyCode .codeNum {
+  text-align: center;
+  line-height: 42rpx;
+  color: #111;
+  font-size: 28rpx;
+  font-weight: 500;
+}
 
-    .btnBox {
-      width: 560rpx; height: 88rpx; margin: 36rpx auto 0;
-      border-radius: 44rpx; background: #241DC2;
-      color: #fff; font-size: 28rpx; font-weight: 500;
-      text-align: center; line-height: 88rpx;
-    }
+.copyBtn {
+  margin: 24rpx auto 0;
+  width: 320rpx;
+  height: 72rpx;
+  border-radius: 36rpx;
+  background: #241DC2;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 500;
+  text-align: center;
+  line-height: 72rpx;
+}
 
-    .remok {
-      border-radius: 12rpx; background: #FFF;
-      padding: 32rpx; margin-top: 36rpx;
+.failure-mask {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 300rpx;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
 
-      .title {
-        color: #111; font-size: 28rpx; font-weight: 500; line-height: 42rpx;
-      }
-      .remokText {
-        margin-top: 16rpx;
-        color: #757575; font-size: 24rpx; line-height: 36rpx;
-        text-align: justify; white-space: pre-wrap;
-      }
-    }
-  }
+.btnBox {
+  width: 560rpx;
+  height: 88rpx;
+  margin: 36rpx auto 0;
+  border-radius: 44rpx;
+  background: #241DC2;
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 500;
+  text-align: center;
+  line-height: 88rpx;
+}
+
+.remok {
+  border-radius: 12rpx;
+  background: #FFF;
+  padding: 32rpx;
+  margin-top: 36rpx;
+}
+
+.remok .title {
+  color: #111;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 42rpx;
+}
+
+.remokText {
+  margin-top: 16rpx;
+  color: #757575;
+  font-size: 24rpx;
+  line-height: 36rpx;
+  text-align: justify;
+  white-space: pre-wrap;
 }
 </style>

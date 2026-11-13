@@ -42,7 +42,7 @@
           <image class="vip-code mr-20rpx" :src="`${imgPrefix}wxa4.0/other/vip-code.png`" @click="handleVipCodeClick"
             mode="widthFix"></image>
           <view class="vip-info flex-col items-start justify-center font-bold text-lg leading-48rpx">
-            <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName }}</text>
+            <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName || '用户-' + userStore.userInfo.mobile.slice(-4) }}</text>
             <image class="vip-type" :src="vipTypeImg" mode="heightFix" />
           </view>
         </view>

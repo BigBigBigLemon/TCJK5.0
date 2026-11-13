@@ -49,8 +49,8 @@ const props = defineProps({
   height: { type: String, default: '88rpx' },
   /** 按钮圆角, 默认 44rpx */
   radius: { type: String, default: '44rpx' },
-  /** 字号, 默认 32rpx */
-  fontSize: { type: String, default: '32rpx' },
+  /** 字号, 默认 28rpx */
+  fontSize: { type: String, default: '28rpx' },
 })
 
 const emit = defineEmits(['click'])
@@ -87,7 +87,7 @@ const handleClick = (e) => {
 }
 </script>
 
-<style lang="less" scoped>
+<style scoped>
 .action-bar {
   position: absolute;
   bottom: 0;
@@ -100,13 +100,13 @@ const handleClick = (e) => {
   position: fixed;
 }
 
-// 文档流 (fixed=false): 取消定位, 不撑满宽
+/* 文档流 (fixed=false): 取消定位, 不撑满宽 */
 .action-bar:not(.action-bar--fixed) {
   position: static;
   bottom: auto;
   left: auto;
   width: auto;
-  display: inline-block; // 让子元素宽高生效
+  display: inline-block; /* 让子元素宽高生效 */
 }
 
 .action-bar--mode-bar {
@@ -121,7 +121,7 @@ const handleClick = (e) => {
   transform: translateX(-50%);
 }
 
-// ===== 主按钮 =====
+/* ===== 主按钮 ===== */
 .action-btn {
   display: flex;
   align-items: center;
@@ -133,14 +133,14 @@ const handleClick = (e) => {
   box-sizing: border-box;
   background: #241DC2;
   color: #fff;
+}
 
-  &::after {
-    border: none;
-  }
+.action-btn::after {
+  border: none;
+}
 
-  &.disabled {
-    background: #ccc;
-    color: #fff;
-  }
+.action-btn.disabled {
+  background: #ccc;
+  color: #fff;
 }
 </style>

@@ -25,6 +25,7 @@ defineProps({
 
 .no-data-img {
     width: 360rpx;
+    height: 360rpx;
 }
 
 .no-data-text {

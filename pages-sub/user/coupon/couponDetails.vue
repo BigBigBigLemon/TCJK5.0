@@ -4,7 +4,7 @@
     <view class="content">
       <view class="cardBox">
         <view class="price">
-          {{ formatCouponValue(details) }}<text>{{ formatCouponUnit(details) }}</text>
+          {{ formatCouponValue(details) }}<text class="price-unit">{{ formatCouponUnit(details) }}</text>
         </view>
         <view class="title">{{ details.couponName }}</view>
 
@@ -29,16 +29,8 @@
           <view v-if="!details.isShow" class="failure-mask">优惠券未生效，暂不可使用</view>
         </view>
 
-        <!-- 领券中心进来的: 领取按钮 (卡片内非 fixed, safeArea 忽略) -->
-        <ActionBar
-          v-else
-          :fixed="false"
-          safe-area
-          width="560rpx"
-          height="88rpx"
-          :disabled="details.status !== 'NORMAL'"
-          @click="onReceive"
-        >{{ btnLabel }}</ActionBar>
+        <!-- 领券中心进来的: 领取按钮 -->
+        <ActionBar v-else :disabled="details.status !== 'NORMAL'" @click="onReceive">{{ btnLabel }}</ActionBar>
       </view>
 
       <!-- 规则说明 -->
@@ -49,7 +41,7 @@
     </view>
 
     <!-- 去使用按钮 (悬浮居中 fixed) -->
-    <ActionBar v-if="canUse" mode="float" width="622rpx" @click="jumpToUse">去使用</ActionBar>
+    <ActionBar v-if="canUse" @click="jumpToUse">去使用</ActionBar>
 
     <floatBtn v-if="showFloatBtn" />
   </view>
@@ -164,86 +156,129 @@ onLoad((option) => {
 })
 </script>
 
-<style lang="less" scoped>
+<style scoped>
 .root {
   width: 100vw;
   min-height: 100vh;
   background: #f5f5f5;
+}
 
-  .topText {
-    width: 100%; height: 68rpx;
-    background: #FFF2ED; color: #FF581B;
-    font-size: 24rpx; text-align: center; line-height: 68rpx;
-  }
+.topText {
+  width: 100%;
+  height: 68rpx;
+  background: #FFF2ED;
+  color: #FF581B;
+  font-size: 24rpx;
+  text-align: center;
+  line-height: 68rpx;
+}
 
-  .content {
-    padding: 32rpx;
+.content {
+  padding: 32rpx;
+}
 
-    .cardBox {
-      border-radius: 12rpx; background: #FFF;
-      padding: 48rpx 0; position: relative;
+.cardBox {
+  border-radius: 12rpx;
+  background: #FFF;
+  padding: 48rpx 0;
+  position: relative;
+}
 
-      .price {
-        display: flex; align-items: center; justify-content: center;
-        color: #FF581B; font-size: 80rpx; font-weight: 700;
-        text { color: #FF581B; font-size: 40rpx; font-weight: 700; }
-      }
+.cardBox .price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FF581B;
+  font-size: 80rpx;
+  font-weight: 700;
+}
 
-      .title {
-        width: 520rpx; margin: 32rpx auto 0;
-        text-align: center; color: #111;
-        font-size: 32rpx; font-weight: 700; line-height: 48rpx;
-      }
+.price-unit {
+  color: #FF581B;
+  font-size: 40rpx;
+  font-weight: 700;
+}
 
-      .timeText {
-        color: #999; font-size: 28rpx; line-height: 42rpx;
-        margin: 32rpx auto 0; text-align: center;
-      }
+.cardBox .title {
+  width: 520rpx;
+  margin: 32rpx auto 0;
+  text-align: center;
+  color: #111;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 48rpx;
+}
 
-      .fgx {
-        width: 100%; height: 24rpx;
-        background: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/fgx.png') no-repeat;
-        background-size: 100% 100%;
-        margin: 36rpx 0;
-      }
+.timeText {
+  color: #999;
+  font-size: 28rpx;
+  line-height: 42rpx;
+  margin: 32rpx auto 0;
+  text-align: center;
+}
 
-      .qyCode {
-        .codeNum {
-          text-align: center; line-height: 42rpx;
-          color: #111; font-size: 28rpx; font-weight: 500;
-        }
-        .copyBtn {
-          margin: 24rpx auto 0;
-          width: 320rpx; height: 72rpx;
-          border-radius: 36rpx; background: #241DC2;
-          color: #fff; font-size: 26rpx; font-weight: 500;
-          text-align: center; line-height: 72rpx;
-        }
-      }
+.fgx {
+  width: 100%;
+  height: 24rpx;
+  background: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/fgx.png') no-repeat;
+  background-size: 100% 100%;
+  margin: 36rpx 0;
+}
 
-      .failure-mask {
-        position: absolute; bottom: 0; left: 0;
-        width: 100%; height: 300rpx;
-        background-color: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(4px);
-        display: flex; align-items: center; justify-content: center;
-        font-weight: 700;
-      }
-    }
+.qyCode .codeNum {
+  text-align: center;
+  line-height: 42rpx;
+  color: #111;
+  font-size: 28rpx;
+  font-weight: 500;
+}
 
-    .remok {
-      border-radius: 12rpx; background: #FFF;
-      padding: 32rpx; margin-top: 36rpx;
+.copyBtn {
+  margin: 24rpx auto 0;
+  width: 320rpx;
+  height: 72rpx;
+  border-radius: 36rpx;
+  background: #241DC2;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 500;
+  text-align: center;
+  line-height: 72rpx;
+}
 
-      .title {
-        color: #111; font-size: 28rpx; font-weight: 500; line-height: 42rpx;
-      }
-      .remokText {
-        margin-top: 16rpx;
-        color: #757575; font-size: 24rpx; line-height: 36rpx;
-        text-align: justify;
-      }
-    }
-  }
+.failure-mask {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 300rpx;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.remok {
+  border-radius: 12rpx;
+  background: #FFF;
+  padding: 32rpx;
+  margin-top: 36rpx;
+}
+
+.remok .title {
+  color: #111;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 42rpx;
+}
+
+.remokText {
+  margin-top: 16rpx;
+  color: #757575;
+  font-size: 24rpx;
+  line-height: 36rpx;
+  text-align: justify;
 }
 </style>

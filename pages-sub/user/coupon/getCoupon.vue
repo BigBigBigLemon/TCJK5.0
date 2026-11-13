@@ -4,13 +4,8 @@
     <view class="contTpp">
       <scroll-view class="scroll-view_H" scroll-x :scroll-left="scrollLeft">
         <view class="tabs-scroll-box">
-          <view
-            class="tabItem"
-            v-for="(tab, idx) in tabsData"
-            :key="tab.categoryCode"
-            @click="switchTab(idx)"
-            :class="{ tabAct: currentIdx === idx }"
-          >
+          <view class="tabItem" v-for="(tab, idx) in tabsData" :key="tab.categoryCode" @click="switchTab(idx)"
+            :class="{ tabAct: currentIdx === idx }">
             <view class="title">{{ tab.categoryName }}</view>
           </view>
         </view>
@@ -23,10 +18,12 @@
         <view class="listItem" v-for="item in activeList" :key="item.eventId" @click="toDetail(item)">
           <view class="cardBox">
             <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
-              <view class="price nf700">
-                <text v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
+              <view class="price nf600">
+                <text class="price-unit" v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item)
+                  }}</text>
                 {{ formatCouponValue(item) }}
-                <text v-if="item.promotionTypeCode === 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
+                <text class="price-unit" v-if="item.promotionTypeCode === 'DISCOUNT'">{{ formatCouponUnit(item)
+                  }}</text>
               </view>
             </view>
             <view class="center">
@@ -34,7 +31,7 @@
               <view class="time">领取日期：{{ item.eventDateRange }}</view>
               <view class="time">领取时间：{{ item.eventTimeRange }}</view>
               <view class="text">
-                <text>详细规则</text>
+                <text class="text-label">详细规则</text>
                 <uni-icons type="right" size="14" color="#757575" />
               </view>
             </view>
@@ -45,23 +42,16 @@
               <view class="progress">
                 <view class="actiProgress" :style="{ width: progressPercent(item) + '%' }"></view>
               </view>
-              <view class="text">已抢<text>{{ progressPercent(item) }}</text>%</view>
+              <view class="text">已抢<text class="progress-num">{{ progressPercent(item) }}</text>%</view>
             </view>
-            <ActionBar
-              :fixed="false"
-              width="auto"
-              height="48rpx"
-              radius="24rpx"
-              fontSize="20rpx"
-              safe-area
-              :disabled="item.status !== 'NORMAL'"
-              @click.stop="onReceive(item)"
-            >{{ btnEnum[item.status]?.name || '' }}</ActionBar>
+            <view class="btn-receive" :class="{ disabled: item.status !== 'NORMAL' }" :disabled="item.status !== 'NORMAL'"
+              @click.stop="onReceive(item)">{{ btnEnum[item.status]?.name || '' }}
+            </view>
           </view>
         </view>
         <view class="bottomText">- 已经到底了 -</view>
       </view>
-      <noData v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" textData="无可用优惠劵" />
+      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无可用优惠劵" />
     </view>
 
     <floatBtn />
@@ -70,11 +60,10 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { onLoad, onShow } from '@dcloudio/uni-app'
+import { onLoad, onShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { getCouponCategoryList, getCouponList, receiveCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
-import ActionBar from '@/components/action-bar/action-bar.vue'
 import floatBtn from './components/floatBtn.vue'
 import { formatCouponValue, formatCouponUnit, btnEnum } from './constants'
 
@@ -185,112 +174,180 @@ onShow(() => {
 })
 </script>
 
-<style lang="less" scoped>
+<style scoped>
 .root {
   width: 100vw;
   min-height: 100vh;
   background: #f5f5f5;
+}
 
-  .contTpp {
-    display: flex;
-    align-items: center;
-    background: #fff;
-    padding: 24rpx 40rpx 0;
+.contTpp {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 24rpx 40rpx 0;
+}
 
-    .scroll-view_H {
-      width: 100%;
-      white-space: nowrap;
+.scroll-view_H {
+  width: 100%;
+  white-space: nowrap;
+}
 
-      .tabs-scroll-box {
-        display: inline-block;
+.tabs-scroll-box {
+  display: inline-block;
+}
 
-        .tabItem {
-          display: inline-block;
-          padding-bottom: 16rpx;
-          border-bottom: 4rpx solid #fff;
-          margin-right: 80rpx;
+.tabItem {
+  display: inline-block;
+  padding-bottom: 16rpx;
+  border-bottom: 4rpx solid #fff;
+  margin-right: 80rpx;
+}
 
-          .title { color: #111; font-size: 28rpx; line-height: 42rpx; }
+.tabItem .title {
+  color: #111;
+  font-size: 28rpx;
+  line-height: 42rpx;
+}
 
-          &.tabAct {
-            border-color: #241DC2;
-            .title { color: #241DC2; font-weight: 700; }
-          }
-        }
-      }
-    }
-  }
+.tabItem.tabAct {
+  border-color: #241DC2;
+}
 
-  .list {
-    margin-top: 32rpx;
-    padding: 0 32rpx;
+.tabItem.tabAct .title {
+  color: #241DC2;
+  font-weight: 700;
+}
 
-    .listBox {
-      .listItem {
-        background: #fff;
-        border-radius: 12rpx;
-        margin-bottom: 32rpx;
+.list {
+  margin-top: 32rpx;
+  padding: 0 32rpx;
+}
 
-        .cardBox {
-          display: flex; align-items: center; padding: 24rpx;
+.listItem {
+  background: #fff;
+  border-radius: 12rpx;
+  margin-bottom: 32rpx;
+}
 
-          .priceBox {
-            width: 156rpx; height: 148rpx; background-size: 100% 100%;
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
+.cardBox {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+}
 
-            .price {
-              display: flex; color: #241DC2; font-size: 64rpx; font-weight: 700;
-              text { font-size: 24rpx; font-weight: 500; margin-top: 34rpx; }
-            }
-          }
+.priceBox {
+  width: 156rpx;
+  height: 148rpx;
+  background-size: 100% 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
 
-          .center {
-            flex: 1; margin: 0 48rpx 0 24rpx;
+.price {
+  display: flex;
+  color: #241DC2;
+  font-size: 64rpx;
+  font-weight: 700;
+}
 
-            .title { color: #111; font-size: 24rpx; font-weight: 500; line-height: 36rpx; margin-bottom: 8rpx; }
-            .time { font-size: 20rpx; color: #999; line-height: 30rpx; }
-            .text {
-              display: flex; align-items: center; gap: 4rpx; margin-top: 13rpx;
-              text { color: #757575; font-size: 24rpx; }
-            }
-          }
-        }
+.price-unit {
+  font-size: 24rpx;
+  font-weight: 500;
+  margin-top: 34rpx;
+}
 
-        .fgx {
-          width: 100%; height: 24rpx;
-          background: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/fgx.png') no-repeat;
-          background-size: 100% 100%;
-        }
+.center {
+  flex: 1;
+  margin: 0 48rpx 0 24rpx;
+}
 
-        .bottomBox {
-          padding: 24rpx; display: flex; justify-content: space-between; align-items: center;
+.center .title {
+  color: #111;
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 36rpx;
+  margin-bottom: 8rpx;
+}
 
-          .progressBox {
-            display: flex; justify-content: space-between; align-items: center;
+.center .time {
+  font-size: 20rpx;
+  color: #999;
+  line-height: 30rpx;
+}
 
-            .progress {
-              width: 288rpx; height: 16rpx; background: #f5f5f5;
-              border-radius: 8rpx; overflow: hidden; position: relative;
+.center .text {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  margin-top: 13rpx;
+}
 
-              .actiProgress {
-                background: #FFD01C; height: 100%; position: absolute; left: 0; top: 0;
-              }
-            }
+.center .text-label {
+  color: #757575;
+  font-size: 24rpx;
+}
 
-            .text {
-              color: #999; font-size: 20rpx; margin-left: 16rpx;
-              text { color: #241DC2; }
-            }
-          }
-        }
-      }
+.fgx {
+  width: 100%;
+  height: 24rpx;
+  background: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/fgx.png') no-repeat;
+  background-size: 100% 100%;
+}
 
-      .bottomText {
-        text-align: center; padding: 48rpx 0;
-        color: #ccc; font-size: 24rpx;
-      }
-    }
-  }
+.bottomBox {
+  padding: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progressBox {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress {
+  width: 288rpx;
+  height: 16rpx;
+  background: #f5f5f5;
+  border-radius: 8rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+.actiProgress {
+  background: #FFD01C;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.progressBox .text {
+  color: #999;
+  font-size: 20rpx;
+  margin-left: 16rpx;
+}
+
+.progress-num {
+  color: #241DC2;
+}
+.btn-receive {
+  color: #fff;
+  border-radius: 36rpx;
+  font-size: 24rpx;
+  background-color: #241DC2;
+  padding: 8rpx 20rpx;
+}
+
+.bottomText {
+  text-align: center;
+  padding: 48rpx 0;
+  color: #ccc;
+  font-size: 24rpx;
 }
 </style>

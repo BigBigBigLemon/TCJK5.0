@@ -1,9 +1,10 @@
 <template>
-  <view class="root" :style="{ paddingBottom: safeBottom + 'px' }">
+  <view class="root">
     <!-- 兑换码入口 -->
     <view class="contTpp">
       <view class="inputBox">
-        <input type="text" v-model="couponCode" placeholder="请输入兑换码" confirm-type="done" @confirm="bindCoupon" />
+        <input class="input-box-input" type="text" v-model="couponCode" placeholder="请输入兑换码" confirm-type="done"
+          @confirm="bindCoupon" />
         <view class="border"></view>
         <view class="text" @click="bindCoupon">兑换优惠券</view>
       </view>
@@ -11,16 +12,8 @@
 
     <!-- Tab 切换 -->
     <view class="tabHeader">
-      <view
-        class="tabItem"
-        :class="{ active: currentTab === 'self' }"
-        @click="switchTab('self')"
-      >自营渠道</view>
-      <view
-        class="tabItem"
-        :class="{ active: currentTab === 'third' }"
-        @click="switchTab('third')"
-      >三方渠道</view>
+      <view class="tabItem" :class="{ active: currentTab === 'self' }" @click="switchTab('self')">自营渠道</view>
+      <view class="tabItem" :class="{ active: currentTab === 'third' }" @click="switchTab('third')">三方渠道</view>
     </view>
 
     <!-- 自营渠道列表 -->
@@ -28,17 +21,17 @@
       <view class="listBox" v-if="selfList.length">
         <view class="listItem" v-for="item in selfList" :key="item.couponNo" @click="toSelfDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
-            <view class="price nf700">
-              <text v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
+            <view class="price nf600">
+              <text class="price-unit" v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
               {{ formatCouponValue(item) }}
-              <text v-if="item.promotionTypeCode === 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
+              <text class="price-unit" v-if="item.promotionTypeCode === 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
             </view>
           </view>
           <view class="center">
             <view class="title">{{ item.couponName }}</view>
             <view class="time">{{ item.effDate }} - {{ item.expDate }}</view>
             <view class="text">
-              <text>详细规则</text>
+              <text class="text-label">详细规则</text>
               <uni-icons type="right" size="14" color="#757575" />
             </view>
           </view>
@@ -47,17 +40,15 @@
           </template>
           <template v-else>
             <view class="tags">{{ item.couponButtonDesc }}</view>
-            <button
-              v-if="item.isBtn && item.promotionTypeCode !== 'GIFT'"
-              @click.stop="jumpToSearch(item)"
-            >去使用</button>
+            <button class="list-item-btn" v-if="item.isBtn && item.promotionTypeCode !== 'GIFT'"
+              @click.stop="jumpToSearch(item)">去使用</button>
           </template>
         </view>
       </view>
-      <noData v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" textData="无可用优惠劵" />
+      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无可用优惠劵" />
 
       <view class="bottomText" @click="toInvalid('self')">
-        <text>查看自营渠道无效优惠劵</text>
+        <text class="bottom-text-label">查看自营渠道无效优惠劵</text>
         <uni-icons type="right" size="14" color="#757575" />
       </view>
     </view>
@@ -67,26 +58,26 @@
       <view class="listBox" v-if="thirdList.length">
         <view class="listItem" v-for="item in thirdList" :key="item.couponCode" @click="toThirdDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
-            <view class="price nf700">
-              <text>￥</text>{{ item.couponValue }}
+            <view class="price nf600">
+              <text class="price-unit">￥</text>{{ item.couponValue }}
             </view>
           </view>
           <view class="center">
             <view class="title">{{ item.couponName }}</view>
             <view class="time">{{ item.effectiveStartTime }} - {{ item.effectiveEndTime }}</view>
             <view class="text">
-              <text>详细规则</text>
+              <text class="text-label">详细规则</text>
               <uni-icons type="right" size="14" color="#757575" />
             </view>
           </view>
           <view class="tags">{{ item.couponButtonDesc || '可用' }}</view>
-          <button v-if="item.isBtn" @click.stop="jumpToSearch(item)">去使用</button>
+          <button class="list-item-btn" v-if="item.isBtn" @click.stop="jumpToSearch(item)">去使用</button>
         </view>
       </view>
-      <noData v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" textData="无可用优惠劵" />
+      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无可用优惠劵" />
 
       <view class="bottomText" @click="toInvalid('third')">
-        <text>查看三方渠道无效优惠劵</text>
+        <text class="bottom-text-label">查看三方渠道无效优惠劵</text>
         <uni-icons type="right" size="14" color="#757575" />
       </view>
     </view>
@@ -97,9 +88,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import { getMyCouponList, getMyThirdCouponList, bindingCoupon } from '@/api/coupon'
+import { useCouponStore } from '@/store/coupon'
 import { toast } from '@/utils'
 import ActionBar from '@/components/action-bar/action-bar.vue'
 import {
@@ -109,17 +100,10 @@ import {
   THIRD_VALID_STATUS,
 } from './constants'
 
+const couponStore = useCouponStore()
+
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const bgImg = `${imgPrefix}wxa4.0/my/couponBg.png`
-
-// ===== 安全区 =====
-const safeBottom = ref(20)
-onMounted(() => {
-  try {
-    const sys = uni.getSystemInfoSync()
-    safeBottom.value = (sys.safeAreaInsets?.bottom || 0) + 20
-  } catch (_) {}
-})
 
 // ===== 状态 =====
 const couponCode = ref('')
@@ -139,30 +123,24 @@ const markMiniProgramBtn = (list) => {
   })
 }
 
-/** Tab 切换 */
+/** Tab 切换 — 命中缓存不请求 */
 const switchTab = (tab) => {
   if (currentTab.value === tab) return
   currentTab.value = tab
-  loadList()
+  applyCache(tab)
 }
 
-/** 加载当前 tab 列表 */
-const loadList = async () => {
+/** 从 store 缓存读取对应 tab 的列表（缓存不存在则自动请求） */
+const applyCache = async (tab) => {
+  const status = tab === 'self' ? SELF_VALID_STATUS : THIRD_VALID_STATUS
   try {
-    if (currentTab.value === 'self') {
-      const res = await getMyCouponList({ page: 0, size: 50, status: SELF_VALID_STATUS })
-      const list = res?.content || []
-      markMiniProgramBtn(list)
-      selfList.value = list
-    } else {
-      const res = await getMyThirdCouponList({ lifecycleType: THIRD_VALID_STATUS })
-      const list = res || []
-      markMiniProgramBtn(list)
-      thirdList.value = list
-    }
+    const list = await couponStore.fetchMyCoupons(tab, status)
+    markMiniProgramBtn(list)
+    if (tab === 'self') selfList.value = list
+    else thirdList.value = list
   } catch (e) {
-    console.error('[coupon loadList]', e)
-    if (currentTab.value === 'self') selfList.value = []
+    console.error('[coupon applyCache]', e)
+    if (tab === 'self') selfList.value = []
     else thirdList.value = []
   }
 }
@@ -174,10 +152,13 @@ const bindCoupon = async () => {
     return
   }
   try {
-    await bindingCoupon({ couponCode: couponCode.value.trim() })
+    await couponStore.bindCoupon({ couponCode: couponCode.value.trim() })
     toast('兑换成功', 'success')
     couponCode.value = ''
-    loadList()
+    // 兑换成功后失效当前 tab 缓存并刷新
+    const status = currentTab.value === 'self' ? SELF_VALID_STATUS : THIRD_VALID_STATUS
+    couponStore.invalidateMyCoupons(currentTab.value, status)
+    applyCache(currentTab.value)
   } catch (_) {
     // request 层已 toast
   }
@@ -218,120 +199,197 @@ const jumpToSearch = (item) => {
 
 // ===== 生命周期 =====
 onShow(() => {
-  loadList()
+  applyCache(currentTab.value)
 })
 </script>
 
-<style lang="less" scoped>
+<style scoped>
 .root {
   width: 100vw;
   min-height: 100vh;
   background: #f5f5f5;
+}
 
-  .contTpp {
-    display: flex;
-    align-items: center;
-    background: #fff;
-    padding: 16rpx 32rpx;
+/* 顶部兑换码 */
+.contTpp {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 16rpx 32rpx;
+}
 
-    .inputBox {
-      padding: 14rpx 16rpx;
-      background: #f5f5f5;
-      border-radius: 8rpx;
-      display: flex;
-      align-items: center;
-      flex: 1;
+.inputBox {
+  padding: 14rpx 16rpx;
+  background: #f5f5f5;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
 
-      input { flex: 1; }
+.input-box-input {
+  flex: 1;
+}
 
-      .border {
-        width: 2rpx; height: 24rpx; margin: 0 16rpx; background: #ccc;
-      }
+.inputBox .border {
+  width: 2rpx;
+  height: 24rpx;
+  margin: 0 16rpx;
+  background: #ccc;
+}
 
-      .text {
-        color: #241DC2; font-size: 24rpx; font-weight: 500;
-      }
-    }
-  }
+.inputBox .text {
+  color: #241DC2;
+  font-size: 24rpx;
+  font-weight: 500;
+}
 
-  .tabHeader {
-    display: flex;
-    background: #fff;
-    padding: 0 32rpx;
+/* Tab 切换 */
+.tabHeader {
+  display: flex;
+  background: #fff;
+  padding: 0 32rpx;
+}
 
-    .tabItem {
-      flex: 1; text-align: center; padding: 24rpx 0;
-      position: relative; color: #666; font-size: 28rpx;
+.tabItem {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  position: relative;
+  color: #666;
+  font-size: 28rpx;
+}
 
-      &.active {
-        color: #241DC2; font-weight: 600;
-        &::after {
-          content: ''; position: absolute; bottom: 0; left: 50%;
-          transform: translateX(-50%);
-          width: 120rpx; height: 4rpx; background: #241DC2; border-radius: 2rpx;
-        }
-      }
-    }
-  }
+.tabItem.active {
+  color: #241DC2;
+  font-weight: 600;
+}
 
-  .list {
-    margin-top: 32rpx;
-    margin-bottom: 152rpx;
-    padding: 0 32rpx;
+.tabItem.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120rpx;
+  height: 4rpx;
+  background: #241DC2;
+  border-radius: 2rpx;
+}
 
-    .listBox {
-      .listItem {
-        display: flex;
-        align-items: center;
-        background: #fff;
-        border-radius: 12rpx;
-        padding: 24rpx;
-        margin-bottom: 32rpx;
-        position: relative;
+/* 列表 */
+.list {
+  margin-top: 32rpx;
+  margin-bottom: 152rpx;
+  padding: 0 32rpx;
+}
 
-        .priceBox {
-          width: 156rpx; height: 148rpx; background-size: 100% 100%;
-          display: flex; flex-direction: column;
-          justify-content: center; align-items: center;
+.listItem {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 32rpx;
+  position: relative;
+}
 
-          .price {
-            display: flex; color: #241DC2; font-size: 64rpx; font-weight: 700;
-            text { font-size: 24rpx; font-weight: 500; margin-top: 32rpx; }
-          }
-        }
+.priceBox {
+  width: 156rpx;
+  height: 148rpx;
+  background-size: 100% 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
 
-        .center {
-          flex: 1; margin: 0 48rpx 0 24rpx; max-width: 300rpx;
+.price {
+  display: flex;
+  color: #241DC2;
+  font-size: 64rpx;
+  font-weight: 700;
+}
 
-          .title { color: #111; font-size: 24rpx; font-weight: 500; line-height: 36rpx; }
-          .time { font-size: 20rpx; margin: 8rpx 0 16rpx; color: #999; }
-          .text {
-            display: flex; align-items: center; gap: 4rpx;
-            text { color: #757575; font-size: 24rpx; }
-          }
-        }
+.price-unit {
+  font-size: 24rpx;
+  font-weight: 500;
+  margin-top: 32rpx;
+}
 
-        button {
-          width: 120rpx; height: 64rpx; border-radius: 32rpx;
-          background: #241DC2; font-size: 24rpx; font-weight: 500;
-          &::after { border: none; }
-        }
+.center {
+  flex: 1;
+  margin: 0 48rpx 0 24rpx;
+  max-width: 300rpx;
+}
 
-        .tags {
-          position: absolute; top: 0; right: 0;
-          height: 44rpx; padding: 0 18rpx;
-          background: #EFF4FE; color: #241DC2;
-          font-size: 24rpx; font-weight: 500;
-          border-radius: 0 12rpx; line-height: 44rpx; text-align: center;
-        }
-      }
-    }
+.center .title {
+  color: #111;
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 36rpx;
+}
 
-    .bottomText {
-      display: flex; align-items: center; justify-content: center; gap: 4rpx;
-      margin: 40rpx 0 70rpx;
-      text { color: #757575; font-size: 24rpx; }
-    }
-  }
+.center .time {
+  font-size: 20rpx;
+  margin: 8rpx 0 16rpx;
+  color: #999;
+}
+
+.center .text {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.center .text-label {
+  color: #757575;
+  font-size: 24rpx;
+}
+
+.list-item-btn {
+  width: 126rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  text-align: center;
+  border-radius: 32rpx;
+  color: #fff;
+  background: #241DC2;
+  font-size: 24rpx;
+  font-weight: 500;
+  padding: 0;
+  border: none;
+}
+
+.list-item-btn::after {
+  border: none;
+}
+
+.tags {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 44rpx;
+  padding: 0 18rpx;
+  background: #EFF4FE;
+  color: #241DC2;
+  font-size: 24rpx;
+  font-weight: 500;
+  border-radius: 0 12rpx;
+  line-height: 44rpx;
+  text-align: center;
+}
+
+.bottomText {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  margin: 40rpx 0 70rpx;
+}
+
+.bottom-text-label {
+  color: #757575;
+  font-size: 24rpx;
 }
 </style>

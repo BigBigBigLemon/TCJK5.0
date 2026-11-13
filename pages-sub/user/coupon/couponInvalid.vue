@@ -1,35 +1,26 @@
 <template>
   <view class="root">
     <view class="contTpp">
-      <view
-        class="tabItem"
-        v-for="(tab, idx) in tabs"
-        :key="tab.key"
-        :class="{ tabAct: currentIdx === idx }"
-        @click="switchTab(idx)"
-      >{{ tab.label }}</view>
+      <view class="tabItem" v-for="(tab, idx) in tabs" :key="tab.key" :class="{ tabAct: currentIdx === idx }"
+        @click="switchTab(idx)">{{ tab.label }}</view>
     </view>
 
     <view class="list">
       <view class="listBox" v-if="list.length">
         <view class="listItem" v-for="item in list" :key="itemKey(item)">
-          <view
-            class="priceBox"
-            :style="{ backgroundImage: `url(${bgImg})` }"
-            :class="{ loseefficacy: isInvalid }"
-          >
+          <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }" :class="{ loseefficacy: isInvalid }">
             <!-- 自营券: promotionTypeCode + faceValue -->
             <template v-if="channel === 'self'">
-              <view class="price nf700">
-                <text>{{ formatCouponUnit(item) }}</text>
+              <view class="price nf600">
+                <text class="price-unit">{{ formatCouponUnit(item) }}</text>
                 {{ formatCouponValue(item) }}
               </view>
               <view class="text">{{ item.simpleUsageDesc }}</view>
             </template>
             <!-- 三方券: 直接 couponValue -->
             <template v-else>
-              <view class="price nf700">
-                <text>￥</text>{{ item.couponValue }}
+              <view class="price nf600">
+                <text class="price-unit">￥</text>{{ item.couponValue }}
               </view>
             </template>
           </view>
@@ -37,7 +28,7 @@
             <view class="title">{{ item.couponName }}</view>
             <view class="time">{{ itemTimeRange(item) }}</view>
             <view class="text">
-              <text>详细规则</text>
+              <text class="text-label">详细规则</text>
               <uni-icons type="right" size="14" color="#757575" />
             </view>
           </view>
@@ -46,7 +37,7 @@
           </view>
         </view>
       </view>
-      <noData v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" textData="无优惠劵" />
+      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无优惠劵" />
     </view>
   </view>
 </template>
@@ -54,13 +45,15 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { getMyCouponList, getMyThirdCouponList } from '@/api/coupon'
+import { useCouponStore } from '@/store/coupon'
 import {
   formatCouponValue,
   formatCouponUnit,
   SELF_INVALID_MAP,
   THIRD_INVALID_MAP,
 } from './constants'
+
+const couponStore = useCouponStore()
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const bgImg = `${imgPrefix}wxa4.0/my/couponBg.png`
@@ -92,20 +85,16 @@ const itemTimeRange = (item) => {
 
 // ===== 方法 =====
 const switchTab = (idx) => {
+  if (currentIdx.value === idx) return
   currentIdx.value = idx
   loadList()
 }
 
+/** 加载列表 — 走 store 缓存 */
 const loadList = async () => {
   try {
-    const key = tabs.value[currentIdx.value].key
-    if (channel.value === 'self') {
-      const res = await getMyCouponList({ page: 0, size: 50, status: key })
-      list.value = res?.content || []
-    } else {
-      const res = await getMyThirdCouponList({ lifecycleType: key })
-      list.value = res || []
-    }
+    const status = tabs.value[currentIdx.value].key
+    list.value = await couponStore.fetchMyCoupons(channel.value, status)
   } catch (e) {
     console.error('[couponInvalid loadList]', e)
     list.value = []
@@ -120,88 +109,150 @@ onLoad((option) => {
 })
 </script>
 
-<style lang="less" scoped>
+<style scoped>
 .root {
   width: 100vw;
   min-height: 100vh;
   background: #f5f5f5;
+}
 
-  .contTpp {
-    display: flex;
-    align-items: center;
-    background: #fff;
-    padding: 16rpx 32rpx 0;
+.contTpp {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 16rpx 32rpx 0;
+}
 
-    .tabItem {
-      color: #111; font-size: 28rpx;
-      margin-right: 80rpx; line-height: 42rpx;
-      padding-bottom: 16rpx; border-bottom: 4rpx solid #fff;
+.tabItem {
+  color: #111;
+  font-size: 28rpx;
+  margin-right: 80rpx;
+  line-height: 42rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 4rpx solid #fff;
+}
 
-      &.tabAct {
-        border-color: #241DC2; color: #241DC2; font-weight: 700;
-      }
-    }
-  }
+.tabItem.tabAct {
+  border-color: #241DC2;
+  color: #241DC2;
+  font-weight: 700;
+}
 
-  .list {
-    margin-top: 32rpx;
-    padding: 0 32rpx;
+.list {
+  margin-top: 32rpx;
+  padding: 0 32rpx;
+}
 
-    .listBox {
-      .listItem {
-        display: flex;
-        align-items: center;
-        background: #fff;
-        border-radius: 12rpx;
-        padding: 24rpx;
-        margin-bottom: 32rpx;
-        position: relative;
-        opacity: 0.65;
+.listItem {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 32rpx;
+  position: relative;
+  opacity: 0.65;
+}
 
-        .priceBox {
-          width: 156rpx; height: 148rpx; background-size: 100% 100%;
-          display: flex; flex-direction: column;
-          justify-content: center; align-items: center;
+.priceBox {
+  width: 156rpx;
+  height: 148rpx;
+  background-size: 100% 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
 
-          &.loseefficacy {
-            .price { color: #fff; text { color: #fff; } }
-            .text { color: #fff; }
-          }
+/* 失效态: priceBox 子元素全部变白色 */
+.priceBox.loseefficacy {
+  background-color: rgba(17, 17, 17, 0.15);
+}
 
-          .price {
-            display: flex; color: #241DC2; font-size: 64rpx; font-weight: 700;
-            text { font-size: 24rpx; font-weight: 500; position: relative; top: 30rpx; }
-          }
+.priceBox.loseefficacy .price {
+  color: #fff;
+}
 
-          .text {
-            font-size: 20rpx; color: #241DC2; font-weight: 500;
-            line-height: 30rpx; padding: 0 10rpx; width: 100%;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-          }
-        }
+.priceBox.loseefficacy .price-unit {
+  color: #fff;
+}
 
-        .center {
-          flex: 1; margin: 0 48rpx 0 24rpx;
+.priceBox.loseefficacy .text {
+  color: #fff;
+}
 
-          .title { color: #111; font-size: 24rpx; font-weight: 500; line-height: 36rpx; }
-          .time { font-size: 20rpx; margin: 8rpx 0 16rpx; color: #999; }
-          .text {
-            display: flex; align-items: center; gap: 4rpx;
-            text { color: #757575; font-size: 24rpx; }
-          }
-        }
+.price {
+  display: flex;
+  color: #241DC2;
+  font-size: 64rpx;
+  font-weight: 700;
+}
 
-        .tags {
-          position: absolute; top: 0; right: 0;
-          width: 104rpx; height: 44rpx;
-          background: rgba(255, 208, 28, 0.5); color: #111;
-          font-size: 24rpx; font-weight: 500;
-          border-radius: 0 12rpx; line-height: 44rpx; text-align: center;
+.price-unit {
+  font-size: 24rpx;
+  font-weight: 500;
+  position: relative;
+  top: 30rpx;
+}
 
-          &.tags2 { background: rgba(17, 17, 17, 0.15); }
-        }
-      }
-    }
-  }
+/* priceBox 下的简短描述文本 */
+.priceBox .text {
+  font-size: 20rpx;
+  color: #241DC2;
+  font-weight: 500;
+  line-height: 30rpx;
+  padding: 0 10rpx;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.center {
+  flex: 1;
+  margin: 0 48rpx 0 24rpx;
+}
+
+.center .title {
+  color: #111;
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 36rpx;
+}
+
+.center .time {
+  font-size: 20rpx;
+  margin: 8rpx 0 16rpx;
+  color: #999;
+}
+
+.center .text {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.center .text-label {
+  color: #757575;
+  font-size: 24rpx;
+}
+
+.tags {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 104rpx;
+  height: 44rpx;
+  background: rgba(255, 208, 28, 0.5);
+  color: #111;
+  font-size: 24rpx;
+  font-weight: 500;
+  border-radius: 0 12rpx;
+  line-height: 44rpx;
+  text-align: center;
+}
+
+.tags.tags2 {
+  background: rgba(17, 17, 17, 0.15);
 }
 </style>
