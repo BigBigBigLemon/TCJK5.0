@@ -1,5 +1,3 @@
 import { get, post } from '@/utils/request'
 
-export function cancelPickupOrder(params) {
-  return get('/pickup/cancelAppPickupCardOrder', params)
-}
+export const cancelPickupOrder = (params) => get('/pickup/cancelAppPickupCardOrder', params)

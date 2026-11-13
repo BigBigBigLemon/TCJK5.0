@@ -1,35 +1,13 @@
 import { post } from '@/utils/request'
 
 // ====== 购物车 ======
-export function addCartItem(data) {
-  return post('/cart/addShopCartItem', data, { showLoading: true })
-}
-
-export function changeCartItem(data) {
-  return post('/cart/changeShopCartItem', data)
-}
-
-export function deleteCartItems(data) {
-  return post('/cart/deleteItems', data, { showLoading: true })
-}
-
-export function getCartInfo(data) {
-  return post('/cart/getShopCartInfo', data)
-}
-
-export function selectAllCart(data) {
-  return post('/cart/selectAll', data)
-}
-
-export function setSelectedItem(data) {
-  return post('/cart/selectedItem', data)
-}
-
-export function switchCartScale(data) {
-  return post('/cart/switchScale', data)
-}
+export const addCartItem = (data) => post('/cart/addShopCartItem', data, { showLoading: true })
+export const changeCartItem = (data) => post('/cart/changeShopCartItem', data)
+export const deleteCartItems = (data) => post('/cart/deleteItems', data, { showLoading: true })
+export const getCartInfo = (data) => post('/cart/getShopCartInfo', data)
+export const selectAllCart = (data) => post('/cart/selectAll', data)
+export const setSelectedItem = (data) => post('/cart/selectedItem', data)
+export const switchCartScale = (data) => post('/cart/switchScale', data)
 
 // ====== 扫码复购 (原 scan.js) ======
-export function buyAgain(data) {
-  return post('/scan/buyAgain', data, { showLoading: true })
-}
+export const buyAgain = (data) => post('/scan/buyAgain', data, { showLoading: true })

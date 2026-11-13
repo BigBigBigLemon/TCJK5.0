@@ -1,47 +1,17 @@
-import { post } from '@/utils/request'
-import { encryptPassword } from '@/utils/request'
+import { post, encryptPassword } from '@/utils/request'
 
 // ====== 钱包 ======
-export function getWalletBalance(data) {
-  return post('/wallet/getBalance', data)
-}
-
-export function getRechargeAmount(data) {
-  return post('/wallet/getRechargeAmount', data)
-}
-
-export function walletRecharge(data) {
-  return post('/wallet/recharge', data, { showLoading: true })
-}
-
-export function getWalletFrozens(data) {
-  return post('/wallet/myFrozens', data)
-}
-
-export function getConsumeDetail(data) {
-  return post('/wallet/getConsumeDetail', data)
-}
-
-export function sendWalletSms(data) {
-  return post('/wallet/sendToMobile', {}, { query: data })
-}
-
-export function sendChangePwdSms(data) {
-  return post('/wallet/sendToMobileUpPwd', {}, { query: data })
-}
-
-export function changeWalletPassword(data) {
-  return post('/wallet/changePassword', data, { showLoading: true })
-}
-
-export function registerWallet(data) {
-  return post('/wallet/register', data, { showLoading: true })
-}
-
-export function verifyConsumePassword({ passwordForPay, ...rest }) {
-  return post('/wallet/consumeUserVerification', {
+export const getWalletBalance = (data) => post('/wallet/getBalance', data)
+export const getRechargeAmount = (data) => post('/wallet/getRechargeAmount', data)
+export const walletRecharge = (data) => post('/wallet/recharge', data, { showLoading: true })
+export const getWalletFrozens = (data) => post('/wallet/myFrozens', data)
+export const getConsumeDetail = (data) => post('/wallet/getConsumeDetail', data)
+export const sendWalletSms = (data) => post('/wallet/sendToMobile', {}, { query: data })
+export const sendChangePwdSms = (data) => post('/wallet/sendToMobileUpPwd', {}, { query: data })
+export const changeWalletPassword = (data) => post('/wallet/changePassword', data, { showLoading: true })
+export const registerWallet = (data) => post('/wallet/register', data, { showLoading: true })
+export const verifyConsumePassword = ({ passwordForPay, ...rest }) =>
+  post('/wallet/consumeUserVerification', {
     ...rest,
-    passwordForPay: encryptPassword(passwordForPay)
+    passwordForPay: encryptPassword(passwordForPay),
   }, { showLoading: true })
-}
-

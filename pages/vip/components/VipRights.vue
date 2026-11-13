@@ -58,7 +58,6 @@ defineEmits(['item-click', 'navigate'])
 .desc {
   display: flex;
   align-items: center;
-  line-height: 1;
   gap: 10rpx;
 }
 

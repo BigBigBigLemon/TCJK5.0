@@ -1,13 +1,5 @@
 import { post } from '@/utils/request'
 
-export function searchDepot(data) {
-  return post('/depot/searchDepotNew', data)
-}
-
-export function findNearDepot(data) {
-  return post('/depot/findNearDepotBuyNew', data)
-}
-
-export function getDepotOrderInfo(data) {
-  return post('/depot/orderDepotInfoNew', data)
-}
+export const searchDepot = (data) => post('/depot/searchDepotNew', data)
+export const findNearDepot = (data) => post('/depot/findNearDepotBuyNew', data)
+export const getDepotOrderInfo = (data) => post('/depot/orderDepotInfoNew', data)

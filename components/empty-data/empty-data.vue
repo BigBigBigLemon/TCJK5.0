@@ -6,24 +6,16 @@
     </view>
 </template>
 
-<script>
-export default {
-    props: {
-        firstLine: {
-            type: String,
-            default: '暂无数据'
-        },
-        secondLine: {
-            type: String,
-            default: ''
-        },
-        imgUrl: {
-            type: String,
-            default: 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png'
-        }
-    }
-}
-
+<script setup>
+/** 空数据占位 */
+defineProps({
+  /** 主文案 */
+  firstLine: { type: String, default: '暂无数据' },
+  /** 副文案 */
+  secondLine: { type: String, default: '' },
+  /** 占位图 URL */
+  imgUrl: { type: String, default: 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png' },
+})
 </script>
 
 <style scoped>

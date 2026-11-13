@@ -78,9 +78,7 @@
         </view>
 
         <!-- 底部充值按钮 -->
-        <view class="bottom-btn">
-            <button class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="payChange">充值</button>
-        </view>
+        <ActionBar :disabled="ruleError || !priceNum" @click="payChange">充值</ActionBar>
 
         <!-- 弹窗: 开通钱包 -->
         <view class="modal-mask" v-if="walletPopup">
@@ -109,6 +107,7 @@ import { useLocateStore } from '@/store/locate'
 import { useDepotStore } from '@/store/depot'
 import { getWalletBalance, getRechargeAmount, walletRecharge } from '@/api/wallet'
 import { formatMoney, toast } from '@/utils'
+import ActionBar from '@/components/action-bar/action-bar.vue'
 import KycModal from '@/pages-sub/user/components/kyc-modal/kyc-modal.vue'
 import FreezeRuleModal from '@/pages-sub/user/components/freeze-rule-modal/freeze-rule-modal.vue'
 
@@ -470,37 +469,6 @@ onShow(() => {
     color: #757575;
     line-height: 36rpx;
     margin-top: 4rpx;
-}
-
-/* ===== 底部按钮 ===== */
-.bottom-btn {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: #fff;
-    padding: 32rpx 32rpx calc(env(safe-area-inset-bottom));
-    box-sizing: border-box;
-}
-
-.bottom-btn-btn {
-    width: 100%;
-    height: 88rpx;
-    text-align: center;
-    line-height: 88rpx;
-    background: #241dc2;
-    color: #fff;
-    border-radius: 44rpx;
-    font-size: 32rpx;
-    font-weight: 500;
-}
-
-.bottom-btn-btn.disabled {
-    background: #ccc;
-}
-
-.bottom-btn-btn::after {
-    border: none;
 }
 
 /* ===== 弹窗 ===== */

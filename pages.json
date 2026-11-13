@@ -135,6 +135,42 @@
           "style": {
             "navigationBarTitleText": "啤酒卡转账"
           }
+        },
+        {
+          "path": "coupon/coupon",
+          "style": {
+            "navigationBarTitleText": "我的优惠券"
+          }
+        },
+        {
+          "path": "coupon/couponInvalid",
+          "style": {
+            "navigationBarTitleText": "失效优惠券"
+          }
+        },
+        {
+          "path": "coupon/couponDetails",
+          "style": {
+            "navigationBarTitleText": "优惠券详情"
+          }
+        },
+        {
+          "path": "coupon/couponDetailsThird",
+          "style": {
+            "navigationBarTitleText": "优惠券详情"
+          }
+        },
+        {
+          "path": "coupon/getCoupon",
+          "style": {
+            "navigationBarTitleText": "领券中心"
+          }
+        },
+        {
+          "path": "coupon/availableStores",
+          "style": {
+            "navigationBarTitleText": "适用门店"
+          }
         }
       ]
     }

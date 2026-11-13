@@ -47,7 +47,7 @@
           </view>
         </view>
         <view class="user-card-right flex-center">
-          <view class="user-card-right-item flex-col-center">
+          <view class="user-card-right-item flex-col-center" @click="uni.navigateTo({ url: '/pages-sub/user/coupon/coupon' })">
             <view class="text text-base text-primary">优惠劵</view>
             <view class="num num-font">{{ userStore.userInfo.couponQuantity || 0 }}</view>
           </view>

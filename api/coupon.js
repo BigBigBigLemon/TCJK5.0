@@ -1,57 +1,16 @@
 import { post } from '@/utils/request'
 
-export function getMonthCouponList(data) {
-  return post('/coupon/monthCouponStatusList', data)
-}
-
-export function receiveMonthCoupon(data) {
-  return post('/coupon/mouthCouponSend', data, { showLoading: true })
-}
-
-export function sendBirthdayCoupon(data) {
-  return post('/coupon/birthdayCouponSend', data)
-}
-
-export function receiveCoupon(data) {
-  return post('/coupon/receiveCoupon', data, { showLoading: true })
-}
-
-export function getCouponsByProduct(data) {
-  return post('/coupon/getCouponsByPro', data)
-}
-
-export function getCouponInfo(data) {
-  return post('/coupon/getCouponInfo', data)
-}
-
-export function getMyCouponInfo(data) {
-  return post('/coupon/getMyCouponInfo', data)
-}
-
-export function bindingCoupon(data) {
-  return post('/coupon/bindingCoupon', data, { showLoading: true })
-}
-
-export function getMyCouponList(data) {
-  return post('/coupon/queryMyCouponListInSta', data)
-}
-
-export function getMyThirdCouponList(data) {
-  return post('/coupon/queryMyThirdCouponList', data)
-}
-
-export function getCouponCategoryList(data) {
-  return post('/coupon/queryCategoryList', data)
-}
-
-export function getCouponList(data) {
-  return post('/coupon/queryCouponListByFront', data)
-}
-
-export function getThirdCouponTemplate(data) {
-  return post('/coupon/getThirdCouponTemplate', data)
-}
-
-export function getThirdCouponShops(data) {
-  return post('/coupon/queryThirdCouponShopList', data)
-}
+export const getMonthCouponList = (data) => post('/coupon/monthCouponStatusList', data)
+export const receiveMonthCoupon = (data) => post('/coupon/mouthCouponSend', data, { showLoading: true })
+export const sendBirthdayCoupon = (data) => post('/coupon/birthdayCouponSend', data)
+export const receiveCoupon = (data) => post('/coupon/receiveCoupon', data, { showLoading: true })
+export const getCouponsByProduct = (data) => post('/coupon/getCouponsByPro', data)
+export const getCouponInfo = (data) => post('/coupon/getCouponInfo', data)
+export const getMyCouponInfo = (data) => post('/coupon/getMyCouponInfo', data)
+export const bindingCoupon = (data) => post('/coupon/bindingCoupon', data, { showLoading: true })
+export const getMyCouponList = (data) => post('/coupon/queryMyCouponListInSta', data)
+export const getMyThirdCouponList = (data) => post('/coupon/queryMyThirdCouponList', data)
+export const getCouponCategoryList = (data) => post('/coupon/queryCategoryList', data)
+export const getCouponList = (data) => post('/coupon/queryCouponListByFront', data)
+export const getThirdCouponTemplate = (data) => post('/coupon/getThirdCouponTemplate', data)
+export const getThirdCouponShops = (data) => post('/coupon/queryThirdCouponShopList', data)

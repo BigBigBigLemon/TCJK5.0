@@ -1,18 +1,7 @@
 import { get, post } from '@/utils/request'
 
 // ====== 微信登录 / 手机号绑定 (原 wxa.js) ======
-export function phoneLogin(data) {
-  return post('/wxa/phone-login', data, { showLoading: true })
-}
-
-export function bindTel(data) {
-  return post('/wxa/bind_tel', data, { showLoading: true })
-}
-
-export function wechatLogin(params) {
-  return get('/wxa/login', params)
-}
-
-export function getOpenId(params) {
-  return get('/wxa/getOpenId', params)
-}
+export const phoneLogin = (data) => post('/wxa/phone-login', data, { showLoading: true })
+export const bindTel = (data) => post('/wxa/bind_tel', data, { showLoading: true })
+export const wechatLogin = (params) => get('/wxa/login', params)
+export const getOpenId = (params) => get('/wxa/getOpenId', params)

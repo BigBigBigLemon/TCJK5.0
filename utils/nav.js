@@ -1,6 +1,6 @@
 let cached = null
 
-export function getNavInfo() {
+export const getNavInfo = () => {
   if (cached) return cached
 
   const win = uni.getWindowInfo()
@@ -14,8 +14,8 @@ export function getNavInfo() {
   const menuButtonRight = menuButtonInfo.right
   const menuButtonHeight = menuButtonInfo.height
 
-  let navigationBarHeight = 44
-  let navHeight = statusBarHeight + navigationBarHeight
+  const navigationBarHeight = 44
+  const navHeight = statusBarHeight + navigationBarHeight
 
   cached = {
     statusBarHeight,
@@ -30,7 +30,7 @@ export function getNavInfo() {
     windowHeight,
     scrollHeight(extraTop = 0, extraBottom = 50) {
       return windowHeight - navHeight - extraTop - extraBottom
-    }
+    },
   }
 
   return cached
