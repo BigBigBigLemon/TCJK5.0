@@ -1,6 +1,6 @@
 <template>
   <view class="btn-float" @click="goCouponList">
-    <image class="icon-coupon" src="/static/image/other/float-coupon.png" />
+    <image class="icon-coupon" src="/static/images/other/float-coupon.png" />
     <text class="text-coupon">优惠券</text>
   </view>
 </template>

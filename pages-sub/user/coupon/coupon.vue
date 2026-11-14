@@ -40,8 +40,8 @@
           </template>
           <template v-else>
             <view class="tags">{{ item.couponButtonDesc }}</view>
-            <button class="list-item-btn" v-if="item.isBtn && item.promotionTypeCode !== 'GIFT'"
-              @click.stop="jumpToSearch(item)">去使用</button>
+            <view class="list-item-btn" v-if="item.isBtn && item.promotionTypeCode !== 'GIFT'"
+              @click.stop="jumpToSearch(item)">去使用</view>
           </template>
         </view>
       </view>
@@ -71,7 +71,7 @@
             </view>
           </view>
           <view class="tags">{{ item.couponButtonDesc || '可用' }}</view>
-          <button class="list-item-btn" v-if="item.isBtn" @click.stop="jumpToSearch(item)">去使用</button>
+          <view class="list-item-btn" v-if="item.isBtn" @click.stop="jumpToSearch(item)">去使用</view>
         </view>
       </view>
       <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无可用优惠劵" />
@@ -309,12 +309,12 @@ onShow(() => {
   color: #241DC2;
   font-size: 64rpx;
   font-weight: 700;
+  align-items: baseline;
 }
 
 .price-unit {
-  font-size: 24rpx;
-  font-weight: 500;
-  margin-top: 32rpx;
+  font-size: 26rpx;
+  font-weight: 700;
 }
 
 .center {
@@ -348,21 +348,11 @@ onShow(() => {
 }
 
 .list-item-btn {
-  width: 126rpx;
-  height: 64rpx;
-  line-height: 64rpx;
-  text-align: center;
-  border-radius: 32rpx;
   color: #fff;
-  background: #241DC2;
+  border-radius: 40rpx;
   font-size: 24rpx;
-  font-weight: 500;
-  padding: 0;
-  border: none;
-}
-
-.list-item-btn::after {
-  border: none;
+  background-color: #241DC2;
+  padding: 10rpx 20rpx;
 }
 
 .tags {

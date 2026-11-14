@@ -1,0 +1,294 @@
+<template>
+	<view class="wrap" :style="boxStyle">
+		<view v-for="(item, index) in blocks" :key="index" class="ink" :style="item.style"></view>
+		<view v-if="showLogo" class="logo-pad" :style="logoPadStyle">
+			<image :src="logo" :style="logoImgStyle" mode="aspectFill"></image>
+		</view>
+	</view>
+</template>
+
+<script>
+	import { generateCode, generateCodeAlbumPreview, saveCodeToAlbum, encodeQrMatrix, encodeBarcodeModules } from '../../js_sdk/index'
+	import { layoutDarkBlocks, logoBoxLayout, normalizeCodeKind, normalizeFormat, readErrMsg, resolveBoxHeight, resolveBoxWidth, resolveLogoRadiusPx } from '../../js_sdk/util'
+
+	export default {
+		name: 'UmiBarcode',
+		emits: ['success', 'fail'],
+		props: {
+			value: {
+				type: String,
+				default: ''
+			},
+			type: {
+				type: String,
+				default: 'qrcode'
+			},
+			format: {
+				type: String,
+				default: ''
+			},
+			width: {
+				type: [Number, String],
+				default: 0
+			},
+			height: {
+				type: [Number, String],
+				default: 0
+			},
+			size: {
+				type: [Number, String],
+				default: 200
+			},
+			margin: {
+				type: Number,
+				default: 2
+			},
+			foreground: {
+				type: String,
+				default: '#000000'
+			},
+			background: {
+				type: String,
+				default: '#FFFFFF'
+			},
+			level: {
+				type: String,
+				default: 'M'
+			},
+			logo: {
+				type: String,
+				default: ''
+			},
+			logoSize: {
+				type: [Number, String],
+				default: 0.22
+			},
+			logoPadding: {
+				type: [Number, String],
+				default: 6
+			},
+			logoBackground: {
+				type: String,
+				default: '#FFFFFF'
+			},
+			logoRadius: {
+				type: [Number, String],
+				default: 8
+			}
+		},
+		data: function () {
+			return {
+				imgSrc: '',
+				blocks: [],
+				drawing: false,
+				pending: false,
+				ready: false
+			}
+		},
+		computed: {
+			isQr: function () {
+				return normalizeCodeKind(this.type, this.format) == 'qrcode'
+			},
+			showLogo: function () {
+				return this.isQr && this.logo.length > 0 && this.blocks.length > 0
+			},
+			boxWidth: function () {
+				return resolveBoxWidth(this.width, this.size)
+			},
+			boxHeight: function () {
+				return resolveBoxHeight(this.height, this.size, this.isQr, this.boxWidth)
+			},
+			logoRadiusPx: function () {
+				return resolveLogoRadiusPx(this.logoRadius)
+			},
+			boxStyle: function () {
+				return 'width:' + this.boxWidth + 'px;height:' + this.boxHeight + 'px;background-color:' + this.background + ';'
+			},
+			logoLayout: function () {
+				return logoBoxLayout(this.boxWidth, this.boxHeight, this.logoSize, this.logoPadding)
+			},
+			logoPadStyle: function () {
+				const layout = this.logoLayout
+				return 'width:' + layout.box + 'px;height:' + layout.box + 'px;left:' + layout.left + 'px;top:' + layout.top + 'px;background-color:' + this.logoBackground + ';border-radius:' + this.logoRadiusPx + 'px;padding:' + layout.pad + 'px;'
+			},
+			logoImgStyle: function () {
+				const layout = this.logoLayout
+				return 'width:' + layout.size + 'px;height:' + layout.size + 'px;border-radius:' + this.logoRadiusPx + 'px;'
+			}
+		},
+		watch: {
+			value: 'requestDraw',
+			type: 'requestDraw',
+			format: 'requestDraw',
+			width: 'requestDraw',
+			height: 'requestDraw',
+			size: 'requestDraw',
+			margin: 'requestDraw',
+			foreground: 'requestDraw',
+			background: 'requestDraw',
+			level: 'requestDraw',
+			logo: 'requestDraw',
+			logoSize: 'requestDraw',
+			logoPadding: 'requestDraw',
+			logoBackground: 'requestDraw',
+			logoRadius: 'requestDraw'
+		},
+		mounted: function () {
+			this.ready = true
+			this.draw()
+		},
+		methods: {
+			toNvueSrc: function (path) {
+				if (path == null) {
+					return ''
+				}
+				let src = String(path)
+				if (src.length == 0 || src.indexOf('data:') == 0) {
+					return src
+				}
+				if (typeof plus != 'undefined' && plus.io != null && typeof plus.io.convertLocalFileSystemURL == 'function') {
+					if (src.indexOf('_www') == 0 || src.indexOf('_doc') == 0 || src.indexOf('_documents') == 0 || src.indexOf('_downloads') == 0) {
+						try {
+							src = plus.io.convertLocalFileSystemURL(src)
+						} catch (e) {}
+					}
+				}
+				if (src.indexOf('file://') == 0) {
+					return src
+				}
+				if (src.charAt(0) == '/') {
+					return 'file://' + src
+				}
+				return src
+			},
+			emitFail: function (message) {
+				this.$emit('fail', {
+					errMsg: message
+				})
+			},
+			emitSuccess: function () {
+				this.$emit('success', {
+					path: this.imgSrc,
+					width: this.boxWidth,
+					height: this.boxHeight
+				})
+			},
+			requestDraw: function () {
+				if (!this.ready) {
+					return
+				}
+				this.draw()
+			},
+			finishDrawing: function () {
+				this.drawing = false
+				if (this.pending) {
+					this.pending = false
+					this.draw()
+				}
+			},
+			buildBlocks: function () {
+				const kind = normalizeCodeKind(this.type, this.format)
+				const fmt = normalizeFormat(this.type, this.format)
+				let matrix = null
+				if (kind == 'qrcode' || fmt == 'qrcode' || fmt == 'qr') {
+					matrix = encodeQrMatrix(this.value, this.logo.length > 0 ? 'H' : this.level)
+				} else {
+					matrix = [encodeBarcodeModules(fmt, this.value)]
+				}
+				return layoutDarkBlocks(matrix, this.boxWidth, this.boxHeight, this.margin, this.foreground)
+			},
+			codeOptions: function () {
+				return {
+					content: this.value,
+					type: this.type,
+					format: this.format,
+					width: this.boxWidth + 'px',
+					height: this.boxHeight + 'px',
+					margin: this.margin,
+					foreground: this.foreground,
+					background: this.background,
+					level: this.logo.length > 0 ? 'H' : this.level
+				}
+			},
+			draw: function () {
+				if (this.drawing) {
+					this.pending = true
+					return
+				}
+				this.drawing = true
+				// Preview uses native blocks. Generate the PNG only when downloading.
+				// Invalidate the cached download whenever the displayed code changes.
+				this.imgSrc = ''
+				if (this.value.length == 0) {
+					this.blocks = []
+					this.imgSrc = ''
+					this.finishDrawing()
+					return
+				}
+				try {
+					this.blocks = this.buildBlocks()
+					if (this.blocks.length == 0) {
+						this.emitFail('绘制失败')
+						this.finishDrawing()
+						return
+					}
+					this.emitSuccess()
+				} catch (e) {
+					this.blocks = []
+					this.emitFail(readErrMsg(e, '绘制失败'))
+					this.finishDrawing()
+					return
+				}
+				this.finishDrawing()
+			},
+			download: function () {
+				const that = this
+				return new Promise(function (resolve, reject) {
+					if (that.value.length == 0) {
+						reject(new Error('内容不能为空'))
+						return
+					}
+					const savePath = function (filePath) {
+						saveCodeToAlbum(filePath).then(resolve, function (err) {
+							reject(new Error(readErrMsg(err, '保存到相册失败')))
+						})
+					}
+					if (that.imgSrc.length > 0) {
+						// #ifdef APP-HARMONY
+						generateCodeAlbumPreview(that.codeOptions()).then(savePath, function () {
+							savePath(that.imgSrc)
+						})
+						return
+						// #endif
+						savePath(that.imgSrc)
+						return
+					}
+					generateCode(that.codeOptions()).then(function (path) {
+						that.imgSrc = that.toNvueSrc(path)
+						savePath(that.imgSrc)
+					}, function (err) {
+						reject(new Error(readErrMsg(err, '码图尚未生成')))
+					})
+				})
+			}
+		}
+	}
+</script>
+
+<style>
+	.wrap {
+		position: relative;
+		overflow: hidden;
+	}
+
+	.ink {
+		position: absolute;
+	}
+
+	.logo-pad {
+		position: absolute;
+		justify-content: center;
+		align-items: center;
+		overflow: hidden;
+	}
+</style>

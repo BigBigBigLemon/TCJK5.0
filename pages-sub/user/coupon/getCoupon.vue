@@ -251,12 +251,12 @@ onShow(() => {
   color: #241DC2;
   font-size: 64rpx;
   font-weight: 700;
+  align-items: baseline;
 }
 
 .price-unit {
-  font-size: 24rpx;
-  font-weight: 500;
-  margin-top: 34rpx;
+  font-size: 26rpx;
+  font-weight: 700;
 }
 
 .center {
@@ -338,10 +338,10 @@ onShow(() => {
 }
 .btn-receive {
   color: #fff;
-  border-radius: 36rpx;
+  border-radius: 40rpx;
   font-size: 24rpx;
   background-color: #241DC2;
-  padding: 8rpx 20rpx;
+  padding: 10rpx 20rpx;
 }
 
 .bottomText {

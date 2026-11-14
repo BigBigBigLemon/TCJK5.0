@@ -3,8 +3,8 @@
     <view class="topText" v-if="details.promotionTypeCode">请在有效期内持本券到门店领取</view>
     <view class="content">
       <view class="cardBox">
-        <view class="price">
-          {{ formatCouponValue(details) }}<text class="price-unit">{{ formatCouponUnit(details) }}</text>
+        <view class="price nf600">
+          {{ formatCouponValue(details) }}<text class="price-unit">{{ details.promotionTypeCode === 'DISCOUNT' ? '折' : '元' }}</text>
         </view>
         <view class="title">{{ details.couponName }}</view>
 
@@ -22,9 +22,12 @@
         <view class="fgx"></view>
 
         <!-- 券码展示 -->
-        <view class="qyCode" v-if="codeStatus">
-          <view class="codeNum">券码：{{ details.qrCode || '' }}</view>
-          <view class="copyBtn" @click="copyCode">点击复制券码</view>
+        <view class="qyCode" v-if="codeStatus && details.qrCode">
+          <!-- 条形码 (Code128) -->
+          <view class="code-block">
+            <view class="code-label">券码: {{ details.qrCode }}</view>
+            <umi-barcode type="barcode" format="code128" :value="details.qrCode" height="140" width="700" />
+          </view>
           <!-- 未生效遮罩 -->
           <view v-if="!details.isShow" class="failure-mask">优惠券未生效，暂不可使用</view>
         </view>
@@ -54,7 +57,7 @@ import { getCouponInfo, getMyCouponInfo, bindingCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
 import ActionBar from '@/components/action-bar/action-bar.vue'
 import floatBtn from './components/floatBtn.vue'
-import { formatCouponValue, formatCouponUnit, btnEnum } from './constants'
+import { formatCouponValue, btnEnum } from './constants'
 
 // ===== 路由参数 =====
 const eventId = ref('')
@@ -80,15 +83,6 @@ const canUse = computed(() => {
 })
 
 // ===== 方法 =====
-
-/** 复制券码 */
-const copyCode = () => {
-  if (!details.value.qrCode) return
-  uni.setClipboardData({
-    data: details.value.qrCode,
-    success: () => toast('券码已复制', 'success'),
-  })
-}
 
 /** 加载详情(领券中心进来) */
 const loadCouponInfo = async () => {
@@ -186,7 +180,7 @@ onLoad((option) => {
 
 .cardBox .price {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   color: #FF581B;
   font-size: 80rpx;
@@ -225,25 +219,17 @@ onLoad((option) => {
   margin: 36rpx 0;
 }
 
-.qyCode .codeNum {
-  text-align: center;
-  line-height: 42rpx;
-  color: #111;
-  font-size: 28rpx;
-  font-weight: 500;
+/* 券码展示区 */
+.code-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.copyBtn {
-  margin: 24rpx auto 0;
-  width: 320rpx;
-  height: 72rpx;
-  border-radius: 36rpx;
-  background: #241DC2;
-  color: #fff;
-  font-size: 26rpx;
-  font-weight: 500;
-  text-align: center;
-  line-height: 72rpx;
+.code-label {
+  margin-bottom: 32rpx;
+  font-size: 24rpx;
+  color: #999;
 }
 
 .failure-mask {
