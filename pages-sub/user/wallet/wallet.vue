@@ -67,7 +67,7 @@
             <view class="pay-item">
                 <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
                 <text class="pay-item-text">微信支付</text>
-                <image class="radio-img" :src="payCheckedImg" mode="aspectFit" />
+                <custom-radio :model-value="true" :size="36" />
             </view>
         </view>
 
@@ -108,6 +108,7 @@ import { useDepotStore } from '@/store/depot'
 import { getWalletBalance, getRechargeAmount, walletRecharge } from '@/api/wallet'
 import { formatMoney, toast } from '@/utils'
 import ActionBar from '@/components/action-bar/action-bar.vue'
+import CustomRadio from '@/components/custom-radio/custom-radio.vue'
 import KycModal from '@/pages-sub/user/components/kyc-modal/kyc-modal.vue'
 import FreezeRuleModal from '@/pages-sub/user/components/freeze-rule-modal/freeze-rule-modal.vue'
 
@@ -115,10 +116,6 @@ const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const locate = useLocateStore()
 const depotStore = useDepotStore()
-
-// ===== 支付方式图片 =====
-const checkedImg = `${imgPrefix}wxa4.0/other/checkbox-checked.png`
-const uncheckedImg = `${imgPrefix}wxa4.0/other/checkbox.png`
 
 // ===== 状态 =====
 const walletData = ref({})
@@ -128,7 +125,6 @@ const employeeCode = ref('')
 const walletPopup = ref(false)
 const freezeTipPopup = ref(false)
 const kycPopup = ref(false)
-const payCheckedImg = ref(checkedImg)
 
 // ===== 计算 =====
 const price = computed(() => Number(priceNum.value) || 0)
@@ -446,11 +442,6 @@ onShow(() => {
     flex: 1;
     font-size: 28rpx;
     color: #111;
-}
-
-.pay-item .radio-img {
-    width: 36rpx;
-    height: 36rpx;
 }
 
 /* 充值规则 */

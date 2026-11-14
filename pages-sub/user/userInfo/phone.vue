@@ -29,7 +29,7 @@
             <view class="text">
                 原手机号无法收到短信？
                 <button class="contact-btn" open-type="contact"
-                    send-message-path="/pages-sub/user/setting/phone">联系客服</button>
+                    send-message-path="/pages-sub/user/userInfo/phone">联系客服</button>
             </view>
         </view>
 

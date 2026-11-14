@@ -19,7 +19,7 @@
       <!-- 已登录 -->
       <view v-else-if="userStore.userInfo" class="pagetop-haslogin">
         <view class="welcome flex-between overflow-hidden">
-          <view class="welcome-left flex-col" @click="go('/pages-sub/user/setting/setting')">
+          <view class="welcome-left flex-col" @click="go('/pages-sub/user/userInfo/userInfo')">
             <image class="vip-icon" :src="tagImg" mode="heightFix" />
             <text class="user-name font-bold">你好，{{ userName }}</text>
           </view>
@@ -77,7 +77,7 @@
             <text>{{ item.name }}</text>
           </view>
         </template>
-        <view class="myservice-list-child flex-col-center" @click="go('/user/setting/setting')">
+        <view class="myservice-list-child flex-col-center" @click="go('/pages-sub/user/setting/setting')">
           <image :src="imgPrefix + 'wxa4.0/my/icon-setting.png'" mode="scaleToFill" />
           <text>设置</text>
         </view>
