@@ -107,7 +107,7 @@
     <!-- 城市选择弹窗 -->
     <dialog-area :show="showDialogArea" @update:show="showDialogArea = $event" @select="handleAreaSelect" />
     <!-- 登录弹窗 -->
-    <login-modal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
 </template>
 
 <script setup>

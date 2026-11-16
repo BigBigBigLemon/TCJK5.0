@@ -7,7 +7,7 @@
       <empty-data first-line="您还没有登录" second-line="请登录后查看会员" img-url="wxa4.0/noData.png" />
       <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
         @click="loginModalShow = true"></view>
-      <login-modal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+      <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
     </view>
 
     <!-- ========== 已登录 ========== -->

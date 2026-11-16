@@ -85,7 +85,7 @@
     </view>
 
     <!-- 登录弹窗 -->
-    <login-modal ref="loginModalRef" v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <dialog-login ref="loginModalRef" v-model:show="loginModalShow" @login-success="onLoginSuccess" />
   </view>
 </template>
 

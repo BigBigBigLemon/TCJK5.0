@@ -78,7 +78,7 @@
         </view>
 
         <!-- 底部充值按钮 -->
-        <action-bar :disabled="ruleError || !priceNum" @click="payChange">充值</action-bar>
+        <btn-fixed :disabled="ruleError || !priceNum" @click="payChange">充值</btn-fixed>
 
         <!-- 弹窗: 开通钱包 -->
         <view class="modal-mask" v-if="walletPopup">

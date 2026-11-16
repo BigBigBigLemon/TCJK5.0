@@ -25,8 +25,8 @@
     </template>
 
     <!-- 登录弹窗 -->
-    <login-modal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
-    <public-dialog />
+    <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <dialog-public />
   </view>
 </template>
 

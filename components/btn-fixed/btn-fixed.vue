@@ -1,6 +1,6 @@
-﻿<template>
-  <view class="action-bar" :class="modifierClass" :style="rootStyle">
-    <button class="action-btn" :class="{ disabled }" :style="btnStyle" :disabled="disabled" @click="handleClick">
+<template>
+  <view class="btn-fixed" :class="modifierClass" :style="rootStyle">
+    <button class="btn-fixed-btn" :class="{ disabled }" :style="btnStyle" :disabled="disabled" @click="handleClick">
       <slot>{{ text }}</slot>
     </button>
   </view>
@@ -10,7 +10,7 @@
 import { computed } from 'vue'
 
 /**
- * ActionBar — 底部固定主按钮栏
+ * BtnFixed — 底部固定主按钮组件
  * ====================================
  * 一个组件解决"页面底部那个主操作按钮":
  *   • 满宽白底栏 + fixed + 自动 safe area
@@ -18,10 +18,10 @@ import { computed } from 'vue'
  *   • 悬浮居中无容器 (mode=float)
  *
  * 用法:
- *   <action-bar @click="handlePay">充值</action-bar>
- *   <action-bar width="216rpx" @click="toGetCoupon">领券中心</action-bar>
- *   <action-bar mode="float" width="622rpx" @click="jumpToUse">去使用</action-bar>
- *   <action-bar :fixed="false" safe-area>卡片内部按钮</action-bar>
+ *   <btn-fixed @click="handlePay">充值</btn-fixed>
+ *   <btn-fixed width="216rpx" @click="toGetCoupon">领券中心</btn-fixed>
+ *   <btn-fixed mode="float" width="622rpx" @click="jumpToUse">去使用</btn-fixed>
+ *   <btn-fixed :fixed="false" safe-area>卡片内部按钮</btn-fixed>
  */
 
 const props = defineProps({
@@ -56,8 +56,8 @@ const props = defineProps({
 const emit = defineEmits(['click'])
 
 const modifierClass = computed(() => [
-  `action-bar--mode-${props.mode}`,
-  { 'action-bar--fixed': props.fixed },
+  `btn-fixed--mode-${props.mode}`,
+  { 'btn-fixed--fixed': props.fixed },
 ])
 
 const rootStyle = computed(() => {
@@ -88,7 +88,7 @@ const handleClick = (e) => {
 </script>
 
 <style scoped>
-.action-bar {
+.btn-fixed {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -96,33 +96,33 @@ const handleClick = (e) => {
   box-sizing: border-box;
 }
 
-.action-bar--fixed {
+.btn-fixed--fixed {
   position: fixed;
 }
 
 /* 文档流 (fixed=false): 取消定位, 不撑满宽 */
-.action-bar:not(.action-bar--fixed) {
+.btn-fixed:not(.btn-fixed--fixed) {
   position: static;
   bottom: auto;
   left: auto;
   width: auto;
-  display: inline-block; /* 让子元素宽高生效 */
+  display: inline-block;
 }
 
-.action-bar--mode-bar {
+.btn-fixed--mode-bar {
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.action-bar--mode-float {
+.btn-fixed--mode-float {
   left: 50%;
   width: auto;
   transform: translateX(-50%);
 }
 
 /* ===== 主按钮 ===== */
-.action-btn {
+.btn-fixed-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,11 +135,11 @@ const handleClick = (e) => {
   color: #fff;
 }
 
-.action-btn::after {
+.btn-fixed-btn::after {
   border: none;
 }
 
-.action-btn.disabled {
+.btn-fixed-btn.disabled {
   background: #ccc;
   color: #fff;
 }

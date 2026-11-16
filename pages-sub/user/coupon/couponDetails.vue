@@ -33,7 +33,7 @@
         </view>
 
         <!-- 领券中心进来的: 领取按钮 -->
-        <action-bar v-else :disabled="details.status !== 'NORMAL'" @click="onReceive">{{ btnLabel }}</action-bar>
+        <btn-fixed v-else :disabled="details.status !== 'NORMAL'" @click="onReceive">{{ btnLabel }}</btn-fixed>
       </view>
 
       <!-- 规则说明 -->
@@ -44,7 +44,7 @@
     </view>
 
     <!-- 去使用按钮 (悬浮居中 fixed) -->
-    <action-bar v-if="canUse" @click="jumpToUse">去使用</action-bar>
+    <btn-fixed v-if="canUse" @click="jumpToUse">去使用</btn-fixed>
 
     <floatBtn v-if="showFloatBtn" />
   </view>

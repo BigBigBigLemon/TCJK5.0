@@ -12,7 +12,7 @@
 ## 文件
 
 ```
-components/public-dialog/public-dialog.vue   ← 组件（消费全局 state）
+components/dialog-public/dialog-public.vue   ← 组件（消费全局 state）
 utils/dialog.js                              ← 单例控制模块（唯一状态源）
 ```
 
@@ -23,7 +23,7 @@ utils/dialog.js                              ← 单例控制模块（唯一状�
 <template>
   <view>
     <!-- 页面内容 -->
-    <public-dialog />
+    <dialog-public />
   </view>
 </template>
 
@@ -93,7 +93,7 @@ utils/dialog.js
   └─ export const state = reactive({ show, title, content, icon, buttons, onMask })
   └─ export const dialog = { show, hide, alert, confirm, success, fail }
 
-components/public-dialog.vue
+components/dialog-public/dialog-public.vue
   └─ import { state, dialog } from '@/utils/dialog'
   └─ v-if="state.show"  →  渲染 / 事件处理
 ```

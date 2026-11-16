@@ -83,7 +83,7 @@
     </view>
 
     <!-- 底部领券中心按钮 -->
-    <action-bar @click="toGetCoupon">领券中心</action-bar>
+    <btn-fixed @click="toGetCoupon">领券中心</btn-fixed>
   </view>
 </template>
 
