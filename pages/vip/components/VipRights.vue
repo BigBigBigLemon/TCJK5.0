@@ -3,7 +3,7 @@
     <!-- 标题栏 -->
     <view class="title-box flex-between items-center">
       <view class="title font-bold">专属权益</view>
-      <view class="desc text-sm">查看权益详情<uni-icons type="right" size="14" /></view>
+      <view class="desc text-sm" :style="{ color: textColor }">查看权益详情<uni-icons type="right" size="14" :color="textColor" /></view>
     </view>
 
     <!-- 权益方卡: 两列 -->
@@ -29,6 +29,7 @@ const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
 const props = defineProps({
   rightsList: { type: Array, default: () => [] },
+  textColor: { type: String, default: '#333' },
 })
 
 // 一次遍历分左右列, 模板里直接用 splitLR.L / splitLR.R

@@ -42,12 +42,14 @@
           <image class="vip-code mr-20rpx" :src="`${imgPrefix}wxa4.0/other/vip-code.png`" @click="handleVipCodeClick"
             mode="widthFix"></image>
           <view class="vip-info flex-col items-start justify-center font-bold text-lg leading-48rpx">
-            <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName || '用户-' + userStore.userInfo.mobile.slice(-4) }}</text>
+            <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName || '用户-' +
+              userStore.userInfo.mobile.slice(-4) }}</text>
             <image class="vip-type" :src="vipTypeImg" mode="heightFix" />
           </view>
         </view>
         <view class="user-card-right flex-center">
-          <view class="user-card-right-item flex-col-center" @click="uni.navigateTo({ url: '/pages-sub/user/coupon/coupon' })">
+          <view class="user-card-right-item flex-col-center"
+            @click="uni.navigateTo({ url: '/pages-sub/user/coupon/coupon' })">
             <view class="text text-base text-primary">优惠劵</view>
             <view class="num num-font">{{ userStore.userInfo.couponQuantity || 0 }}</view>
           </view>
@@ -162,14 +164,18 @@ const secondPages = computed(() => {
   return pages
 })
 
-const emit = defineEmits(['open-login'])
+const emit = defineEmits(['open-login', 'open-vip-code'])
 
 const handleLogin = () => {
   emit('open-login')
 }
 
 const handleVipCodeClick = () => {
-  uni.showToast({ title: '会员码', icon: 'none' })
+  if (!userStore.isLogin) {
+    emit('open-login')
+    return
+  }
+  emit('open-vip-code')
 }
 
 const handleJump = (item) => {

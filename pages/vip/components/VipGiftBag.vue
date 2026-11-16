@@ -16,14 +16,14 @@
         <text class="title text-primary font-bold">会员券包</text>
         <text class="desc text-tertiary text-sm">¥{{ giftBagTotalAmountYuan }}通用券！红白洋啤都能省！</text>
       </view>
-      <view class="vip-coupon-content">
+      <view class="vip-coupon-content" :style="{ background: theme.contentBg }">
         <view class="receive-coupon">
           <view class="summary-label">券包总价</view>
           <view class="summary-price">
-            <text class="price-symbol">￥</text>
-            <text class="price-value nf600">{{ giftBagTotalAmountYuan }}</text>
+            <text class="price-symbol" :style="{ color: theme.priceColor }">￥</text>
+            <text class="price-value nf600" :style="{ color: theme.priceColor }">{{ giftBagTotalAmountYuan }}</text>
           </view>
-          <view class="receive-btn" :class="{ received: isCouponReceived }" @click="$emit('receive')">
+          <view class="receive-btn" :class="{ received: isCouponReceived }" :style="theme.btn" @click="$emit('receive')">
             {{ isCouponReceived ? '已领取' : '一键领取' }}
           </view>
         </view>
@@ -32,8 +32,9 @@
             <swiper-item v-for="(group, gi) in monthCouponGrouped" :key="gi" class="coupon-swiper-item-group">
               <view class="coupon-pair">
                 <view v-for="item in group" :key="item.eventId" class="coupon-card"
-                  :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/vip/subtract.png)` }">
-                  <view class="coupon-info">
+                  :style="{ backgroundImage: `url(${theme.couponBg})` }">
+                  <!-- coupon-info 的 color 由 CSS 继承父 .coupon-card 背景对比决定, 不走内联 -->
+                  <view class="coupon-info" :style="{ color: theme.couponText }">
                     <text class="coupon-name">{{ item.typeName }}</text>
                     <view class="coupon-face">
                       <!-- 通用券 (非 DISCOUNT) -->
@@ -74,18 +75,46 @@ const props = defineProps({
 
 defineEmits(['receive'])
 
-// 开卡礼: 根据 swiperVipType 选数据源
+// 主题 —— 一个 computed 搞定 (只用 VIP_FAMILY 合并等价分支, 不建 config 表)
+const theme = computed(() => {
+  const isVip = VIP_FAMILY.includes(props.swiperVipType)
+  const isSvip = props.swiperVipType === TYPE.SVIP
+  const base = `${imgPrefix}wxa4.0/vip/`
+
+  let contentBg, priceColor, couponText, couponBg, btn
+  if (isSvip) {
+    contentBg = 'linear-gradient(113.94deg, #E2E0FC 23.48%, #C4CFF6 56.16%, #FBF2E0 81.59%)'
+    priceColor = '#111'
+    couponText = '#C4CFF6'
+    couponBg = `${base}subtract3.png`
+    btn = { background: '#020C1D', color: '#C4CFF6' }
+  } else if (isVip) {
+    contentBg = 'linear-gradient(179deg, #E9F0FF 0.93%, #FBFBFB 99.92%)'
+    priceColor = '#111'
+    couponText = '#FFD293'
+    couponBg = `${base}subtract2.png`
+    btn = { background: 'linear-gradient(0deg, rgba(24,22,22,0.20) 0%, rgba(24,22,22,0.20) 100%), linear-gradient(92deg, #FAEEDC 3.93%, rgba(255,242,224,0.75) 100%)', color: 'rgba(17,17,17,0.50)' }
+  } else {
+    // NORMAL / PAID
+    contentBg = 'linear-gradient(179deg, #E9F0FF 0.93%, #FBFBFB 99.92%)'
+    priceColor = '#241DC2'
+    couponText = '#111'
+    couponBg = `${base}subtract.png`
+    btn = { background: 'linear-gradient(92deg, #8A85E8 3.93%, #7C76F3 100%)', color: '#fff' }
+  }
+  return { contentBg, priceColor, couponText, couponBg, btn }
+})
+
+// ============ 数据源 (与主题无关) ============
 const plusCardInfo = computed(() => memberStore.plusCardInfo)
 const vipCardInfo = computed(() => memberStore.vipCardInfo)
 
-// 头部banner: 按会员类型切图
 const welcomeGiftBanner = computed(() => {
   if (props.swiperVipType === TYPE.PAID) return `${imgPrefix}wxa4.0/vip/vipGift2.png`
   if (VIP_FAMILY.includes(props.swiperVipType)) return `${imgPrefix}wxa4.0/vip/vipGift3.png`
   return ''
 })
 
-// 券列表: 按会员类型切数据源
 const welcomeGiftList = computed(() => {
   if (props.swiperVipType === TYPE.PAID) return plusCardInfo.value?.couponList || []
   if (VIP_FAMILY.includes(props.swiperVipType)) return vipCardInfo.value?.couponList || []
@@ -93,21 +122,13 @@ const welcomeGiftList = computed(() => {
 })
 const hasWelcomeGift = computed(() => welcomeGiftList.value.length > 0)
 
-// 会员月券包: 从 memberStore 取
 const monthCouponList = computed(() => memberStore.monthCouponList)
-// 每两项一组, 每个 swiper-item 展示两张券
-const monthCouponGrouped = computed(() => {
-  const list = monthCouponList.value
-  // const groups = []
-  // for (let i = 0; i < list.length; i += 2) {
-  //   groups.push(list.slice(i, i + 2))
-  // }
-  return Array.from({ length: Math.ceil(list.length / 2) }, (_, i) =>
-    list.slice(i * 2, i * 2 + 2)
+const monthCouponGrouped = computed(() =>
+  Array.from({ length: Math.ceil(monthCouponList.value.length / 2) }, (_, i) =>
+    monthCouponList.value.slice(i * 2, i * 2 + 2)
   )
-})
-const giftBagTotalAmount = computed(() => memberStore.giftBagTotalAmount)
-const giftBagTotalAmountYuan = computed(() => (giftBagTotalAmount.value / 100).toFixed(0))
+)
+const giftBagTotalAmountYuan = computed(() => (memberStore.giftBagTotalAmount / 100).toFixed(0))
 const isCouponReceived = computed(() => memberStore.isCouponReceived)
 const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
 </script>
@@ -149,7 +170,6 @@ const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
 
 .vip-coupon-content {
   display: flex;
-  background: linear-gradient(179deg, #E9F0FF 0.93%, #FBFBFB 99.92%);
   border-radius: 12rpx;
   padding: 24rpx 0;
 }
@@ -172,13 +192,11 @@ const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
 
 .price-symbol {
   padding-top: 14rpx;
-  color: #241DC2;
   font-size: 26rpx;
   font-weight: 600;
 }
 
 .price-value {
-  color: #241DC2;
   font-size: 56rpx;
   font-weight: 700;
 }
@@ -187,10 +205,8 @@ const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
   width: 126rpx;
   height: 48rpx;
   border-radius: 24rpx 24rpx 4px 24rpx;
-  background: #241DC2;
   text-align: center;
   line-height: 48rpx;
-  color: #FFD01D;
   font-size: 20rpx;
 }
 
@@ -211,7 +227,7 @@ const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
 .coupon-pair {
   padding: 16rpx 8rpx;
   display: flex;
-  gap: 16rpx;
+  gap: 26rpx;
   width: 100%;
 }
 
@@ -235,7 +251,6 @@ const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
 }
 
 .coupon-name {
-  color: #111;
   font-size: 24rpx;
   font-weight: 500;
   line-height: 36rpx;
@@ -259,12 +274,10 @@ const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
 }
 
 .face-value {
-  color: #111;
   font-size: 48rpx;
 }
 
 .coupon-condition {
-  color: #111;
   height: 36rpx;
   line-height: 36rpx;
   font-size: 20rpx;

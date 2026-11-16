@@ -18,6 +18,7 @@ export const updateUserInfo = (data) => post('/users/updateinfo', data, { showLo
 export const uploadAvatar = (filePath, formData = {}) =>
   upload('/users/oss/upload', filePath, 'file', formData, { showLoading: true })
 export const genMemberCode = () => get('/users/genMemberCode')
+export const getMemberCardIconInfo = () => get('/users/getMemberCardIconInfo')
 export const activeCarCoupon = (data) => post('/users/activeCarCoupon', data, { showLoading: true })
 export const getAllNotice = () => post('/users/allnotice')
 export const updateNotice = (noticeId) => post(`/users/updateNotice?noticeId=${noticeId}`)

@@ -76,6 +76,14 @@ const _isCurrentTabBarPage = () => {
   return _cachedIsTabBarPage
 }
 
+// 页面滚动锁定（兼容小程序 H5）— 必须在 watch(immediate:true) 之前定义
+const _lockPageScroll = (lock) => {
+  // #ifdef H5
+  document.body.style.overflow = lock ? 'hidden' : ''
+  // #endif
+  // 小程序通过 @touchmove.stop.prevent 处理
+}
+
 // 首次挂载标记：watch 因 immediate:true 在组件创建时触发一次，此时 false 分支
 // （关闭流程）中的 tabBar 操作是多余的，需要跳过
 let _isFirstRun = true
@@ -138,14 +146,6 @@ const handleMask = () => {
   if (props.maskClosable) {
     emit('update:show', false)
   }
-}
-
-// 页面滚动锁定（兼容小程序 H5）
-const _lockPageScroll = (lock) => {
-  // #ifdef H5
-  document.body.style.overflow = lock ? 'hidden' : ''
-  // #endif
-  // 小程序通过 @touchmove.stop.prevent 处理
 }
 
 // 返回键拦截

@@ -13,13 +13,13 @@
     <!-- ========== 已登录 ========== -->
     <template v-else>
       <!-- ========== 会员卡片 swiper ========== -->
-      <VipCardSwiper :equity-list="equityList" :current="current" :vip-type="userStore.vipType"
+      <VipCardSwiper :equity-list="equityList" :current="current" :vip-type="vipType"
         @update:current="current = $event" />
 
       <!-- ========== 会员专属券包 ========== -->
       <VipGiftBag :swiper-vip-type="currentType" @receive="receiveGiftBag" />
       <!-- ========== 会员专属权益 ========== -->
-      <VipRights :rights-list="equityList[current]?.svr" />
+      <VipRights :rights-list="equityList[current]?.svr" :text-color="themeTextColor" />
 
       <!-- ========== 会员开通按钮 ========== -->
       <VipBottomBtn v-if="!popupShow" :visible="showBottomBtn" :swiper-vip-type="currentType"
@@ -55,7 +55,7 @@ import { getMemberEquity } from '@/api/init'
 import { receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
 import { rechargePlus, rechargeVip, rechargePlusUpgradeVip } from '@/api/member'
 import { toast } from '@/utils'
-import { MODES, TYPE, typeToMode, EQUITY_SLICE } from './constants'
+import { MODES, TYPE, typeToMode, EQUITY_DISPLAY } from './constants'
 import VipCardSwiper from './components/VipCardSwiper.vue'
 import VipGiftBag from './components/VipGiftBag.vue'
 import VipRights from './components/VipRights.vue'
@@ -69,6 +69,9 @@ const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const locate = useLocateStore()
 const memberStore = useMemberStore()
+
+// 当前登录用户的会员类型（后端原始值, 如 'SVIP_MEMBER'）—— 从 userInfo.type 取
+const vipType = computed(() => userStore.userInfo?.type || TYPE.NORMAL)
 
 const loginModalShow = ref(false)
 const popupShow = ref(false)
@@ -94,13 +97,15 @@ const MODE_CONFIG = {
   [MODES.PLUS_UPGRADE_VIP]: {
     title: '升级为VIP会员',
     theme: 'vip-theme-vip',
+    textColor: '#FFD293',
     agreement: 'plus',           // PLUS 协议
     showBtn: true,
     payApi: 'upgradeVip',        // rechargePlusUpgradeVip
   },
   [MODES.PLUS]: {
     title: '开通 PLUS 会员套餐',
-    theme: 'vip-theme-plus',
+    theme: '',
+    textColor: '#333',
     agreement: 'plus',
     showBtn: true,
     payApi: 'plus',              // rechargePlus
@@ -108,6 +113,7 @@ const MODE_CONFIG = {
   [MODES.VIP]: {
     title: 'VIP套餐',
     theme: 'vip-theme-vip',
+    textColor: '#FFD293',
     agreement: 'vip',
     showBtn: true,
     payApi: 'vip',               // rechargeVip
@@ -115,6 +121,7 @@ const MODE_CONFIG = {
   [MODES.SVIP]: {
     title: 'SVIP套餐',
     theme: 'vip-theme-svip',
+    textColor: '#C4CFF6',
     agreement: 'vip',
     showBtn: false,
     payApi: 'vip',
@@ -122,6 +129,7 @@ const MODE_CONFIG = {
   [MODES.NONE]: {
     title: '会员开通',
     theme: '',
+    textColor: '#333',
     agreement: 'vip',
     showBtn: false,
     payApi: '',
@@ -146,7 +154,7 @@ const _buildModeConfig = () => ({
 const currentType = computed(() => equityList.value[current.value]?.type || '')
 
 // 是否 plus 升级 vip 场景
-const isPlusUpgrade = computed(() => userStore.vipType === 'plus' && currentType.value === TYPE.PAID)
+const isPlusUpgrade = computed(() => vipType.value === TYPE.PAID && currentType.value === TYPE.PAID)
 
 // 根据当前状态计算 memberMode
 const memberMode = computed(() => {
@@ -179,13 +187,14 @@ const agreementTitle = computed(() =>
 
 // 主题 class
 const themeClass = computed(() => modeConfig.value.theme)
+// 主题文字颜色 (供子组件的 uni-icons 等需要传 color prop 的元素使用)
+const themeTextColor = computed(() => modeConfig.value.textColor || '#333')
 
-// 卡片列表：按 vipType 从全量数组中 slice 出对应展示的卡片列表
+// 卡片列表：按 vipType 从全量数组中过滤出对应展示的卡片（按 type 过滤, 不依赖索引顺序）
 const equityList = computed(() => {
   const list = equityListRaw.value
-  const type = userStore.vipType
-  const [s, e] = EQUITY_SLICE[type] || [0, list.length]
-  return list.slice(s, e)
+  const allowedTypes = EQUITY_DISPLAY[vipType.value] || [TYPE.NORMAL, TYPE.PAID, TYPE.VIP]
+  return list.filter(item => allowedTypes.includes(item?.type))
 })
 // ================================================================
 // API 函数
@@ -199,7 +208,7 @@ const fetchMemberInfo = async () => {
   }
   try {
     await Promise.all([memberStore.fetchPlusCardInfo(params), memberStore.fetchVipCardInfo(params)])
-    if (userStore.vipType === 'plus') {
+    if (vipType.value === TYPE.PAID) {
       try { await memberStore.fetchPlusUpgradeInfo(params) } catch (_) { }
     }
   } catch (e) { console.error('fetchMemberInfo failed:', e) }
@@ -215,7 +224,7 @@ const fetchRights = async () => {
 
 // 获取券包列表 (数据写入 memberStore.monthCouponList)
 const fetchGiftBag = async () => {
-  if (userStore.vipType === 'normal' || !userStore.isLogin) return
+  if (vipType.value === TYPE.NORMAL || !userStore.isLogin) return
   try {
     await memberStore.fetchMonthCouponList()
   } catch (e) { console.error('fetchGiftBag failed:', e) }

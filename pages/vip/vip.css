@@ -1,7 +1,8 @@
 /* ========== 根 & 空态 ========== */
 .vip-root {
     transition: background-color 0.3s ease;
-    background-color: #F5F6F8;  /* 默认 / plus: 浅灰 */
+    background-color: #F5F6F8;
+    /* 默认 / plus: 浅灰 */
 }
 
 /* VIP 主题: 深色背景 */
@@ -39,28 +40,14 @@
     color: #FFD293;
 }
 
-/* SVIP 主题: 暂时沿用 plus 按钮样式 */
-.vip-theme-svip .bottom-btn {
-    background-image: url(/static/images/other/btn-plus.png);
-    color: #111;
-}
-
 /* ========== 权益标题 ========== */
-.vip-theme-vip .rights .title,
-.vip-theme-vip .rights .desc {
+.vip-theme-vip .title,
+.vip-theme-vip .desc {
     color: #FFD293;
 }
 
-.vip-theme-vip .rights .desc uni-icons {
-    color: #FFD293;
-}
-
-.vip-theme-svip .rights .title,
-.vip-theme-svip .rights .desc {
-    color: #C4CFF6;
-}
-
-.vip-theme-svip .rights .desc uni-icons {
+.vip-theme-svip .title,
+.vip-theme-svip .desc {
     color: #C4CFF6;
 }
 
@@ -111,7 +98,24 @@
 }
 
 @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-10rpx); }
-    20%, 40%, 60%, 80% { transform: translateX(10rpx); }
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    10%,
+    30%,
+    50%,
+    70%,
+    90% {
+        transform: translateX(-10rpx);
+    }
+
+    20%,
+    40%,
+    60%,
+    80% {
+        transform: translateX(10rpx);
+    }
 }

@@ -6,9 +6,9 @@
 // ========== 底层 type 常量 (后端返回 / swiper 卡片 type 字段) ==========
 export const TYPE = {
   NORMAL: 'NORMAL_MEMBER',
-  PAID: 'PAID_MEMBER',           // PLUS
+  PAID: 'PAID_MEMBER',              // PLUS
   VIP: 'VIP_MEMBER',
-  FRANCHISEE: 'FRANCHISEE_MEMBER', // 加盟商 (等价 VIP)
+  FRANCHISEE: 'FRANCHISEE_MEMBER', // 付费会员 (与 VIP_MEMBER 样式一致)
   SVIP: 'SVIP_MEMBER',
 }
 
@@ -16,6 +16,7 @@ export const TYPE = {
 export const VIP_FAMILY = [TYPE.VIP, TYPE.FRANCHISEE]
 
 // ========== 业务模式 (上层语义, MODES) ==========
+// 仅用于 index.vue 内部 MODE_CONFIG 查表, 属于 UI 语义, 不与 TYPE 混用
 export const MODES = {
   PLUS_UPGRADE_VIP: 'plus-upgrade-vip',
   PLUS: 'plus',
@@ -24,18 +25,19 @@ export const MODES = {
   NONE: '',
 }
 
-// ========== 权益切片 (按用户已有身份 vipType 决定) ==========
-// key 与 userStore.vipType 对应: normal / plus / vip / fvip / svip
-export const EQUITY_SLICE = {
-  normal: [0, 3],
-  plus:   [1, 3],
-  vip:    [2, 3],
-  fvip:   [2, 3],
-  svip:   [3, 4],
+// ========== 权益展示规则 (按用户已有身份决定) ==========
+// key = 后端原始 TYPE 值, value = 该身份能看到哪些卡片 type
+// 设计意图: 非 SVIP 用户不展示 SVIP 卡片; 只有 SVIP 用户只展示 SVIP 卡片
+export const EQUITY_DISPLAY = {
+  [TYPE.NORMAL]:     [TYPE.NORMAL, TYPE.PAID, TYPE.VIP, TYPE.FRANCHISEE],
+  [TYPE.PAID]:       [TYPE.PAID, TYPE.VIP, TYPE.FRANCHISEE],
+  [TYPE.VIP]:        [TYPE.VIP, TYPE.FRANCHISEE],
+  [TYPE.FRANCHISEE]: [TYPE.VIP, TYPE.FRANCHISEE],
+  [TYPE.SVIP]:       [TYPE.SVIP],
 }
 
 // ========== type → mode 映射 ==========
-// VipGiftBag / VipBottomBtn / index.vue 多处需要把底层 type 归为业务 mode
+// 仅 PLUS_UPGRADE_VIP 这种跨 type 场景需要, 其余直接 type=== 即可
 export const typeToMode = (type) => {
   if (type === TYPE.PAID) return MODES.PLUS
   if (VIP_FAMILY.includes(type)) return MODES.VIP

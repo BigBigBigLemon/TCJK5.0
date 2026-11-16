@@ -3,7 +3,7 @@
     <!-- ========== 首页模块区 ========== -->
     <template v-for="(item, i) in programs" :key="i">
       <!-- KV板 (需要滚动位置) -->
-      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" @open-login="loginModalShow = true" />
+      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" @open-login="loginModalShow = true" @open-vip-code="vipCodeShow = true" />
       <!-- 标题栏 -->
       <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
       <!-- 公告条 -->
@@ -26,6 +26,9 @@
 
     <!-- 登录弹窗 -->
     <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <!-- 会员码弹窗 -->
+    <dialog-vipcode v-model:show="vipCodeShow" />
+    <!-- 公共弹窗 -->
     <dialog-public />
   </view>
 </template>
@@ -55,6 +58,7 @@ const locateStore = useLocateStore()
 const depotStore = useDepotStore()
 
 const loginModalShow = ref(false)
+const vipCodeShow = ref(false)
 
 const programs = computed(() => homepageStore.data?.programs || [])
 

@@ -4,7 +4,8 @@
     <view class="content">
       <view class="cardBox">
         <view class="price nf600">
-          {{ formatCouponValue(details) }}<text class="price-unit">{{ details.promotionTypeCode === 'DISCOUNT' ? '折' : '元' }}</text>
+          {{ formatCouponValue(details) }}<text class="price-unit">{{ details.promotionTypeCode === 'DISCOUNT' ? '折' :
+            '元' }}</text>
         </view>
         <view class="title">{{ details.couponName }}</view>
 
@@ -26,7 +27,7 @@
           <!-- 条形码 (Code128) -->
           <view class="code-block">
             <view class="code-label">券码: {{ details.qrCode }}</view>
-            <umi-barcode type="barcode" format="code128" :value="details.qrCode" height="140" width="700" />
+            <umi-barcode type="barcode" format="code128" :value="details.qrCode" height="140" width="700" :margin="0" />
           </view>
           <!-- 未生效遮罩 -->
           <view v-if="!details.isShow" class="failure-mask">优惠券未生效，暂不可使用</view>
@@ -56,6 +57,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { getCouponInfo, getMyCouponInfo, bindingCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
 import { formatCouponValue, btnEnum } from './constants'
+import UmiBarcode from '@/uni_modules/umi-barcode/components/umi-barcode/umi-barcode.vue'
 
 // ===== 路由参数 =====
 const eventId = ref('')
