@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <view class="page-title">请选择注销原因</view>
 
@@ -22,7 +22,6 @@ import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getLogoffReasons } from '@/api/user'
 import { toast } from '@/utils'
-import CustomRadio from '@/components/custom-radio/custom-radio.vue'
 
 const reasons = ref([])
 const selectedCode = ref('')

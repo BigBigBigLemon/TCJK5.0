@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <view class="beer-page">
         <!-- 余额卡片 -->
         <view class="balance-card">
@@ -91,10 +91,10 @@
         </view>
 
         <!-- 弹窗: 实名认证 -->
-        <KycModal v-model:show="kycPopup" @submit="payOrder" />
+        <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
 
         <!-- 弹窗: 冻结规则 -->
-        <FreezeRuleModal v-model:show="freezeTipPopup" :frozen-rule="beerData.frozenRule" />
+        <freeze-rule-modal v-model:show="freezeTipPopup" :frozen-rule="beerData.frozenRule" />
 
         <!-- 弹窗: 充值成功 -->
         <view class="modal-mask" v-if="successPopup">
@@ -116,9 +116,6 @@ import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { registerBeerCard, rechargeBeerCard, getBeerCardBalance } from '@/api/beerCard'
 import { formatMoney, toast } from '@/utils'
-import KycModal from '@/pages-sub/user/components/kyc-modal/kyc-modal.vue'
-import FreezeRuleModal from '@/pages-sub/user/components/freeze-rule-modal/freeze-rule-modal.vue'
-import CustomRadio from '@/components/custom-radio/custom-radio.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()

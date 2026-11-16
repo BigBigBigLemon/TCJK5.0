@@ -27,7 +27,6 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
 import { onBackPress } from '@dcloudio/uni-app'
-import pagesJson from '@/pages.json'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -52,6 +51,15 @@ const closing = ref(false)
 // v-if 条件：打开中 || 关闭动画中
 const shouldRender = computed(() => visible.value || closing.value)
 
+// 项目 tabBar 页面列表（与 pages.json 保持同步）
+const TABBAR_PATHS = new Set([
+  'pages/home/index',
+  'pages/wine/index',
+  'pages/vip/index',
+  'pages/order/index',
+  'pages/my/index',
+])
+
 // 是否在 tabBar 页面（缓存到模块级，组件不销毁就不重复计算）
 let _cachedIsTabBarPage = null
 const _isCurrentTabBarPage = () => {
@@ -61,10 +69,7 @@ const _isCurrentTabBarPage = () => {
     const current = pages[pages.length - 1]
     if (!current) { _cachedIsTabBarPage = false; return false }
     const route = current.route || ''
-    const tabBarList = pagesJson.tabBar?.list || []
-    _cachedIsTabBarPage = tabBarList.some(
-      t => t.pagePath === route || t.pagePath === route + '/index'
-    )
+    _cachedIsTabBarPage = TABBAR_PATHS.has(route) || TABBAR_PATHS.has(route + '/index')
   } catch (_) {
     _cachedIsTabBarPage = false
   }

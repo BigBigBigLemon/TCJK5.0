@@ -85,7 +85,7 @@
     </view>
 
     <!-- 登录弹窗 -->
-    <LoginModal ref="loginModalRef" v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <login-modal ref="loginModalRef" v-model:show="loginModalShow" @login-success="onLoginSuccess" />
   </view>
 </template>
 
@@ -95,7 +95,6 @@ import { onShow, onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAppStore } from '@/store/app'
 import { formatMoney, navigate } from '@/utils'
-import LoginModal from '@/components/login-modal/login-modal.vue'
 import { getNavInfo } from '@/utils/nav'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX

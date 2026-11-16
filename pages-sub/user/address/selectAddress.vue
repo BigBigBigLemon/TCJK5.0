@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <view class="root bg-bg hide-scrollbar">
         <!-- 顶部: 城市选择 + 搜索框 (sticky) -->
         <view class="pagetop-box">
@@ -107,7 +107,7 @@
     <!-- 城市选择弹窗 -->
     <dialog-area :show="showDialogArea" @update:show="showDialogArea = $event" @select="handleAreaSelect" />
     <!-- 登录弹窗 -->
-    <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <login-modal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
 </template>
 
 <script setup>
@@ -118,8 +118,6 @@ import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { suggest } from '@/utils/bmap'
 import { debounce } from '@/utils/index'
-import dialogArea from '@/components/dialog-area/dialog-area.vue'
-import LoginModal from '@/components/login-modal/login-modal.vue'
 
 const userStore = useUserStore()
 const addressStore = useAddressStore()

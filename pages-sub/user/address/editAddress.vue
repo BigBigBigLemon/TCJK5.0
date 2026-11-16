@@ -1,8 +1,8 @@
-<template>
+﻿<template>
     <view class="root">
         <!-- 地图选点区 -->
         <view class="map-wrap">
-            <TencentMap ref="mapRef" class="map" :latitude="addressInfo.loginLat" :longitude="addressInfo.loginLon"
+            <tencent-map ref="mapRef" class="map" :latitude="addressInfo.loginLat" :longitude="addressInfo.loginLon"
                 :markers="markers" coord-system="gcj02" :enable-scroll="false" />
         </view>
 
@@ -68,7 +68,6 @@ import { useLocateStore } from '@/store/locate'
 import { useAddressStore } from '@/store/address'
 import { decodeGeo } from '@/api/address'
 import { getAllLabels, deleteAddress, saveOrUpdateAddress } from '@/api/address'
-import TencentMap from '@/pages-sub/user/components/tencent-map/tencent-map.vue'
 
 const locateStore = useLocateStore()
 const addressStore = useAddressStore()

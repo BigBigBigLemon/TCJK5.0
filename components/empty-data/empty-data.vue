@@ -1,20 +1,33 @@
 <template>
     <view class="no-data">
-        <image class="no-data-img" :src="imgUrl" mode="widthFix"></image>
+        <image class="no-data-img" :src="resolvedImg" mode="widthFix"></image>
         <view class="no-data-text">{{ firstLine }}</view>
-        <view class="no-data-text">{{ secondLine }}</view>
+        <view class="no-data-text" v-if="secondLine">{{ secondLine }}</view>
     </view>
 </template>
 
 <script setup>
+import { computed } from 'vue'
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
+
 /** 空数据占位 */
-defineProps({
+const props = defineProps({
   /** 主文案 */
   firstLine: { type: String, default: '暂无数据' },
   /** 副文案 */
   secondLine: { type: String, default: '' },
-  /** 占位图 URL */
-  imgUrl: { type: String, default: 'https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png' },
+  /**
+   * 占位图
+   * 传相对路径(如 wxa4.0/noData.png)自动拼 VITE_IMG_PREFIX
+   * 传完整 http(s) URL 直接使用
+   */
+  imgUrl: { type: String, default: 'wxa4.0/noData.png' },
+})
+
+const resolvedImg = computed(() => {
+  if (!props.imgUrl) return ''
+  if (/^https?:\/\//.test(props.imgUrl)) return props.imgUrl
+  return imgPrefix + props.imgUrl
 })
 </script>
 

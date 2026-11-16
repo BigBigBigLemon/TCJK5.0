@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <!-- 横向分类 tabs -->
     <view class="contTpp">
@@ -51,7 +51,7 @@
         </view>
         <view class="bottomText">- 已经到底了 -</view>
       </view>
-      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无可用优惠劵" />
+      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
     </view>
 
     <floatBtn />
@@ -64,7 +64,6 @@ import { onLoad, onShow, onShareAppMessage, onShareTimeline } from '@dcloudio/un
 import { useUserStore } from '@/store/user'
 import { getCouponCategoryList, getCouponList, receiveCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
-import floatBtn from './components/floatBtn.vue'
 import { formatCouponValue, formatCouponUnit, btnEnum } from './constants'
 
 // ===== 分享(uni-app setup 顶层导出) =====

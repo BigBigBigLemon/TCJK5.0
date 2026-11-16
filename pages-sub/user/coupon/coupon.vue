@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <!-- 兑换码入口 -->
     <view class="contTpp">
@@ -45,7 +45,7 @@
           </template>
         </view>
       </view>
-      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无可用优惠劵" />
+      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
 
       <view class="bottomText" @click="toInvalid('self')">
         <text class="bottom-text-label">查看自营渠道无效优惠劵</text>
@@ -74,7 +74,7 @@
           <view class="list-item-btn" v-if="item.isBtn" @click.stop="jumpToSearch(item)">去使用</view>
         </view>
       </view>
-      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无可用优惠劵" />
+      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
 
       <view class="bottomText" @click="toInvalid('third')">
         <text class="bottom-text-label">查看三方渠道无效优惠劵</text>
@@ -83,7 +83,7 @@
     </view>
 
     <!-- 底部领券中心按钮 -->
-    <ActionBar @click="toGetCoupon">领券中心</ActionBar>
+    <action-bar @click="toGetCoupon">领券中心</action-bar>
   </view>
 </template>
 
@@ -92,7 +92,6 @@ import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useCouponStore } from '@/store/coupon'
 import { toast } from '@/utils'
-import ActionBar from '@/components/action-bar/action-bar.vue'
 import {
   formatCouponValue,
   formatCouponUnit,

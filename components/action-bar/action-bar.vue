@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="action-bar" :class="modifierClass" :style="rootStyle">
     <button class="action-btn" :class="{ disabled }" :style="btnStyle" :disabled="disabled" @click="handleClick">
       <slot>{{ text }}</slot>
@@ -18,10 +18,10 @@ import { computed } from 'vue'
  *   • 悬浮居中无容器 (mode=float)
  *
  * 用法:
- *   <ActionBar @click="handlePay">充值</ActionBar>
- *   <ActionBar width="216rpx" @click="toGetCoupon">领券中心</ActionBar>
- *   <ActionBar mode="float" width="622rpx" @click="jumpToUse">去使用</ActionBar>
- *   <ActionBar :fixed="false" safe-area>卡片内部按钮</ActionBar>
+ *   <action-bar @click="handlePay">充值</action-bar>
+ *   <action-bar width="216rpx" @click="toGetCoupon">领券中心</action-bar>
+ *   <action-bar mode="float" width="622rpx" @click="jumpToUse">去使用</action-bar>
+ *   <action-bar :fixed="false" safe-area>卡片内部按钮</action-bar>
  */
 
 const props = defineProps({

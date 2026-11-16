@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <half-sheet :show="sheetShow" height="78vh" :z-index="1000" @update:show="handleSheetUpdate" @open="onOpen"
     @close="onClose">
     <image class="headerBg absolute" :src="`${imgPrefix}wxa4.0/login/loginBg.png`" mode="widthFix"></image>
@@ -96,8 +96,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useUserStore } from '@/store/user'
-import halfSheet from '@/components/half-sheet/half-sheet.vue'
-import agreementRow from './agreement-row.vue'
 import { useCountdown } from '@/utils/countdown.mjs'
 import { COUNTDOWN_SECONDS, isValidPhone, sanitizePhone, isValidCode, canSendCode as canSendCodeFn, formatCountdown } from '@/utils/login-validate.mjs'
 import { sendSmsCode, sendTtsCode } from '@/api/user'

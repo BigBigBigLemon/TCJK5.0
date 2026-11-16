@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <view class="topText" v-if="details.promotionTypeCode">请在有效期内持本券到门店领取</view>
     <view class="content">
@@ -33,7 +33,7 @@
         </view>
 
         <!-- 领券中心进来的: 领取按钮 -->
-        <ActionBar v-else :disabled="details.status !== 'NORMAL'" @click="onReceive">{{ btnLabel }}</ActionBar>
+        <action-bar v-else :disabled="details.status !== 'NORMAL'" @click="onReceive">{{ btnLabel }}</action-bar>
       </view>
 
       <!-- 规则说明 -->
@@ -44,7 +44,7 @@
     </view>
 
     <!-- 去使用按钮 (悬浮居中 fixed) -->
-    <ActionBar v-if="canUse" @click="jumpToUse">去使用</ActionBar>
+    <action-bar v-if="canUse" @click="jumpToUse">去使用</action-bar>
 
     <floatBtn v-if="showFloatBtn" />
   </view>
@@ -55,8 +55,6 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getCouponInfo, getMyCouponInfo, bindingCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
-import ActionBar from '@/components/action-bar/action-bar.vue'
-import floatBtn from './components/floatBtn.vue'
 import { formatCouponValue, btnEnum } from './constants'
 
 // ===== 路由参数 =====

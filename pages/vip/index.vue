@@ -1,13 +1,13 @@
-<template>
+﻿<template>
   <!-- 根容器（主题 class 由当前卡类型自动切换） -->
   <view class="vip-root" :class="themeClass">
 
     <!-- ========== 未登录空态 ========== -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">
-      <EmptyData first-line="您还没有登录" second-line="请登录后查看会员" :img-url="`${imgPrefix}wxa4.0/noData.png`" />
+      <empty-data first-line="您还没有登录" second-line="请登录后查看会员" img-url="wxa4.0/noData.png" />
       <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
         @click="loginModalShow = true"></view>
-      <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+      <login-modal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
     </view>
 
     <!-- ========== 已登录 ========== -->
@@ -56,8 +56,6 @@ import { receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
 import { rechargePlus, rechargeVip, rechargePlusUpgradeVip } from '@/api/member'
 import { toast } from '@/utils'
 import { MODES, TYPE, typeToMode, EQUITY_SLICE } from './constants'
-import EmptyData from '@/components/empty-data/empty-data.vue'
-import LoginModal from '@/components/login-modal/login-modal.vue'
 import VipCardSwiper from './components/VipCardSwiper.vue'
 import VipGiftBag from './components/VipGiftBag.vue'
 import VipRights from './components/VipRights.vue'

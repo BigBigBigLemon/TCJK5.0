@@ -1,5 +1,5 @@
-<template>
-    <HalfSheet :show="show" height="auto" @update:show="emit('update:show', $event)">
+﻿<template>
+    <half-sheet :show="show" height="auto" @update:show="emit('update:show', $event)">
         <view class="freeze-panel">
             <view class="freeze-title">冻结规则</view>
             <view class="freeze-section-title">冻结金额规则</view>
@@ -11,11 +11,10 @@
                 </view>
             </template>
         </view>
-    </HalfSheet>
+    </half-sheet>
 </template>
 
 <script setup>
-import HalfSheet from '@/components/half-sheet/half-sheet.vue'
 
 const props = defineProps({
     show: { type: Boolean, default: false },

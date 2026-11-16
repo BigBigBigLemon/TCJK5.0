@@ -1,6 +1,6 @@
-<template>
+﻿<template>
     <view class="root">
-        <EmptyData v-if="!groupedList.length" first-line="暂无明细记录" />
+        <empty-data v-if="!groupedList.length" first-line="暂无明细记录" />
 
         <view v-else>
             <view class="group" v-for="group in groupedList" :key="group.title">
@@ -28,7 +28,6 @@ import { ref, computed } from 'vue'
 import { onShow, onReachBottom } from '@dcloudio/uni-app'
 import { getBeerCardConsumeDetail } from '@/api/beerCard'
 import { formatMoney } from '@/utils'
-import EmptyData from '@/components/empty-data/empty-data.vue'
 
 // ===== 工具函数 =====
 const pad = (n) => String(n).padStart(2, '0')

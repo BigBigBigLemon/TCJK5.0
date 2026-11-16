@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <view class="wallet-page">
         <!-- 余额卡片 -->
         <view class="balance-card" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/my/walletBg.png)` }">
@@ -78,7 +78,7 @@
         </view>
 
         <!-- 底部充值按钮 -->
-        <ActionBar :disabled="ruleError || !priceNum" @click="payChange">充值</ActionBar>
+        <action-bar :disabled="ruleError || !priceNum" @click="payChange">充值</action-bar>
 
         <!-- 弹窗: 开通钱包 -->
         <view class="modal-mask" v-if="walletPopup">
@@ -93,9 +93,9 @@
         </view>
 
         <!-- 弹窗: 实名认证 -->
-        <KycModal v-model:show="kycPopup" @submit="payOrder" />
+        <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
         <!-- 弹窗: 冻结规则 -->
-        <FreezeRuleModal v-model:show="freezeTipPopup" :frozen-rule="walletData.frozenRule" />
+        <freeze-rule-modal v-model:show="freezeTipPopup" :frozen-rule="walletData.frozenRule" />
     </view>
 </template>
 
@@ -107,10 +107,6 @@ import { useLocateStore } from '@/store/locate'
 import { useDepotStore } from '@/store/depot'
 import { getWalletBalance, getRechargeAmount, walletRecharge } from '@/api/wallet'
 import { formatMoney, toast } from '@/utils'
-import ActionBar from '@/components/action-bar/action-bar.vue'
-import CustomRadio from '@/components/custom-radio/custom-radio.vue'
-import KycModal from '@/pages-sub/user/components/kyc-modal/kyc-modal.vue'
-import FreezeRuleModal from '@/pages-sub/user/components/freeze-rule-modal/freeze-rule-modal.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()

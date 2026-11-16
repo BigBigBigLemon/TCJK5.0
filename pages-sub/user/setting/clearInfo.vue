@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <view class="top-box flex-start items-center">
       <image class="top-icon" :src="`${imgPrefix}wxa4.0/other/gth.png`" mode="widthFix" />
@@ -31,7 +31,6 @@ import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { hidePhone, toast } from '@/utils'
-import CustomRadio from '@/components/custom-radio/custom-radio.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 

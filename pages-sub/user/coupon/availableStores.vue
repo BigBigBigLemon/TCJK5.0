@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <!-- 顶部城市选择 + 地图展开/收起 -->
     <view class="map-toggle">
@@ -15,7 +15,7 @@
 
     <!-- 地图组件 -->
     <view class="map-wrapper" :class="{ collapsed: !mapExpanded }">
-      <TencentMap v-show="mapExpanded" :latitude="centerGCJ.lat" :longitude="centerGCJ.lng" :markers="markers"
+      <tencent-map v-show="mapExpanded" :latitude="centerGCJ.lat" :longitude="centerGCJ.lng" :markers="markers"
         :show-location="true" @region-change="onRegionChange" />
     </view>
 
@@ -46,7 +46,7 @@
       </view>
     </view>
 
-    <empty-data v-if="!loading && !storeList.length" :imgUrl="`${imgPrefix}wxa4.0/noData3.png`" first-line="暂无门店" />
+    <empty-data v-if="!loading && !storeList.length" img-url="wxa4.0/noData3.png" first-line="暂无门店" />
 
     <!-- 定位未开启提示 -->
     <view class="locationFiexd" @click="openSettings" v-if="!locationPermission">
@@ -58,7 +58,7 @@
     </view>
 
     <!-- 城市选择弹窗 -->
-    <DialogArea :show="showDialogArea" useWashCarApi @update:show="showDialogArea = $event" @selectArea="selectArea" />
+    <dialog-area :show="showDialogArea" useWashCarApi @update:show="showDialogArea = $event" @selectArea="selectArea" />
   </view>
 </template>
 
@@ -69,8 +69,6 @@ import { useLocateStore } from '@/store/locate'
 import { getThirdCouponShops } from '@/api/coupon'
 import { toast, debounce } from '@/utils'
 import { bd09ToGcj02 } from '@/utils/coord'
-import TencentMap from '@/pages-sub/user/components/tencent-map/tencent-map.vue'
-import DialogArea from '@/components/dialog-area/dialog-area.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const locateStore = useLocateStore()

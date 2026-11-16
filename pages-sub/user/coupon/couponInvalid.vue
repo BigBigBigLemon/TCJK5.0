@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <view class="contTpp">
       <view class="tabItem" v-for="(tab, idx) in tabs" :key="tab.key" :class="{ tabAct: currentIdx === idx }"
@@ -37,7 +37,7 @@
           </view>
         </view>
       </view>
-      <empty-data v-else :imgUrl="`${imgPrefix}wxa4.0/noData4.png`" first-line="无优惠劵" />
+      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无优惠劵" />
     </view>
   </view>
 </template>

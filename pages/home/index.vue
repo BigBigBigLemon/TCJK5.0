@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="container">
     <!-- ========== 首页模块区 ========== -->
     <template v-for="(item, i) in programs" :key="i">
@@ -25,7 +25,7 @@
     </template>
 
     <!-- 登录弹窗 -->
-    <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <login-modal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
     <public-dialog />
   </view>
 </template>
@@ -38,7 +38,6 @@ import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { useDepotStore } from '@/store/depot'
 import { setCommonParams } from '@/utils/request'
-import LoginModal from '@/components/login-modal/login-modal.vue'
 import HomeTitleBar from './components/HomeTitleBar.vue'
 import HomeInterval from './components/HomeInterval.vue'
 import HomeSlideAdvertisement from './components/HomeSlideAdvertisement.vue'

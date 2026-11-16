@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="agreement-row flex items-start" @click="$emit('toggle')">
     <view class="radio-box flex-shrink-0">
       <custom-radio :model-value="agreed" @update:model-value="$emit('toggle')" />
@@ -13,7 +13,6 @@
 </template>
 
 <script setup>
-import CustomRadio from '@/components/custom-radio/custom-radio.vue'
 
 defineProps({
   agreed: { type: Boolean, default: false },

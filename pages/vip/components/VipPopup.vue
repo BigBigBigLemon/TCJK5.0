@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <half-sheet :show="sheetShow" @update:show="handleClose">
     <!-- header: 标题 + 关闭按钮 -->
     <template v-if="title || $slots.header">
@@ -43,7 +43,6 @@
 
 <script setup>
 import { ref, watch } from 'vue'
-import halfSheet from '@/components/half-sheet/half-sheet.vue'
 
 const props = defineProps({
   show: { type: Boolean, default: false },

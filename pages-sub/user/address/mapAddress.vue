@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <view class="root">
         <!-- 顶部: 城市选择 + 搜索框 (sticky) -->
         <view class="pagetop-box">
@@ -27,7 +27,7 @@
         </view>
         <!-- 地图 -->
         <view class="map-wrap">
-            <TencentMap ref="mapRef" class="map" :latitude="location.lat" :longitude="location.lng" :markers="markers"
+            <tencent-map ref="mapRef" class="map" :latitude="location.lat" :longitude="location.lng" :markers="markers"
                 coord-system="gcj02" @region-change="onRegionChange" />
         </view>
         <!-- 附近地址 -->
@@ -49,8 +49,6 @@ import { onLoad } from '@dcloudio/uni-app'
 import { suggest } from '@/utils/bmap'
 import { gcj02ToBd09, bd09ToGcj02 } from '@/utils/coord'
 import { debounce } from '@/utils/index'
-import dialogArea from '@/components/dialog-area/dialog-area.vue'
-import TencentMap from '@/pages-sub/user/components/tencent-map/tencent-map.vue'
 import { useLocateStore } from '@/store/locate'
 
 const locateStore = useLocateStore()

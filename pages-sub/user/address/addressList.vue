@@ -1,8 +1,9 @@
-<template>
+﻿<template>
     <view class="root">
         <!-- 空态 -->
-        <EmptyData v-if="!displayList.length" img-url="https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData3.png"
-            first-line="暂无收货地址" />
+        <view v-if="!displayList.length" class="empty-wrap">
+            <empty-data img-url="wxa4.0/noData3.png" first-line="暂无收货地址" />
+        </view>
 
         <template v-else>
             <uni-swipe-action>
@@ -39,7 +40,6 @@
 import { computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useAddressStore } from '@/store/address'
-import EmptyData from '@/components/empty-data/empty-data.vue'
 
 const addressStore = useAddressStore()
 
@@ -102,6 +102,14 @@ onShow(async () => {
 .root {
     padding: 32rpx 32rpx 160rpx;
     background-color: #f5f5f5;
+}
+
+.empty-wrap {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .btn-add {

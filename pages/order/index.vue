@@ -1,12 +1,12 @@
-<template>
+﻿<template>
   <view class="root" :class="{ tabsFixed: tabsFixed }">
     <!-- 未登录 -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">
-      <EmptyData first-line="您还没有登录" second-line="请登录后查看订单"
+      <empty-data first-line="您还没有登录" second-line="请登录后查看订单"
         img-url="https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png" />
       <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
         @click="loginModalShow = true"></view>
-      <LoginModal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+      <login-modal v-model:show="loginModalShow" @login-success="onLoginSuccess" />
     </view>
 
     <!-- 已登录 -->
@@ -107,8 +107,6 @@ import { getRecommendProducts } from '@/api/product'
 import { buyAgain } from '@/api/cart'
 import { formatMoney, toast } from '@/utils'
 
-import EmptyData from '@/components/empty-data/empty-data.vue'
-import LoginModal from '@/components/login-modal/login-modal.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()

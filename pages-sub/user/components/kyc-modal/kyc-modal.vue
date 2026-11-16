@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <half-sheet :show="show" height="auto" @update:show="emit('update:show', $event)">
         <view class="kyc-panel">
             <view class="kyc-title">完善个人信息</view>
@@ -25,7 +25,6 @@
 
 <script setup>
 import { reactive, watch } from 'vue'
-import HalfSheet from '@/components/half-sheet/half-sheet.vue'
 
 const props = defineProps({
     show: { type: Boolean, default: false }

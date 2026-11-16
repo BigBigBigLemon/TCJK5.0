@@ -1,8 +1,8 @@
-<template>
+﻿<template>
     <view class="root">
         <view class="tips">明细最多展示近六个月的，如需查看更长时间的记录联系客服</view>
 
-        <EmptyData v-if="!groupedList.length" first-line="暂无冻结记录" />
+        <empty-data v-if="!groupedList.length" first-line="暂无冻结记录" />
 
         <view v-else>
             <view class="group" v-for="group in groupedList" :key="group.title">
@@ -31,7 +31,6 @@ import { ref, computed } from 'vue'
 import { onShow, onReachBottom } from '@dcloudio/uni-app'
 import { getWalletFrozens } from '@/api/wallet'
 import { formatMoney } from '@/utils'
-import EmptyData from '@/components/empty-data/empty-data.vue'
 
 // ===== 常量 =====
 const FROZEN_TYPE_DICT = { PRESENT: '充值赠送', CHARGE: '冻结金额' }

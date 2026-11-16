@@ -250,13 +250,22 @@
     "backgroundColor": "#F8F8F8"
   },
   "easycom": {
-    "autoscan": true,
+    "autoscan": false,
     "custom": {
       "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue",
-      "^custom-(.*)": "@/components/custom-$1/custom-$1.vue",
-      "^public-(.*)": "@/components/public-$1/public-$1.vue",
-      "^half-(.*)": "@/components/half-$1/half-$1.vue",
-      "^kyc-(.*)": "@/pages-sub/user/components/kyc-$1/kyc-$1.vue"
+      "^action-bar$": "@/components/action-bar/action-bar.vue",
+      "^custom-radio$": "@/components/custom-radio/custom-radio.vue",
+      "^custom-navbar$": "@/components/custom-navbar/custom-navbar.vue",
+      "^dialog-area$": "@/components/dialog-area/dialog-area.vue",
+      "^empty-data$": "@/components/empty-data/empty-data.vue",
+      "^half-sheet$": "@/components/half-sheet/half-sheet.vue",
+      "^login-modal$": "@/components/login-modal/login-modal.vue",
+      "^public-dialog$": "@/components/public-dialog/public-dialog.vue",
+      "^agreement-(.*)": "@/components/login-modal/agreement-$1.vue",
+      "^kyc-(.*)": "@/pages-sub/user/components/kyc-$1/kyc-$1.vue",
+      "^freeze-(.*)": "@/pages-sub/user/components/freeze-$1/freeze-$1.vue",
+      "^tencent-(.*)": "@/pages-sub/user/components/tencent-$1/tencent-$1.vue",
+      "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue"
     }
   },
   "uniIdRouter": {}

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 
   <!-- ========== A. 自定义导航栏 (fixed, 透明 → 白色渐变, 由 scroll-view 驱动) ========== -->
   <custom-navbar title="酒库" :show-back="false" show-search scroll-animated
