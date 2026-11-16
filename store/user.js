@@ -154,6 +154,6 @@ export const useUserStore = defineStore('user', () => {
     uploadAvatarAction,
     sendSms,
     sendTts,
-    sendChangeMobileSms
+    sendChangeMobileSms,
   }
 })

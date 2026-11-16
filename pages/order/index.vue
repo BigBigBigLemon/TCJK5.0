@@ -254,7 +254,7 @@ const goHome = () => {
 }
 
 const jumpToDetail = (item) => {
-  uni.navigateTo({ url: `/pages-sub/pages_user/address/selectAddress?orderCode=${item.orderCode}` })
+  uni.navigateTo({ url: `/pages-sub/user/address/selectAddress?orderCode=${item.orderCode}` })
 }
 
 const jumpToGoodsDetail = (item) => {

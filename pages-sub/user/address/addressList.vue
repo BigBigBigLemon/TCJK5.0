@@ -64,12 +64,12 @@ const chooseAddress = (item) => {
 
 /** 跳转编辑 */
 const goEdit = (item) => {
-    const url = `/pages-sub/pages_user/address/editAddress?mode=edit&addressInfo=${encodeURIComponent(JSON.stringify(item))}`
+    const url = `/pages-sub/user/address/editAddress?mode=edit&addressInfo=${encodeURIComponent(JSON.stringify(item))}`
     uni.navigateTo({ url })
 }
 
 /** 跳转新增 */
-const goAdd = () => uni.navigateTo({ url: '/pages-sub/pages_user/address/editAddress?mode=add' })
+const goAdd = () => uni.navigateTo({ url: '/pages-sub/user/address/editAddress?mode=add' })
 
 /** 删除 */
 const handleDelete = (item) => {

@@ -129,7 +129,7 @@ const banners = [
 ]
 
 // 一级分类 (C2) — 静态常量, 不会变 (假数据)
-const TOP_CATEGORIES = [
+const topCategories = [
   { id: 'baijiu', name: '白酒' },
   { id: 'hongjiu', name: '红酒' },
   { id: 'yangjiu', name: '洋酒' },
@@ -220,7 +220,7 @@ const deliveryMode = ref('delivery')
 const showAllCats = ref(false)
 
 const currentTopData = computed(() => {
-  const key = TOP_CATEGORIES[activeTopIdx.value]?.id
+  const key = topCategories[activeTopIdx.value]?.id
   return topCategoryData[key] || { subCategories: [] }
 })
 

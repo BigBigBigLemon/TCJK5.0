@@ -7,18 +7,21 @@
       <view class="close-btn absolute">✕</view>
 
       <!-- quick 块: logo + 快捷登录按钮 -->
-      <view class="login-block login-block--quick absolute flex flex-col" :class="{ 'login-block--show': currentView === 'quick' }">
+      <view class="login-block login-block--quick absolute flex flex-col"
+        :class="{ 'login-block--show': currentView === 'quick' }">
         <image class="quick-logo" :src="imgPrefix + 'wxa4.0/logo.png'" mode="aspectFit" />
         <view v-if="!agreed" class="login-btn primary-btn w-full flex-center radius-pill" @click="checkAndQuickLogin">
           手机号码快捷登录
         </view>
-        <button v-else class="login-btn primary-btn w-full flex-center radius-pill" open-type="getPhoneNumber" @getphonenumber="onGetPhoneNumber">
+        <button v-else class="login-btn primary-btn w-full flex-center radius-pill" open-type="getPhoneNumber"
+          @getphonenumber="onGetPhoneNumber">
           手机号码快捷登录
         </button>
       </view>
 
       <!-- input 块: 标题 + 手机号 + 验证码 + 登录/注册 + 语音 -->
-      <view class="login-block login-block--input absolute flex flex-col" :class="{ 'login-block--show': currentView === 'input' }">
+      <view class="login-block login-block--input absolute flex flex-col"
+        :class="{ 'login-block--show': currentView === 'input' }">
         <view class="input-header flex-col mb-lg">
           <text class="input-title text-hero font-semibold">手机号登录</text>
           <text class="input-subtitle text-md text-tertiary">未注册手机号登录后自动注册为同城酒库会员</text>
@@ -26,21 +29,21 @@
         <view class="input-field flex items-center mb-sm border-b">
           <text class="field-prefix font-medium">+86</text>
           <view class="prefix-divider" />
-          <input class="phone-input flex-1 h-full" type="number" maxlength="11" :value="phoneNumber" @input="onPhoneInput"
-            placeholder="请输入手机号码" placeholder-class="placeholder" />
+          <input class="phone-input flex-1 h-full" type="number" maxlength="11" :value="phoneNumber"
+            @input="onPhoneInput" placeholder="请输入手机号码" placeholder-class="placeholder" />
           <view v-if="phoneNumber" class="clear-x text-center" @click.stop="clearPhone">✕</view>
         </view>
         <view class="input-field code-field flex items-center mb-sm border-b">
           <input class="code-input flex-1 h-full" type="number" maxlength="6" :value="verifyCode" @input="onCodeInput"
             placeholder="请输入验证码" placeholder-class="placeholder" />
-          <view class="send-code-btn relative flex-center radius-pill overflow-hidden" :class="{ disabled: !canSendCode, loading: sendCodeLoading }"
-            :disabled="!canSendCode" @click="sendCode">
+          <view class="send-code-btn relative flex-center radius-pill overflow-hidden"
+            :class="{ disabled: !canSendCode, loading: sendCodeLoading }" :disabled="!canSendCode" @click="sendCode">
             <text class="btn-text">{{ countdownText }}</text>
             <view v-if="sendCodeLoading" class="btn-spinner small" />
           </view>
         </view>
-        <view class="login-btn login-submit w-full flex-center radius-pill mt-lg" :class="{ active: canLoginBtn, disabled: !canLoginBtn, loading: loginLoading }"
-          @click="codeLogin">
+        <view class="login-btn login-submit w-full flex-center radius-pill mt-lg"
+          :class="{ active: canLoginBtn, disabled: !canLoginBtn, loading: loginLoading }" @click="codeLogin">
           <view v-if="loginLoading" class="btn-spinner small" />
           <text v-else>登录/注册</text>
         </view>
@@ -51,7 +54,7 @@
       </view>
 
       <!-- 共用: 协议勾选 -->
-      <agreement-row :agreed="agreed" @toggle="toggleAgreement" @open="openAgreement" />
+      <agreement-row :agreed="agreed" @toggle="toggleAgreement" @open="openAgreement"/>
 
       <!-- 共用: 其他登录方式 -->
       <view class="other-login mt-lg flex-col-center gap-md">
@@ -75,14 +78,14 @@
         <view class="agreement-popup-title text-center font-semibold mb-md">用户协议与隐私政策</view>
         <view class="agreement-popup-text text-md text-secondary mb-lg">
           未注册手机号登录后将自动生成账号, 请认真阅读
-          <text class="link text-brand" @click="openAgreement('privacy')">《隐私政策》</text>和
-          <text class="link text-brand" @click="openAgreement('user')">《用户协议》</text>
+          <text class="link text-brand" @click="openAgreement('agreement/summary.html')">《隐私政策》</text>和
+          <text class="link text-brand" @click="openAgreement('agreement/user.html')">《用户协议》</text>
           的全部条款, 接受后可开始使用我们的服务
         </view>
         <view class="agreement-popup-btns flex gap-md">
           <view class="agreement-btn flex-1 flex-center radius-pill">不同意</view>
-          <button v-if="currentView === 'quick'" class="agreement-btn flex-1 flex-center radius-pill" open-type="getPhoneNumber"
-            @getphonenumber="agreePopup($event)">同意</button>
+          <button v-if="currentView === 'quick'" class="agreement-btn flex-1 flex-center radius-pill"
+            open-type="getPhoneNumber" @getphonenumber="agreePopup($event)">同意</button>
           <view v-else class="agreement-btn flex-1 flex-center radius-pill" @click="agreePopup()">同意</view>
         </view>
       </view>
@@ -98,6 +101,7 @@ import agreementRow from './agreement-row.vue'
 import { useCountdown } from '@/utils/countdown.mjs'
 import { COUNTDOWN_SECONDS, isValidPhone, sanitizePhone, isValidCode, canSendCode as canSendCodeFn, formatCountdown } from '@/utils/login-validate.mjs'
 import { sendSmsCode, sendTtsCode } from '@/api/user'
+import { consumePendingNav } from '@/utils'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -168,13 +172,13 @@ const switchView = (view) => { currentView.value = view }
 
 // --- 协议 ---
 const toggleAgreement = () => { agreed.value = !agreed.value }
-const openAgreement = (type) => {
-  uni.navigateTo({ url: type === 'privacy' ? '/pages/webview/privacy' : '/pages/webview/agreement' })
+const openAgreement = (html) => {
+  uni.navigateTo({ url: `/pages-sub/common/webview?agreement=${html}` })
 }
 
 // --- 输入 ---
 const onPhoneInput = (e) => { phoneNumber.value = sanitizePhone(e.detail.value) }
-const clearPhone = () => { phoneNumber.value = ''; console.log("dinale") }
+const clearPhone = () => { phoneNumber.value = ''; }
 const onCodeInput = (e) => {
   verifyCode.value = (e.detail.value || '').replace(/\D/g, '').slice(0, 6)
 }
@@ -293,6 +297,8 @@ const handleLoginSuccess = (data) => {
   uni.showToast({ title: '登录成功', icon: 'success' })
   emit('login-success', data)
   close()
+  // 补跳登录前被拦截的目标页
+  consumePendingNav()
 }
 </script>
 
@@ -315,7 +321,9 @@ const handleLoginSuccess = (data) => {
 
 /* --- login-block: 双视图切换动画 (绝对定位 + transform + transition, 无法原子化) --- */
 .login-block {
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   opacity: 0;
   transform: translateY(24rpx);
   pointer-events: none;
@@ -347,8 +355,13 @@ const handleLoginSuccess = (data) => {
 }
 
 /* --- input 块 --- */
-.input-header { gap: 12rpx; }
-.input-title { color: #222; }
+.input-header {
+  gap: 12rpx;
+}
+
+.input-title {
+  color: #222;
+}
 
 /* --- 通用按钮 --- */
 .login-btn {
@@ -359,23 +372,41 @@ const handleLoginSuccess = (data) => {
   position: relative;
   box-sizing: border-box;
 }
-.login-btn::after { border: none; }
 
-.primary-btn { background: #241DC2; color: #fff; }
+.login-btn::after {
+  border: none;
+}
+
+.primary-btn {
+  background: #241DC2;
+  color: #fff;
+}
 
 .login-submit {
   margin-top: 32rpx;
   background: #ddd;
   color: #fff;
 }
-.login-submit.active { background: #241DC2; }
-.login-submit.loading { color: transparent; }
+
+.login-submit.active {
+  background: #241DC2;
+}
+
+.login-submit.loading {
+  color: transparent;
+}
+
 .login-submit.loading .btn-spinner {
   position: absolute;
-  top: 50%; left: 50%;
+  top: 50%;
+  left: 50%;
   transform: translate(-50%, -50%);
 }
-.login-submit.disabled { background: #ddd; color: #fff; }
+
+.login-submit.disabled {
+  background: #ddd;
+  color: #fff;
+}
 
 /* --- 表单输入 --- */
 .input-field {
@@ -403,7 +434,9 @@ const handleLoginSuccess = (data) => {
   color: #222;
 }
 
-.placeholder { color: #bbb; }
+.placeholder {
+  color: #bbb;
+}
 
 .clear-x {
   width: 58rpx;
@@ -422,23 +455,45 @@ const handleLoginSuccess = (data) => {
   color: #241DC2;
   white-space: nowrap;
 }
-.send-code-btn.disabled { border-color: #999; color: #999; }
-.send-code-btn.loading .btn-text { color: transparent; }
+
+.send-code-btn.disabled {
+  border-color: #999;
+  color: #999;
+}
+
+.send-code-btn.loading .btn-text {
+  color: transparent;
+}
+
 .send-code-btn.loading .btn-spinner {
   position: absolute;
-  top: 50%; left: 50%;
+  top: 50%;
+  left: 50%;
   transform: translate(-50%, -50%);
 }
 
 /* --- 语音验证码 --- */
-.voice-link-row { padding: 16rpx 0 8rpx; }
-.voice-link { margin-left: 4rpx; }
+.voice-link-row {
+  padding: 16rpx 0 8rpx;
+}
+
+.voice-link {
+  margin-left: 4rpx;
+}
 
 /* --- 其他登录方式 --- */
-.other-login { gap: 24rpx; }
-.divider-line { height: 2rpx; background: #e8e8e8; }
+.other-login {
+  gap: 24rpx;
+}
 
-.other-icon { gap: 8rpx; }
+.divider-line {
+  height: 2rpx;
+  background: #e8e8e8;
+}
+
+.other-icon {
+  gap: 8rpx;
+}
 
 .icon-circle {
   width: 80rpx;
@@ -458,9 +513,13 @@ const handleLoginSuccess = (data) => {
   padding: 48rpx 40rpx 32rpx;
 }
 
-.agreement-popup-title { font-size: 34rpx; }
+.agreement-popup-title {
+  font-size: 34rpx;
+}
 
-.agreement-popup-text { line-height: 1.6; }
+.agreement-popup-text {
+  line-height: 1.6;
+}
 
 .agreement-btn {
   height: 80rpx;
@@ -468,7 +527,18 @@ const handleLoginSuccess = (data) => {
   border: none;
   box-sizing: border-box;
 }
-.agreement-btn::after { border: none; }
-.agreement-btn.reject { background: #f5f5f5; color: #666; }
-.agreement-btn.accept { background: #241DC2; color: #fff; }
+
+.agreement-btn::after {
+  border: none;
+}
+
+.agreement-btn.reject {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.agreement-btn.accept {
+  background: #241DC2;
+  color: #fff;
+}
 </style>

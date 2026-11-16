@@ -51,3 +51,6 @@ export const hidePhone = (mobile) => {
   if (mobile.length < 11) return mobile
   return mobile.slice(0, 3) + '****' + mobile.slice(-4)
 }
+
+// 通用跳转工具（含登录拦截）
+export { navigate, consumePendingNav } from './navigator.js'

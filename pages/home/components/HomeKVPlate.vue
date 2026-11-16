@@ -17,7 +17,7 @@
     <view class="header flex items-end justify-start mb-20rpx"
       :style="{ height: menuButtonInfo.menuButtonBottom + 'px' }">
       <view class="address-content flex items-center gap-xs pl-10rpx"
-        @click="uni.navigateTo({ url: '/pages-sub/pages_user/address/selectAddress' })">
+        @click="uni.navigateTo({ url: '/pages-sub/user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
         <text class="address text-md font-bold text-primary">{{ displayAddress }}</text>
         <uni-icons type="right" color="#111" size="14" />

@@ -126,7 +126,7 @@ const handleMapPicked = (chosen) => {
 const goMapAddress = () => {
     const location = { lat: addressInfo.loginLat, lng: addressInfo.loginLon, cityName: addressInfo.cityName }
     uni.navigateTo({
-        url: `/pages-sub/pages_user/address/mapAddress?locationInfo=${encodeURIComponent(JSON.stringify(location))}`,
+        url: `/pages-sub/user/address/mapAddress?locationInfo=${encodeURIComponent(JSON.stringify(location))}`,
     })
 }
 

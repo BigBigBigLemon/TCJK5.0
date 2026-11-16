@@ -94,7 +94,7 @@ import { computed, ref } from 'vue'
 import { onShow, onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAppStore } from '@/store/app'
-import { formatMoney } from '@/utils'
+import { formatMoney, navigate } from '@/utils'
 import LoginModal from '@/components/login-modal/login-modal.vue'
 import { getNavInfo } from '@/utils/nav'
 
@@ -178,12 +178,6 @@ const openLoginModal = () => {
 const onLoginSuccess = async () => {
   uni.showTabBar({ animation: true })
   await refreshData()
-  // 登录前有待跳转页面 → 补上
-  if (pendingNavUrl) {
-    const url = pendingNavUrl
-    pendingNavUrl = ''
-    uni.navigateTo({ url })
-  }
 }
 
 // ===== 状态 =====
@@ -238,27 +232,9 @@ const refreshData = async () => {
 }
 
 
-let pendingNavUrl = ''
-
-
 const go = (url) => {
-  // 解析 needLogin 参数
-  const needLogin = url.includes('needLogin=true')
-
-  // hash → 本地页面
-  let targetUrl = url
-  if (url.includes('#memberAddr')) {
-    targetUrl = '/pages-sub/user/address/addressList'
-  }
-
-  // 需要登录 + 未登录 → 弹登录框, 成功后补跳
-  if (needLogin && !userStore.isLogin) {
-    pendingNavUrl = targetUrl
-    openLoginModal()
-    return
-  }
-
-  uni.navigateTo({ url: targetUrl })
+  const ok = navigate(url)
+  if (!ok) openLoginModal()
 }
 
 const goWallet = () => {

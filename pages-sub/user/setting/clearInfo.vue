@@ -33,7 +33,6 @@ import { useUserStore } from '@/store/user'
 import { hidePhone, toast } from '@/utils'
 import CustomRadio from '@/components/custom-radio/custom-radio.vue'
 
-const AGREEMENT_BASE = 'https://tcjk-pro.oss-cn-beijing.aliyuncs.com/agreement/'
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
 const userStore = useUserStore()
@@ -44,8 +43,9 @@ const reasonCode = ref('')
 const remark = ref('')
 
 const goAgreement = () => {
-  const url = `/pages-sub/common/webview?url=${encodeURIComponent(AGREEMENT_BASE + 'logout.html')}&title=${encodeURIComponent('用户注销协议')}`
-  uni.navigateTo({ url })
+  uni.navigateTo({
+    url: `/pages-sub/common/webview?agreement=logout.html&title=${encodeURIComponent('用户注销协议')}`,
+  })
 }
 
 const nextClick = () => {

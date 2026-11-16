@@ -63,16 +63,13 @@ const userStore = useUserStore()
 
 const version = ref('4.0.0')
 
-// 协议 webview 基础地址（待确认，先用占位）
-const AGREEMENT_BASE = 'https://tcjk-pro.oss-cn-beijing.aliyuncs.com/agreement/'
-
 // ===== 跳转 =====
 const go = (url) => {
     uni.navigateTo({ url })
 }
 
 const goWebview = (file, title) => {
-    const url = `/pages-sub/common/webview?url=${encodeURIComponent(AGREEMENT_BASE + file)}&title=${encodeURIComponent(title)}`
+    const url = `/pages-sub/common/webview?agreement=${file}&title=${encodeURIComponent(title)}`
     uni.navigateTo({ url })
 }
 

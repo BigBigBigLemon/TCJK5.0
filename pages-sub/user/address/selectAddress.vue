@@ -235,7 +235,7 @@ const handleAreaSelect = async ({ city }) => {
 }
 
 // ===== 跳转 =====
-const goEditAddress = () => uni.navigateTo({ url: '/pages-sub/pages_user/address/editAddress?mode=add' })
+const goEditAddress = () => uni.navigateTo({ url: '/pages-sub/user/address/editAddress?mode=add' })
 
 // ===== onLoad =====
 onLoad(async () => {
