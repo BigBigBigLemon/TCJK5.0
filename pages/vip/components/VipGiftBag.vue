@@ -1,7 +1,7 @@
 <template>
   <view class="gift-bag">
     <!-- 开卡礼 -->
-    <view class="welcome-gift-container" v-if="hasWelcomeGift">
+    <view class="welcome-gift-container" v-if="showWelcomeGift">
       <image class="welcome-gift-image" :src="welcomeGiftBanner" mode="widthFix"></image>
       <scroll-view class="welcome-gift-scroll" scroll-x :show-scrollbar="false">
         <image class="welcome-gift-item" v-for="item in welcomeGiftList" :key="item.couponId" :src="item.pic"
@@ -10,7 +10,7 @@
     </view>
 
     <!-- 会员月券包 -->
-    <view class="vip-coupon-container" v-if="hasMonthCoupons">
+    <view class="vip-coupon-container" v-if="showMonthCoupons">
       <!-- 标题栏 -->
       <view class="title-box flex-between items-center">
         <text class="title text-primary font-bold">会员券包</text>
@@ -71,6 +71,7 @@ const memberStore = useMemberStore()
 
 const props = defineProps({
   swiperVipType: { type: String, default: TYPE.NORMAL },
+  userVipType: { type: String, default: TYPE.NORMAL },
 })
 
 defineEmits(['receive'])
@@ -120,7 +121,14 @@ const welcomeGiftList = computed(() => {
   if (VIP_FAMILY.includes(props.swiperVipType)) return vipCardInfo.value?.couponList || []
   return []
 })
-const hasWelcomeGift = computed(() => welcomeGiftList.value.length > 0)
+const showWelcomeGift = computed(() => {
+  const st = props.swiperVipType
+  const ut = props.userVipType
+  if (!welcomeGiftList.value.length) return false
+  if (st === TYPE.PAID && ut !== TYPE.PAID) return true
+  if (VIP_FAMILY.includes(st) && (ut === TYPE.NORMAL || ut === TYPE.PAID)) return true
+  return false
+})
 
 const monthCouponList = computed(() => memberStore.monthCouponList)
 const monthCouponGrouped = computed(() =>
@@ -131,6 +139,12 @@ const monthCouponGrouped = computed(() =>
 const giftBagTotalAmountYuan = computed(() => (memberStore.giftBagTotalAmount / 100).toFixed(0))
 const isCouponReceived = computed(() => memberStore.isCouponReceived)
 const hasMonthCoupons = computed(() => memberStore.hasMonthCoupons)
+// 用户会员类型与当前 swiper 卡片类型匹配才展示月券包 (VIP/FRANCHISEE 视为同类)
+const isMatchingLevel = computed(() =>
+  props.userVipType === props.swiperVipType
+  || (VIP_FAMILY.includes(props.userVipType) && VIP_FAMILY.includes(props.swiperVipType))
+)
+const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel.value)
 </script>
 
 <style scoped>

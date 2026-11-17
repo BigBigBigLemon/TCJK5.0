@@ -27,19 +27,6 @@
     background-size: 100%;
 }
 
-/* ========== Bottom-btn 主题化 ========== */
-/* 默认 / plus 主题: 深色按钮 */
-.bottom-btn {
-    background-image: url(/static/images/other/btn-plus.png);
-    color: #111;
-}
-
-/* VIP / plus升级VIP 主题: 金色按钮 */
-.vip-theme-vip .bottom-btn {
-    background-image: url(/static/images/other/btn-vip.png);
-    color: #FFD293;
-}
-
 /* ========== 权益标题 ========== */
 .vip-theme-vip .title,
 .vip-theme-vip .desc {
@@ -52,27 +39,7 @@
 }
 
 /* ========== Popup 开卡礼选中态 ========== */
-/* 默认 / plus 主题: 金色渐变 —— 由 VipPopup.vue scoped 样式处理 */
-
-/* VIP / plus升级VIP 主题: 深色背景 + 金色边框 + 金色文字 */
-.vip-theme-vip .gift-item--active {
-    background: #191616 !important;
-    border-color: #FFD293 !important;
-}
-
-.vip-theme-vip .gift-item--active .gift-name {
-    color: #FFD293 !important;
-}
-
-/* SVIP 主题: 深色背景 + 淡紫边框 */
-.vip-theme-svip .gift-item--active {
-    background: #191616 !important;
-    border-color: #C4CFF6 !important;
-}
-
-.vip-theme-svip .gift-item--active .gift-name {
-    color: #C4CFF6 !important;
-}
+/* (样式已收回 VipPopup.vue scoped 内部, 通过 theme prop 区分 plus / vip / svip) */
 
 /* ========== 协议勾选 ========== */
 .agreement {

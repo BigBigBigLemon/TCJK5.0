@@ -27,12 +27,12 @@ export const MODES = {
 
 // ========== 权益展示规则 (按用户已有身份决定) ==========
 // key = 后端原始 TYPE 值, value = 该身份能看到哪些卡片 type
-// 设计意图: 非 SVIP 用户不展示 SVIP 卡片; 只有 SVIP 用户只展示 SVIP 卡片
+// 设计意图: FRANCHISEE_MEMBER 与 VIP_MEMBER 完全等价, 统一只展示 VIP_MEMBER 那张卡
 export const EQUITY_DISPLAY = {
-  [TYPE.NORMAL]:     [TYPE.NORMAL, TYPE.PAID, TYPE.VIP, TYPE.FRANCHISEE],
-  [TYPE.PAID]:       [TYPE.PAID, TYPE.VIP, TYPE.FRANCHISEE],
-  [TYPE.VIP]:        [TYPE.VIP, TYPE.FRANCHISEE],
-  [TYPE.FRANCHISEE]: [TYPE.VIP, TYPE.FRANCHISEE],
+  [TYPE.NORMAL]:     [TYPE.NORMAL, TYPE.PAID, TYPE.VIP],
+  [TYPE.PAID]:       [TYPE.PAID, TYPE.VIP],
+  [TYPE.VIP]:        [TYPE.VIP],
+  [TYPE.FRANCHISEE]: [TYPE.VIP],
   [TYPE.SVIP]:       [TYPE.SVIP],
 }
 

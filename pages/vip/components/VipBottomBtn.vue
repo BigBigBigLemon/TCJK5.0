@@ -1,14 +1,15 @@
 <template>
-  <view class="bottom-btn" :class="{ 'bottom-btn--show': visible, 'bottom-btn--inline': inline }"
+  <view class="bottom-btn" :class="{ 'bottom-btn--show': visible, 'bottom-btn--inline': inline, 'bottom-btn--plus': isPlusBtn }"
     @click="handleClick">
     <!-- 定位权限已开启 -->
     <view v-if="locationPermission" class="locationPermission flex-col-center">
       <view class="location-top text-xl font-bold">
-        <text class="open-text" v-if="!isPlusUpgrade">立即开通</text>
+        <text class="open-text" v-if="isRenew">立即续费</text>
+        <text class="open-text" v-else-if="isPlusUpgrade">立即升级</text>
+        <text class="open-text" v-else>立即开通</text>
         <text class="text-base font-bold">￥</text>
         <text class="price nf600">{{ vipPrice }}</text>
         <text> /年</text>
-        <text class="open-text" v-if="isPlusUpgrade">立即升级</text>
       </view>
       <view class="location-bottom" v-if="vipPriceUnderline">
         <text>原价￥{{ vipPriceUnderline }} /年</text>
@@ -32,6 +33,7 @@ const props = defineProps({
   visible: { type: Boolean, default: false },
   swiperVipType: { type: String, default: '' },
   isPlusUpgrade: { type: Boolean, default: false },
+  isRenew: { type: Boolean, default: false },
   locationPermission: { type: Boolean, default: false },
   inline: { type: Boolean, default: false },
 })
@@ -62,6 +64,15 @@ const vipPriceUnderline = computed(() => {
             : m === 'plus' ? memberStore.plusCardPriceUnderline
             : memberStore.vipCardPriceUnderline
   return (src || 0) / 100
+})
+
+// PLUS 开通/续费场景 → 黑字 + btn-plus.png; 其余 VIP/SVIP/升级VIP → 金字 + btn-vip.png
+// 排除 PAID 用户升级 VIP (isPlusUpgrade=true 且非续费) 的场景
+const isPlusBtn = computed(() => {
+  if (props.swiperVipType !== TYPE.PAID) return false
+  // PAID 用户点 BottomBtn 升级 VIP → 金色
+  if (props.isPlusUpgrade && !props.isRenew) return false
+  return true
 })
 
 const openSettings = () => {
@@ -106,6 +117,15 @@ const emit = defineEmits(['open-popup', 'confirm'])
   transform: translateX(-50%) translateY(60rpx);
   pointer-events: none;
   transition: opacity 0.3s ease-out, transform 0.3s ease-out, background-image 0.3s ease-out;
+  /* 默认 VIP/SVIP 主题: 金字 + btn-vip.png */
+  background-image: url(/static/images/other/btn-vip.png);
+  color: #FFD293;
+}
+
+/* PLUS 开通/续费场景: 黑字 + btn-plus.png */
+.bottom-btn--plus {
+  background-image: url(/static/images/other/btn-plus.png);
+  color: #111;
 }
 
 .bottom-btn--show {

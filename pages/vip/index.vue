@@ -1,4 +1,4 @@
-﻿<template>
+﻿﻿<template>
   <!-- 根容器（主题 class 由当前卡类型自动切换） -->
   <view class="vip-root" :class="themeClass">
 
@@ -14,24 +14,25 @@
     <template v-else>
       <!-- ========== 会员卡片 swiper ========== -->
       <VipCardSwiper :equity-list="equityList" :current="current" :vip-type="vipType"
-        @update:current="current = $event" />
+        @update:current="current = $event" @card-cta-click="onCardCtaClick" />
 
       <!-- ========== 会员专属券包 ========== -->
-      <VipGiftBag :swiper-vip-type="currentType" @receive="receiveGiftBag" />
+      <VipGiftBag :swiper-vip-type="currentType" :user-vip-type="vipType" @receive="receiveGiftBag" />
       <!-- ========== 会员专属权益 ========== -->
       <VipRights :rights-list="equityList[current]?.svr" :text-color="themeTextColor" />
 
       <!-- ========== 会员开通按钮 ========== -->
       <VipBottomBtn v-if="!popupShow" :visible="showBottomBtn" :swiper-vip-type="currentType"
-        :is-plus-upgrade="isPlusUpgrade" :location-permission="locate.locationPermission" @open-popup="openPopup" />
+        :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew"
+        :location-permission="locate.locationPermission" @open-popup="openPopup" />
     </template>
 
     <!-- ========== 开通/续费弹窗 ========== -->
     <VipPopup v-model:show="popupShow" :title="popupTitle" v-model:recommender-value="recommenderValue"
-      :coupon-list="couponList" v-model:selected-gift="selectedGiftId">
-      <!-- 弹窗内的开通按钮 -->
-      <VipBottomBtn :visible="showBottomBtn" :swiper-vip-type="currentType" :is-plus-upgrade="isPlusUpgrade"
-        :location-permission="locate.locationPermission" inline @confirm="onConfirmVip" />
+      :coupon-list="couponList" v-model:selected-gift="selectedGiftId" :theme="popupTheme">
+      <!-- 弹窗内的开通按钮 —— inline 模式始终显示, 不受 showBottomBtn (顶级会员隐藏底部 CTA) 影响 -->
+      <VipBottomBtn :visible="true" :swiper-vip-type="currentType" :is-plus-upgrade="isPlusUpgrade"
+        :is-renew="isRenew" :location-permission="locate.locationPermission" inline @confirm="onConfirmVip" />
 
       <!-- 勾选协议 -->
       <view class="agreement" :class="{ shake: shakeAgreement }" @click="agreed = !agreed">
@@ -55,7 +56,7 @@ import { getMemberEquity } from '@/api/init'
 import { receiveMonthCoupon, sendBirthdayCoupon } from '@/api/coupon'
 import { rechargePlus, rechargeVip, rechargePlusUpgradeVip } from '@/api/member'
 import { toast } from '@/utils'
-import { MODES, TYPE, typeToMode, EQUITY_DISPLAY } from './constants'
+import { TYPE, VIP_FAMILY, EQUITY_DISPLAY } from './constants'
 import VipCardSwiper from './components/VipCardSwiper.vue'
 import VipGiftBag from './components/VipGiftBag.vue'
 import VipRights from './components/VipRights.vue'
@@ -80,71 +81,15 @@ const selectedGiftId = ref(null)
 const current = ref(0)
 const agreed = ref(false) // 同意协议
 const shakeAgreement = ref(false)
+// 弹窗来源上下文, 用于区分 "PAID 用户看 PAID 卡时 BottomBtn 弹升级" vs "卡片底部弹续费"
+// 'normal'      —— 默认, 普通开通场景 (NORMAL开PLUS/VIP, PAID开VIP等)
+// 'upgrade'     —— PAID 用户点 BottomBtn, 弹窗标题 "开通VIP会员套餐", 调 rechargeVip
+// 'renew-plus'  —— PAID 用户点卡片底部, 弹窗标题 "续费PLUS会员套餐", 调 rechargePlusUpgradeVip
+const popupContext = ref('normal')
 
 // 权益
 const equityListRaw = ref([])
 const currentTextJson = ref({})
-
-
-// ================================================================
-// 会员模式 Config —— 所有业务分支的唯一真相源
-// src 字段在下面 _buildModeConfig() 中注入 (需要 memberStore 实例)
-// 注意: MODES 已从 ./constants 导入
-// ================================================================
-
-// 每个 mode 的非数据源属性 (纯配置, 可被其他组件 import 复用)
-const MODE_CONFIG = {
-  [MODES.PLUS_UPGRADE_VIP]: {
-    title: '升级为VIP会员',
-    theme: 'vip-theme-vip',
-    textColor: '#FFD293',
-    agreement: 'plus',           // PLUS 协议
-    showBtn: true,
-    payApi: 'upgradeVip',        // rechargePlusUpgradeVip
-  },
-  [MODES.PLUS]: {
-    title: '开通 PLUS 会员套餐',
-    theme: '',
-    textColor: '#333',
-    agreement: 'plus',
-    showBtn: true,
-    payApi: 'plus',              // rechargePlus
-  },
-  [MODES.VIP]: {
-    title: 'VIP套餐',
-    theme: 'vip-theme-vip',
-    textColor: '#FFD293',
-    agreement: 'vip',
-    showBtn: true,
-    payApi: 'vip',               // rechargeVip
-  },
-  [MODES.SVIP]: {
-    title: 'SVIP套餐',
-    theme: 'vip-theme-svip',
-    textColor: '#C4CFF6',
-    agreement: 'vip',
-    showBtn: false,
-    payApi: 'vip',
-  },
-  [MODES.NONE]: {
-    title: '会员开通',
-    theme: '',
-    textColor: '#333',
-    agreement: 'vip',
-    showBtn: false,
-    payApi: '',
-  },
-}
-
-// 将 memberStore 数据源注入, 得到完整 config
-const _buildModeConfig = () => ({
-  ...MODE_CONFIG,
-  [MODES.PLUS_UPGRADE_VIP]: { ...MODE_CONFIG[MODES.PLUS_UPGRADE_VIP], src: memberStore.plusUpgradeInfo },
-  [MODES.PLUS]:             { ...MODE_CONFIG[MODES.PLUS],             src: memberStore.plusCardInfo },
-  [MODES.VIP]:              { ...MODE_CONFIG[MODES.VIP],              src: memberStore.vipCardInfo },
-  [MODES.SVIP]:             { ...MODE_CONFIG[MODES.SVIP],             src: memberStore.vipCardInfo },
-  [MODES.NONE]:             { ...MODE_CONFIG[MODES.NONE],             src: null },
-})
 
 // ================================================================
 // Computed
@@ -153,44 +98,111 @@ const _buildModeConfig = () => ({
 // 当前展示的会员类型
 const currentType = computed(() => equityList.value[current.value]?.type || '')
 
-// 是否 plus 升级 vip 场景
+// 是否 PLUS 升级 VIP 场景（BottomBtn 文案 "立即升级"）
 const isPlusUpgrade = computed(() => vipType.value === TYPE.PAID && currentType.value === TYPE.PAID)
 
-// 根据当前状态计算 memberMode
-const memberMode = computed(() => {
-  if (isPlusUpgrade.value) return MODES.PLUS_UPGRADE_VIP
-  return typeToMode(currentType.value)
+// 是否续费场景: VIP族用户续费 VIP 会员, 或 PAID 用户点卡片底部续费 PLUS
+const isRenew = computed(() => {
+  const vt = vipType.value
+  const ct = currentType.value
+  const ctx = popupContext.value
+  if (ctx === 'renew-plus') return true
+  if (VIP_FAMILY.includes(vt) && VIP_FAMILY.includes(ct)) return true
+  return false
 })
 
-// 查表: 当前 mode 的完整配置对象 (含 src / title / theme / ...)
-const modeConfig = computed(() => _buildModeConfig()[memberMode.value])
+// VipBottomBtn 显隐：三种情况隐藏 —— NORMAL+NORMAL、VIP族+VIP族、SVIP+SVIP
+const showBottomBtn = computed(() => {
+  if (vipType.value === TYPE.NORMAL && currentType.value === TYPE.NORMAL) return false
+  if (VIP_FAMILY.includes(vipType.value) && VIP_FAMILY.includes(currentType.value)) return false
+  if (vipType.value === TYPE.SVIP && currentType.value === TYPE.SVIP) return false
+  return true
+})
 
-// —— 以下 computed 全部从 modeConfig 取值 ——
+// 弹窗标题 —— 按 (vipType, currentType, popupContext) 三元组精确决定
+// PAID 用户看 PAID 卡时, BottomBtn → upgrade → 开通VIP; 卡片底部 → renew-plus → 续费PLUS
+const popupTitle = computed(() => {
+  const vt = vipType.value
+  const ct = currentType.value
+  const ctx = popupContext.value
+  if (ctx === 'renew-plus') return '续费PLUS会员套餐'       // PAID 用户点卡片底部
+  if (vt === TYPE.PAID && ct === TYPE.PAID && ctx === 'upgrade') return '开通VIP会员套餐' // PAID 用户点 BottomBtn
+  if (vt === TYPE.NORMAL && ct === TYPE.PAID) return '开通PLUS会员套餐'      // NORMAL 开通 PLUS
+  if (vt === TYPE.NORMAL && ct === TYPE.VIP) return '开通VIP会员套餐'        // NORMAL 开通 VIP
+  if (VIP_FAMILY.includes(vt) && VIP_FAMILY.includes(ct)) return '续费VIP会员套餐' // VIP/FRANCHISEE 续费
+  if (vt === TYPE.PAID && ct === TYPE.VIP) return '开通VIP会员套餐'          // PLUS 开通 VIP
+  return '会员开通'
+})
 
-// 开卡礼列表
-const couponList = computed(() => modeConfig.value.src?.couponList || [])
+// payApi —— 三态: upgrade 走 rechargePlusUpgradeVip (PLUS升级VIP), PLUS场景 (开通/续费) 走 rechargePlus, 其余走 rechargeVip
+const payApi = computed(() => {
+  const vt = vipType.value
+  const ct = currentType.value
+  const ctx = popupContext.value
+  if (ctx === 'upgrade') return 'upgradeVip'
+  if (ctx === 'renew-plus') return 'plus'
+  if (vt === TYPE.NORMAL && ct === TYPE.PAID) return 'plus'
+  return 'vip'
+})
 
-// 当前场景的卡列表首项 (含 discountPrice / availableTime / cardCode)
-const currentCard = computed(() => modeConfig.value.src?.cardList?.[0] || {})
-
-// 弹窗标题
-const popupTitle = computed(() => modeConfig.value.title)
-
-// 是否显示开通/续费按钮
-const showBottomBtn = computed(() => modeConfig.value.showBtn)
-
-// 协议
-const isPlusAgreement = computed(() => modeConfig.value.agreement === 'plus')
+// 协议 —— PLUS 协议: 续费 PLUS (renew-plus) 或 NORMAL 开通 PLUS; 其余走 VIP 协议
+const isPlusAgreement = computed(() => {
+  const vt = vipType.value
+  const ct = currentType.value
+  const ctx = popupContext.value
+  if (ctx === 'renew-plus') return true
+  if (vt === TYPE.NORMAL && ct === TYPE.PAID) return true
+  return false
+})
 const agreementTitle = computed(() =>
   isPlusAgreement.value ? '同城酒库PLUS会员用户协议' : '同城酒库VIP会员用户协议'
 )
 
-// 主题 class
-const themeClass = computed(() => modeConfig.value.theme)
-// 主题文字颜色 (供子组件的 uni-icons 等需要传 color prop 的元素使用)
-const themeTextColor = computed(() => modeConfig.value.textColor || '#333')
+// Popup 开卡礼主题 —— PLUS 场景 (开通 PLUS / 续费 PLUS) 金色渐变, VIP族/SVIP 深色背景
+// 用 isPlusAgreement 判定, 因为 payApi 在 renew-plus 场景是 upgradeVip 不是 plus
+const popupTheme = computed(() => {
+  if (isPlusAgreement.value) return 'plus'
+  const ct = currentType.value
+  if (ct === TYPE.SVIP) return 'svip'
+  return 'vip'
+})
 
-// 卡片列表：按 vipType 从全量数组中过滤出对应展示的卡片（按 type 过滤, 不依赖索引顺序）
+// 主题 class —— 按当前卡片 type 决定
+const themeClass = computed(() => {
+  const ct = currentType.value
+  if (ct === TYPE.PAID) return ''                            // PLUS 浅色系
+  if (VIP_FAMILY.includes(ct)) return 'vip-theme-vip'        // VIP 深色 + 金色
+  if (ct === TYPE.SVIP) return 'vip-theme-svip'              // SVIP 深蓝紫
+  return ''
+})
+// 主题文字颜色 (供子组件的 uni-icons 等需要传 color prop 的元素使用)
+const themeTextColor = computed(() => {
+  const ct = currentType.value
+  if (VIP_FAMILY.includes(ct)) return '#FFD293'
+  if (ct === TYPE.SVIP) return '#C4CFF6'
+  return '#333'
+})
+
+// 开卡礼列表 —— 从 memberStore 按 popupContext 或 currentType 取
+// upgrade (PLUS升级VIP) 取 plusUpgradeInfo, PLUS场景取 plusCardInfo, 其余取 vipCardInfo
+const couponList = computed(() => {
+  const ctx = popupContext.value
+  if (ctx === 'upgrade') return memberStore.plusUpgradeInfo?.couponList || []
+  const ct = currentType.value
+  if (ct === TYPE.PAID) return memberStore.plusCardInfo?.couponList || []
+  return memberStore.vipCardInfo?.couponList || []
+})
+
+// 当前场景的卡列表首项 (含 discountPrice / availableTime / cardCode)
+const currentCard = computed(() => {
+  const ctx = popupContext.value
+  if (ctx === 'upgrade') return memberStore.plusUpgradeInfo?.cardList?.[0] || {}
+  const ct = currentType.value
+  if (ct === TYPE.PAID) return memberStore.plusCardInfo?.cardList?.[0] || {}
+  return memberStore.vipCardInfo?.cardList?.[0] || {}
+})
+
+// 卡片列表：按 vipType 从全量数组中过滤出对应展示的卡片
 const equityList = computed(() => {
   const list = equityListRaw.value
   const allowedTypes = EQUITY_DISPLAY[vipType.value] || [TYPE.NORMAL, TYPE.PAID, TYPE.VIP]
@@ -250,17 +262,32 @@ const onLoginSuccess = () => {
   refreshAll()
 }
 
+// BottomBtn 点击 → 根据 (vipType, currentType) 设置 popupContext 再打开弹窗
 const openPopup = () => {
+  const vt = vipType.value
+  const ct = currentType.value
+  if (vt === TYPE.PAID && ct === TYPE.PAID) popupContext.value = 'upgrade'
+  else popupContext.value = 'normal'
   popupShow.value = true
 }
 
-// 弹窗打开时默认选第一项, 关闭时重置
+// 卡片底部 CTA 点击 → 根据 (vipType, 被点卡 type) 设置 popupContext 再打开弹窗
+// PAID 用户点 PAID 卡底部 → renew-plus (续费 PLUS), 其他情况 normal
+const onCardCtaClick = (cardType) => {
+  const vt = vipType.value
+  if (vt === TYPE.PAID && cardType === TYPE.PAID) popupContext.value = 'renew-plus'
+  else popupContext.value = 'normal'
+  popupShow.value = true
+}
+
+// 弹窗打开时默认选第一项, 关闭时重置状态
 watch(popupShow, (val) => {
   if (val) {
     const first = couponList.value.find(i => i.couponStatus) || couponList.value[0]
     selectedGiftId.value = first?.couponId ?? null
   } else {
     selectedGiftId.value = null
+    popupContext.value = 'normal'
   }
 })
 
@@ -296,9 +323,9 @@ const onConfirmVip = async () => {
   }
   const params = buildPayParams()
   try {
-    // payApi 由 modeConfig 决定: 'plus' | 'vip' | 'upgradeVip'
+    // payApi 由 (vipType, currentType, popupContext) 三元组决定
     const apiMap = { plus: rechargePlus, vip: rechargeVip, upgradeVip: rechargePlusUpgradeVip }
-    const payData = await apiMap[modeConfig.value.payApi](params)
+    const payData = await apiMap[payApi.value](params)
 
     const payInfo = JSON.parse(payData.payInfo)
     uni.requestPayment({
@@ -386,6 +413,7 @@ const handlePendingVipJump = () => {
     const paidIdx = equityList.value.findIndex(item => item?.type === TYPE.PAID)
     current.value = paidIdx >= 0 ? paidIdx : 0
   }
+  popupContext.value = 'normal'  // 从会员码跳转一律按普通开通/续费处理
   popupShow.value = true
 }
 

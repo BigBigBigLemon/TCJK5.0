@@ -106,6 +106,7 @@ import { useUserStore } from '@/store/user'
 import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { getNavInfo } from '@/utils/nav'
+import { navigate } from '@/utils/navigator'
 import { formatMoney } from '@/utils'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
@@ -178,8 +179,9 @@ const handleWalletClick = () => {
 }
 
 const handleJump = (item) => {
-  if (!item?.url && !item?.ActionVal) return
-  uni.showToast({ title: '跳转: ' + (item.firstTitle || ''), icon: 'none' })
+  const url = item?.url || item?.ActionVal
+  if (!url) return
+  if (!navigate(url)) emit('open-login')
 }
 </script>
 

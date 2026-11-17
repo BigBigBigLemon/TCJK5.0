@@ -12,7 +12,8 @@
       </view>
     </template>
 
-    <view class="vip-popup__body box-border">
+    <view class="vip-popup__body box-border"
+      :class="{ 'vip-popup-body--vip': theme === 'vip' || theme === 'svip', 'vip-popup-body--svip': theme === 'svip' }">
       <!-- 公用: 推荐人输入框 -->
       <view class="recommender">
         <text class="recommender-label">推荐人：</text>
@@ -52,6 +53,8 @@ const props = defineProps({
   couponList: { type: Array, default: () => [] },
   // 父组件 v-model 回传: 选中的 couponId
   selectedGift: { type: [String, Number, null], default: null },
+  // 主题: 'plus' (金色渐变 + 黑字) | 'vip' (深色 + 金边框) | 'svip' (深色 + 淡紫边框)
+  theme: { type: String, default: 'plus' },
 })
 const emit = defineEmits(['update:show', 'close', 'update:recommenderValue', 'update:selectedGift'])
 
@@ -171,9 +174,28 @@ const selectGift = (item) => {
 }
 
 .gift-item--active {
-  /* 默认 / plus 主题: 金色渐变 */
+  /* PLUS 主题默认: 金色渐变 + #FFD01C 边框 + #111 文字 */
   border-color: #FFD01C;
   background: linear-gradient(180deg, rgba(255, 225, 111, 0.3) 0%, rgba(255, 208, 28, 0.3) 100%);
+}
+
+/* VIP / SVIP 主题: 深色背景 + 金色/淡紫边框 */
+.vip-popup-body--vip .gift-item--active {
+  background: #191616;
+  border-color: #FFD293;
+}
+
+.vip-popup-body--vip .gift-item--active .gift-name {
+  color: #FFD293;
+}
+
+.vip-popup-body--svip .gift-item--active {
+  background: #191616;
+  border-color: #C4CFF6;
+}
+
+.vip-popup-body--svip .gift-item--active .gift-name {
+  color: #C4CFF6;
 }
 
 .gift-item--disabled {
