@@ -39,7 +39,7 @@
           @click="jumpToDetail(item)">
           <!-- 头部 -->
           <view class="header">
-            <text class="text-secondary text-sm">订单编号：{{ item.orderCode }}</text>
+            <text class="text-primary font-bold text-md">订单编号：{{ item.orderCode }}</text>
             <text class="status" :class="{ 'text-accent': item.nowState === 'WAIT_PAY' }">
               <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>
               {{ item.nowStateStr }}
@@ -48,7 +48,7 @@
 
           <!-- 店铺 -->
           <view class="dianpu">
-            <text class="delivery-tag">{{ item.deliveryTypeLabel }}</text>
+            <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
             <text class="text-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
           </view>
 
@@ -59,7 +59,7 @@
                 lazy-load :src="imgPrefix + (orderItem.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
             </view>
             <view class="pricebox">
-              <text class="num-font text-primary">￥{{ formatMoney(item.payableAmount) }}</text>
+              <text class="num-font text-primary">{{ formatMoney(item.payableAmount) }}</text>
               <text class="text-tertiary text-sm">共{{ item.quantity }}件</text>
             </view>
           </view>
@@ -82,7 +82,7 @@
               <button v-for="btn in item.displayedButtons" :key="btn.action"
                 :class="isPrimaryAction(btn.action) ? 'btn-primary' : 'btn-plain'"
                 @click.stop="btnClick(item, btn.action)">{{
-                btn.title }}</button>
+                  btn.title }}</button>
             </view>
           </view>
         </view>
