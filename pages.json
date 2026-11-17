@@ -258,6 +258,7 @@
       "^custom-navbar$": "@/components/custom-navbar/custom-navbar.vue",
       "^dialog-area$": "@/components/dialog-area/dialog-area.vue",
       "^dialog-vipcode$": "@/components/dialog-vipcode/dialog-vipcode.vue",
+      "^dialog-wallet$": "@/components/dialog-wallet/dialog-wallet.vue",
       "^empty-data$": "@/components/empty-data/empty-data.vue",
       "^half-sheet$": "@/components/half-sheet/half-sheet.vue",
       "^dialog-login$": "@/components/dialog-login/dialog-login.vue",

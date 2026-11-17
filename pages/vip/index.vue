@@ -367,7 +367,27 @@ onShow(async () => {
   if (!userStore.isLogin) return
   await locate.checkPermission()
   await refreshAll()
+  // 从会员码跳转过来: 定位 swiper 到对应卡 + 自动弹出开通/续费弹窗
+  handlePendingVipJump()
 })
+
+// 处理从 dialog-vipcode 带过来的 pendingVipType (后端 TYPE enum, 直接匹配 equityList)
+const handlePendingVipJump = () => {
+  const pendingType = uni.getStorageSync('pendingVipType')
+  uni.removeStorageSync('pendingVipType')
+  if (!pendingType) return
+
+  // 在已过滤的 equityList 里找目标卡 index
+  const idx = equityList.value.findIndex(item => item?.type === pendingType)
+  if (idx >= 0) {
+    current.value = idx
+  } else {
+    // 兜底: 目标卡不在展示列表 (如 NORMAL 用户没 NORMAL 卡), 停 PAID 位置
+    const paidIdx = equityList.value.findIndex(item => item?.type === TYPE.PAID)
+    current.value = paidIdx >= 0 ? paidIdx : 0
+  }
+  popupShow.value = true
+}
 
 onMounted(() => uni.$on('locationUpdated', handleLocationUpdate))
 onBeforeUnmount(() => uni.$off('locationUpdated', handleLocationUpdate))

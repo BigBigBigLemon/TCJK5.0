@@ -54,7 +54,7 @@
             <view class="num num-font">{{ userStore.userInfo.couponQuantity || 0 }}</view>
           </view>
           <view class="border"></view>
-          <view class="user-card-right-item flex-col-center">
+          <view class="user-card-right-item flex-col-center" @click="handleWalletClick">
             <view class="text text-base text-primary">余额</view>
             <view class="num num-font">{{ formatMoney(userStore.userInfo.walletBalance) }}</view>
           </view>
@@ -164,18 +164,17 @@ const secondPages = computed(() => {
   return pages
 })
 
-const emit = defineEmits(['open-login', 'open-vip-code'])
+const emit = defineEmits(['open-login', 'open-vip-code', 'open-wallet'])
 
 const handleLogin = () => {
   emit('open-login')
 }
 
 const handleVipCodeClick = () => {
-  if (!userStore.isLogin) {
-    emit('open-login')
-    return
-  }
   emit('open-vip-code')
+}
+const handleWalletClick = () => {
+  emit('open-wallet')
 }
 
 const handleJump = (item) => {

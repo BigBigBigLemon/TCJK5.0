@@ -89,7 +89,7 @@ const theme = computed(() => {
     couponBg = `${base}subtract3.png`
     btn = { background: '#020C1D', color: '#C4CFF6' }
   } else if (isVip) {
-    contentBg = 'linear-gradient(179deg, #E9F0FF 0.93%, #FBFBFB 99.92%)'
+    contentBg = 'linear-gradient(179deg, #FFECD3 0.93%, #FFFAF3 99.92%)'
     priceColor = '#111'
     couponText = '#FFD293'
     couponBg = `${base}subtract2.png`

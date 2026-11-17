@@ -76,6 +76,13 @@ const memberCardInfo = ref({})
 const memberEquityList = ref([])
 let timer = null
 
+// ===== 性能优化: 缓存时间戳 =====
+const CACHE_TTL = 5 * 60 * 1000   // 权益/卡图缓存 5min
+const QR_TTL = 60                 // 二维码有效期 60s (与 countdown 同步)
+let equityCacheAt = 0             // 权益列表上次拉取时间
+let cardCacheAt = 0               // 卡图上次拉取时间
+let qrFreshUntil = 0              // 当前码过期绝对时间
+
 // ===== 会员类型（直接取后端原始枚举）=====
 const memberType = computed(() => userStore.userInfo?.type || '')
 
@@ -212,13 +219,30 @@ const timePeriod = computed(() => {
 const open = async () => {
     visible.value = true
     emit('update:show', true)
-    appStore.fetchMemberEquity().then(data => {
-        memberEquityList.value = data?.equityList || []
-    }).catch(() => { })
-    getMemberCardIconInfo().then(data => {
-        memberCardInfo.value = data || {}
-    }).catch(() => { })
-    await refreshQrCode()
+
+    // 权益列表: 5min 内复用缓存
+    if (Date.now() - equityCacheAt > CACHE_TTL) {
+        equityCacheAt = Date.now()
+        appStore.fetchMemberEquity().then(data => {
+            memberEquityList.value = data?.equityList || []
+        }).catch(() => { equityCacheAt = 0 })
+    }
+
+    // 卡图: 5min 内复用缓存
+    if (Date.now() - cardCacheAt > CACHE_TTL) {
+        cardCacheAt = Date.now()
+        getMemberCardIconInfo().then(data => {
+            memberCardInfo.value = data || {}
+        }).catch(() => { cardCacheAt = 0 })
+    }
+
+    // 二维码: 剩余 >10s 时复用, 跳过 genCode
+    const remain = Math.round((qrFreshUntil - Date.now()) / 1000)
+    if (remain > 10 && codeData.value) {
+        startCountdown(remain)
+    } else {
+        await refreshQrCode()
+    }
 }
 
 // ===== 关闭弹窗 =====
@@ -233,19 +257,21 @@ const refreshQrCode = async () => {
     qrLoading.value = true
     try {
         const data = await userStore.genCode()
+        if (!visible.value) return   // 弹窗已关闭: 丢弃结果, 不重启定时器
         codeData.value = data || ''
+        qrFreshUntil = Date.now() + QR_TTL * 1000
         startCountdown()
     } catch (err) {
         console.error('获取会员码失败', err)
-        uni.showToast({ title: '获取会员码失败，请重试', icon: 'none' })
+        if (visible.value) uni.showToast({ title: '获取会员码失败，请重试', icon: 'none' })
     } finally {
         qrLoading.value = false
     }
 }
 
-const startCountdown = () => {
+const startCountdown = (initial = 60) => {
     stopTimer()
-    countDown.value = 60
+    countDown.value = initial
     timer = setInterval(() => {
         countDown.value -= 1
         if (countDown.value <= 0) {
@@ -262,11 +288,10 @@ const stopTimer = () => {
     }
 }
 
-// ===== 跳转会员页 =====
+// ===== 跳转会员页 —— 写入当前 type enum, vip/index.vue 读它来定位 swiper + 开弹窗 =====
 const goToVipPage = () => {
-    const popupTypeMap = { NORMAL_MEMBER: 'PLUS会员', PAID_MEMBER: 'PLUS会员', FRANCHISEE_MEMBER: 'VIP会员', VIP_MEMBER: 'VIP会员' }
-    const pendingType = popupTypeMap[memberType.value]
-    if (pendingType) uni.setStorageSync('pendingVipPopup', pendingType)
+    const t = memberType.value
+    if (t && t !== 'SVIP_MEMBER') uni.setStorageSync('pendingVipType', t)
     close()
     navigate('/pages/vip/index')
 }
@@ -316,6 +341,7 @@ onBeforeUnmount(stopTimer)
 
     position: relative;
     margin: 0 30rpx;
+    height: 760rpx;
     border-radius: 20rpx;
     overflow: hidden;
     background: var(--vip-bg);

@@ -3,7 +3,7 @@
     <!-- ========== 首页模块区 ========== -->
     <template v-for="(item, i) in programs" :key="i">
       <!-- KV板 (需要滚动位置) -->
-      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" @open-login="loginModalShow = true" @open-vip-code="vipCodeShow = true" />
+      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" @open-login="loginModalShow = true" @open-vip-code="vipCodeShow = true" @open-wallet="walletShow = true" />
       <!-- 标题栏 -->
       <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
       <!-- 公告条 -->
@@ -28,6 +28,8 @@
     <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
     <!-- 会员码弹窗 -->
     <dialog-vipcode v-model:show="vipCodeShow" />
+    <!-- 电子钱包弹窗 -->
+    <dialog-wallet v-model:show="walletShow" />
     <!-- 公共弹窗 -->
     <dialog-public />
   </view>
@@ -59,6 +61,7 @@ const depotStore = useDepotStore()
 
 const loginModalShow = ref(false)
 const vipCodeShow = ref(false)
+const walletShow = ref(false)
 
 const programs = computed(() => homepageStore.data?.programs || [])
 
