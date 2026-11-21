@@ -21,7 +21,9 @@
   height: 100%;
 }
 
-/* ========== C. 配送 + 一级分类 (sticky 吸顶) ========== */
+/* ========== C. 配送 + 一级分类 (sticky 吸顶)
+   scroll-view 上加 using-sticky 属性后, scroll-view 内 position: sticky 即可生效
+*/
 .section-sticky {
   position: sticky;
   z-index: 100;
@@ -140,6 +142,13 @@
 .side-cats.side-cats--sticky {
   position: sticky;
   align-self: flex-start;   /* 关键! sticky 配合 flex 需要这个 */
+  /* 隐藏滚动条 (show-scrollbar="false" 是主方案, 这里 CSS 兜底) */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.side-cats::-webkit-scrollbar {
+  display: none;
+  width: 0;
 }
 .side-cat {
   padding: 28rpx 16rpx;
@@ -161,6 +170,9 @@
 /* D2: 右侧商品列表 (普通 view, 不滚) */
 .product-list {
   flex: 1;
+}
+.product-list-bottom {
+  height: 50rpx;
 }
 /* scroll-into-view 滚到 group 时, 上面留空间避免被 D1 sticky 区域遮挡 */
 .product-group {
