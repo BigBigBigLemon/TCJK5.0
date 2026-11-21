@@ -1,4 +1,5 @@
 ﻿<template>
+  <custom-navbar title="注销原因" />
   <view class="root">
     <view class="page-title">请选择注销原因</view>
 

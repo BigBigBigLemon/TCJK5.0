@@ -1,5 +1,6 @@
 ﻿<template>
-    <view class="beer-page">
+    <custom-navbar title="啤酒卡" />
+  <view class="beer-page">
         <!-- 余额卡片 -->
         <view class="balance-card">
             <view class="balance-top">
@@ -53,7 +54,7 @@
         </view>
 
         <!-- 邀请码 -->
-        <view class="card flex items-center gap-md">
+        <view class="card flex  gap-md">
             <view class="card-title flex-shrink-0">邀请码(选填)</view>
             <input class="flex-1" type="number" v-model="employeeCode" placeholder="请输入邀请码" />
         </view>

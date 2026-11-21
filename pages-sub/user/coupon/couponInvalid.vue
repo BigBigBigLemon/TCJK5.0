@@ -1,4 +1,5 @@
 ﻿<template>
+  <custom-navbar title="失效优惠券" />
   <view class="root">
     <view class="contTpp">
       <view class="tabItem" v-for="(tab, idx) in tabs" :key="tab.key" :class="{ tabAct: currentIdx === idx }"

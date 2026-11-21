@@ -1,8 +1,1 @@
 /* home.css — 仅保留 HomeKVPlate 未覆盖的首页容器 */
-
-/* 首页根容器: 左右内边距 32rpx, 底部 40rpx */
-.container {
-  padding: 0 var(--spacing-page) 40rpx;
-  min-height: 100vh;
-  box-sizing: border-box;
-}

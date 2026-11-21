@@ -1,4 +1,5 @@
 ﻿<template>
+  <custom-navbar title="我的优惠券" />
   <view class="root">
     <!-- 兑换码入口 -->
     <view class="contTpp">

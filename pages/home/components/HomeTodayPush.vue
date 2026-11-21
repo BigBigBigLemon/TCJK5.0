@@ -90,6 +90,7 @@ const onGoodsTap = (item) => {
   overflow: hidden;
   padding: 24rpx 0 32rpx;
   border-radius: 20rpx;
+  margin: 0 24rpx;
 }
 
 .home-today-push__bg {

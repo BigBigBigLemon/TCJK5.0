@@ -36,6 +36,9 @@ const handleJump = (ad) => {
 </script>
 
 <style scoped>
+.home-slide {
+  margin: 0 24rpx;
+}
 .home-slide__img {
   display: block;
 }

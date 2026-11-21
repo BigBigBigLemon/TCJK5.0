@@ -1,5 +1,6 @@
-<template>
-    <view class="setting-page">
+﻿<template>
+    <custom-navbar title="账号设置" />
+  <view class="setting-page">
         <view class="list-card">
             <!-- 头像 -->
             <view class="list-item right-icon" @click="chooseAvatar">

@@ -1,5 +1,6 @@
 ﻿<template>
-    <view class="wallet-page">
+    <custom-navbar title="电子钱包" />
+  <view class="wallet-page">
         <!-- 余额卡片 -->
         <view class="balance-card" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/my/walletBg.png)` }">
             <view class="balance-top">
@@ -56,7 +57,7 @@
         </view>
 
         <!-- 邀请码 -->
-        <view class="card flex items-center gap-md">
+        <view class="card flex  gap-md">
             <view class="card-title flex-shrink-0">邀请码(选填)</view>
             <input class="flex-1" type="number" v-model="employeeCode" placeholder="请输入邀请码" />
         </view>

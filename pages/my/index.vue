@@ -31,14 +31,14 @@
           <view class="property-child flex-col-center" @click="goWallet">
             <image class="flex-shrink-0" :src="propertyImgs.dzqb" mode="scaleToFill" />
             <text class="label font-medium">电子钱包</text>
-            <text class="num font-semibold"><text class="num-font font-bold">￥</text>{{
+            <text class="num nf600 font-semibold"><text class="num-font font-bold">￥</text>{{
               formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/beerCard/beerCard')">
             <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
             <text class="label font-medium">啤酒卡</text>
-            <text v-if="beerCardOpened" class="num font-semibold"><text class="num-font font-bold">￥</text>{{
+            <text v-if="beerCardOpened" class="num nf600 font-semibold"><text class="num-font font-bold">￥</text>{{
               formatMoney(userStore.userInfo.beercardBalance ||
                 0) }}</text>
             <text v-else class="num dectivated font-bold">未开通</text>
@@ -47,13 +47,13 @@
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.yhq" mode="scaleToFill" />
             <text class="label font-medium">优惠券</text>
-            <text class="num font-semibold">{{ appStore.vipInfo.discountCouponCount || 0 }}</text>
+            <text class="num nf600 font-semibold">{{ appStore.vipInfo.discountCouponCount || 0 }}</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.dhq" mode="scaleToFill" />
             <text class="label font-medium">兑换券</text>
-            <text class="num font-semibold">{{ appStore.vipInfo.exchangeCouponCount || 0 }}</text>
+            <text class="num nf600 font-semibold">{{ appStore.vipInfo.exchangeCouponCount || 0 }}</text>
           </view>
         </view>
       </view>
@@ -271,7 +271,7 @@ onShow(async () => {
 
 </script>
 
-<style>
+<style scoped>
 /* ===== 顶部背景 (只保留布局属性, 背景图由 JS pagetopBg 绑定) ===== */
 .pagetop {
   height: 500rpx;
@@ -310,7 +310,7 @@ onShow(async () => {
 /* ===== 未登录 ===== */
 .pagetop-nologin {
   padding: 0 52rpx;
-  margin-top: 232rpx;
+  padding-top: 232rpx;
 }
 
 .pagetop-row {
@@ -338,7 +338,7 @@ onShow(async () => {
 /* ===== 已登录 ===== */
 .pagetop-haslogin {
   padding: 0 52rpx;
-  margin-top: 176rpx;
+  padding-top: 176rpx;
 }
 
 .welcome-left .vip-icon {

@@ -1,4 +1,5 @@
-<template>
+﻿<template>
+  <custom-navbar title="隐私管理" />
   <view class="root">
     <view class="section-title">推荐管理</view>
     <view class="list-card">

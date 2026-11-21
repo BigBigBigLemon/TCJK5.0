@@ -1,4 +1,5 @@
 ﻿<template>
+  <custom-navbar title="领券中心" />
   <view class="root">
     <!-- 横向分类 tabs -->
     <view class="contTpp">

@@ -1,5 +1,6 @@
-<template>
-    <view class="root">
+﻿<template>
+    <custom-navbar title="修改支付密码" />
+  <view class="root">
         <view class="listBox">
             <!-- 当前手机 -->
             <view class="listItem">

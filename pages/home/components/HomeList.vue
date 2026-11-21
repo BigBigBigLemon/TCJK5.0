@@ -18,7 +18,7 @@
       @change="onSwiperChange">
       <swiper-item v-for="(tab, ti) in tabs" :key="ti">
         <view class="ranking-swiper-cont box-border bg-card inline-block vertical-top">
-          <view class="ranking-itemTop flex items-center relative"
+          <view class="ranking-itemTop flex  relative"
             :style="{ backgroundImage: `url('${tab.backgroundImg}')`, backgroundSize: '100% 100%' }">
             <image v-if="tab.tabLogo" class="ranking-itemTop-img flex-shrink-0" :src="imgPrefix + tab.tabLogo"
               mode="aspectFit" />
@@ -35,7 +35,7 @@
               </view>
               <view class="ranking-item-right flex flex-col flex-1">
                 <text class="ranking-item-title text-clamp-2 text-primary font-medium">{{ listItem.name }}</text>
-                <view class="ranking-item-priceBox flex items-center mt-sm">
+                <view class="ranking-item-priceBox flex  mt-sm">
                   <view class="ranking-item-price flex items-baseline text-xl font-bold">
                     <text class="text-sm font-bold">¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
                   </view>
@@ -84,7 +84,9 @@ const onGoodsTap = (item) => {
 /* ================================================================
    HomeList — 仅保留无法原子化的自定义值 / 伪选择器 / 动画
    ================================================================ */
-
+.rankingList {
+  margin: 0 24rpx;
+}
 /* --- tab 滚动区 --- */
 .scroll-view_H {
   white-space: nowrap;
@@ -176,6 +178,7 @@ const onGoodsTap = (item) => {
   font-size: 28rpx;
   font-weight: 500;
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;

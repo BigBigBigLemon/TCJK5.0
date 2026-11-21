@@ -21,11 +21,11 @@
   height: 100%;
 }
 
-/* ========== C. 配送 + 一级分类 (sticky 吸顶)
-   scroll-view 上加 using-sticky 属性后, scroll-view 内 position: sticky 即可生效
+/* ========== C. 配送 + 一级分类 (Skyline sticky-header 组件负责吸顶)
+   旧方案: position: sticky + using-sticky
+   新方案: scroll-view type="custom" + sticky-header offset-top="nav.navHeight"
 */
-.section-sticky {
-  position: sticky;
+.section-c {
   z-index: 100;
   background: #fff;
 }
@@ -131,24 +131,31 @@
   background: #f5f5f7;
 }
 
+/* D1 placeholder: D1 变成 fixed 后占位, 防止 D2 布局跳动 */
+.side-cats-ph {
+  width: 180rpx;
+  flex-shrink: 0;
+}
+
 /* D1: 左侧二级分类 */
 .side-cats {
   width: 180rpx;
   background: #fff;
   flex-shrink: 0;
   z-index: 99;
-}
-/* D1 在 C 下方吸顶 */
-.side-cats.side-cats--sticky {
-  position: sticky;
-  align-self: flex-start;   /* 关键! sticky 配合 flex 需要这个 */
-  /* 隐藏滚动条 (show-scrollbar="false" 是主方案, 这里 CSS 兜底) */
+  /* 隐藏滚动条 */
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 .side-cats::-webkit-scrollbar {
   display: none;
   width: 0;
+}
+/* D1 吸顶后: JS manual sticky, position:fixed + inline style top/height */
+.side-cats.side-cats--fixed {
+  position: fixed;
+  left: 0;
+  z-index: 99;
 }
 .side-cat {
   padding: 28rpx 16rpx;

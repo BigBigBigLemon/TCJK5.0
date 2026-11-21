@@ -10,6 +10,14 @@
         "renderer": "skyline",
         "componentFramework": "glass-easel",
         "lazyCodeLoading": "requiredComponents",
+        "rendererOptions": {
+            "skyline": {
+                "defaultDisplayBlock": true,
+                "defaultContentBox": true,
+                "tagNameStyleIsolation": "legacy",
+                "enableScrollViewAutoSize": true
+            }
+        },
         "requiredPrivateInfos": [
             "getLocation"
         ],

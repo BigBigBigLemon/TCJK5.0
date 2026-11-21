@@ -16,7 +16,7 @@
           <view class="text-left" v-if="item.validityDesc">
             有效期至 {{ item.endTime }}
           </view>
-          <view v-if="!item.hideCta" class="text-right flex items-center gap-xs" @click="onCtaClick">
+          <view v-if="!item.hideCta" class="text-right flex  gap-xs" @click="onCtaClick">
             {{ item.ctaText }} <uni-icons type="right" :color="item.bottomTextColor" size="14" />
           </view>
         </view>

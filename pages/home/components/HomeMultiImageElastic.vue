@@ -30,4 +30,7 @@ const handleJump = (ad) => {
 </script>
 
 <style scoped>
+.home-elastic {
+  margin: 0 24rpx;
+}
 </style>

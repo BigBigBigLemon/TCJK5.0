@@ -1,4 +1,5 @@
-<template>
+﻿<template>
+  <custom-navbar title="身份验证" />
   <view class="root">
     <view class="page-title">身份验证</view>
 

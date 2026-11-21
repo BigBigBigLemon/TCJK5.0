@@ -1,5 +1,6 @@
-<template>
-    <view class="root">
+﻿<template>
+    <custom-navbar title="设置" />
+  <view class="root">
         <!-- 版本号 -->
         <view class="list-card">
             <view class="list-item">

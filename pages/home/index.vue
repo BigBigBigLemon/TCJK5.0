@@ -1,5 +1,7 @@
 ﻿<template>
-  <view class="container">
+  <!-- Skyline: 不支持 page 级滚动, 必须用 scroll-view 实现 -->
+  <!-- HomeKVPlate 有自己的 fixed 顶栏, 不需要额外 custom-navbar -->
+  <scroll-view scroll-y class="home-page" :style="{ height: nav.windowHeight + 'px' }" @scroll="onHomeScroll" :show-scrollbar="false" >
     <!-- ========== 首页模块区 ========== -->
     <template v-for="(item, i) in programs" :key="i">
       <!-- KV板 (需要滚动位置) -->
@@ -32,12 +34,13 @@
     <dialog-wallet v-model:show="walletShow" />
     <!-- 公共弹窗 -->
     <dialog-public />
-  </view>
+  </scroll-view>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { onLoad, onShow, onPageScroll } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
+import { getNavInfo } from '@/utils/nav'
 import { useHomepageStore } from '@/store/homepage'
 import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
@@ -58,6 +61,7 @@ const homepageStore = useHomepageStore()
 const addressStore = useAddressStore()
 const locateStore = useLocateStore()
 const depotStore = useDepotStore()
+const nav = getNavInfo()
 
 const loginModalShow = ref(false)
 const vipCodeShow = ref(false)
@@ -76,18 +80,17 @@ watch(
   }
 )
 
-// ====== 滚动位置 (节流后传给子组件) ======
+// ====== 滚动位置 (节流后传给子组件, 替代 onPageScroll) ======
 const pageScrollTop = ref(0)
 let scrollTimer = null
 
-onPageScroll((e) => {
+const onHomeScroll = (e) => {
   if (scrollTimer) return
-  // 节流 16ms (~60fps), 微信小程序没有 rAF, 用 setTimeout
   scrollTimer = setTimeout(() => {
-    pageScrollTop.value = e.scrollTop
+    pageScrollTop.value = e.detail.scrollTop
     scrollTimer = null
   }, 16)
-})
+}
 
 onLoad(async () => {
   homepageStore.fetchData()

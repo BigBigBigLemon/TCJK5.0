@@ -1,113 +1,120 @@
 ﻿<template>
-  <view class="root" :class="{ tabsFixed: tabsFixed }">
-    <!-- 未登录 -->
-    <view v-if="!userStore.isLogin" class="no-login flex-col-center">
-      <empty-data first-line="您还没有登录" second-line="请登录后查看订单"
-        img-url="https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png" />
-      <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
-        @click="loginModalShow = true"></view>
-      <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
-    </view>
-
-    <!-- 已登录 -->
-    <template v-else>
-      <!-- 猜你喜欢 -->
-      <view v-if="likeList.length" class="like">
-        <text class="like-title">猜你喜欢</text>
-        <scroll-view class="like-list" :scroll-x="true" enable-flex>
-          <view class="flex px-lg">
-            <view class="likelist-child" v-for="item in likeList" :key="item.productCode"
-              @click="jumpToGoodsDetail(item)">
-              <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
-                mode="aspectFill" />
-              <text class="name text-ellipsis">{{ item.name }}</text>
-              <text class="num text-ellipsis text-tertiary">{{ item.saleCountTip }}</text>
-            </view>
-          </view>
-        </scroll-view>
+  <custom-navbar title="订单" />
+  <!-- Skyline: 不支持 page 级滚动, scroll-view 替代, 同时支持下拉刷新 + 触底加载 -->
+  <scroll-view scroll-y class="order-page" :style="{ height: nav.windowHeight + 'px' }"
+    :scroll-top="orderScrollTop" :refresher-enabled="true" :refresher-triggered="refreshing"
+    @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower" @scroll="onOrderScroll">
+    <view class="root" :class="{ tabsFixed: tabsFixed }">
+      <!-- 未登录 -->
+      <view v-if="!userStore.isLogin" class="no-login flex-col-center">
+        <empty-data first-line="您还没有登录" second-line="请登录后查看订单"
+          img-url="https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png" />
+        <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
+          @click="loginModalShow = true"></view>
+        <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
       </view>
 
-      <!-- tabs 切换 -->
-      <view id="tabs" class="tabs" :class="{ tabsFixed: tabsFixed }">
-        <text v-for="tab in tabs" :key="tab.key" :class="{ active: tabsActive === tab.key }"
-          @click="switchTab(tab.key)">{{ tab.label }}</text>
-      </view>
-
-      <!-- 订单列表 -->
-      <view class="orderlist">
-        <view v-for="item in currentOrders.content" :key="item.orderCode" class="order-child"
-          @click="jumpToDetail(item)">
-          <!-- 头部 -->
-          <view class="header">
-            <text class="text-primary font-bold text-md">订单编号：{{ item.orderCode }}</text>
-            <text class="status" :class="{ 'text-accent': item.nowState === 'WAIT_PAY' }">
-              <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>
-              {{ item.nowStateStr }}
-            </text>
-          </view>
-
-          <!-- 店铺 -->
-          <view class="dianpu">
-            <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
-            <text class="text-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
-          </view>
-
-          <!-- 商品 + 金额 -->
-          <view class="order-child-count">
-            <view class="imgbox">
-              <image v-for="(orderItem, idx) in (item.orderItems || []).slice(0, 3)" :key="orderItem.productId || idx"
-                lazy-load :src="imgPrefix + (orderItem.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
-            </view>
-            <view class="pricebox">
-              <text class="num-font text-primary">{{ formatMoney(item.payableAmount) }}</text>
-              <text class="text-tertiary text-sm">共{{ item.quantity }}件</text>
-            </view>
-          </view>
-
-          <!-- 底部按钮 -->
-          <view class="footer" @click.stop>
-            <!-- 更多 -->
-            <view v-if="item.moreDisplayedButtons?.length" class="morebox">
-              <view v-if="item.showMoreBtn" class="mask" @click.stop="toggleMore(item)"></view>
-              <button class="btn-more text-brand" @click.stop="toggleMore(item)">更多</button>
-              <view v-if="item.showMoreBtn" class="btnlist">
-                <text v-for="btn in item.moreDisplayedButtons" :key="btn.action" class="text-brand"
-                  @click.stop="btnClick(item, btn.action)">{{ btn.title }}</text>
+      <!-- 已登录 -->
+      <template v-else>
+        <!-- 猜你喜欢 -->
+        <view v-if="likeList.length" class="like">
+          <text class="like-title">猜你喜欢</text>
+          <scroll-view class="like-list" :scroll-x="true" enable-flex>
+            <view class="flex px-lg">
+              <view class="likelist-child" v-for="item in likeList" :key="item.productCode"
+                @click="jumpToGoodsDetail(item)">
+                <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
+                  mode="aspectFill" />
+                <text class="name text-ellipsis">{{ item.name }}</text>
+                <text class="num text-ellipsis text-tertiary">{{ item.saleCountTip }}</text>
               </view>
             </view>
-            <!-- 售后状态 -->
-            <text v-if="item.afterSalesStatus" class="after-sale-state text-accent">{{ item.afterSalesStatus }}</text>
-            <!-- 主按钮 -->
-            <view class="btnbox">
-              <button v-for="btn in item.displayedButtons" :key="btn.action"
-                :class="isPrimaryAction(btn.action) ? 'btn-primary' : 'btn-plain'"
-                @click.stop="btnClick(item, btn.action)">{{
+          </scroll-view>
+        </view>
+
+        <!-- tabs 切换 -->
+        <view id="tabs" class="tabs" :class="{ tabsFixed: tabsFixed }">
+          <text v-for="tab in tabs" :key="tab.key" :class="{ active: tabsActive === tab.key }"
+            @click="switchTab(tab.key)">{{ tab.label }}</text>
+        </view>
+
+        <!-- 订单列表 -->
+        <view class="orderlist">
+          <view v-for="item in currentOrders.content" :key="item.orderCode" class="order-child"
+            @click="jumpToDetail(item)">
+            <!-- 头部 -->
+            <view class="header">
+              <text class="text-primary font-bold text-md">订单编号：{{ item.orderCode }}</text>
+              <text class="status" :class="{ 'text-accent': item.nowState === 'WAIT_PAY' }">
+                <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>
+                {{ item.nowStateStr }}
+              </text>
+            </view>
+
+            <!-- 店铺 -->
+            <view class="dianpu">
+              <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
+              <text class="text-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
+            </view>
+
+            <!-- 商品 + 金额 -->
+            <view class="order-child-count">
+              <view class="imgbox">
+                <image v-for="(orderItem, idx) in (item.orderItems || []).slice(0, 3)" :key="orderItem.productId || idx"
+                  lazy-load :src="imgPrefix + (orderItem.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
+              </view>
+              <view class="pricebox">
+                <text class="num-font text-primary">{{ formatMoney(item.payableAmount) }}</text>
+                <text class="text-tertiary text-sm">共{{ item.quantity }}件</text>
+              </view>
+            </view>
+
+            <!-- 底部按钮 -->
+            <view class="footer" @click.stop>
+              <!-- 更多 -->
+              <view v-if="item.moreDisplayedButtons?.length" class="morebox">
+                <view v-if="item.showMoreBtn" class="mask" @click.stop="toggleMore(item)"></view>
+                <button class="btn-more text-brand" @click.stop="toggleMore(item)">更多</button>
+                <view v-if="item.showMoreBtn" class="btnlist">
+                  <text v-for="btn in item.moreDisplayedButtons" :key="btn.action" class="text-brand"
+                    @click.stop="btnClick(item, btn.action)">{{ btn.title }}</text>
+                </view>
+              </view>
+              <!-- 售后状态 -->
+              <text v-if="item.afterSalesStatus" class="after-sale-state text-accent">{{ item.afterSalesStatus }}</text>
+              <!-- 主按钮 -->
+              <view class="btnbox">
+                <button v-for="btn in item.displayedButtons" :key="btn.action"
+                  :class="isPrimaryAction(btn.action) ? 'btn-primary' : 'btn-plain'"
+                  @click.stop="btnClick(item, btn.action)">{{
                   btn.title }}</button>
+              </view>
             </view>
           </view>
         </view>
-      </view>
 
-      <!-- 空状态 -->
-      <view v-if="currentOrders.totalSize === 0" class="noDatabox flex-col-center">
-        <uni-icons type="cart" size="80" color="#ccc" />
-        <text class="text-tertiary mt-md">订单空空如也，快去选购吧</text>
-        <view class="mt-lg py-md px-xl bg-brand text-white radius-pill" @click="goHome">去下单</view>
-      </view>
-    </template>
-  </view>
+        <!-- 空状态 -->
+        <view v-if="currentOrders.totalSize === 0" class="noDatabox flex-col-center">
+          <uni-icons type="cart" size="80" color="#ccc" />
+          <text class="text-tertiary mt-md">订单空空如也，快去选购吧</text>
+          <view class="mt-lg py-md px-xl bg-brand text-white radius-pill" @click="goHome">去下单</view>
+        </view>
+      </template>
+    </view>
+  </scroll-view>
 </template>
 
 <script setup>
-import { ref, computed, onUnmounted } from 'vue'
-import { onShow, onLoad, onPageScroll, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+import { ref, computed, nextTick, onUnmounted } from 'vue'
+import { onShow, onLoad } from '@dcloudio/uni-app'
+import { getNavInfo } from '@/utils/nav'
 import { useUserStore } from '@/store/user'
 import { getOrderList, getOrderByCode, confirmReceipt, cancelOrder as apiCancelOrder, deleteOrder, getPaymentType } from '@/api/order'
 import { getRecommendProducts } from '@/api/product'
 import { buyAgain } from '@/api/cart'
 import { formatMoney, toast } from '@/utils'
 
-
+const nav = getNavInfo()
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 
@@ -122,6 +129,10 @@ const tabs = [
 const tabsActive = ref('ALL')
 const tabsFixed = ref(false)
 const tabsScrollTop = ref(0)
+
+// Skyline scroll-view 替代 onPageScroll / onPullDownRefresh / onReachBottom
+const orderScrollTop = ref(0)
+const refreshing = ref(false)
 
 const likeList = ref([])
 const ordersAll = ref({ content: [], totalPage: 0, totalSize: 0 })
@@ -240,7 +251,9 @@ const startCountdown = (item) => {
 const switchTab = (key) => {
   if (tabsActive.value === key) return
   tabsActive.value = key
-  uni.pageScrollTo({ scrollTop: 0, duration: 0 })
+  // 替代 uni.pageScrollTo({ scrollTop: 0 })
+  orderScrollTop.value = 0
+  nextTick(() => { orderScrollTop.value = -1 })  // 允许下次再滚到 0
 }
 
 const toggleMore = (item) => {
@@ -388,17 +401,20 @@ onShow(async () => {
   await refreshData()
 })
 
-onPageScroll((e) => {
-  tabsFixed.value = e.scrollTop >= tabsScrollTop.value
-})
+// Skyline scroll-view 替代 onPageScroll
+const onOrderScroll = (e) => {
+  tabsFixed.value = e.detail.scrollTop >= tabsScrollTop.value
+}
 
-onPullDownRefresh(async () => {
-  if (!userStore.isLogin) return uni.stopPullDownRefresh()
+// Skyline scroll-view 替代 onPullDownRefresh
+const onOrderRefresh = async () => {
+  if (!userStore.isLogin) { refreshing.value = false; return }
   await refreshData()
-  uni.stopPullDownRefresh()
-})
+  refreshing.value = false
+}
 
-onReachBottom(() => {
+// Skyline scroll-view 替代 onReachBottom
+const onOrderScrollLower = () => {
   if (!userStore.isLogin) return
   const target = tabsActive.value === 'ALL' ? ordersAll.value : ordersAfter.value
   const params = tabsActive.value === 'ALL' ? paramsAll.value : paramsAfter.value
@@ -406,7 +422,7 @@ onReachBottom(() => {
     params.page += 1
     fetchOrderList(tabsActive.value, 'more')
   }
-})
+}
 
 onUnmounted(() => {
   intervalMap.forEach(t => clearInterval(t))

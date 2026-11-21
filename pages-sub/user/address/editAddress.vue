@@ -1,5 +1,6 @@
 ﻿<template>
-    <view class="root">
+    <custom-navbar title="" />
+  <view class="root">
         <!-- 地图选点区 -->
         <view class="map-wrap">
             <tencent-map ref="mapRef" class="map" :latitude="addressInfo.loginLat" :longitude="addressInfo.loginLon"

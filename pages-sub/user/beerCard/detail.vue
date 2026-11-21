@@ -1,5 +1,6 @@
 ﻿<template>
-    <view class="root">
+    <custom-navbar title="啤酒卡详情" />
+  <view class="root">
         <empty-data v-if="!groupedList.length" first-line="暂无明细记录" />
 
         <view v-else>

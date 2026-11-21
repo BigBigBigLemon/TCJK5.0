@@ -1,6 +1,7 @@
 ﻿<template>
+  <custom-navbar title="注销账号" />
   <view class="root">
-    <view class="top-box flex-start items-center">
+    <view class="top-box flex-start ">
       <image class="top-icon" :src="`${imgPrefix}wxa4.0/other/gth.png`" mode="widthFix" />
       <view class="top-title">将{{ maskedMobile }}账号注销</view>
     </view>
@@ -14,7 +15,7 @@
       <view class="content-item">该账号的<text class="highlight">客留订单</text>金额</view>
     </view>
 
-    <view class="radio-box flex-start items-center" @click="agreed = !agreed">
+    <view class="radio-box flex-start " @click="agreed = !agreed">
       <custom-radio :model-value="agreed" />
       <view class="radio-text">
         我已认真阅读、理解并同意

@@ -129,6 +129,9 @@ const goAdv = () => {
 </script>
 
 <style scoped>
+.cg-channel {
+  padding: 0 32rpx;
+}
 .cg-channel__tabs { white-space: nowrap; padding: 6rpx 0; }
 .cg-channel__tab {
   display: inline-block; width: 140rpx; line-height: 42rpx; padding: 12rpx; margin-left: 16rpx;

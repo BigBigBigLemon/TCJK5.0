@@ -2,7 +2,7 @@
   <half-sheet :show="sheetShow" @update:show="handleClose">
     <!-- header: 标题 + 关闭按钮 -->
     <template v-if="title || $slots.header">
-      <view class="vip-popup__header flex items-center box-border">
+      <view class="vip-popup__header flex  box-border">
         <slot name="header">
           <text class="vip-popup__title text-lg font-semibold">{{ title }}</text>
         </slot>

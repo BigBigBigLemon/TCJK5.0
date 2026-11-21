@@ -3,7 +3,7 @@
   <view class="home-kv-plate">
     <!-- 滚动联动渐显渐隐的 sticky 顶栏 -->
     <view class="MainContents fixed top-0 left-0 w-full z-100 bg-card shadow-md flex" :style="mainContentsStyle">
-      <view class="menuItem flex-col items-center gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i">
+      <view class="menuItem flex-col  gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i">
         <image class="menuIcon" :src="item.Pic" mode="widthFix"
           :style="{ marginTop: menuButtonInfo.menuButtonTop + 'px' }"></image>
         <view class="name home-font text-primary">{{ item.firstTitle }}</view>
@@ -16,7 +16,7 @@
     <!-- 地址栏 -->
     <view class="header flex items-end justify-start mb-20rpx"
       :style="{ height: menuButtonInfo.menuButtonBottom + 'px' }">
-      <view class="address-content flex items-center gap-xs pl-10rpx"
+      <view class="address-content flex  gap-xs pl-10rpx"
         @click="uni.navigateTo({ url: '/pages-sub/user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
         <text class="address text-md font-bold text-primary">{{ displayAddress }}</text>
@@ -26,7 +26,7 @@
 
     <!-- 搜索栏 -->
     <view
-      class="searchBox flex items-center height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
+      class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
       <uni-icons type="search" color="#111" size="18" />
       <text class="searchText text-base pl-12rpx text-tertiary">试试搜索 送礼推荐</text>
     </view>
@@ -224,6 +224,7 @@ const handleJump = (item) => {
 }
 
 .header {
+  margin-left: 20rpx;
   margin-bottom: 20rpx;
 }
 
@@ -234,8 +235,8 @@ const handleJump = (item) => {
 
 .searchBox {
   height: 60rpx;
-  padding: 0 20rpx;
-  margin-bottom: 20rpx;
+  padding-left: 30rpx;
+  margin: 0 20rpx 20rpx 20rpx;
   gap: 8rpx;
   border-radius: 50rpx;
   background: rgba(255, 255, 255, 0.6);
@@ -247,6 +248,9 @@ const handleJump = (item) => {
   line-height: 60rpx;
 }
 
+.section {
+  margin: 0 24rpx;
+}
 .user-card-login {
   height: 80rpx;
 }
@@ -278,6 +282,7 @@ const handleJump = (item) => {
 
 .home-kv-plate__second-box {
   padding: 16rpx;
+  margin: 0 24rpx;
 }
 
 .home-kv-plate__second-item {
@@ -296,10 +301,10 @@ const handleJump = (item) => {
   max-width: 110rpx;
 }
 
-/* --- 二级菜单 padding: 26rpx 12rpx (非对称) --- */
+/* --- 二级菜单 --- */
 .menu {
   padding: 26rpx 12rpx;
-  margin-top: 10rpx;
+  margin: 10rpx 24rpx 0 24rpx;
 }
 
 .menu-bg {

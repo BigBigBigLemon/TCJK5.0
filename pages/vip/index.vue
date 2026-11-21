@@ -1,6 +1,6 @@
 ﻿﻿<template>
-  <!-- 根容器（主题 class 由当前卡类型自动切换） -->
-  <view class="vip-root" :class="themeClass">
+  <!-- 根容器（主题 class 由当前卡类型自动切换）Skyline 不支持 page 级滚动, 必须用 scroll-view -->
+  <scroll-view scroll-y class="vip-root" :class="themeClass" :style="{ height: nav.windowHeight + 'px' }">
 
     <!-- ========== 未登录空态 ========== -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">
@@ -43,12 +43,13 @@
     </VipPopup>
 
     <!-- ========== E. 登录弹窗（全局浮层） ========== -->
-  </view>
+  </scroll-view>
 </template>
 
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import { getNavInfo } from '@/utils/nav'
 import { useUserStore } from '@/store/user'
 import { useLocateStore } from '@/store/locate'
 import { useMemberStore } from '@/store/member'
@@ -66,6 +67,7 @@ import VipPopup from './components/VipPopup.vue'
 // ================================================================
 // Store & 基础状态
 // ================================================================
+const nav = getNavInfo()
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 const locate = useLocateStore()

@@ -1,4 +1,5 @@
 ﻿<template>
+  <custom-navbar title="适用门店" />
   <view class="root">
     <!-- 顶部城市选择 + 地图展开/收起 -->
     <view class="map-toggle">

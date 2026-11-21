@@ -23,7 +23,7 @@
             </view>
             <view class="cg-item__info w-full box-border">
               <view class="cg-item__title text-clamp-2 text-primary font-medium">{{ item.name }}</view>
-              <view class="cg-item__price-row flex items-center mt-sm">
+              <view class="cg-item__price-row flex  mt-sm">
                 <view class="cg-item__price text-brand text-xl font-bold">
                   <text class="cg-item__yuan text-brand text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice)
                   }}
@@ -98,6 +98,9 @@ const goDetail = (item) => {
 </script>
 
 <style scoped>
+.class-goods {
+  margin: 0 24rpx;
+}
 /* ====== tab 横滑 ====== */
 .cg-tabs {
   white-space: nowrap;

@@ -12,7 +12,7 @@
     <!-- 会员月券包 -->
     <view class="vip-coupon-container" v-if="showMonthCoupons">
       <!-- 标题栏 -->
-      <view class="title-box flex-between items-center">
+      <view class="title-box flex-between ">
         <text class="title text-primary font-bold">会员券包</text>
         <text class="desc text-tertiary text-sm">¥{{ giftBagTotalAmountYuan }}通用券！红白洋啤都能省！</text>
       </view>

@@ -26,14 +26,14 @@
           <text class="input-title text-hero font-semibold">手机号登录</text>
           <text class="input-subtitle text-md text-tertiary">未注册手机号登录后自动注册为同城酒库会员</text>
         </view>
-        <view class="input-field flex items-center mb-sm border-b">
+        <view class="input-field flex  mb-sm border-b">
           <text class="field-prefix font-medium">+86</text>
           <view class="prefix-divider" />
           <input class="phone-input flex-1 h-full" type="number" maxlength="11" :value="phoneNumber"
             @input="onPhoneInput" placeholder="请输入手机号码" placeholder-class="placeholder" />
           <view v-if="phoneNumber" class="clear-x text-center" @click.stop="clearPhone">✕</view>
         </view>
-        <view class="input-field code-field flex items-center mb-sm border-b">
+        <view class="input-field code-field flex  mb-sm border-b">
           <input class="code-input flex-1 h-full" type="number" maxlength="6" :value="verifyCode" @input="onCodeInput"
             placeholder="请输入验证码" placeholder-class="placeholder" />
           <view class="send-code-btn relative flex-center radius-pill overflow-hidden"
@@ -58,7 +58,7 @@
 
       <!-- 共用: 其他登录方式 -->
       <view class="other-login mt-lg flex-col-center gap-md">
-        <view class="divider flex items-center gap-md w-full">
+        <view class="divider flex  gap-md w-full">
           <view class="divider-line flex-1" />
           <text class="divider-text text-base">其他登录方式</text>
           <view class="divider-line flex-1" />

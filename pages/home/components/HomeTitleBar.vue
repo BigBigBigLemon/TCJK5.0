@@ -11,6 +11,7 @@ defineProps({ data: { type: Object, default: () => ({}) } })
 
 <style scoped>
 .home-title-bar {
+  margin: 0 24rpx;
   gap: 8rpx;
 }
 </style>

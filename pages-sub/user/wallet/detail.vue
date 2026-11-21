@@ -1,5 +1,6 @@
 ﻿<template>
-    <view class="root">
+    <custom-navbar title="消费明细" />
+  <view class="root">
         <!-- 空态 -->
         <empty-data v-if="!groupedList.length" first-line="暂无明细记录" />
 

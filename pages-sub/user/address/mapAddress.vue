@@ -1,10 +1,11 @@
 ﻿<template>
-    <view class="root">
+    <custom-navbar title="选择收货地址" />
+  <view class="root">
         <!-- 顶部: 城市选择 + 搜索框 (sticky) -->
         <view class="pagetop-box">
             <view class="pagetop flex-center">
                 <uni-icons type="location-filled" color="#111" size="22" />
-                <text class="city flex-shrink-0 flex items-center text-base font-medium"
+                <text class="city flex-shrink-0 flex  text-base font-medium"
                     @click="showDialogArea = true">{{ cityName || '未开启定位权限' }}</text>
                 <uni-icons type="down" color="#111" size="14" />
                 <view class="inputbox flex-center flex-1">

@@ -8,17 +8,14 @@
       <!-- flipCard 类 (01 红酒 / 04 白酒 / 05 洋酒) -->
       <template v-if="variant === 'flipCard'">
         <image v-if="config.bg" class="flip-bg" lazy-load :lazy-load-margin="1"
-          :src="imgPrefix + 'wxa4.0/animation/' + config.dir + '/' + config.bg"
-          mode="widthFix" />
+          :src="imgPrefix + 'wxa4.0/animation/' + config.dir + '/' + config.bg" mode="widthFix" />
         <view class="flip-ae-box" :class="{ 'flip-ae-over': isBack }">
           <image class="flip-ae-item flip-ae-left" lazy-load :lazy-load-margin="1"
             :style="{ animationName: config.keyframeLeft }"
-            :src="imgPrefix + 'wxa4.0/animation/' + config.dir + '/aeLeft.png'"
-            mode="widthFix" />
+            :src="imgPrefix + 'wxa4.0/animation/' + config.dir + '/aeLeft.png'" mode="widthFix" />
           <image class="flip-ae-item flip-ae-right" lazy-load :lazy-load-margin="1"
             :style="{ animationName: config.keyframeRight }"
-            :src="imgPrefix + 'wxa4.0/animation/' + config.dir + '/aeRight.png'"
-            mode="widthFix" />
+            :src="imgPrefix + 'wxa4.0/animation/' + config.dir + '/aeRight.png'" mode="widthFix" />
         </view>
       </template>
 
@@ -26,16 +23,12 @@
       <template v-else-if="variant === 'beer'">
         <view class="flip-beer-box" :class="{ 'flip-beer-over': isBack }">
           <view class="flip-beer-left">
-            <image v-for="item in beerLeftImgs" :key="item.anim" class="beer-img"
-              :class="'w' + item.size" lazy-load :lazy-load-margin="1"
-              :style="{ animation: item.anim }"
-              :src="item.src" mode="widthFix" />
+            <image v-for="item in beerLeftImgs" :key="item.anim" class="beer-img" :class="'w' + item.size" lazy-load
+              :lazy-load-margin="1" :style="{ animation: item.anim }" :src="item.src" mode="widthFix" />
           </view>
           <view class="flip-beer-right">
-            <image v-for="item in beerRightImgs" :key="item.anim" class="beer-img"
-              :class="'w' + item.size" lazy-load :lazy-load-margin="1"
-              :style="{ animation: item.anim }"
-              :src="item.src" mode="widthFix" />
+            <image v-for="item in beerRightImgs" :key="item.anim" class="beer-img" :class="'w' + item.size" lazy-load
+              :lazy-load-margin="1" :style="{ animation: item.anim }" :src="item.src" mode="widthFix" />
           </view>
         </view>
       </template>
@@ -43,23 +36,21 @@
       <!-- fruitWine 类 (03) -->
       <template v-else-if="variant === 'fruitWine'">
         <view class="flip-wave-box">
-          <image class="flip-wave flip-wave-1" lazy-load :lazy-load-margin="1"
-            :src="waveImg" mode="widthFix" />
-          <image class="flip-wave flip-wave-2" lazy-load :lazy-load-margin="1"
-            :src="waveImg" mode="widthFix" />
+          <image class="flip-wave flip-wave-1" lazy-load :lazy-load-margin="1" :src="waveImg" mode="widthFix" />
+          <image class="flip-wave flip-wave-2" lazy-load :lazy-load-margin="1" :src="waveImg" mode="widthFix" />
         </view>
       </template>
 
       <!-- ====== 3D 翻转卡片层 (居中、小于外层容器) ====== -->
       <view class="flip-card-overturn" :style="{ transform: `rotateY(${angle}deg)` }" @click="handleCardClick">
         <view class="flip-card-face flip-card-front">
-          <image v-if="data.mainPic" class="flip-card-img" lazy-load :lazy-load-margin="1"
-            :src="data.mainPic" mode="aspectFill" />
+          <image v-if="data.mainPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.mainPic"
+            mode="aspectFill" />
           <view class="flip-click-area flip-click-front" @click.stop="flip" v-show="isFront"></view>
         </view>
         <view class="flip-card-face flip-card-back">
-          <image v-if="data.secPic" class="flip-card-img" lazy-load :lazy-load-margin="1"
-            :src="data.secPic" mode="aspectFill" />
+          <image v-if="data.secPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.secPic"
+            mode="aspectFill" />
           <view class="flip-click-area flip-click-back" @click.stop="flip" v-show="isBack"></view>
         </view>
       </view>
@@ -94,24 +85,24 @@ const wrapClass = computed(() => {
 // 注: 01(红酒) 和 05(洋酒) 动画完全相同, 统一用 fe-sway-left/right
 //     04(白酒) 幅度更大 (±2°), 用 fe-li-left/right
 const TYPE_CONFIG = {
-  '01': { dir: 'redWine',       bg: 'red.png',  keyframeLeft: 'fe-sway-left',  keyframeRight: 'fe-sway-right' },
-  '04': { dir: 'liquor',        bg: 'blue.png', keyframeLeft: 'fe-li-left',    keyframeRight: 'fe-li-right' },
-  '05': { dir: 'foreignWine',   bg: 'bg.png',   keyframeLeft: 'fe-sway-left',  keyframeRight: 'fe-sway-right' },
+  '01': { dir: 'redWine', bg: 'red.png', keyframeLeft: 'fe-sway-left', keyframeRight: 'fe-sway-right' },
+  '04': { dir: 'liquor', bg: 'blue.png', keyframeLeft: 'fe-li-left', keyframeRight: 'fe-li-right' },
+  '05': { dir: 'foreignWine', bg: 'bg.png', keyframeLeft: 'fe-sway-left', keyframeRight: 'fe-sway-right' },
 }
 const config = computed(() => TYPE_CONFIG[props.data?.templateType] || TYPE_CONFIG['01'])
 
 // beer 装饰层数据驱动 (消除 8 个硬编码 <image>)
 const beerLeftImgs = [
-  { size: 20,   src: beerMinSrc,   anim: 'fe-sway1 4.2s infinite ease-in-out' },
-  { size: 60,   src: beerCircleSrc, anim: 'fe-sway2 5.7s infinite ease-in-out' },
-  { size: 80,   src: beerCircleSrc, anim: 'fe-sway3 6.1s infinite ease-in-out' },
-  { size: 160,  src: beerCircleSrc, anim: 'fe-sway4 3.8s infinite ease-in-out' },
-  { size: 370,  src: beerCircleSrc, anim: 'fe-sway5 5.3s infinite ease-in-out' },
+  { size: 20, src: beerMinSrc, anim: 'fe-sway1 4.2s infinite ease-in-out' },
+  { size: 60, src: beerCircleSrc, anim: 'fe-sway2 5.7s infinite ease-in-out' },
+  { size: 80, src: beerCircleSrc, anim: 'fe-sway3 6.1s infinite ease-in-out' },
+  { size: 160, src: beerCircleSrc, anim: 'fe-sway4 3.8s infinite ease-in-out' },
+  { size: 370, src: beerCircleSrc, anim: 'fe-sway5 5.3s infinite ease-in-out' },
 ]
 const beerRightImgs = [
-  { size: 80,   src: beerCircleSrc, anim: 'fe-sway6 4.9s infinite ease-in-out' },
-  { size: 160,  src: beerCircleSrc, anim: 'fe-sway7 6.4s infinite ease-in-out' },
-  { size: 370,  src: beerCircleSrc, anim: 'fe-sway8 5.8s infinite ease-in-out' },
+  { size: 80, src: beerCircleSrc, anim: 'fe-sway6 4.9s infinite ease-in-out' },
+  { size: 160, src: beerCircleSrc, anim: 'fe-sway7 6.4s infinite ease-in-out' },
+  { size: 370, src: beerCircleSrc, anim: 'fe-sway8 5.8s infinite ease-in-out' },
 ]
 
 // ====== 3D 翻转逻辑 ======
@@ -133,6 +124,9 @@ const handleCardClick = () => {
 
 <style scoped>
 /* ====== 模块外层 ====== */
+.flip-module {
+  margin: 0 24rpx;
+}
 
 .flip-title {
   color: #111;
@@ -160,8 +154,8 @@ const handleCardClick = () => {
   left: 10%;
   top: 70rpx;
   z-index: 11;
-	transform-style: preserve-3d;
-	transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .flip-card-face {
@@ -293,20 +287,52 @@ const handleCardClick = () => {
   position: absolute;
 }
 
-.beer-img.w20 {   width: 40rpx;  left: 20rpx;   top: 0; }
-.beer-img.w60 {   width: 60rpx;  left: -20rpx;  top: 60rpx; }
-.beer-img.w80 {   width: 80rpx;  left: 15rpx;   top: 140rpx; }
-.beer-img.w160 {  width: 160rpx; left: -60rpx;  top: 250rpx; }
-.beer-img.w370 {  width: 370rpx; left: -60rpx;  top: 330rpx; }
+.beer-img.w20 {
+  width: 40rpx;
+  left: 20rpx;
+  top: 0;
+}
+
+.beer-img.w60 {
+  width: 60rpx;
+  left: -20rpx;
+  top: 60rpx;
+}
+
+.beer-img.w80 {
+  width: 80rpx;
+  left: 15rpx;
+  top: 140rpx;
+}
+
+.beer-img.w160 {
+  width: 160rpx;
+  left: -60rpx;
+  top: 250rpx;
+}
+
+.beer-img.w370 {
+  width: 370rpx;
+  left: -60rpx;
+  top: 330rpx;
+}
 
 .flip-beer-right .beer-img.w80 {
-  right: 15rpx; left: auto; top: 40rpx;
+  right: 15rpx;
+  left: auto;
+  top: 40rpx;
 }
+
 .flip-beer-right .beer-img.w160 {
-  right: -20rpx; left: auto; top: 80rpx;
+  right: -20rpx;
+  left: auto;
+  top: 80rpx;
 }
+
 .flip-beer-right .beer-img.w370 {
-  right: -60rpx; left: auto; top: 300rpx;
+  right: -60rpx;
+  left: auto;
+  top: 300rpx;
 }
 
 /* ====== fruitWine 装饰层 ====== */
@@ -351,89 +377,235 @@ const handleCardClick = () => {
 
 /* 通用红酒/洋酒 (01/05): ±1.5° 幅度 */
 @keyframes fe-sway-left {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(1.5deg); }
-  50% { transform: rotate(-1deg); }
-  75% { transform: rotate(0.8deg); }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(1.5deg);
+  }
+
+  50% {
+    transform: rotate(-1deg);
+  }
+
+  75% {
+    transform: rotate(0.8deg);
+  }
 }
 
 @keyframes fe-sway-right {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-1.8deg); }
-  50% { transform: rotate(1.2deg); }
-  75% { transform: rotate(-0.7deg); }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-1.8deg);
+  }
+
+  50% {
+    transform: rotate(1.2deg);
+  }
+
+  75% {
+    transform: rotate(-0.7deg);
+  }
 }
 
 /* 白酒 (04): ±2° 更大幅度 */
 @keyframes fe-li-left {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-2deg); }
-  75% { transform: rotate(2deg); }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-2deg);
+  }
+
+  75% {
+    transform: rotate(2deg);
+  }
 }
 
 @keyframes fe-li-right {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(2deg); }
-  75% { transform: rotate(-2deg); }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(2deg);
+  }
+
+  75% {
+    transform: rotate(-2deg);
+  }
 }
 
 /* ========== beer 8 个漂浮 keyframes ========== */
 @keyframes fe-sway1 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(-8rpx, 10rpx) rotate(-1.5deg); }
-  50% { transform: translate(6rpx, -8rpx) rotate(1deg); }
-  75% { transform: translate(8rpx, 6rpx) rotate(0.8deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate(-8rpx, 10rpx) rotate(-1.5deg);
+  }
+
+  50% {
+    transform: translate(6rpx, -8rpx) rotate(1deg);
+  }
+
+  75% {
+    transform: translate(8rpx, 6rpx) rotate(0.8deg);
+  }
 }
 
 @keyframes fe-sway2 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  30% { transform: translate(10rpx, -6rpx) rotate(2deg); }
-  60% { transform: translate(-12rpx, 8rpx) rotate(-1.5deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  30% {
+    transform: translate(10rpx, -6rpx) rotate(2deg);
+  }
+
+  60% {
+    transform: translate(-12rpx, 8rpx) rotate(-1.5deg);
+  }
 }
 
 @keyframes fe-sway3 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  20% { transform: translate(5rpx, 12rpx) rotate(1.2deg); }
-  40% { transform: translate(-10rpx, -5rpx) rotate(-1.8deg); }
-  80% { transform: translate(8rpx, 6rpx) rotate(0.9deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  20% {
+    transform: translate(5rpx, 12rpx) rotate(1.2deg);
+  }
+
+  40% {
+    transform: translate(-10rpx, -5rpx) rotate(-1.8deg);
+  }
+
+  80% {
+    transform: translate(8rpx, 6rpx) rotate(0.9deg);
+  }
 }
 
 @keyframes fe-sway4 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  35% { transform: translate(-14rpx, 6rpx) rotate(-2.2deg); }
-  70% { transform: translate(10rpx, -8rpx) rotate(1.5deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  35% {
+    transform: translate(-14rpx, 6rpx) rotate(-2.2deg);
+  }
+
+  70% {
+    transform: translate(10rpx, -8rpx) rotate(1.5deg);
+  }
 }
 
 @keyframes fe-sway5 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  15% { transform: translate(12rpx, 5rpx) rotate(1.2deg); }
-  45% { transform: translate(-8rpx, 10rpx) rotate(-1.5deg); }
-  75% { transform: translate(8rpx, -6rpx) rotate(1.8deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  15% {
+    transform: translate(12rpx, 5rpx) rotate(1.2deg);
+  }
+
+  45% {
+    transform: translate(-8rpx, 10rpx) rotate(-1.5deg);
+  }
+
+  75% {
+    transform: translate(8rpx, -6rpx) rotate(1.8deg);
+  }
 }
 
 @keyframes fe-sway6 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(10rpx, 8rpx) rotate(2.1deg); }
-  50% { transform: translate(-12rpx, -6rpx) rotate(-1.3deg); }
-  75% { transform: translate(6rpx, 10rpx) rotate(1.6deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate(10rpx, 8rpx) rotate(2.1deg);
+  }
+
+  50% {
+    transform: translate(-12rpx, -6rpx) rotate(-1.3deg);
+  }
+
+  75% {
+    transform: translate(6rpx, 10rpx) rotate(1.6deg);
+  }
 }
 
 @keyframes fe-sway7 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  20% { transform: translate(-8rpx, 14rpx) rotate(-2deg); }
-  40% { transform: translate(12rpx, -5rpx) rotate(1.5deg); }
-  80% { transform: translate(-6rpx, 8rpx) rotate(-1.2deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  20% {
+    transform: translate(-8rpx, 14rpx) rotate(-2deg);
+  }
+
+  40% {
+    transform: translate(12rpx, -5rpx) rotate(1.5deg);
+  }
+
+  80% {
+    transform: translate(-6rpx, 8rpx) rotate(-1.2deg);
+  }
 }
 
 @keyframes fe-sway8 {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  30% { transform: translate(14rpx, -10rpx) rotate(2.4deg); }
-  60% { transform: translate(-8rpx, 12rpx) rotate(-1.8deg); }
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  30% {
+    transform: translate(14rpx, -10rpx) rotate(2.4deg);
+  }
+
+  60% {
+    transform: translate(-8rpx, 12rpx) rotate(-1.8deg);
+  }
 }
 
 /* ========== fruitWine 波浪 ========== */
 @keyframes fe-wave-move {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
 }
 </style>

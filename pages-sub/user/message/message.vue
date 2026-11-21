@@ -1,5 +1,6 @@
-<template>
-    <view class="container">
+﻿<template>
+    <custom-navbar title="我的消息" />
+  <view class="container">
         <view v-if="messageList.length" class="list">
             <view class="item" v-for="item in messageList" :key="item.id" @click="handleClick(item)">
                 <view class="image-container" :class="{ noRead: !item.read }">

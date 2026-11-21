@@ -1,5 +1,6 @@
 ﻿<template>
-    <view class="root">
+    <custom-navbar title="啤酒卡转账" />
+  <view class="root">
         <view class="tips">明细最多展示近六个月的，如需查看更长时间的记录联系客服</view>
 
         <empty-data v-if="!groupedList.length" first-line="暂无冻结记录" />

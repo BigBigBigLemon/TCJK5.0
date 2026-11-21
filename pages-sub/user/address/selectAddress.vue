@@ -1,10 +1,11 @@
 ﻿<template>
-    <view class="root bg-bg hide-scrollbar">
+    <custom-navbar title="选择收货地址" />
+  <view class="root bg-bg hide-scrollbar">
         <!-- 顶部: 城市选择 + 搜索框 (sticky) -->
         <view class="pagetop-box">
             <view class="pagetop flex-center">
                 <uni-icons type="location-filled" color="#111" size="22" />
-                <text class="city flex-shrink-0 flex items-center text-base font-medium"
+                <text class="city flex-shrink-0 flex  text-base font-medium"
                     @click="showDialogArea = true">{{ cityName || '未开启定位权限' }}</text>
                 <uni-icons type="down" color="#111" size="14" />
                 <view class="inputbox flex-center flex-1">
@@ -35,7 +36,7 @@
         <!-- 我的收货地址 -->
         <view class="card myaddress bg-card radius-md" v-if="userStore.isLogin">
             <view class="section-head flex-between text-base">
-                <text class="section-title flex items-center">我的收货地址</text>
+                <text class="section-title flex ">我的收货地址</text>
                 <text class="section-action text-brand border" @click="goEditAddress">新增收货地址</text>
             </view>
 
@@ -43,7 +44,7 @@
             <view class="myaddress-list" v-if="addressStore.addressList.length">
                 <view class="myaddress-item" v-for="item in visibleAddressList" :key="item.addressId"
                     @click="handleSelectAddress(item, 'my')">
-                    <view class="myaddress-item-header flex items-center">
+                    <view class="myaddress-item-header flex ">
                         <text v-if="item.labelName" class="tag">{{
                             item.labelName }}</text>
                         <text class="address flex-1 text-lg font-medium text-ellipsis">{{ shortAddress(item.addressName)
@@ -51,7 +52,7 @@
                     </view>
                     <text class="userinfo flex text-base">{{ item.consigneeName }}&ensp;{{ item.mobile }}</text>
                 </view>
-                <text v-if="addressStore.addressList.length > 3" class="toggle flex items-center text-base"
+                <text v-if="addressStore.addressList.length > 3" class="toggle flex  text-base"
                     @click="openMoreAddress = !openMoreAddress">
                     {{ openMoreAddress ? '收起' : '展开更多地址' }}
                 </text>
@@ -67,7 +68,7 @@
         <!-- 未登录态 -->
         <view v-else class="card myaddress bg-card radius-md">
             <view class="section-head flex-between text-base">
-                <text class="section-title flex items-center">我的收货地址</text>
+                <text class="section-title flex ">我的收货地址</text>
             </view>
             <view class="empty flex-between">
                 <text class="text-base">登录后使用我的收货地址</text>
@@ -80,7 +81,7 @@
         <!-- 附近地址 -->
         <view class="card nearaddress bg-card radius-md" v-if="locateStore.locationPermission && !searchResults.length">
             <view class="section-head flex-between text-base">
-                <text class="section-title flex items-center">附近地址</text>
+                <text class="section-title flex ">附近地址</text>
             </view>
             <view class="nearaddress-list" v-if="locateStore.nearbyPois.length">
                 <view class="nearaddress-item" v-for="(item, i) in locateStore.nearbyPois" :key="i"

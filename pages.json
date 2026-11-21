@@ -1,274 +1,273 @@
-{
-  "pages": [
-    {
-      "path": "pages/home/index",
-      "style": {
-        "navigationBarTitleText": "首页",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/wine/index",
-      "style": {
-        "navigationBarTitleText": "酒库",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/vip/index",
-      "style": {
-        "navigationBarTitleText": "会员",
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/order/index",
-      "style": {
-        "navigationBarTitleText": "订单"
-      }
-    },
-    {
-      "path": "pages/my/index",
-      "style": {
-        "navigationBarTitleText": "我的",
-        "navigationStyle": "custom"
-      }
-    }
-  ],
-  "subPackages": [
-    {
-      "root": "pages-sub/common",
-      "name": "common",
-      "pages": [
+﻿{
+    "pages": [
         {
-          "path": "webview",
-          "style": {
-            "navigationBarTitleText": ""
-          }
+            "path": "pages/home/index",
+            "style": {
+                "navigationBarTitleText": "首页"
+            }
+        },
+        {
+            "path": "pages/wine/index",
+            "style": {
+                "navigationBarTitleText": "酒库"
+            }
+        },
+        {
+            "path": "pages/vip/index",
+            "style": {
+                "navigationBarTitleText": "会员"
+            }
+        },
+        {
+            "path": "pages/order/index",
+            "style": {
+                "navigationBarTitleText": "订单"
+            }
+        },
+        {
+            "path": "pages/my/index",
+            "style": {
+                "navigationBarTitleText": "我的"
+            }
         }
-      ]
-    },
-    {
-      "root": "pages-sub/user",
-      "name": "user",
-      "pages": [
+    ],
+    "subPackages": [
         {
-          "path": "address/addressList",
-          "style": {
-            "navigationBarTitleText": "我的收货地址"
-          }
+            "root": "pages-sub/common",
+            "name": "common",
+            "pages": [
+                {
+                    "path": "webview",
+                    "style": {
+                        "navigationBarTitleText": "",
+                        "navigationStyle": "default",
+                        "renderer": "webview"
+                    }
+                }
+            ]
         },
         {
-          "path": "address/selectAddress",
-          "style": {
-            "navigationBarTitleText": "选择收货地址"
-          }
-        },
-        {
-          "path": "address/mapAddress",
-          "style": {
-            "navigationBarTitleText": "选择收货地址"
-          }
-        },
-        {
-          "path": "address/editAddress",
-          "style": {
-            "navigationBarTitleText": ""
-          }
-        },
-        {
-          "path": "message/message",
-          "style": {
-            "navigationBarTitleText": "我的消息"
-          }
-        },
-        {
-          "path": "userInfo/userInfo",
-          "style": {
-            "navigationBarTitleText": "账号设置"
-          }
-        },
-        {
-          "path": "userInfo/phone",
-          "style": {
-            "navigationBarTitleText": "修改手机号"
-          }
-        },
-        {
-          "path": "wallet/wallet",
-          "style": {
-            "navigationBarTitleText": "电子钱包"
-          }
-        },
-        {
-          "path": "wallet/register",
-          "style": {
-            "navigationBarTitleText": "修改支付密码"
-          }
-        },
-        {
-          "path": "wallet/detail",
-          "style": {
-            "navigationBarTitleText": "消费明细"
-          }
-        },
-        {
-          "path": "wallet/frozen",
-          "style": {
-            "navigationBarTitleText": "电子钱包冻结明细"
-          }
-        },
-        {
-          "path": "beerCard/beerCard",
-          "style": {
-            "navigationBarTitleText": "啤酒卡"
-          }
-        },
-        {
-          "path": "beerCard/detail",
-          "style": {
-            "navigationBarTitleText": "啤酒卡详情"
-          }
-        },
-        {
-          "path": "beerCard/frozen",
-          "style": {
-            "navigationBarTitleText": "啤酒卡转账"
-          }
-        },
-        {
-          "path": "coupon/coupon",
-          "style": {
-            "navigationBarTitleText": "我的优惠券"
-          }
-        },
-        {
-          "path": "coupon/couponInvalid",
-          "style": {
-            "navigationBarTitleText": "失效优惠券"
-          }
-        },
-        {
-          "path": "coupon/couponDetails",
-          "style": {
-            "navigationBarTitleText": "优惠券详情"
-          }
-        },
-        {
-          "path": "coupon/couponDetailsThird",
-          "style": {
-            "navigationBarTitleText": "优惠券详情"
-          }
-        },
-        {
-          "path": "coupon/getCoupon",
-          "style": {
-            "navigationBarTitleText": "领券中心"
-          }
-        },
-        {
-          "path": "coupon/availableStores",
-          "style": {
-            "navigationBarTitleText": "适用门店"
-          }
-        }, 
-        {
-          "path": "setting/setting",
-          "style": {
-            "navigationBarTitleText": "设置"
-          }
-        },
-        {
-          "path": "setting/privacyManagement",
-          "style": {
-            "navigationBarTitleText": "隐私管理"
-          }
-        },
-        {
-          "path": "setting/logOff",
-          "style": {
-            "navigationBarTitleText": "注销原因"
-          }
-        },
-        {
-          "path": "setting/phoneVerification",
-          "style": {
-            "navigationBarTitleText": "身份验证"
-          }
-        },
-        {
-          "path": "setting/clearInfo",
-          "style": {
-            "navigationBarTitleText": "注销账号"
-          }
+            "root": "pages-sub/user",
+            "name": "user",
+            "pages": [
+                {
+                    "path": "address/addressList",
+                    "style": {
+                        "navigationBarTitleText": "我的收货地址"
+                    }
+                },
+                {
+                    "path": "address/selectAddress",
+                    "style": {
+                        "navigationBarTitleText": "选择收货地址"
+                    }
+                },
+                {
+                    "path": "address/mapAddress",
+                    "style": {
+                        "navigationBarTitleText": "选择收货地址"
+                    }
+                },
+                {
+                    "path": "address/editAddress",
+                    "style": {
+                        "navigationBarTitleText": ""
+                    }
+                },
+                {
+                    "path": "message/message",
+                    "style": {
+                        "navigationBarTitleText": "我的消息"
+                    }
+                },
+                {
+                    "path": "userInfo/userInfo",
+                    "style": {
+                        "navigationBarTitleText": "账号设置"
+                    }
+                },
+                {
+                    "path": "userInfo/phone",
+                    "style": {
+                        "navigationBarTitleText": "修改手机号"
+                    }
+                },
+                {
+                    "path": "wallet/wallet",
+                    "style": {
+                        "navigationBarTitleText": "电子钱包"
+                    }
+                },
+                {
+                    "path": "wallet/register",
+                    "style": {
+                        "navigationBarTitleText": "修改支付密码"
+                    }
+                },
+                {
+                    "path": "wallet/detail",
+                    "style": {
+                        "navigationBarTitleText": "消费明细"
+                    }
+                },
+                {
+                    "path": "wallet/frozen",
+                    "style": {
+                        "navigationBarTitleText": "电子钱包冻结明细"
+                    }
+                },
+                {
+                    "path": "beerCard/beerCard",
+                    "style": {
+                        "navigationBarTitleText": "啤酒卡"
+                    }
+                },
+                {
+                    "path": "beerCard/detail",
+                    "style": {
+                        "navigationBarTitleText": "啤酒卡详情"
+                    }
+                },
+                {
+                    "path": "beerCard/frozen",
+                    "style": {
+                        "navigationBarTitleText": "啤酒卡转账"
+                    }
+                },
+                {
+                    "path": "coupon/coupon",
+                    "style": {
+                        "navigationBarTitleText": "我的优惠券"
+                    }
+                },
+                {
+                    "path": "coupon/couponInvalid",
+                    "style": {
+                        "navigationBarTitleText": "失效优惠券"
+                    }
+                },
+                {
+                    "path": "coupon/couponDetails",
+                    "style": {
+                        "navigationBarTitleText": "优惠券详情"
+                    }
+                },
+                {
+                    "path": "coupon/couponDetailsThird",
+                    "style": {
+                        "navigationBarTitleText": "优惠券详情"
+                    }
+                },
+                {
+                    "path": "coupon/getCoupon",
+                    "style": {
+                        "navigationBarTitleText": "领券中心"
+                    }
+                },
+                {
+                    "path": "coupon/availableStores",
+                    "style": {
+                        "navigationBarTitleText": "适用门店"
+                    }
+                },
+                {
+                    "path": "setting/setting",
+                    "style": {
+                        "navigationBarTitleText": "设置"
+                    }
+                },
+                {
+                    "path": "setting/privacyManagement",
+                    "style": {
+                        "navigationBarTitleText": "隐私管理"
+                    }
+                },
+                {
+                    "path": "setting/logOff",
+                    "style": {
+                        "navigationBarTitleText": "注销原因"
+                    }
+                },
+                {
+                    "path": "setting/phoneVerification",
+                    "style": {
+                        "navigationBarTitleText": "身份验证"
+                    }
+                },
+                {
+                    "path": "setting/clearInfo",
+                    "style": {
+                        "navigationBarTitleText": "注销账号"
+                    }
+                }
+            ]
         }
-      ]
-    }
-  ],
-  "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#111",
-    "borderStyle": "black",
-    "backgroundColor": "#ffffff",
-    "list": [
-      {
-        "pagePath": "pages/home/index",
-        "text": "首页",
-        "iconPath": "static/images/tabbar/home.png",
-        "selectedIconPath": "static/images/tabbar/home-active.png"
-      },
-      {
-        "pagePath": "pages/wine/index",
-        "text": "酒库",
-        "iconPath": "static/images/tabbar/wine.png",
-        "selectedIconPath": "static/images/tabbar/wine-active.png"
-      },
-      {
-        "pagePath": "pages/vip/index",
-        "text": "会员",
-        "iconPath": "static/images/tabbar/vip.png",
-        "selectedIconPath": "static/images/tabbar/vip-active.png"
-      },
-      {
-        "pagePath": "pages/order/index",
-        "text": "订单",
-        "iconPath": "static/images/tabbar/order.png",
-        "selectedIconPath": "static/images/tabbar/order-active.png"
-      },
-      {
-        "pagePath": "pages/my/index",
-        "text": "我的",
-        "iconPath": "static/images/tabbar/my.png",
-        "selectedIconPath": "static/images/tabbar/my-active.png"
-      }
-    ]
-  },
-  "globalStyle": {
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "同城酒库",
-    "navigationBarBackgroundColor": "#FFFFFF",
-    "backgroundColor": "#F8F8F8"
-  },
-  "easycom": {
-    "autoscan": false,
-    "custom": {
-      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue",
-      "^btn-fixed$": "@/components/btn-fixed/btn-fixed.vue",
-      "^custom-radio$": "@/components/custom-radio/custom-radio.vue",
-      "^custom-navbar$": "@/components/custom-navbar/custom-navbar.vue",
-      "^dialog-area$": "@/components/dialog-area/dialog-area.vue",
-      "^dialog-vipcode$": "@/components/dialog-vipcode/dialog-vipcode.vue",
-      "^dialog-wallet$": "@/components/dialog-wallet/dialog-wallet.vue",
-      "^empty-data$": "@/components/empty-data/empty-data.vue",
-      "^half-sheet$": "@/components/half-sheet/half-sheet.vue",
-      "^dialog-login$": "@/components/dialog-login/dialog-login.vue",
-      "^dialog-public$": "@/components/dialog-public/dialog-public.vue",
-      "^agreement-(.*)": "@/components/dialog-login/agreement-$1.vue",
-      "^kyc-(.*)": "@/pages-sub/user/components/kyc-$1/kyc-$1.vue",
-      "^freeze-(.*)": "@/pages-sub/user/components/freeze-$1/freeze-$1.vue",
-      "^tencent-(.*)": "@/pages-sub/user/components/tencent-$1/tencent-$1.vue",
-      "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue"
-    }
-  },
-  "uniIdRouter": {}
+    ],
+    "tabBar": {
+        "color": "#999999",
+        "selectedColor": "#111",
+        "borderStyle": "black",
+        "backgroundColor": "#ffffff",
+        "list": [
+            {
+                "pagePath": "pages/home/index",
+                "text": "首页",
+                "iconPath": "static/images/tabbar/home.png",
+                "selectedIconPath": "static/images/tabbar/home-active.png"
+            },
+            {
+                "pagePath": "pages/wine/index",
+                "text": "酒库",
+                "iconPath": "static/images/tabbar/wine.png",
+                "selectedIconPath": "static/images/tabbar/wine-active.png"
+            },
+            {
+                "pagePath": "pages/vip/index",
+                "text": "会员",
+                "iconPath": "static/images/tabbar/vip.png",
+                "selectedIconPath": "static/images/tabbar/vip-active.png"
+            },
+            {
+                "pagePath": "pages/order/index",
+                "text": "订单",
+                "iconPath": "static/images/tabbar/order.png",
+                "selectedIconPath": "static/images/tabbar/order-active.png"
+            },
+            {
+                "pagePath": "pages/my/index",
+                "text": "我的",
+                "iconPath": "static/images/tabbar/my.png",
+                "selectedIconPath": "static/images/tabbar/my-active.png"
+            }
+        ]
+    },
+    "globalStyle": {
+        "navigationBarTextStyle": "black",
+        "navigationBarTitleText": "同城酒库",
+        "navigationBarBackgroundColor": "#FFFFFF",
+        "backgroundColor": "#F8F8F8",
+        "navigationStyle": "custom"
+    },
+    "easycom": {
+        "autoscan": false,
+        "custom": {
+            "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue",
+            "^btn-fixed$": "@/components/btn-fixed/btn-fixed.vue",
+            "^custom-radio$": "@/components/custom-radio/custom-radio.vue",
+            "^custom-navbar$": "@/components/custom-navbar/custom-navbar.vue",
+            "^dialog-area$": "@/components/dialog-area/dialog-area.vue",
+            "^dialog-vipcode$": "@/components/dialog-vipcode/dialog-vipcode.vue",
+            "^dialog-wallet$": "@/components/dialog-wallet/dialog-wallet.vue",
+            "^empty-data$": "@/components/empty-data/empty-data.vue",
+            "^half-sheet$": "@/components/half-sheet/half-sheet.vue",
+            "^dialog-login$": "@/components/dialog-login/dialog-login.vue",
+            "^dialog-public$": "@/components/dialog-public/dialog-public.vue",
+            "^agreement-(.*)": "@/components/dialog-login/agreement-$1.vue",
+            "^kyc-(.*)": "@/pages-sub/user/components/kyc-$1/kyc-$1.vue",
+            "^freeze-(.*)": "@/pages-sub/user/components/freeze-$1/freeze-$1.vue",
+            "^tencent-(.*)": "@/pages-sub/user/components/tencent-$1/tencent-$1.vue",
+            "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue"
+        }
+    },
+    "uniIdRouter": {}
 }
