@@ -2,7 +2,7 @@
   <!-- List (Ranking): 热销排行榜 -->
   <view class="rankingList w-full">
     <!-- tab 横向滚动 (sticky, 灰色条) -->
-    <scroll-view scroll-x class="scroll-view_H w-full box-border z-50" scroll-with-animation show-scrollbar="false">
+    <scroll-view scroll-x class="scroll-view_H w-full box-border z-50" scroll-with-animation :show-scrollbar="false">
       <view class="tabs-scroll-box flex gap-12rpx pb-12rpx">
         <view v-for="(tab, i) in tabs" :key="i"
           class="tabs-scroll-item inline-block text-center font-semibold transition-colors"
@@ -27,14 +27,14 @@
 
           <!-- 商品列表 -->
           <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList box-border"
-            show-scrollbar="false">
+            :show-scrollbar="false">
             <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex"
               class="ranking-item flex mb-36rpx" @click="onGoodsTap(listItem)">
               <view class="ranking-item-imgBox relative flex-center flex-shrink-0">
                 <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="widthFix" lazy-load />
               </view>
               <view class="ranking-item-right flex flex-col flex-1">
-                <text class="ranking-item-title text-clamp-2 text-primary font-medium">{{ listItem.name }}</text>
+                <text class="ranking-item-title text-clamp-2 text-primary font-medium" max-lines="2" overflow="ellipsis">{{ listItem.name }}</text>
                 <view class="ranking-item-priceBox flex  mt-sm">
                   <view class="ranking-item-price flex items-baseline text-xl font-bold">
                     <text class="text-sm font-bold">¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
@@ -170,17 +170,14 @@ const onGoodsTap = (item) => {
   min-width: 0;
 }
 
-/* --- 商品标题: line-clamp + min-height --- */
+/* --- 商品标题: max-lines 多行截断 (Skyline/WebView 通用) --- */
 .ranking-item-title {
   line-height: 42rpx;
   min-height: 68rpx;
   color: #111;
   font-size: 28rpx;
   font-weight: 500;
-  display: block;
-  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .ranking-item-priceBox { margin-top: 16rpx; }

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <view :class="themeKey" :style="themeVars">
     <!-- 顶部区域 -->
     <view class="pagetop" :style="{ backgroundImage: pagetopBg }">
@@ -24,21 +24,21 @@
             <text class="user-name font-bold">你好，{{ userName }}</text>
           </view>
           <!-- 会员二维码图标（点击暂未实现弹窗） -->
-          <image class="member-code-icon" :src="memberCodeIcon" mode="aspectFill" />
+          <image class="member-code-icon" :src="memberCodeIcon" mode="aspectFill" @click="openVipCodeModal" />
         </view>
 
         <view class="property flex-between">
           <view class="property-child flex-col-center" @click="goWallet">
             <image class="flex-shrink-0" :src="propertyImgs.dzqb" mode="scaleToFill" />
             <text class="label font-medium">电子钱包</text>
-            <text class="num nf600 font-semibold"><text class="num-font font-bold">￥</text>{{
+            <text class="num num-font font-semibold"><text class="font-bold">￥</text>{{
               formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/beerCard/beerCard')">
             <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
             <text class="label font-medium">啤酒卡</text>
-            <text v-if="beerCardOpened" class="num nf600 font-semibold"><text class="num-font font-bold">￥</text>{{
+            <text v-if="beerCardOpened" class="num num-font font-semibold"><text class="font-bold">￥</text>{{
               formatMoney(userStore.userInfo.beercardBalance ||
                 0) }}</text>
             <text v-else class="num dectivated font-bold">未开通</text>
@@ -47,13 +47,13 @@
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.yhq" mode="scaleToFill" />
             <text class="label font-medium">优惠券</text>
-            <text class="num nf600 font-semibold">{{ appStore.vipInfo.discountCouponCount || 0 }}</text>
+            <text class="num num-font font-semibold">{{ appStore.vipInfo.discountCouponCount || 0 }}</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.dhq" mode="scaleToFill" />
             <text class="label font-medium">兑换券</text>
-            <text class="num nf600 font-semibold">{{ appStore.vipInfo.exchangeCouponCount || 0 }}</text>
+            <text class="num num-font font-semibold">{{ appStore.vipInfo.exchangeCouponCount || 0 }}</text>
           </view>
         </view>
       </view>
@@ -85,7 +85,9 @@
     </view>
 
     <!-- 登录弹窗 -->
-    <dialog-login ref="loginModalRef" v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <!-- 会员码弹窗 -->
+    <dialog-vipcode v-model:show="vipCodeShow" />
   </view>
 </template>
 
@@ -170,9 +172,14 @@ const themeVars = computed(() => {
 
 // ===== 登录弹窗 =====
 const loginModalShow = ref(false)
+const vipCodeShow = ref(false)
 
 const openLoginModal = () => {
   loginModalShow.value = true
+}
+
+const openVipCodeModal = () => {
+  vipCodeShow.value = true
 }
 
 const onLoginSuccess = async () => {

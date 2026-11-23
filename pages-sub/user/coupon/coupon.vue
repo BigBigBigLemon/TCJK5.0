@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <custom-navbar title="我的优惠券" />
   <view class="root">
     <!-- 兑换码入口 -->
@@ -22,7 +22,7 @@
       <view class="listBox" v-if="selfList.length">
         <view class="listItem" v-for="item in selfList" :key="item.couponNo" @click="toSelfDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
-            <view class="price nf600">
+            <view class="price num-font">
               <text class="price-unit" v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
               {{ formatCouponValue(item) }}
               <text class="price-unit" v-if="item.promotionTypeCode === 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
@@ -59,7 +59,7 @@
       <view class="listBox" v-if="thirdList.length">
         <view class="listItem" v-for="item in thirdList" :key="item.couponCode" @click="toThirdDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
-            <view class="price nf600">
+            <view class="price num-font">
               <text class="price-unit">￥</text>{{ item.couponValue }}
             </view>
           </view>

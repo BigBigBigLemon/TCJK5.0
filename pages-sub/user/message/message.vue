@@ -9,7 +9,7 @@
                 <view class="text-container">
                     <text class="title">{{ item.noticeTypeDesc }}</text>
                     <text class="time">{{ item.createTimestamp }}</text>
-                    <text class="content">{{ item.content }}</text>
+                    <text class="content" max-lines="2" overflow="ellipsis">{{ item.content }}</text>
                 </view>
             </view>
         </view>
@@ -110,8 +110,6 @@ onShow(async () => {
 
 .content {
     color: #999;
-    display: block;
-    line-clamp: 2;
     overflow: hidden;
 }
 </style>

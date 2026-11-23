@@ -1,4 +1,4 @@
-﻿<template>
+<template>
     <custom-navbar title="啤酒卡" />
   <view class="beer-page">
         <!-- 余额卡片 -->
@@ -6,7 +6,7 @@
             <view class="balance-top">
                 <view>
                     <view class="label">总资产(元)</view>
-                    <view class="total nf600">{{ formatMoney(beerData.total) }}</view>
+                    <view class="total num-font">{{ formatMoney(beerData.total) }}</view>
                 </view>
                 <view class="detail-link label" @click="toDetail">
                     <text>查看明细</text>
@@ -16,14 +16,14 @@
             <view class="balance-bottom flex">
                 <view class="flex-1">
                     <view class="label"><text>可用(元)</text></view>
-                    <view class="num nf600">{{ formatMoney(beerData.balance) }}</view>
+                    <view class="num num-font">{{ formatMoney(beerData.balance) }}</view>
                 </view>
                 <view class="flex-1" @click="toFrozen">
                     <view class="label">
                         <text>冻结中(元)</text>
                         <uni-icons type="right" size="14" color="#000" />
                     </view>
-                    <view class="num nf600">{{ formatMoney(beerData.frozen) }}</view>
+                    <view class="num num-font">{{ formatMoney(beerData.frozen) }}</view>
                 </view>
             </view>
         </view>

@@ -22,7 +22,7 @@
                 :src="item.logo ? imgPrefix + item.logo : defaultImg" mode="aspectFill" />
             </view>
             <view class="cg-item__info w-full box-border">
-              <view class="cg-item__title text-clamp-2 text-primary font-medium">{{ item.name }}</view>
+              <text class="cg-item__title text-clamp-2 text-primary font-medium" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
               <view class="cg-item__price-row flex  mt-sm">
                 <view class="cg-item__price text-brand text-xl font-bold">
                   <text class="cg-item__yuan text-brand text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice)
@@ -181,10 +181,7 @@ const goDetail = (item) => {
   min-height: 68rpx;
   color: #111;
   font-weight: 500;
-  display: block;
-  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .cg-item__price-row {

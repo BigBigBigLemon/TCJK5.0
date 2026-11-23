@@ -157,7 +157,8 @@ const onSwiperChange = (e) => { emit('update:current', e.detail.current) }
 }
 
 .tag {
-  width: fit-content;
+  display: inline-flex;
+  align-items: center;
   padding: 4rpx 16rpx;
   border-radius: 4rpx 16rpx 4rpx 16rpx;
 }

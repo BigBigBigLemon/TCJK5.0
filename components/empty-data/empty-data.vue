@@ -39,6 +39,7 @@ const resolvedImg = computed(() => {
 .no-data-img {
     width: 360rpx;
     height: 360rpx;
+    margin: 0 auto;
 }
 
 .no-data-text {

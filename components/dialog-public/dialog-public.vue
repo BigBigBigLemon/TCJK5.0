@@ -15,8 +15,12 @@
           :class="{
             'dialog-btn--plain': btn.plain,
             'dialog-btn--solid': !btn.plain,
-            'text-white': !btn.plain
+            'text-white': !btn.plain,
+            'dialog-btn--pressed': pressedIdx === index
           }"
+          @touchstart="pressedIdx = index"
+          @touchend="pressedIdx = -1"
+          @touchcancel="pressedIdx = -1"
           @tap="handleAction(btn)"
         >{{ btn.text }}</view>
       </view>
@@ -25,9 +29,13 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { state, dialog } from '@/utils/dialog'
 import iconSuccess from '@/static/images/icons/icon-success.png'
 import iconFail from '@/static/images/icons/icon-fail.png'
+
+// Skyline 不支持 :active 伪类, 用 JS touch 事件替代
+const pressedIdx = ref(-1)
 
 const handleMask = () => {
   if (state.onMask) dialog.hide()
@@ -75,7 +83,8 @@ const handleAction = (btn) => {
   transition: opacity 0.15s;
 }
 
-.dialog-btn:active {
+/* Skyline 不支持 :active, 用 JS class 替代 */
+.dialog-btn--pressed {
   opacity: 0.7;
 }
 

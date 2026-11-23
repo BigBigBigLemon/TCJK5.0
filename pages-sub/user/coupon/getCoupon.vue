@@ -1,9 +1,9 @@
-﻿<template>
+<template>
   <custom-navbar title="领券中心" />
   <view class="root">
     <!-- 横向分类 tabs -->
     <view class="contTpp">
-      <scroll-view class="scroll-view_H" scroll-x :scroll-left="scrollLeft" show-scrollbar="false">
+      <scroll-view class="scroll-view_H" scroll-x :scroll-left="scrollLeft" :show-scrollbar="false">
         <view class="tabs-scroll-box">
           <view class="tabItem" v-for="(tab, idx) in tabsData" :key="tab.categoryCode" @click="switchTab(idx)"
             :class="{ tabAct: currentIdx === idx }">
@@ -19,7 +19,7 @@
         <view class="listItem" v-for="item in activeList" :key="item.eventId" @click="toDetail(item)">
           <view class="cardBox">
             <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
-              <view class="price nf600">
+              <view class="price num-font">
                 <text class="price-unit" v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item)
                   }}</text>
                 {{ formatCouponValue(item) }}

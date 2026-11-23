@@ -21,7 +21,8 @@
         {
             "path": "pages/order/index",
             "style": {
-                "navigationBarTitleText": "订单"
+                "navigationBarTitleText": "订单",
+                "renderer": "skyline"
             }
         },
         {

@@ -3,9 +3,12 @@
    设计 token 来自 App.vue 全局变量, 此处只写无法原子化的规则
    ================================================================ */
 
+.order-page {
+  box-sizing: border-box;
+  padding: 0 32rpx;
+}
+
 .root {
-  min-height: 100vh;
-  padding: 0 var(--spacing-page) 200rpx;
   background-color: var(--color-bg);
   overflow: hidden;
 }
@@ -26,78 +29,71 @@
    猜你喜欢
    ================================================================ */
 .like {
-  height: 356rpx;
-  margin: var(--spacing-lg) 0 var(--spacing-md);
+  margin-top: var(--spacing-lg);
+  padding-top: 20rpx;
   background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/order/like-bgimg.png") center / 100% 100% no-repeat;
   border-radius: var(--radius-md);
   overflow: hidden;
+  transition: all 0.3s ease-in-out;
 }
 
-.like-title {
-  display: block;
+.text-changmai {
   width: 90rpx;
   height: 32rpx;
-  margin: var(--spacing-lg) 0 0 var(--spacing-lg);
-  font-size: 0;
-  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/text-changmai.png") center / 100% 100% no-repeat;
+  margin-left: 22rpx;
 }
 
 .like-list {
+  width: auto;
+  height: 260rpx;
+  margin: 18rpx;
   white-space: nowrap;
-  margin-top: 14rpx;
 }
 
-.likelist-child {
+.like-list-item {
+  display: inline-block;
   width: 160rpx;
   flex-shrink: 0;
 }
 
-.likelist-child+.likelist-child {
+.like-list-item+.like-list-item {
   margin-left: var(--spacing-sm);
 }
 
-.likelist-child image {
+.like-list-item image {
   width: 160rpx;
   height: 160rpx;
   background-color: #F6F6F6;
 }
 
-.likelist-child .name,
-.likelist-child .num {
+.like-list-item .name,
+.like-list-item .num {
   display: block;
   line-height: 36rpx;
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
   font-weight: 500;
 }
 
-.likelist-child .name {
+.like-list-item .name {
   margin-top: var(--spacing-sm);
+  font-size: var(--font-base);
 }
 
 /* ================================================================
-   tabs 切换
+   tabs 切换 (Skyline sticky-header 吸顶)
    ================================================================ */
+.tabs-wrapper {
+  background-color: var(--color-bg);
+  z-index: 100;
+}
+
 .tabs {
   position: relative;
-  z-index: 10;
   display: flex;
   align-items: center;
   height: 86rpx;
   padding: 0 12rpx;
-  margin: 0 calc(-1 * var(--spacing-page));
   gap: 40rpx;
-}
-
-.tabs.tabsFixed {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  margin: 0;
-  padding-left: var(--spacing-page);
-  padding-right: var(--spacing-page);
-  background-color: var(--color-card);
-  box-shadow: 0 10rpx 40rpx rgba(31, 40, 51, 0.05);
 }
 
 .tabs text {
@@ -126,16 +122,11 @@
   background-color: var(--brand-primary);
 }
 
-/* tabs 吸顶时给下方加间距, 防止内容被挡住 */
-.root.tabsFixed {
-  padding-top: 110rpx;
-}
-
 /* ================================================================
    订单列表容器
    ================================================================ */
 .orderlist {
-  margin-top: var(--spacing-md);
+  margin-bottom: 80rpx;
 }
 
 /* ================================================================
@@ -304,7 +295,10 @@
 
 .morebox .mask {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1;
   background-color: transparent;
 }
@@ -317,7 +311,7 @@
   width: 260rpx;
   background-color: #fff;
   border-radius: var(--radius-lg);
-  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.1));
+  box-shadow: 0 0 20rpx rgba(0, 0, 0, 0.1);
 }
 
 .morebox .btnlist::before {
@@ -329,7 +323,7 @@
   height: 0;
   border: 14rpx solid transparent;
   border-bottom-color: #fff;
-  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.1));
+  /* Skyline 不支持 filter: drop-shadow, 三角用 border 画的阴影难加, 这里省略 */
 }
 
 .morebox .btnlist text {
@@ -339,4 +333,8 @@
   font-size: var(--font-base);
   font-weight: 700;
   color: var(--brand-primary);
+}
+
+.noDatabox {
+  margin-top: 100rpx;
 }

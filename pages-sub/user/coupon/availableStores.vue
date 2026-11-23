@@ -32,7 +32,7 @@
               <view class="name">{{ item.shopName }}</view>
               <view class="distance" v-if="locationPermission">{{ formatDistance(item.distance) }}</view>
             </view>
-            <text class="address">{{ item.address }}</text>
+            <text class="address" max-lines="2" overflow="ellipsis">{{ item.address }}</text>
             <view class="footer">
               <text class="time">{{ item.openTime }} - {{ item.closingTime }}</text>
               <view class="footer-actions">
@@ -308,9 +308,6 @@ onShow(async () => {
 }
 
 .storelist-child-rightbox .address {
-  display: block;
-  line-clamp: 2;
-  text-overflow: ellipsis;
   overflow: hidden;
   height: 72rpx;
   margin-top: 8rpx;

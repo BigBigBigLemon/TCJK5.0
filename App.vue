@@ -1,18 +1,39 @@
-<script>
-export default {
-  onLaunch() {
-    console.log('App Launch')
-  },
-  onShow() {
-    console.log('App Show')
-  },
-  onHide() {
-    console.log('App Hide')
-  },
-}
+<script setup>
+import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
+
+onLaunch(() => {
+  console.log('=== App Launch ===')
+})
+
+onShow(() => {
+  console.log('=== App Show ===')
+})
+
+onHide(() => {
+  console.log('=== App Hide ===')
+})
 </script>
 
 <style>
+@import './styles/animations.css';
+
+/* ============================================
+   自定义字体 (静态 @font-face)
+   ============================================ */
+@font-face {
+  font-family: 'NumFont-600';
+  src: url('https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/numFont/D-DIN-PRO-600-SemiBold.otf');
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'homeFont-95W';
+  src: url('https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/homeFont/HYLingXinClassic95W.ttf');
+  font-weight: normal;
+  font-style: normal;
+}
+
 /* ============================================
    UniApp 小程序全局样式规范
    ============================================ */
@@ -77,132 +98,337 @@ page {
   font-size: var(--font-lg);
   color: var(--color-text-regular);
   line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
 }
 
 /* ===== 3. 字体 ===== */
-.nf600 { font-family: 'NumFont-600'; }
-
-@font-face {
+.num-font {
   font-family: 'NumFont-600';
-  src: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/numFont/D-DIN-PRO-600-SemiBold.otf");
-  font-display: swap;
 }
 
-@font-face {
+.home-font {
   font-family: 'homeFont-95W';
-  src: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/homeFont/HYLingXinClassic95W.ttf");
-  font-display: swap;
 }
 
 /* ===== 4. 全局工具类（Atomic CSS）===== */
 
 /* --------- 页面容器 --------- */
-.page-container { padding: var(--spacing-page); box-sizing: border-box; }
+.page-container {
+  padding: var(--spacing-page);
+  box-sizing: border-box;
+}
 
 /* --------- 字号 --------- */
-.text-xs   { font-size: var(--font-xs); }
-.text-sm   { font-size: var(--font-sm); }
-.text-base { font-size: var(--font-base); }
-.text-md   { font-size: var(--font-md); }
-.text-lg   { font-size: var(--font-lg); }
-.text-xl   { font-size: var(--font-xl); }
+.text-xs {
+  font-size: var(--font-xs);
+}
+
+.text-sm {
+  font-size: var(--font-sm);
+}
+
+.text-base {
+  font-size: var(--font-base);
+}
+
+.text-md {
+  font-size: var(--font-md);
+}
+
+.text-lg {
+  font-size: var(--font-lg);
+}
+
+.text-xl {
+  font-size: var(--font-xl);
+}
 
 /* --------- 颜色 --------- */
-.text-primary   { color: var(--color-text-primary); }
-.text-regular   { color: var(--color-text-regular); }
-.text-secondary { color: var(--color-text-secondary); }
-.text-tertiary  { color: var(--color-text-tertiary); }
-.text-white     { color: var(--color-text-inverse); }
-.text-brand     { color: var(--brand-primary); }
-.text-accent    { color: var(--brand-accent); }
+.text-primary {
+  color: var(--color-text-primary);
+}
+
+.text-regular {
+  color: var(--color-text-regular);
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-tertiary {
+  color: var(--color-text-tertiary);
+}
+
+.text-white {
+  color: var(--color-text-inverse);
+}
+
+.text-brand {
+  color: var(--brand-primary);
+}
+
+.text-accent {
+  color: var(--brand-accent);
+}
 
 /* --------- 字重 --------- */
-.font-medium    { font-weight: 500; }
-.font-semibold  { font-weight: 600; }
-.font-bold      { font-weight: 700; }
+.font-medium {
+  font-weight: 500;
+}
 
-/* --------- 字体家族 --------- */
-.num-font { font-family: 'NumFont-600'; }
-.home-font { font-family: 'homeFont-95W'; }
+.font-semibold {
+  font-weight: 600;
+}
+
+.font-bold {
+  font-weight: 700;
+}
 
 /* --------- 行高 --------- */
 /* (zero-ref 已删) */
 
 /* --------- Flex --------- */
-.flex-center { display: flex; align-items: center; justify-content: center; }
-.flex-between{ display: flex; align-items: center; justify-content: space-between; }
-.flex-start  { display: flex; align-items: center; justify-content: flex-start; }
-.flex-around { display: flex; align-items: center; justify-content: space-around; }
-.flex-col         { display: flex; flex-direction: column; }
-.flex-col-center  { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.items-start    { align-items: flex-start; }
-.items-end      { align-items: flex-end; }
-.items-baseline { align-items: baseline; }
-.flex { display: flex; }
-.flex-wrap   { flex-wrap: wrap; }
-.flex-1       { flex: 1; min-width: 0; }
-.flex-shrink-0{ flex-shrink: 0; }
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-start {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.flex-around {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-col-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+
+.items-end {
+  align-items: flex-end;
+}
+
+.items-baseline {
+  align-items: baseline;
+}
+
+.flex {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.flex-shrink-0 {
+  flex-shrink: 0;
+}
 
 /* --------- gap --------- */
-.gap-md { gap: var(--spacing-md); }
+.gap-md {
+  gap: var(--spacing-md);
+}
 
 /* --------- 背景 --------- */
-.bg-card        { background: var(--color-card); }
-.bg-white       { background: var(--color-text-inverse); }
-.bg-bg          { background: var(--color-bg); }
-.bg-brand       { background: var(--brand-primary); }
+.bg-card {
+  background: var(--color-card);
+}
+
+.bg-white {
+  background: var(--color-text-inverse);
+}
+
+.bg-bg {
+  background: var(--color-bg);
+}
+
+.bg-brand {
+  background: var(--brand-primary);
+}
 
 /* --------- 边框 --------- */
-.border-b     { border-bottom: 1rpx solid var(--color-border); }
+.border-b {
+  border-bottom: 1rpx solid var(--color-border);
+}
 
 /* --------- 圆角 --------- */
-.radius-sm  { border-radius: var(--radius-md); }   /* 12rpx */
-.radius-md  { border-radius: var(--radius-lg); }   /* 16rpx */
-.radius-lg  { border-radius: var(--radius-xl); }   /* 20rpx */
-.radius-pill{ border-radius: 9999rpx; }             /* 胶囊 */
+.radius-sm {
+  border-radius: var(--radius-md);
+}
+
+/* 12rpx */
+.radius-md {
+  border-radius: var(--radius-lg);
+}
+
+/* 16rpx */
+.radius-lg {
+  border-radius: var(--radius-xl);
+}
+
+/* 20rpx */
+.radius-pill {
+  border-radius: 9999rpx;
+}
+
+/* 胶囊 */
 
 /* --------- Padding --------- */
-.p-lg { padding: var(--spacing-lg); }
-.px-sm { padding-left: var(--spacing-sm); padding-right: var(--spacing-sm); }
-.px-md { padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
-.px-lg { padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); }
-.px-xl { padding-left: var(--spacing-xl); padding-right: var(--spacing-xl); }
-.py-lg { padding-top: var(--spacing-lg); padding-bottom: var(--spacing-lg); }
+.p-lg {
+  padding: var(--spacing-lg);
+}
+
+.px-sm {
+  padding-left: var(--spacing-sm);
+  padding-right: var(--spacing-sm);
+}
+
+.px-md {
+  padding-left: var(--spacing-md);
+  padding-right: var(--spacing-md);
+}
+
+.px-lg {
+  padding-left: var(--spacing-lg);
+  padding-right: var(--spacing-lg);
+}
+
+.px-xl {
+  padding-left: var(--spacing-xl);
+  padding-right: var(--spacing-xl);
+}
+
+.py-lg {
+  padding-top: var(--spacing-lg);
+  padding-bottom: var(--spacing-lg);
+}
 
 /* --------- Margin --------- */
-.mt-sm { margin-top: var(--spacing-sm); }
-.mt-md { margin-top: var(--spacing-md); }
-.mt-lg { margin-top: var(--spacing-lg); }
-.mt-xs { margin-top: var(--spacing-xs); }
-.mb-sm { margin-bottom: var(--spacing-sm); }
-.mb-md { margin-bottom: var(--spacing-md); }
-.mb-lg { margin-bottom: var(--spacing-lg); }
+.mt-sm {
+  margin-top: var(--spacing-sm);
+}
+
+.mt-md {
+  margin-top: var(--spacing-md);
+}
+
+.mt-lg {
+  margin-top: var(--spacing-lg);
+}
+
+.mt-xs {
+  margin-top: var(--spacing-xs);
+}
+
+.mb-sm {
+  margin-bottom: var(--spacing-sm);
+}
+
+.mb-md {
+  margin-bottom: var(--spacing-md);
+}
+
+.mb-lg {
+  margin-bottom: var(--spacing-lg);
+}
 
 /* --------- 尺寸 --------- */
-.w-full    { width: 100%; }
-.h-full    { height: 100%; }
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
 
 /* --------- Overflow --------- */
-.overflow-hidden { overflow: hidden; }
+.overflow-hidden {
+  overflow: hidden;
+}
 
 /* --------- 定位 --------- */
-.relative { position: relative; }
-.absolute { position: absolute; }
-.fixed    { position: fixed; }
-.inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
-.top-0   { top: 0; }
-.left-0  { left: 0; }
-.right-0 { right: 0; }
-.bottom-0{ bottom: 0; }
+.relative {
+  position: relative;
+}
+
+.absolute {
+  position: absolute;
+}
+
+.fixed {
+  position: fixed;
+}
+
+.inset-0 {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.top-0 {
+  top: 0;
+}
+
+.left-0 {
+  left: 0;
+}
+
+.right-0 {
+  right: 0;
+}
+
+.bottom-0 {
+  bottom: 0;
+}
 
 /* --------- z-index --------- */
-.z-50  { z-index: 50; }
-.z-100 { z-index: 100; }
-.z-max { z-index: 9999; }
+.z-50 {
+  z-index: 50;
+}
+
+.z-100 {
+  z-index: 100;
+}
+
+.z-max {
+  z-index: 9999;
+}
 
 /* --------- 文本 --------- */
-.text-center { text-align: center; }
+.text-center {
+  text-align: center;
+}
 
 .text-ellipsis {
   overflow: hidden;
@@ -210,23 +436,23 @@ page {
   white-space: nowrap;
 }
 
+/* 文本截断: Skyline/WebView 通用 */
+/* CSS 只负责 overflow:hidden, 多行截断靠 <text max-lines="2" overflow="ellipsis"> 组件属性 */
 .text-clamp-2 {
   display: block;
-  line-clamp: 2;
   overflow: hidden;
 }
 
 /* --------- 其他 --------- */
-.box-border    { box-sizing: border-box; }
-
-.shadow-md { box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1); }
-
-.hide-scrollbar { scrollbar-width: none; }
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+.box-border {
+  box-sizing: border-box;
 }
 
-.pointer-events-none { pointer-events: none; }
+.shadow-md {
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
 </style>

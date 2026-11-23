@@ -21,7 +21,7 @@
           <view class="summary-label">券包总价</view>
           <view class="summary-price">
             <text class="price-symbol" :style="{ color: theme.priceColor }">￥</text>
-            <text class="price-value nf600" :style="{ color: theme.priceColor }">{{ giftBagTotalAmountYuan }}</text>
+            <text class="price-value num-font" :style="{ color: theme.priceColor }">{{ giftBagTotalAmountYuan }}</text>
           </view>
           <view class="receive-btn" :class="{ received: isCouponReceived }" :style="theme.btn" @click="$emit('receive')">
             {{ isCouponReceived ? '已领取' : '一键领取' }}
@@ -35,16 +35,16 @@
                   :style="{ backgroundImage: `url(${theme.couponBg})` }">
                   <!-- coupon-info 的 color 由 CSS 继承父 .coupon-card 背景对比决定, 不走内联 -->
                   <view class="coupon-info" :style="{ color: theme.couponText }">
-                    <text class="coupon-name">{{ item.typeName }}</text>
+                    <text class="coupon-name" max-lines="1" overflow="ellipsis">{{ item.typeName }}</text>
                     <view class="coupon-face">
                       <!-- 通用券 (非 DISCOUNT) -->
                       <template v-if="item.promotionTypeCode !== 'DISCOUNT'">
                         <text class="face-symbol">￥</text>
-                        <text class="face-value nf600">{{ item.faceValue / 100 }}</text>
+                        <text class="face-value num-font">{{ item.faceValue / 100 }}</text>
                       </template>
                       <!-- 折扣券 (DISCOUNT) -->
                       <template v-else>
-                        <text class="face-value nf600">{{ item.faceValue * 10 }}</text>
+                        <text class="face-value num-font">{{ item.faceValue * 10 }}</text>
                         <text class="face-symbol">折</text>
                       </template>
                     </view>
@@ -261,6 +261,7 @@ const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   box-sizing: border-box;
 }
 
@@ -269,8 +270,8 @@ const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel
   font-weight: 500;
   line-height: 36rpx;
   text-align: center;
-  display: block;
-  line-clamp: 1;
+  width: 100%;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -280,12 +281,14 @@ const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel
 }
 
 .face-symbol {
+  display: inline-block;
   padding-left: 6rpx;
   font-weight: 600;
   font-size: 24rpx
 }
 
 .face-value {
+  display: inline-block;
   font-size: 48rpx;
 }
 

@@ -15,7 +15,7 @@
             "skyline": {
                 "defaultDisplayBlock": true,
                 "defaultContentBox": true,
-                "tagNameStyleIsolation": "legacy",
+                "tagNameStyleIsolation": "shadow",
                 "enableScrollViewAutoSize": true
             }
         },

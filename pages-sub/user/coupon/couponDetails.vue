@@ -1,10 +1,10 @@
-﻿<template>
+<template>
   <custom-navbar title="优惠券详情" />
   <view class="root">
     <view class="topText" v-if="details.promotionTypeCode">请在有效期内持本券到门店领取</view>
     <view class="content">
       <view class="cardBox">
-        <view class="price nf600">
+        <view class="price num-font">
           {{ formatCouponValue(details) }}<text class="price-unit">{{ details.promotionTypeCode === 'DISCOUNT' ? '折' :
             '元' }}</text>
         </view>

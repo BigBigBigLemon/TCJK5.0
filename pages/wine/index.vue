@@ -4,7 +4,7 @@
     :scroll-distance="bannerHeight - nav.navHeight" scroll-bg-color="#ffffff" search-placeholder="搜索酒品、活动..." />
 
   <!-- Skyline: type="custom" 开启 sticky-section / sticky-header 支持 -->
-  <scroll-view type="custom" scroll-y class="wine-page" :scroll-into-view="outerScrollId" scroll-with-animation show-scrollbar="false"
+  <scroll-view type="custom" scroll-y class="wine-page" :scroll-into-view="outerScrollId" scroll-with-animation :show-scrollbar="false"
     @scroll="onOuterScroll" :style="{ height: nav.windowHeight + 'px' }">
 
     <!-- B. 广告轮播图 (自然流, 在 sticky-section 之前) -->

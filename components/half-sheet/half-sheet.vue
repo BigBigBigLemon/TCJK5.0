@@ -193,7 +193,6 @@ onBackPress(() => {
 
 /* iPhone 安全区 */
 .half-sheet__safe {
-  height: constant(safe-area-inset-bottom);
   height: env(safe-area-inset-bottom);
 }
 </style>

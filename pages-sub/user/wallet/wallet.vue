@@ -1,4 +1,4 @@
-﻿<template>
+<template>
     <custom-navbar title="电子钱包" />
   <view class="wallet-page">
         <!-- 余额卡片 -->
@@ -6,7 +6,7 @@
             <view class="balance-top">
                 <view>
                     <view class="label">总资产(元)</view>
-                    <view class="total nf600">{{ formatMoney(walletData.total) }}</view>
+                    <view class="total num-font">{{ formatMoney(walletData.total) }}</view>
                 </view>
                 <view class="detail-link" @click="toDetail">
                     <text>查看明细</text>
@@ -16,14 +16,14 @@
             <view class="balance-bottom">
                 <view>
                     <view class="label small">可用(元)</view>
-                    <view class="num nf600">{{ formatMoney(walletData.balance) }}</view>
+                    <view class="num num-font">{{ formatMoney(walletData.balance) }}</view>
                 </view>
                 <view class="freeze" @click="toFrozen">
                     <view class="label small">
                         <text>冻结中(元)</text>
                         <uni-icons type="right" size="14" color="#fff" />
                     </view>
-                    <view class="num nf600">{{ formatMoney(walletData.frozen) }}</view>
+                    <view class="num num-font">{{ formatMoney(walletData.frozen) }}</view>
                 </view>
             </view>
         </view>

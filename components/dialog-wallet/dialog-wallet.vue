@@ -13,7 +13,7 @@
       <view class="wallet-card__top">
         <view>
           <view class="wallet-card__label">总资产(元)</view>
-          <view class="wallet-card__total nf600">{{ (walletData.total || 0) / 100 }}</view>
+          <view class="wallet-card__total num-font">{{ (walletData.total || 0) / 100 }}</view>
         </view>
         <view class="wallet-card__detail" @click="navigate('/pages-sub/user/wallet/detail')">
           <text>查看明细</text>
@@ -23,11 +23,11 @@
       <view class="wallet-card__nums">
         <view>
           <view class="wallet-card__label wallet-card__label--sm">可用(元)</view>
-          <view class="wallet-card__num nf600">{{ decimal(walletData.balance) }}</view>
+          <view class="wallet-card__num num-font">{{ decimal(walletData.balance) }}</view>
         </view>
         <view class="wallet-card__freeze" @click="navigate('/pages_user/wallet/freezeDet')">
           <view class="wallet-card__label wallet-card__label--sm">冻结中(元)</view>
-          <view class="wallet-card__num nf600">{{ decimal(walletData.frozen) }}</view>
+          <view class="wallet-card__num num-font">{{ decimal(walletData.frozen) }}</view>
         </view>
       </view>
     </view>

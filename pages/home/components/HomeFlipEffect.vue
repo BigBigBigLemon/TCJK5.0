@@ -41,17 +41,15 @@
         </view>
       </template>
 
-      <!-- ====== 3D 翻转卡片层 (居中、小于外层容器) ====== -->
-      <view class="flip-card-overturn" :style="{ transform: `rotateY(${angle}deg)` }" @click="handleCardClick">
-        <view class="flip-card-face flip-card-front">
+      <!-- ====== 翻转卡片层 (Skyline 不支持 3D transform, 用 2D 淡入淡出替代) ====== -->
+      <view class="flip-card-overturn" @click="handleCardClick">
+        <view class="flip-card-face flip-card-front" :class="{ 'flip-card-face--hidden': !isFront }" @click.stop="flip">
           <image v-if="data.mainPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.mainPic"
             mode="aspectFill" />
-          <view class="flip-click-area flip-click-front" @click.stop="flip" v-show="isFront"></view>
         </view>
-        <view class="flip-card-face flip-card-back">
+        <view class="flip-card-face flip-card-back" :class="{ 'flip-card-face--hidden': !isBack }" @click.stop="flip">
           <image v-if="data.secPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.secPic"
             mode="aspectFill" />
-          <view class="flip-click-area flip-click-back" @click.stop="flip" v-show="isBack"></view>
         </view>
       </view>
     </view>
@@ -105,15 +103,11 @@ const beerRightImgs = [
   { size: 370, src: beerCircleSrc, anim: 'fe-sway8 5.8s infinite ease-in-out' },
 ]
 
-// ====== 3D 翻转逻辑 ======
-const angle = ref(0)
-const isFront = computed(() => {
-  const mod = angle.value % 360
-  return mod < 90 || mod >= 270
-})
+// ====== 2D 翻转状态 (Skyline 不支持 3D transform, 用前后层切换替代) ======
+const isFront = ref(true)
 const isBack = computed(() => !isFront.value)
 
-const flip = () => { angle.value += 180 }
+const flip = () => { isFront.value = !isFront.value }
 
 const handleCardClick = () => {
   if (props.data?.productId) {
@@ -143,10 +137,9 @@ const handleCardClick = () => {
   position: relative;
   overflow: hidden;
   border-radius: 12rpx;
-  perspective: 1600rpx;
 }
 
-/* ====== 3D 翻转卡片 (80%宽 × 685rpx高, 居中) ====== */
+/* ====== 翻转卡片容器 (80%宽 × 685rpx高, 居中) ====== */
 .flip-card-overturn {
   position: absolute;
   width: 80%;
@@ -154,45 +147,35 @@ const handleCardClick = () => {
   left: 10%;
   top: 70rpx;
   z-index: 11;
-  transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ====== 前后两层 (绝对定位叠加, 切换 opacity 实现 2D 翻牌) ====== */
 .flip-card-face {
   position: absolute;
   width: 100%;
   height: 100%;
-  backface-visibility: hidden;
   box-shadow: 0 12rpx 35rpx rgba(0, 0, 0, 0.15);
   overflow: hidden;
   border-radius: 18rpx;
+  transition: opacity 0.3s ease-out;
+  opacity: 1;
+  z-index: 1;
+}
+
+.flip-card-face--hidden {
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .flip-card-back {
-  transform: rotateY(180deg);
+  transform: none;
 }
 
 .flip-card-img {
   width: 100%;
   height: 100%;
   display: block;
-}
-
-.flip-click-area {
-  position: absolute;
-  width: 80rpx;
-  height: 80rpx;
-  z-index: 20;
-}
-
-.flip-click-front {
-  bottom: 0;
-  right: 0;
-}
-
-.flip-click-back {
-  bottom: 0;
-  left: 0;
 }
 
 /* ====== flipCard 装饰层 ====== */

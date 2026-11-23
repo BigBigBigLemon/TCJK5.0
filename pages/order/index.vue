@@ -1,142 +1,144 @@
 ﻿<template>
   <custom-navbar title="订单" :showBack="false" />
-  <!-- Skyline: 不支持 page 级滚动, scroll-view 替代, 同时支持下拉刷新 + 触底加载 -->
-  <scroll-view scroll-y class="order-page" :style="{ height: nav.windowHeight + 'px' }" show-scrollbar="false"
-    :scroll-top="orderScrollTop" :refresher-enabled="true" :refresher-triggered="refreshing"
-    @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower" @scroll="onOrderScroll">
-    <view class="root" :class="{ tabsFixed: tabsFixed }">
+  <scroll-view scroll-y type="custom" class="order-page" :show-scrollbar="false"
+    :style="{ height: scrollAreaHeight + 'px' }"
+    :scroll-top="orderScrollTop"
+    :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onOrderRefresh"
+    @scrolltolower="onOrderScrollLower">
+    <!-- 第一块 root: 未登录 / 常买列表 -->
+    <view class="root">
       <!-- 未登录 -->
       <view v-if="!userStore.isLogin" class="no-login flex-col-center">
-        <empty-data first-line="您还没有登录" second-line="请登录后查看订单"
-          img-url="https://tcjk-dev.oss-cn-beijing.aliyuncs.com/wxa4.0/noData.png" />
+        <empty-data first-line="您还没有登录" second-line="请登录后查看订单" :img-url="imgPrefix + 'wxa4.0/noData.png'" />
         <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
           @click="loginModalShow = true"></view>
         <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
       </view>
 
-      <!-- 已登录 -->
-      <template v-else>
-        <!-- 猜你喜欢 -->
-        <view v-if="likeList.length" class="like">
-          <text class="like-title">猜你喜欢</text>
-          <scroll-view class="like-list" :scroll-x="true" enable-flex show-scrollbar="false">
-            <view class="flex px-lg">
-              <view class="likelist-child" v-for="item in likeList" :key="item.productCode"
-                @click="jumpToGoodsDetail(item)">
-                <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
-                  mode="aspectFill" />
-                <text class="name text-ellipsis">{{ item.name }}</text>
-                <text class="num text-ellipsis text-tertiary">{{ item.saleCountTip }}</text>
-              </view>
-            </view>
-          </scroll-view>
-        </view>
+      <!-- 已登录: 常买列表 -->
+      <view v-if="userStore.isLogin && likeList.length" class="like flex-col animate-fade-down animate-delay-1">
+        <image class="text-changmai" :src="imgPrefix + 'wxa4.0/other/text-changmai.png'" mode="aspectFill" />
+        <scroll-view class="like-list" :scroll-x="true" enable-flex :show-scrollbar="false">
+          <view class="like-list-item" v-for="item in likeList" :key="item.productCode">
+            <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
+              mode="aspectFill" />
+            <text class="name text-ellipsis font-semibold">{{ item.name }}</text>
+            <text class="num text-ellipsis text-tertiary">{{ item.saleCountTip }}</text>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
 
-        <!-- tabs 切换 -->
-        <view id="tabs" class="tabs" :class="{ tabsFixed: tabsFixed }">
+    <!-- tabs 吸顶区 (sticky-header 必须是 scroll-view 的直接子节点) -->
+    <sticky-header v-if="userStore.isLogin">
+      <view class="tabs-wrapper">
+        <view id="tabs" class="tabs">
           <text v-for="tab in tabs" :key="tab.key" :class="{ active: tabsActive === tab.key }"
             @click="switchTab(tab.key)">{{ tab.label }}</text>
         </view>
+      </view>
+    </sticky-header>
 
-        <!-- 订单列表 -->
-        <view class="orderlist">
-          <view v-for="item in currentOrders.content" :key="item.orderCode" class="order-child"
-            @click="jumpToDetail(item)">
-            <!-- 头部 -->
-            <view class="header">
-              <text class="text-primary font-bold text-md">订单编号：{{ item.orderCode }}</text>
-              <text class="status" :class="{ 'text-accent': item.nowState === 'WAIT_PAY' }">
-                <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>
-                {{ item.nowStateStr }}
-              </text>
+    <!-- 第二块 root: 订单列表 + 空状态 -->
+    <view class="root" v-if="userStore.isLogin">
+      <!-- 订单列表 -->
+      <view class="orderlist" v-if="currentLoaded && currentOrders.content.length">
+        <view v-for="item in currentOrders.content" :key="item.orderCode" class="order-child"
+          @click="jumpToDetail(item)">
+          <!-- 头部 -->
+          <view class="header">
+            <text class="text-primary font-bold text-md">订单编号：{{ item.orderCode }}</text>
+            <text class="status" :class="{ 'text-accent': item.nowState === 'WAIT_PAY' }">
+              <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>
+              {{ item.nowStateStr }}
+            </text>
+          </view>
+
+          <!-- 店铺 -->
+          <view class="dianpu">
+            <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
+            <text class="text-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
+          </view>
+
+          <!-- 商品 + 金额 -->
+          <view class="order-child-count">
+            <view class="imgbox">
+              <image v-for="(orderItem, idx) in (item.orderItems || []).slice(0, 3)" :key="orderItem.productId || idx"
+                lazy-load :src="imgPrefix + (orderItem.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
             </view>
-
-            <!-- 店铺 -->
-            <view class="dianpu">
-              <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
-              <text class="text-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
+            <view class="pricebox">
+              <text class="num-font text-primary">{{ formatMoney(item.payableAmount) }}</text>
+              <text class="text-tertiary text-sm">共{{ item.quantity }}件</text>
             </view>
+          </view>
 
-            <!-- 商品 + 金额 -->
-            <view class="order-child-count">
-              <view class="imgbox">
-                <image v-for="(orderItem, idx) in (item.orderItems || []).slice(0, 3)" :key="orderItem.productId || idx"
-                  lazy-load :src="imgPrefix + (orderItem.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
-              </view>
-              <view class="pricebox">
-                <text class="num-font text-primary">{{ formatMoney(item.payableAmount) }}</text>
-                <text class="text-tertiary text-sm">共{{ item.quantity }}件</text>
+          <!-- 底部按钮 -->
+          <view class="footer" @click.stop>
+            <!-- 更多 -->
+            <view v-if="item.moreDisplayedButtons?.length" class="morebox">
+              <view v-if="item.showMoreBtn" class="mask" @click.stop="toggleMore(item)"></view>
+              <button class="btn-more text-brand" @click.stop="toggleMore(item)">更多</button>
+              <view v-if="item.showMoreBtn" class="btnlist">
+                <text v-for="btn in item.moreDisplayedButtons" :key="btn.action" class="text-brand"
+                  @click.stop="btnClick(item, btn.action)">{{ btn.title }}</text>
               </view>
             </view>
-
-            <!-- 底部按钮 -->
-            <view class="footer" @click.stop>
-              <!-- 更多 -->
-              <view v-if="item.moreDisplayedButtons?.length" class="morebox">
-                <view v-if="item.showMoreBtn" class="mask" @click.stop="toggleMore(item)"></view>
-                <button class="btn-more text-brand" @click.stop="toggleMore(item)">更多</button>
-                <view v-if="item.showMoreBtn" class="btnlist">
-                  <text v-for="btn in item.moreDisplayedButtons" :key="btn.action" class="text-brand"
-                    @click.stop="btnClick(item, btn.action)">{{ btn.title }}</text>
-                </view>
-              </view>
-              <!-- 售后状态 -->
-              <text v-if="item.afterSalesStatus" class="after-sale-state text-accent">{{ item.afterSalesStatus }}</text>
-              <!-- 主按钮 -->
-              <view class="btnbox">
-                <button v-for="btn in item.displayedButtons" :key="btn.action"
-                  :class="isPrimaryAction(btn.action) ? 'btn-primary' : 'btn-plain'"
-                  @click.stop="btnClick(item, btn.action)">{{
+            <!-- 售后状态 -->
+            <text v-if="item.afterSalesStatus" class="after-sale-state text-accent">{{ item.afterSalesStatus }}</text>
+            <!-- 主按钮 -->
+            <view class="btnbox">
+              <button v-for="btn in item.displayedButtons" :key="btn.action"
+                :class="isPrimaryAction(btn.action) ? 'btn-primary' : 'btn-plain'"
+                @click.stop="btnClick(item, btn.action)">{{
                   btn.title }}</button>
-              </view>
             </view>
           </view>
         </view>
+      </view>
 
-        <!-- 空状态 -->
-        <view v-if="currentOrders.totalSize === 0" class="noDatabox flex-col-center">
-          <uni-icons type="cart" size="80" color="#ccc" />
-          <text class="text-tertiary mt-md">订单空空如也，快去选购吧</text>
-          <view class="mt-lg py-md px-xl bg-brand text-white radius-pill" @click="goHome">去下单</view>
-        </view>
-      </template>
+      <!-- 空状态 (仅在首次加载完成后才展示, 避免闪现) -->
+      <view class="noDatabox" v-if="currentLoaded && currentOrders.totalSize === 0">
+        <empty-data first-line="订单空空如也，快去选购吧" :img-url="'wxa4.0/noData.png'" />
+      </view>
     </view>
   </scroll-view>
 </template>
 
 <script setup>
 import { ref, computed, nextTick, onUnmounted } from 'vue'
-import { onShow, onLoad } from '@dcloudio/uni-app'
-import { getNavInfo } from '@/utils/nav'
+import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { getOrderList, getOrderByCode, confirmReceipt, cancelOrder as apiCancelOrder, deleteOrder, getPaymentType } from '@/api/order'
 import { getRecommendProducts } from '@/api/product'
 import { buyAgain } from '@/api/cart'
 import { formatMoney, toast } from '@/utils'
+import { getNavInfo } from '@/utils/nav'
 
-const nav = getNavInfo()
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
 
+// scroll-view 精确高度 = 窗口高度 - 导航栏高度
+const scrollAreaHeight = computed(() => {
+  const nav = getNavInfo()
+  return nav.windowHeight - nav.navHeight
+})
+
 // ========== 状态 ==========
 const loginModalShow = ref(false)
-const loginModalRef = ref(null)
 
 const tabs = [
   { key: 'ALL', label: '全部订单' },
   { key: 'AFTER_SALE', label: '退款/售后' },
 ]
 const tabsActive = ref('ALL')
-const tabsFixed = ref(false)
-const tabsScrollTop = ref(0)
 
 // Skyline scroll-view 替代 onPageScroll / onPullDownRefresh / onReachBottom
 const orderScrollTop = ref(0)
 const refreshing = ref(false)
 
 const likeList = ref([])
-const ordersAll = ref({ content: [], totalPage: 0, totalSize: 0 })
-const ordersAfter = ref({ content: [], totalPage: 0, totalSize: 0 })
+const ordersAll = ref({ content: [], totalPage: 0, totalSize: 0, loaded: false })
+const ordersAfter = ref({ content: [], totalPage: 0, totalSize: 0, loaded: false })
 const paramsAll = ref({ page: 0, size: 20 })
 const paramsAfter = ref({ page: 0, size: 20 })
 
@@ -144,6 +146,13 @@ const paramsAfter = ref({ page: 0, size: 20 })
 const intervalMap = new Map()
 
 const currentOrders = computed(() => tabsActive.value === 'ALL' ? ordersAll.value : ordersAfter.value)
+
+// 当前 tab 首次请求是否已完成
+const currentLoaded = computed(() => currentOrders.value.loaded)
+
+// ========== 辅助: 统一 view → ref 的映射, 避免三元表达式重复 ==========
+const getListRef = (view) => view === 'ALL' ? ordersAll : ordersAfter
+const getParamsRef = (view) => view === 'ALL' ? paramsAll : paramsAfter
 
 // ========== 工具 ==========
 /** 格式化秒 → "XX:XX:XX" 或 "XX秒" */
@@ -188,48 +197,39 @@ const fetchLikeList = async () => {
       stockChannel: 'NORMAL',
     })
     likeList.value = data || []
-    setTimeout(() => {
-      uni.createSelectorQuery().select('#tabs').boundingClientRect(rect => {
-        if (rect) tabsScrollTop.value = rect.top
-      }).exec()
-    }, 250)
-  } catch (_) { }
+  } catch (e) { console.warn('[order] fetchLikeList failed:', e?.errMsg || e) }
 }
 
 const fetchOrderList = async (view, more) => {
   if (!userStore.isLogin) return
-  const params = { ...(view === 'ALL' ? paramsAll.value : paramsAfter.value), view }
+  const params = { ...getParamsRef(view).value, view }
   try {
     const res = await getOrderList(params)
     res.content.forEach(item => {
       item.showMoreBtn = false
       if (item.nowState === 'WAIT_PAY') startCountdown(item)
     })
-    const target = view === 'ALL' ? ordersAll : ordersAfter
+    const target = getListRef(view)
     target.value = {
       content: more === 'more' ? [...target.value.content, ...res.content] : res.content,
       totalPage: res.totalPage,
       totalSize: res.totalSize,
+      loaded: true,
     }
-    if (more !== 'more') {
-      if (view === 'ALL') paramsAll.value.page = 0
-      else paramsAfter.value.page = 0
+  } catch (e) {
+    console.warn('[order] fetchOrderList failed:', e?.errMsg || e)
+    // 首次请求失败也要标记 loaded, 否则空状态永远不显示
+    if (!more) {
+      const target = getListRef(view)
+      target.value = { ...target.value, loaded: true }
     }
-  } catch (_) { }
-}
-
-// ========== 倒计时 ==========
-const clearIntervalFor = (orderCode) => {
-  if (intervalMap.has(orderCode)) {
-    clearInterval(intervalMap.get(orderCode))
-    intervalMap.delete(orderCode)
   }
 }
 
+// ========== 倒计时 ==========
 const startCountdown = (item) => {
   // 定时器已在跑 → 跳过, 避免切 tab / 刷新列表时反复重建
   if (intervalMap.has(item.orderCode)) return
-  clearIntervalFor(item.orderCode)
   const endPayTime = Math.floor(item.endPayTime / 1000)
   const now = Math.floor(Date.now() / 1000)
   let countdown = Math.max(0, endPayTime - now)
@@ -251,31 +251,21 @@ const startCountdown = (item) => {
 const switchTab = (key) => {
   if (tabsActive.value === key) return
   tabsActive.value = key
-  // 替代 uni.pageScrollTo({ scrollTop: 0 })
-  orderScrollTop.value = 0
-  nextTick(() => { orderScrollTop.value = -1 })  // 允许下次再滚到 0
+  // scroll-top 只在值变化时触发, 先清再设确保每次都滚回顶部
+  orderScrollTop.value = -1
+  nextTick(() => { orderScrollTop.value = 0 })
 }
 
 const toggleMore = (item) => {
   item.showMoreBtn = !item.showMoreBtn
 }
 
-const goHome = () => {
-  uni.switchTab({ url: '/pages/home/index' })
-}
-
 const jumpToDetail = (item) => {
   uni.navigateTo({ url: `/pages-sub/user/address/selectAddress?orderCode=${item.orderCode}` })
 }
 
-const jumpToGoodsDetail = (item) => {
-  // TODO: 替换为实际商品详情页路径
-  // uni.navigateTo({ url: `/pages_takeout/goodsDetail/index?productCode=${item.productCode}` })
-}
-
 /**
  * 按钮点击分发
- * action: go_payment / again_buy / conform_delivery / apply_returns / lookup_return / cancel / delete_order / go_comments / re_order
  */
 const btnClick = (item, action) => {
   item.showMoreBtn = false
@@ -322,7 +312,7 @@ const goPay = async (item) => {
     }
     uni.setStorageSync('payInfoData', payInfo)
     navigatePlaceholder('第三方支付')
-  } catch (_) { }
+  } catch (e) { console.warn('[order] goPay failed:', e?.errMsg || e) }
 }
 
 const againBuy = async (item) => {
@@ -330,53 +320,41 @@ const againBuy = async (item) => {
     try {
       await buyAgain({ depotProduct: false, orderCode: item.orderCode })
       uni.switchTab({ url: '/pages/wine/index' })
-    } catch (_) { }
+    } catch (e) { console.warn('[order] againBuy failed:', e?.errMsg || e) }
   } else {
     navigatePlaceholder('单商品立即购买')
   }
 }
 
-const confirmDelivery = (item) => {
+// 统一确认弹窗: confirmDelivery / cancelConfirm / deleteConfirm 结构相同
+const confirmAction = (content, apiCall, successToast) => {
   uni.showModal({
-    title: '提示', content: '您确定收到货了吗？',
+    title: '提示', content,
     success: async (r) => {
       if (!r.confirm) return
       try {
-        await confirmReceipt({ orderCode: item.orderCode })
-        toast('确认收货成功')
+        await apiCall()
+        toast(successToast)
         fetchOrderList(tabsActive.value)
-      } catch (_) { }
+      } catch (e) { console.warn('[order] confirmAction failed:', e?.errMsg || e) }
     },
   })
 }
 
-const cancelConfirm = (item) => {
-  uni.showModal({
-    title: '提示', content: '您确定取消该订单吗？',
-    success: async (r) => {
-      if (!r.confirm) return
-      try {
-        await apiCancelOrder({ orderCode: item.orderCode, cause: '' })
-        toast('订单取消成功')
-        fetchOrderList(tabsActive.value)
-      } catch (_) { }
-    },
-  })
-}
+const confirmDelivery = (item) => confirmAction(
+  '您确定收到货了吗？',
+  () => confirmReceipt({ orderCode: item.orderCode }), '确认收货成功'
+)
 
-const deleteConfirm = (item) => {
-  uni.showModal({
-    title: '提示', content: '您确定删除该订单吗？',
-    success: async (r) => {
-      if (!r.confirm) return
-      try {
-        await deleteOrder({ orderCode: item.orderCode })
-        toast('订单删除成功')
-        fetchOrderList(tabsActive.value)
-      } catch (_) { }
-    },
-  })
-}
+const cancelConfirm = (item) => confirmAction(
+  '您确定取消该订单吗？',
+  () => apiCancelOrder({ orderCode: item.orderCode, cause: '' }), '订单取消成功'
+)
+
+const deleteConfirm = (item) => confirmAction(
+  '您确定删除该订单吗？',
+  () => deleteOrder({ orderCode: item.orderCode }), '订单删除成功'
+)
 
 const reOrder = async (item) => {
   try {
@@ -385,44 +363,35 @@ const reOrder = async (item) => {
     detail.orderItems = (detail.orderItems || []).filter(i => i.type === 'normal')
     uni.setStorageSync(key, detail)
     navigatePlaceholder('重新下单')
-  } catch (_) { }
+  } catch (e) { console.warn('[order] reOrder failed:', e?.errMsg || e) }
+}
+
+
+// 自定义下拉刷新
+const onOrderRefresh = async () => {
+  if (!userStore.isLogin) { refreshing.value = false; return }
+  refreshing.value = true
+  try { await refreshData() }
+  finally { refreshing.value = false }
+}
+
+// 自定义上拉加载更多
+const onOrderScrollLower = () => {
+  if (!userStore.isLogin) return
+  const view = tabsActive.value
+  const target = getListRef(view).value
+  const params = getParamsRef(view).value
+  if (params.page < target.totalPage - 1) {
+    params.page += 1
+    fetchOrderList(view, 'more')
+  }
 }
 
 // ========== 生命周期 ==========
-onLoad(() => {
-  if (!userStore.isLogin) return
-  uni.createSelectorQuery().in(instance).select('#tabs').boundingClientRect(rect => {
-    if (rect) tabsScrollTop.value = rect.top
-  }).exec()
-})
-
 onShow(async () => {
   if (!userStore.isLogin) return
   await refreshData()
 })
-
-// Skyline scroll-view 替代 onPageScroll
-const onOrderScroll = (e) => {
-  tabsFixed.value = e.detail.scrollTop >= tabsScrollTop.value
-}
-
-// Skyline scroll-view 替代 onPullDownRefresh
-const onOrderRefresh = async () => {
-  if (!userStore.isLogin) { refreshing.value = false; return }
-  await refreshData()
-  refreshing.value = false
-}
-
-// Skyline scroll-view 替代 onReachBottom
-const onOrderScrollLower = () => {
-  if (!userStore.isLogin) return
-  const target = tabsActive.value === 'ALL' ? ordersAll.value : ordersAfter.value
-  const params = tabsActive.value === 'ALL' ? paramsAll.value : paramsAfter.value
-  if (params.page < target.totalPage - 1) {
-    params.page += 1
-    fetchOrderList(tabsActive.value, 'more')
-  }
-}
 
 onUnmounted(() => {
   intervalMap.forEach(t => clearInterval(t))

@@ -258,7 +258,10 @@ onShow(() => {
 /* ===== 编辑弹窗 ===== */
 .popup-mask {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     background: rgba(0, 0, 0, 0.5);
     z-index: 999;
     display: flex;

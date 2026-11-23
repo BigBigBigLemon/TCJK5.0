@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <custom-navbar title="失效优惠券" />
   <view class="root">
     <view class="contTpp">
@@ -12,7 +12,7 @@
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }" :class="{ loseefficacy: isInvalid }">
             <!-- 自营券: promotionTypeCode + faceValue -->
             <template v-if="channel === 'self'">
-              <view class="price nf600">
+              <view class="price num-font">
                 <text class="price-unit">{{ formatCouponUnit(item) }}</text>
                 {{ formatCouponValue(item) }}
               </view>
@@ -20,7 +20,7 @@
             </template>
             <!-- 三方券: 直接 couponValue -->
             <template v-else>
-              <view class="price nf600">
+              <view class="price num-font">
                 <text class="price-unit">￥</text>{{ item.couponValue }}
               </view>
             </template>

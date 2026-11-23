@@ -3,12 +3,12 @@
     @click="handleClick">
     <!-- 定位权限已开启 -->
     <view v-if="locationPermission" class="locationPermission flex-col-center">
-      <view class="location-top text-xl font-bold">
+      <view class="location-top text-xl font-bold flex-start">
         <text class="open-text" v-if="isRenew">立即续费</text>
         <text class="open-text" v-else-if="isPlusUpgrade">立即升级</text>
         <text class="open-text" v-else>立即开通</text>
         <text class="text-base font-bold">￥</text>
-        <text class="price nf600">{{ vipPrice }}</text>
+        <text class="price num-font">{{ vipPrice }}</text>
         <text> /年</text>
       </view>
       <view class="location-bottom" v-if="vipPriceUnderline">

@@ -1,0 +1,71 @@
+/* ================================================================
+   animations.css — 轻量动画库 (纯 CSS keyframes, 零 JS 依赖)
+   使用方式: 在 App.vue <style> 顶部 @import './styles/animations.css';
+   模板上直接挂 class, 支持组合使用
+   ================================================================ */
+
+/* ---------- 通用缓动 (ease-out 系列, 先快后慢, 自然不生硬) ---------- */
+
+/* ---------- 进入动画: 淡入 + 方向位移 ---------- */
+
+/* 从上向下滑入渐显 (常用于首屏卡片、列表第一个元素) */
+@keyframes fade-down {
+  from { opacity: 0; transform: translateY(-30rpx); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-down {
+  animation: fade-down .5s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* 从下向上滑入渐显 (常用于列表项逐条进场、底部弹窗内容) */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(30rpx); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up .5s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* 从左向右滑入渐显 */
+@keyframes fade-right {
+  from { opacity: 0; transform: translateX(-30rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-fade-right {
+  animation: fade-right .5s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* 从右向左滑入渐显 */
+@keyframes fade-left {
+  from { opacity: 0; transform: translateX(30rpx); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-fade-left {
+  animation: fade-left .5s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* 纯淡入 (无位移, 仅 opacity) */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in .4s ease-out both;
+}
+
+/* 弹性弹入 (常用于图标、角标、微交互元素) */
+@keyframes pop-in {
+  0%   { opacity: 0; transform: scale(.6); }
+  60%  { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-pop-in {
+  animation: pop-in .45s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+/* ---------- 延迟控制 (让多个元素依次进场) ---------- */
+.animate-delay-1 { animation-delay: .1s; }
+.animate-delay-2 { animation-delay: .2s; }
+.animate-delay-3 { animation-delay: .3s; }
+.animate-delay-4 { animation-delay: .4s; }
+.animate-delay-5 { animation-delay: .5s; }

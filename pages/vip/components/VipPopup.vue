@@ -24,13 +24,13 @@
       <!-- 公用: 选择开卡礼 -->
       <view v-if="couponList.length" class="gift">
         <view class="gift-label">请选择开卡礼</view>
-        <scroll-view scroll-x class="gift-scroll" show-scrollbar="false">
+        <scroll-view scroll-x class="gift-scroll" :show-scrollbar="false">
           <view class="gift-row">
             <view v-for="item in couponList" :key="item.couponId" class="gift-item"
               :class="{ 'gift-item--active': selectedGift === item.couponId, 'gift-item--disabled': !item.couponStatus }"
               @tap="selectGift(item)">
               <image class="gift-img" :src="item.pic" mode="heightFix" />
-              <view class="gift-name">{{ item.couponName }}</view>
+              <text class="gift-name" max-lines="2" overflow="ellipsis">{{ item.couponName }}</text>
             </view>
           </view>
         </scroll-view>
@@ -218,9 +218,6 @@ const selectGift = (item) => {
   line-height: 36rpx;
   white-space: normal;
   word-break: break-all;
-  display: block;
-  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 </style>

@@ -23,7 +23,7 @@
                 @click="goDetail(item)">
                 <image class="cg-channel__card-img" :src="item.logo ? imgPrefix + item.logo : ''"
                   mode="widthFix" lazy-load />
-                <view class="cg-channel__card-title text-clamp-2 text-primary">{{ item.name }}</view>
+                <text class="cg-channel__card-title text-clamp-2 text-primary" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
                 <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
                   class="cg-channel__card-original text-xs text-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
@@ -47,7 +47,7 @@
                 @click="goDetail(item)">
                 <image class="cg-channel__card-img" :src="item.logo ? imgPrefix + item.logo : ''"
                   mode="widthFix" lazy-load />
-                <view class="cg-channel__card-title text-clamp-2 text-primary">{{ item.name }}</view>
+                <text class="cg-channel__card-title text-clamp-2 text-primary" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
                 <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
                   class="cg-channel__card-original text-xs text-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
@@ -150,8 +150,8 @@ const goAdv = () => {
 .cg-channel__card { border-radius: 16rpx; overflow: hidden; }
 .cg-channel__card-img { width: 100%; min-height: 300rpx; border-radius: 16rpx 16rpx 0 0; background: #f5f5f5; }
 .cg-channel__card-title {
-  font-size: 24rpx; line-height: 32rpx; display: block; line-clamp: 2;
-  overflow: hidden; text-overflow: ellipsis; margin-top: 8rpx; padding: 0 8rpx;
+  font-size: 24rpx; line-height: 32rpx;
+  overflow: hidden; margin-top: 8rpx; padding: 0 8rpx;
   word-break: break-all;
 }
 .cg-channel__card-original { padding: 0 8rpx; margin-top: 4rpx; font-size: 20rpx; text-decoration: line-through; }

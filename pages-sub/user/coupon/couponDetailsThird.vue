@@ -1,10 +1,10 @@
-﻿<template>
+<template>
   <custom-navbar title="优惠券详情" />
   <view class="root">
     <view class="topText">请在有效期内持本券到门店领取</view>
     <view class="content">
       <view class="cardBox">
-        <view class="price nf600">{{ info.couponValue }}元</view>
+        <view class="price num-font">{{ info.couponValue }}元</view>
         <view class="title">{{ info.couponName }}</view>
         <view class="timeText">有效期：{{ info.effectiveStartTime }} - {{ info.effectiveEndTime }}</view>
         <view class="fgx"></view>
