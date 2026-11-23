@@ -1,6 +1,6 @@
 ﻿﻿<template>
   <!-- 根容器（主题 class 由当前卡类型自动切换）Skyline 不支持 page 级滚动, 必须用 scroll-view -->
-  <scroll-view scroll-y class="vip-root" :class="themeClass" :style="{ height: nav.windowHeight + 'px' }">
+  <scroll-view scroll-y class="vip-root" :class="themeClass" :style="{ height: nav.windowHeight + 'px' }" show-scrollbar="false">
 
     <!-- ========== 未登录空态 ========== -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">

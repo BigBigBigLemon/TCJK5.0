@@ -20,7 +20,7 @@
     <!-- 列表 + 字母索引 -->
     <view class="da-body flex">
       <scroll-view class="da-scroll flex-1 h-full hide-scrollbar" scroll-y :scroll-into-view="scrollTargetId"
-        @scroll="onScroll" :show-scrollbar="false">
+        @scroll="onScroll" show-scrollbar="false">
         <view v-for="(items, letter) in groupedList" :key="letter" :id="`da-group-${letter}`"
           class="da-group overflow-hidden">
           <text class="da-index mt-md px-sm text-sm text-tertiary">{{ letter }}</text>

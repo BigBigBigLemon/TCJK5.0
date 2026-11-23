@@ -308,10 +308,8 @@ onShow(async () => {
 }
 
 .storelist-child-rightbox .address {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
+  display: block;
   line-clamp: 2;
-  -webkit-line-clamp: 2;
   text-overflow: ellipsis;
   overflow: hidden;
   height: 72rpx;

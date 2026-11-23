@@ -177,10 +177,8 @@ const onGoodsTap = (item) => {
   color: #111;
   font-size: 28rpx;
   font-weight: 500;
-  display: -webkit-box;
+  display: block;
   line-clamp: 2;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -201,7 +199,7 @@ const onGoodsTap = (item) => {
 
 .ranking-item-original {
   font-size: 20rpx;
-  text-decoration-line: line-through;
+  text-decoration: line-through;
   padding-left: 6rpx;
 }
 

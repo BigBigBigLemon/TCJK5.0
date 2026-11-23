@@ -110,8 +110,8 @@ onShow(async () => {
 
 .content {
     color: #999;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
+    display: block;
+    line-clamp: 2;
     overflow: hidden;
 }
 </style>

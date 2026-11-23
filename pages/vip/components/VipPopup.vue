@@ -218,10 +218,8 @@ const selectGift = (item) => {
   line-height: 36rpx;
   white-space: normal;
   word-break: break-all;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
+  display: block;
   line-clamp: 2;
-  -webkit-line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
 }

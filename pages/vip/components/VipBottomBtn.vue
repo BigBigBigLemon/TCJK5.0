@@ -145,7 +145,7 @@ const emit = defineEmits(['open-popup', 'confirm'])
 .location-bottom {
   font-size: 18rpx;
   opacity: 0.7;
-  text-decoration-line: line-through;
+  text-decoration: line-through;
 }
 
 .no-location-bottom {

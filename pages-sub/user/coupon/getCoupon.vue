@@ -3,7 +3,7 @@
   <view class="root">
     <!-- 横向分类 tabs -->
     <view class="contTpp">
-      <scroll-view class="scroll-view_H" scroll-x :scroll-left="scrollLeft">
+      <scroll-view class="scroll-view_H" scroll-x :scroll-left="scrollLeft" show-scrollbar="false">
         <view class="tabs-scroll-box">
           <view class="tabItem" v-for="(tab, idx) in tabsData" :key="tab.categoryCode" @click="switchTab(idx)"
             :class="{ tabAct: currentIdx === idx }">

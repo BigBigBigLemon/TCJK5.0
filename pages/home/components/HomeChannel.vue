@@ -150,8 +150,8 @@ const goAdv = () => {
 .cg-channel__card { border-radius: 16rpx; overflow: hidden; }
 .cg-channel__card-img { width: 100%; min-height: 300rpx; border-radius: 16rpx 16rpx 0 0; background: #f5f5f5; }
 .cg-channel__card-title {
-  font-size: 24rpx; line-height: 32rpx; display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; margin-top: 8rpx; padding: 0 8rpx;
+  font-size: 24rpx; line-height: 32rpx; display: block; line-clamp: 2;
+  overflow: hidden; text-overflow: ellipsis; margin-top: 8rpx; padding: 0 8rpx;
   word-break: break-all;
 }
 .cg-channel__card-original { padding: 0 8rpx; margin-top: 4rpx; font-size: 20rpx; text-decoration: line-through; }

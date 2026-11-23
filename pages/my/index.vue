@@ -91,6 +91,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { getCurrentInstance } from 'vue';
 import { onShow, onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAppStore } from '@/store/app'
@@ -251,6 +252,11 @@ const handleLogin = () => {
 
 // ===== 生命周期 =====
 onLoad(() => {
+  const instance = getCurrentInstance();
+
+  // 通过 $scope 访问微信小程序注入的 renderer
+  const renderer = instance?.proxy?.$scope?.renderer;
+  console.log('当前渲染模式是：', renderer);
   try {
     const nav = getNavInfo()
     const h = nav.menuButtonHeight

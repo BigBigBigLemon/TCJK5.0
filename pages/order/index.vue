@@ -1,7 +1,7 @@
 ﻿<template>
-  <custom-navbar title="订单" />
+  <custom-navbar title="订单" :showBack="false" />
   <!-- Skyline: 不支持 page 级滚动, scroll-view 替代, 同时支持下拉刷新 + 触底加载 -->
-  <scroll-view scroll-y class="order-page" :style="{ height: nav.windowHeight + 'px' }"
+  <scroll-view scroll-y class="order-page" :style="{ height: nav.windowHeight + 'px' }" show-scrollbar="false"
     :scroll-top="orderScrollTop" :refresher-enabled="true" :refresher-triggered="refreshing"
     @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower" @scroll="onOrderScroll">
     <view class="root" :class="{ tabsFixed: tabsFixed }">
@@ -19,7 +19,7 @@
         <!-- 猜你喜欢 -->
         <view v-if="likeList.length" class="like">
           <text class="like-title">猜你喜欢</text>
-          <scroll-view class="like-list" :scroll-x="true" enable-flex>
+          <scroll-view class="like-list" :scroll-x="true" enable-flex show-scrollbar="false">
             <view class="flex px-lg">
               <view class="likelist-child" v-for="item in likeList" :key="item.productCode"
                 @click="jumpToGoodsDetail(item)">
@@ -391,7 +391,7 @@ const reOrder = async (item) => {
 // ========== 生命周期 ==========
 onLoad(() => {
   if (!userStore.isLogin) return
-  uni.createSelectorQuery().select('#tabs').boundingClientRect(rect => {
+  uni.createSelectorQuery().in(instance).select('#tabs').boundingClientRect(rect => {
     if (rect) tabsScrollTop.value = rect.top
   }).exec()
 })

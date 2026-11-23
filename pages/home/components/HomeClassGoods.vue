@@ -181,10 +181,8 @@ const goDetail = (item) => {
   min-height: 68rpx;
   color: #111;
   font-weight: 500;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
+  display: block;
   line-clamp: 2;
-  -webkit-line-clamp: 2;
   overflow: hidden;
   text-overflow: ellipsis;
 }

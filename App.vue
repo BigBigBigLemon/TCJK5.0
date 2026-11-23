@@ -211,9 +211,7 @@ page {
 }
 
 .text-clamp-2 {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: block;
   line-clamp: 2;
   overflow: hidden;
 }
