@@ -1,35 +1,40 @@
 ﻿<template>
-    <custom-navbar title="啤酒卡转账" />
-  <view class="root">
-        <view class="tips">明细最多展示近六个月的，如需查看更长时间的记录联系客服</view>
+    <view class="flex-root">
+        <custom-navbar title="啤酒卡转账" />
+        <view class="tips" list-item>明细最多展示近六个月的，如需查看更长时间的记录联系客服</view>
+        <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false"
+            @scrolltolower="onScrollToLower">
 
-        <empty-data v-if="!groupedList.length" first-line="暂无冻结记录" />
+            <empty-data v-if="!groupedList.length" first-line="暂无冻结记录" />
 
-        <view v-else>
-            <view class="group" v-for="group in groupedList" :key="group.title">
-                <view class="title">{{ group.title }}</view>
-                <view class="card">
-                    <view class="item" v-for="(item, idx) in group.data" :key="item.id || idx">
-                        <view class="item-left">
-                            <view class="item-title">
-                                {{ FROZEN_TYPE_DICT[item.frozenBalanceType] || item.frozenBalanceType }}
-                                <text class="unfrozen" v-if="item.unfrozen">(已解冻)</text>
+            <template v-else>
+                <view class="group" v-for="group in groupedList" :key="group.title" list-item>
+                    <view class="title">{{ group.title }}</view>
+                    <view class="card">
+                        <view class="item" v-for="(item, idx) in group.data" :key="item.id || idx">
+                            <view class="item-left">
+                                <view class="item-title">
+                                    <text class="type">{{ FROZEN_TYPE_DICT[item.frozenBalanceType] ||
+                                        item.frozenBalanceType }}</text>
+                                    <text class="unfrozen" v-if="item.unfrozen">(已解冻)</text>
+                                </view>
+                                <view class="item-time" v-if="item.frozenDateTime">冻结: {{ item.frozenDateTime }}</view>
+                                <view class="item-time" v-if="item.unfrozenDateTime">解冻: {{ item.unfrozenDateTime }}
+                                </view>
                             </view>
-                            <view class="item-time" v-if="item.frozenDateTime">冻结: {{ item.frozenDateTime }}</view>
-                            <view class="item-time" v-if="item.unfrozenDateTime">解冻: {{ item.unfrozenDateTime }}</view>
+                            <view class="item-amount">{{ formatMoney(item.balance) }}元</view>
                         </view>
-                        <view class="item-amount">{{ formatMoney(item.balance) }}元</view>
                     </view>
                 </view>
-            </view>
-            <view class="footer">{{ hasMore ? '- 下拉加载更多 -' : '- 没有更多了 -' }}</view>
-        </view>
+                <view class="footer" list-item>{{ hasMore ? '- 下拉加载更多 -' : '- 没有更多了 -' }}</view>
+            </template>
+        </scroll-view>
     </view>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
-import { onShow, onReachBottom } from '@dcloudio/uni-app'
+import { onShow } from '@dcloudio/uni-app'
 import { getBeerCardFrozens } from '@/api/beerCard'
 import { formatMoney } from '@/utils'
 
@@ -87,20 +92,15 @@ onShow(() => {
     loadList()
 })
 
-onReachBottom(() => {
+const onScrollToLower = () => {
     if (hasMore.value && !loading.value) {
         page.value++
         loadList()
     }
-})
+}
 </script>
 
 <style scoped>
-.root {
-    min-height: 100vh;
-    background: #f5f5f5;
-}
-
 .tips {
     font-size: 24rpx;
     color: #ffb31c;
@@ -114,7 +114,6 @@ onReachBottom(() => {
 }
 
 .group {
-    padding: 0 32rpx;
     margin-bottom: 48rpx;
 }
 
@@ -138,7 +137,7 @@ onReachBottom(() => {
     padding: 32rpx 0;
 }
 
-.item + .item {
+.item+.item {
     border-top: 2rpx solid #f5f5f5;
 }
 
@@ -155,9 +154,16 @@ onReachBottom(() => {
     margin-bottom: 16rpx;
 }
 
+.type {
+    font-size: 30rpx;
+    font-weight: 700;
+    display: inline-block;
+}
+
 .unfrozen {
     font-size: 26rpx;
     font-weight: 500;
+    display: inline-block;
     color: #ffd01c;
     padding-left: 20rpx;
 }
@@ -168,7 +174,7 @@ onReachBottom(() => {
     line-height: 36rpx;
 }
 
-.item-time + .item-time {
+.item-time+.item-time {
     margin-top: 12rpx;
 }
 

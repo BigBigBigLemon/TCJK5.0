@@ -83,7 +83,7 @@ const handleLogout = () => {
             if (!res.confirm) return
             await userStore.logoutAction()
             toast('退出成功', 'success')
-            uni.switchTab({ url: '/pages/my' })
+            uni.switchTab({ url: '/pages/my/index' })
         },
     })
 }

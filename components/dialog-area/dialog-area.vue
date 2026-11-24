@@ -1,18 +1,12 @@
 ﻿<template>
-  <half-sheet :show="show" height="70vh" :maskClosable="true" @update:show="emit('update:show', $event)"
-    @close="handleClose">
-    <template #header>
-      <view class="da-header flex-center relative py-lg">
-        <text class="da-title text-xl font-medium text-primary">选择城市</text>
-        <text class="da-close absolute text-lg text-tertiary" @tap="emit('update:show', false)">✕</text>
-      </view>
-    </template>
+  <half-sheet :show="show" title="选择城市" height="70vh" :maskClosable="true"
+    @update:show="emit('update:show', $event)" @close="handleClose">
 
     <!-- Tab 条 -->
     <view class="da-tabs flex px-lg border-b">
-      <text :class="{ active: levelIdx === 0, 'font-bold text-brand': levelIdx === 0 }"
+      <text :class="{ active: levelIdx === 0, 'font-w900 text-brand': levelIdx === 0 }"
         class="da-tab relative text-lg text-secondary" @tap="switchLevel(0)">{{ selects[0].name || '请选择省' }}</text>
-      <text v-if="selects[0].id" :class="{ active: levelIdx === 1, 'font-bold text-brand': levelIdx === 1 }"
+      <text v-if="selects[0].id" :class="{ active: levelIdx === 1, 'font-w900 text-brand': levelIdx === 1 }"
         class="da-tab relative text-lg text-secondary" @tap="switchLevel(1)">{{ selects[1].name || '请选择市'
         }}</text>
     </view>
@@ -26,7 +20,7 @@
           <text class="da-index mt-md px-sm text-sm text-tertiary">{{ letter }}</text>
           <view class="da-items">
             <text v-for="item in items" :key="item.id"
-              :class="{ active: item.id === selects[levelIdx].id, 'text-brand font-medium': item.id === selects[levelIdx].id }"
+              :class="{ active: item.id === selects[levelIdx].id, 'text-brand font-w500': item.id === selects[levelIdx].id }"
               class="da-item py-md px-sm text-lg text-regular" @tap="onPick(item)">{{ item.name }}</text>
           </view>
         </view>
@@ -175,15 +169,7 @@ const handleClose = () => { clearTimeout(measureTimer) }
 </script>
 
 <style scoped>
-/* dialog-area: 前缀 da-，BEM 结构 da-__element--modifier */
-.da-header {
-  padding: var(--spacing-lg) 0;
-}
-
-.da-close {
-  right: var(--spacing-lg);
-  padding: 8rpx var(--spacing-sm);
-}
+/* dialog-area: 前缀 da- */
 
 .da-tabs {
   gap: 40rpx;

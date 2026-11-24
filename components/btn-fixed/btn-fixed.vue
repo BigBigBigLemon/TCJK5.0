@@ -64,14 +64,8 @@ const rootStyle = computed(() => {
   const s = { zIndex: props.zIndex }
   if (props.bg) s.background = props.bg
   else if (props.mode === 'bar') s.background = '#fff'
-
-  const needSafe = props.fixed && props.safeArea && props.mode === 'bar'
-  if (needSafe) {
-    s.padding = `24rpx 32rpx calc(env(safe-area-inset-bottom)) 32rpx`
-  } else {
-    s.padding = '24rpx 32rpx'
-  }
   if (props.mode === 'float') s.bottom = props.bottomGap
+  console.log(s)
   return s
 })
 
@@ -94,6 +88,7 @@ const handleClick = (e) => {
   left: 0;
   width: 100%;
   box-sizing: border-box;
+  padding: 24rpx 32rpx;
 }
 
 .btn-fixed--fixed {

@@ -1,7 +1,8 @@
 <template>
-  <custom-navbar title="领券中心" />
-  <view class="root">
-    <!-- 横向分类 tabs -->
+  <view class="flex-root">
+    <custom-navbar title="领券中心" />
+
+    <!-- 横向分类 tabs (flex 流固定) -->
     <view class="contTpp">
       <scroll-view class="scroll-view_H" scroll-x :scroll-left="scrollLeft" :show-scrollbar="false">
         <view class="tabs-scroll-box">
@@ -13,10 +14,10 @@
       </scroll-view>
     </view>
 
-    <!-- 券列表 -->
-    <view class="list">
-      <view class="listBox" v-if="activeList.length">
-        <view class="listItem" v-for="item in activeList" :key="item.eventId" @click="toDetail(item)">
+    <!-- 券列表 (scroll-view flex:1, 自动占剩余空间) -->
+    <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 32, 16]">
+      <template v-if="activeList.length">
+        <view class="listItem" v-for="item in activeList" :key="item.eventId" list-item @click="toDetail(item)">
           <view class="cardBox">
             <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
               <view class="price num-font">
@@ -43,17 +44,17 @@
               <view class="progress">
                 <view class="actiProgress" :style="{ width: progressPercent(item) + '%' }"></view>
               </view>
-              <view class="text">已抢<text class="progress-num">{{ progressPercent(item) }}</text>%</view>
+              <text class="text">已抢<text class="progress-num">{{ progressPercent(item) }}</text>%</text>
             </view>
             <view class="btn-receive" :class="{ disabled: item.status !== 'NORMAL' }" :disabled="item.status !== 'NORMAL'"
               @click.stop="onReceive(item)">{{ btnEnum[item.status]?.name || '' }}
             </view>
           </view>
         </view>
-        <view class="bottomText">- 已经到底了 -</view>
-      </view>
+        <view class="bottomText" list-item>- 已经到底了 -</view>
+      </template>
       <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
-    </view>
+    </scroll-view>
 
     <floatBtn />
   </view>
@@ -175,11 +176,6 @@ onShow(() => {
 </script>
 
 <style scoped>
-.root {
-  width: 100vw;
-  min-height: 100vh;
-  background: #f5f5f5;
-}
 
 .contTpp {
   display: flex;
@@ -217,11 +213,6 @@ onShow(() => {
 .tabItem.tabAct .title {
   color: #241DC2;
   font-weight: 700;
-}
-
-.list {
-  margin-top: 32rpx;
-  padding: 0 32rpx;
 }
 
 .listItem {

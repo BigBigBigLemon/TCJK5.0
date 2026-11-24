@@ -22,7 +22,7 @@
           <view class="like-list-item" v-for="item in likeList" :key="item.productCode">
             <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
               mode="aspectFill" />
-            <text class="name text-ellipsis font-semibold">{{ item.name }}</text>
+            <text class="name text-ellipsis font-w700">{{ item.name }}</text>
             <text class="num text-ellipsis text-tertiary">{{ item.saleCountTip }}</text>
           </view>
         </scroll-view>
@@ -47,7 +47,7 @@
           @click="jumpToDetail(item)">
           <!-- 头部 -->
           <view class="header">
-            <text class="text-primary font-bold text-md">订单编号：{{ item.orderCode }}</text>
+            <text class="text-primary font-w900 text-md">订单编号：{{ item.orderCode }}</text>
             <text class="status" :class="{ 'text-accent': item.nowState === 'WAIT_PAY' }">
               <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>
               {{ item.nowStateStr }}

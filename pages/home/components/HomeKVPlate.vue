@@ -19,7 +19,7 @@
       <view class="address-content flex  gap-xs pl-10rpx"
         @click="uni.navigateTo({ url: '/pages-sub/user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
-        <text class="address text-md font-bold text-primary">{{ displayAddress }}</text>
+        <text class="address text-md font-w900 text-primary">{{ displayAddress }}</text>
         <uni-icons type="right" color="#111" size="14" />
       </view>
     </view>
@@ -34,14 +34,14 @@
     <!-- 用户卡片 -->
     <view class="section user-card bg-card radius-md p-lg mb-sm">
       <view class="user-card-login flex-between height-80rpx" v-if="!userStore.isLogin">
-        <text class="welcome text-lg font-bold text-primary">欢迎您，请登录</text>
-        <view class="login-btn text-white text-base font-bold bg-brand" @click="handleLogin">立即登录</view>
+        <text class="welcome text-lg font-w900 text-primary">欢迎您，请登录</text>
+        <view class="login-btn text-white text-base font-w900 bg-brand" @click="handleLogin">立即登录</view>
       </view>
       <view v-else class="user-card-info flex-between">
         <view class="user-card-left flex-center">
           <image class="vip-code mr-20rpx" :src="`${imgPrefix}wxa4.0/other/vip-code.png`" @click="handleVipCodeClick"
             mode="widthFix"></image>
-          <view class="vip-info flex-col items-start justify-center font-bold text-lg leading-48rpx">
+          <view class="vip-info flex-col items-start justify-center font-w900 text-lg leading-48rpx">
             <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName || '用户-' +
               userStore.userInfo.mobile.slice(-4) }}</text>
             <image class="vip-type" :src="vipTypeImg" mode="heightFix" />

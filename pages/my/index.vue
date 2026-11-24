@@ -10,8 +10,11 @@
       <!-- 未登录 -->
       <view v-if="!userStore.isLogin" class="pagetop-nologin">
         <view class="flex-between pagetop-row">
-          <text class="font-bold">Hi，等你好酒了\n欢迎来到同城酒库～</text>
-          <view class="login-btn bg-brand text-white radius-pill" @click="handleLogin">登录/注册</view>
+          <view class="flex-col">
+            <text class="font-w900">Hi，等你好酒了</text>
+            <text class="font-w900">欢迎来到同城酒库～</text>
+          </view>
+          <view class="login-btn bg-brand text-white text-md" @click="handleLogin">登录/注册</view>
         </view>
         <text class="tip text-base">登录后查看更多精彩内容</text>
       </view>
@@ -21,7 +24,7 @@
         <view class="welcome flex-between overflow-hidden">
           <view class="welcome-left flex-col" @click="go('/pages-sub/user/userInfo/userInfo')">
             <image class="vip-icon" :src="tagImg" mode="heightFix" />
-            <text class="user-name font-bold">你好，{{ userName }}</text>
+            <text class="user-name font-w900">你好，{{ userName }}</text>
           </view>
           <!-- 会员二维码图标（点击暂未实现弹窗） -->
           <image class="member-code-icon" :src="memberCodeIcon" mode="aspectFill" @click="openVipCodeModal" />
@@ -30,30 +33,30 @@
         <view class="property flex-between">
           <view class="property-child flex-col-center" @click="goWallet">
             <image class="flex-shrink-0" :src="propertyImgs.dzqb" mode="scaleToFill" />
-            <text class="label font-medium">电子钱包</text>
-            <text class="num num-font font-semibold"><text class="font-bold">￥</text>{{
+            <text class="label font-w500">电子钱包</text>
+            <text class="num num-font font-w700"><text class="font-w900">￥</text>{{
               formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/beerCard/beerCard')">
             <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
-            <text class="label font-medium">啤酒卡</text>
-            <text v-if="beerCardOpened" class="num num-font font-semibold"><text class="font-bold">￥</text>{{
+            <text class="label font-w500">啤酒卡</text>
+            <text v-if="beerCardOpened" class="num num-font font-w700"><text class="font-w900">￥</text>{{
               formatMoney(userStore.userInfo.beercardBalance ||
                 0) }}</text>
-            <text v-else class="num dectivated font-bold">未开通</text>
+            <text v-else class="num dectivated font-w900">未开通</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.yhq" mode="scaleToFill" />
-            <text class="label font-medium">优惠券</text>
-            <text class="num num-font font-semibold">{{ appStore.vipInfo.discountCouponCount || 0 }}</text>
+            <text class="label font-w500">优惠券</text>
+            <text class="num num-font font-w700">{{ appStore.vipInfo.discountCouponCount || 0 }}</text>
           </view>
 
           <view class="property-child flex-col-center" @click="go('/pages-sub/user/coupon/coupon')">
             <image class="flex-shrink-0" :src="propertyImgs.dhq" mode="scaleToFill" />
-            <text class="label font-medium">兑换券</text>
-            <text class="num num-font font-semibold">{{ appStore.vipInfo.exchangeCouponCount || 0 }}</text>
+            <text class="label font-w500">兑换券</text>
+            <text class="num num-font font-w700">{{ appStore.vipInfo.exchangeCouponCount || 0 }}</text>
           </view>
         </view>
       </view>
@@ -68,7 +71,7 @@
 
     <!-- 我的服务 -->
     <view class="myservice">
-      <text class="myservice-title text-xl font-bold">我的服务</text>
+      <text class="myservice-title text-xl font-w700">我的服务</text>
       <view class="myservice-list flex flex-wrap">
         <template v-for="item in serviceList" :key="item.name">
           <view v-if="item.notLoginShow || userStore.isLogin" class="myservice-list-child flex-col-center"
@@ -340,6 +343,7 @@ onShow(async () => {
   height: 64rpx;
   line-height: 64rpx;
   padding: 0 24rpx;
+  border-radius: 32rpx 32rpx 10rpx 32rpx;
 }
 
 .pagetop-nologin .tip {

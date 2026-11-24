@@ -5,6 +5,7 @@ const USER_INFO_KEY = 'userInfo'
 const VIP_INFO_KEY = 'vipInfo'
 const INIT_DATA_KEY = 'initData'
 const HAS_LOGIN_KEY = 'hasLogin'
+const OPENID_KEY = 'openid'
 
 export const setToken = (token) => setStorage(TOKEN_KEY, token)
 export const getToken = () => getStorage(TOKEN_KEY, '')
@@ -27,10 +28,15 @@ export const getHasLogin = () => getStorage(HAS_LOGIN_KEY, false)
 
 export const isLogin = () => !!getToken()
 
+export const setOpenId = (openid) => setStorage(OPENID_KEY, openid)
+export const getOpenId = () => getStorage(OPENID_KEY, '')
+export const removeOpenId = () => removeStorage(OPENID_KEY)
+
 export const clearAll = () => {
   removeToken()
   removeUserInfo()
   removeVIPInfo()
   removeInitData()
   removeStorage(HAS_LOGIN_KEY)
+  removeOpenId()
 }

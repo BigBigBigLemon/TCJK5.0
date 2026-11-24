@@ -1,27 +1,15 @@
-﻿<template>
-  <half-sheet :show="sheetShow" @update:show="handleClose">
-    <!-- header: 标题 + 关闭按钮 -->
-    <template v-if="title || $slots.header">
-      <view class="vip-popup__header flex  box-border">
-        <slot name="header">
-          <text class="vip-popup__title text-lg font-semibold">{{ title }}</text>
-        </slot>
-        <view class="vip-popup__close flex-center" @tap="handleClose">
-          <text class="vip-popup__close-icon">✕</text>
-        </view>
-      </view>
-    </template>
-
+<template>
+  <half-sheet :show="sheetShow" :title="title" @update:show="handleClose">
     <view class="vip-popup__body box-border"
       :class="{ 'vip-popup-body--vip': theme === 'vip' || theme === 'svip', 'vip-popup-body--svip': theme === 'svip' }">
-      <!-- 公用: 推荐人输入框 -->
+      <!-- 推荐人输入框 -->
       <view class="recommender">
         <text class="recommender-label">推荐人：</text>
         <input class="recommender-input" :value="recommenderValue" @input="onRecommenderInput" type="number"
           maxlength="6" placeholder="选填，请填写推荐人" />
       </view>
 
-      <!-- 公用: 选择开卡礼 -->
+      <!-- 开卡礼选择 -->
       <view v-if="couponList.length" class="gift">
         <view class="gift-label">请选择开卡礼</view>
         <scroll-view scroll-x class="gift-scroll" :show-scrollbar="false">
@@ -35,28 +23,47 @@
           </view>
         </scroll-view>
       </view>
-
-      <!-- 业务内容 slot -->
-      <slot />
+    </view>
+    <!-- 底部: 协议 + 开通按钮 -->
+    <view class="popup-bottom">
+      <VipBottomBtn :visible="true" :swiper-vip-type="swiperVipType" :is-plus-upgrade="isPlusUpgrade"
+        :is-renew="isRenew" :location-permission="locationPermission" inline @confirm="onConfirmClick" />
+      <view class="agreement" :class="{ shake: shakeAgreement }" @click="onToggleAgree">
+        <uni-icons :type="agreed ? 'checkbox-filled' : 'circle'" :size="18" :color="agreed ? '#241DC2' : '#ccc'" />
+        <text class="agreement-text">购买即视为同意</text>
+        <text class="agreement-link" @click.stop="openAgreement">《{{ agreementTitle }}》</text>
+      </view>
     </view>
   </half-sheet>
 </template>
 
 <script setup>
 import { ref, watch } from 'vue'
+import VipBottomBtn from './VipBottomBtn.vue'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
   title: { type: String, default: '' },
   recommenderValue: { type: String, default: '' },
-  // 开卡礼列表, 为空时整个选择区隐藏
   couponList: { type: Array, default: () => [] },
-  // 父组件 v-model 回传: 选中的 couponId
   selectedGift: { type: [String, Number, null], default: null },
-  // 主题: 'plus' (金色渐变 + 黑字) | 'vip' (深色 + 金边框) | 'svip' (深色 + 淡紫边框)
   theme: { type: String, default: 'plus' },
+  // —— 以下 BottomBtn 透传 ——
+  swiperVipType: { type: String, default: '' },
+  isPlusUpgrade: { type: Boolean, default: false },
+  isRenew: { type: Boolean, default: false },
+  locationPermission: { type: Boolean, default: false },
+  // —— 协议 ——
+  agreed: { type: Boolean, default: false },
+  agreementTitle: { type: String, default: '' },
+  isPlusAgreement: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:show', 'close', 'update:recommenderValue', 'update:selectedGift'])
+
+const emit = defineEmits([
+  'update:show', 'close',
+  'update:recommenderValue', 'update:selectedGift',
+  'update:agreed', 'confirm',
+])
 
 const sheetShow = ref(props.show)
 watch(() => props.show, (val) => { sheetShow.value = val })
@@ -66,50 +73,38 @@ const handleClose = () => {
   emit('close')
 }
 
-const onRecommenderInput = (e) => {
-  emit('update:recommenderValue', e.detail.value)
+const onRecommenderInput = (e) => emit('update:recommenderValue', e.detail.value)
+const selectGift = (item) => {
+  if (!item.couponStatus) return
+  emit('update:selectedGift', item.couponId)
 }
 
-const selectGift = (item) => {
-  if (!item.couponStatus) return   // disabled 不可选
-  emit('update:selectedGift', item.couponId)
+// ========== 协议 ==========
+const shakeAgreement = ref(false)
+
+const onToggleAgree = () => emit('update:agreed', !props.agreed)
+
+const openAgreement = () => {
+  // 协议文件路径由父组件通过 isPlusAgreement 决定文件名, 这里只负责跳转
+  const file = props.isPlusAgreement ? 'userPLUS.html' : 'userVIP.html'
+  uni.navigateTo({ url: `/pages_order/webView?url=${import.meta.env.VITE_IMG_PREFIX}agreement/${file}` })
+}
+
+// ========== 确认 ==========
+const onConfirmClick = () => {
+  if (!props.agreed) {
+    shakeAgreement.value = true
+    setTimeout(() => shakeAgreement.value = false, 600)
+    return
+  }
+  emit('confirm')
 }
 </script>
 
 <style scoped>
-.vip-popup__header {
-  height: 96rpx;
-  padding: 0 32rpx;
-  border-bottom: 1rpx solid #f0f0f0;
-  position: relative;
-}
-
-.vip-popup__title {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #222;
-  font-size: 32rpx;
-}
-
+/* ========== body ========== */
 .vip-popup__body {
   padding: 0 36rpx;
-}
-
-.vip-popup__close {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 96rpx;
-  height: 96rpx;
-}
-
-.vip-popup__close-icon {
-  font-size: 36rpx;
-  color: #999;
-  line-height: 1;
 }
 
 /* 推荐人输入框 */
@@ -137,7 +132,7 @@ const selectGift = (item) => {
 
 /* 开卡礼选择 */
 .gift {
-  margin-bottom: 60rpx;
+  margin-bottom: 40rpx;
 }
 
 .gift-label {
@@ -155,9 +150,7 @@ const selectGift = (item) => {
 
 .gift-row {
   display: inline-flex;
-  flex-direction: row;
   padding-right: 36rpx;
-  /* 末尾留白, 与右边距对齐 */
 }
 
 .gift-item {
@@ -174,12 +167,10 @@ const selectGift = (item) => {
 }
 
 .gift-item--active {
-  /* PLUS 主题默认: 金色渐变 + #FFD01C 边框 + #111 文字 */
   border-color: #FFD01C;
   background: linear-gradient(180deg, rgba(255, 225, 111, 0.3) 0%, rgba(255, 208, 28, 0.3) 100%);
 }
 
-/* VIP / SVIP 主题: 深色背景 + 金色/淡紫边框 */
 .vip-popup-body--vip .gift-item--active {
   background: #191616;
   border-color: #FFD293;
@@ -219,5 +210,45 @@ const selectGift = (item) => {
   white-space: normal;
   word-break: break-all;
   overflow: hidden;
+}
+
+/* 协议 */
+.agreement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 0 12rpx;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.agreement-text {
+  margin-left: 8rpx;
+}
+
+.agreement-link {
+  color: #241DC2;
+}
+
+.agreement.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-8rpx);
+  }
+
+  40%,
+  80% {
+    transform: translateX(8rpx);
+  }
 }
 </style>

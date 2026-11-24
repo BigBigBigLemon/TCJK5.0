@@ -3,11 +3,11 @@
     @click="handleClick">
     <!-- 定位权限已开启 -->
     <view v-if="locationPermission" class="locationPermission flex-col-center">
-      <view class="location-top text-xl font-bold flex-start">
+      <view class="location-top text-xl font-w900 flex-start">
         <text class="open-text" v-if="isRenew">立即续费</text>
         <text class="open-text" v-else-if="isPlusUpgrade">立即升级</text>
         <text class="open-text" v-else>立即开通</text>
-        <text class="text-base font-bold">￥</text>
+        <text class="text-base font-w900">￥</text>
         <text class="price num-font">{{ vipPrice }}</text>
         <text> /年</text>
       </view>
@@ -17,7 +17,7 @@
     </view>
     <!-- 定位权限未开启 -->
     <view v-else class="noLocation flex-col-center">
-      <view class="no-location-top text-xl font-bold">请开启定位</view>
+      <view class="no-location-top text-xl font-w900">请开启定位</view>
       <view class="no-location-bottom">定位服务未授权/未开启</view>
     </view>
   </view>
@@ -100,25 +100,32 @@ const emit = defineEmits(['open-popup', 'confirm'])
 
 <style scoped>
 .bottom-btn {
+  /*
+    Skyline 兼容:
+    - 居中用 left + right + margin:0 auto, 完全不依赖 transform 居中
+    - filter: drop-shadow Skyline 不支持, 去掉
+    - transform 只写一次, transition 只写一次
+  */
   position: fixed;
   bottom: 24rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 702rpx;
+  left: 32rpx;
+  right: 32rpx;
+  width: 680rpx;
   height: 120rpx;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   background-size: cover;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .3));
   z-index: 9;
   /* 默认隐藏态 */
   opacity: 0;
-  transform: translateX(-50%) translateY(60rpx);
+  transform: translateY(60rpx);
   pointer-events: none;
-  transition: opacity 0.3s ease-out, transform 0.3s ease-out, background-image 0.3s ease-out;
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out, background-image 0.5s ease-out;
   /* 默认 VIP/SVIP 主题: 金字 + btn-vip.png */
   background-image: url(/static/images/other/btn-vip.png);
+  background-size: 100% 100%;
   color: #FFD293;
 }
 
@@ -129,17 +136,18 @@ const emit = defineEmits(['open-popup', 'confirm'])
 }
 
 .bottom-btn--show {
-  /* 显示态 */
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translateY(0);
   pointer-events: auto;
 }
 
 /* 内联模式: 不 fixed, 放文档流 */
 .bottom-btn--inline {
   position: relative;
+  left: auto;
+  right: auto;
+  width: 702rpx;
   margin-top: 24rpx;
-  filter: none;
 }
 
 .location-bottom {

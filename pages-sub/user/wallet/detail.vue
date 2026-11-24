@@ -1,33 +1,36 @@
 ﻿<template>
-    <custom-navbar title="消费明细" />
-  <view class="root">
-        <!-- 空态 -->
-        <empty-data v-if="!groupedList.length" first-line="暂无明细记录" />
+    <view class="flex-root">
+        <custom-navbar title="消费明细" />
+        <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false"
+            @scrolltolower="onScrollToLower">
+            <!-- 空态 -->
+            <empty-data v-if="!groupedList.length" first-line="暂无明细记录" />
 
-        <view v-else>
-            <view class="group" v-for="group in groupedList" :key="group.title">
-                <view class="title">{{ group.title }}</view>
-                <view class="card">
-                    <view class="item" v-for="(item, idx) in group.data" :key="item.id || idx">
-                        <view class="item-left">
-                            <view class="item-title">{{ item.consumeRemark }}</view>
-                            <view class="item-time">{{ formatTime(item.consumeTimestamp) }}</view>
-                        </view>
-                        <view class="item-amount" :class="{ 'is-income': item.consumeAmount < 0 }">
-                            {{ item.consumeAmount > 0 ? '+' : '' }}{{ formatMoney(item.consumeAmount) }}元
+            <template v-else>
+                <view class="group" v-for="group in groupedList" :key="group.title" list-item>
+                    <view class="title">{{ group.title }}</view>
+                    <view class="card">
+                        <view class="item" v-for="(item, idx) in group.data" :key="item.id || idx">
+                            <view class="item-left">
+                                <view class="item-title">{{ item.consumeRemark }}</view>
+                                <view class="item-time">{{ formatTime(item.consumeTimestamp) }}</view>
+                            </view>
+                            <view class="item-amount" :class="{ 'is-income': item.consumeAmount < 0 }">
+                                {{ item.consumeAmount > 0 ? '+' : '' }}{{ formatMoney(item.consumeAmount) }}元
+                            </view>
                         </view>
                     </view>
                 </view>
-            </view>
 
-            <view class="footer">{{ hasMore ? '- 下拉加载更多 -' : '- 没有更多了 -' }}</view>
-        </view>
+                <view class="footer" list-item>{{ hasMore ? '- 下拉加载更多 -' : '- 没有更多了 -' }}</view>
+            </template>
+        </scroll-view>
     </view>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
-import { onShow, onReachBottom } from '@dcloudio/uni-app'
+import { onShow } from '@dcloudio/uni-app'
 import { getConsumeDetail } from '@/api/wallet'
 import { formatMoney } from '@/utils'
 
@@ -93,18 +96,18 @@ onShow(() => {
     loadList()
 })
 
-onReachBottom(() => {
+const onScrollToLower = () => {
     if (hasMore.value && !loading.value) {
         page.value++
         loadList()
     }
-})
+}
 </script>
 
 <style scoped>
 .root {
-    min-height: 100vh;
     background: #f5f5f5;
+    box-sizing: border-box;
     padding: 32rpx 32rpx 64rpx;
 }
 
@@ -132,7 +135,7 @@ onReachBottom(() => {
     padding: 32rpx 0;
 }
 
-.item + .item {
+.item+.item {
     border-top: 2rpx solid #f5f5f5;
 }
 

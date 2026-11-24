@@ -9,7 +9,7 @@
       <view class="custom-navbar__side custom-navbar__side--left">
         <view v-if="showBack" class="custom-navbar__back flex-center h-full text-regular"
           :style="{ width: nav.menuHeight + 'px' }" @tap="handleBack">
-          <text class="custom-navbar__arrow">‹</text>
+          <uni-icons type="left" size="20" color="#333"></uni-icons>
         </view>
       </view>
 
@@ -28,7 +28,7 @@
           <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>
         </view>
         <view v-else
-          class="custom-navbar__title pointer-events-auto text-xl font-semibold text-regular overflow-hidden text-ellipsis">
+          class="custom-navbar__title pointer-events-auto text-xl font-w500 text-regular overflow-hidden text-ellipsis">
           <slot>{{ title }}</slot>
         </view>
       </view>
@@ -155,12 +155,6 @@ const handleSearch = () => {
   pointer-events: none;       /* 让点击穿透到下层左右按钮 */
   padding: 0 200rpx;         /* 给标题加左右安全区, 避免返回按钮/胶囊挡住 */
   box-sizing: border-box;
-}
-
-/* ========== 返回按钮 ========== */
-.custom-navbar__arrow {
-  line-height: 1;
-  font-size: 48rpx;
 }
 
 /* ========== 标题 ========== */

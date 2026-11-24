@@ -5,7 +5,7 @@
     <scroll-view scroll-x class="scroll-view_H w-full box-border z-50" scroll-with-animation :show-scrollbar="false">
       <view class="tabs-scroll-box flex gap-12rpx pb-12rpx">
         <view v-for="(tab, i) in tabs" :key="i"
-          class="tabs-scroll-item inline-block text-center font-semibold transition-colors"
+          class="tabs-scroll-item inline-block text-center font-w700 transition-colors"
           :class="{ tabsActive: currentTab === i }" @tap="switchTab(i)">
           {{ tab.firstTitle }}
           <view class="activeBg" />
@@ -34,10 +34,10 @@
                 <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="widthFix" lazy-load />
               </view>
               <view class="ranking-item-right flex flex-col flex-1">
-                <text class="ranking-item-title text-clamp-2 text-primary font-medium" max-lines="2" overflow="ellipsis">{{ listItem.name }}</text>
+                <text class="ranking-item-title text-clamp-2 text-primary font-w500" max-lines="2" overflow="ellipsis">{{ listItem.name }}</text>
                 <view class="ranking-item-priceBox flex  mt-sm">
-                  <view class="ranking-item-price flex items-baseline text-xl font-bold">
-                    <text class="text-sm font-bold">¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
+                  <view class="ranking-item-price flex items-baseline text-xl font-w900">
+                    <text class="text-sm font-w900">¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
                   </view>
                   <view v-if="listItem.normalFinalPrice > listItem.normalFinalTPrice"
                     class="ranking-item-original text-xs text-tertiary">

@@ -1,102 +1,104 @@
 <template>
-    <custom-navbar title="电子钱包" />
-  <view class="wallet-page">
-        <!-- 余额卡片 -->
-        <view class="balance-card" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/my/walletBg.png)` }">
-            <view class="balance-top">
-                <view>
-                    <view class="label">总资产(元)</view>
-                    <view class="total num-font">{{ formatMoney(walletData.total) }}</view>
-                </view>
-                <view class="detail-link" @click="toDetail">
-                    <text>查看明细</text>
-                    <uni-icons type="right" size="14" color="#fff" />
-                </view>
-            </view>
-            <view class="balance-bottom">
-                <view>
-                    <view class="label small">可用(元)</view>
-                    <view class="num num-font">{{ formatMoney(walletData.balance) }}</view>
-                </view>
-                <view class="freeze" @click="toFrozen">
-                    <view class="label small">
-                        <text>冻结中(元)</text>
+    <view class="flex-root">
+        <custom-navbar title="电子钱包" />
+        <scroll-view scroll-y class="page-scroll" :padding="[16, 16, 72, 16]" :show-scrollbar="false">
+            <!-- 余额卡片 -->
+            <view class="balance-card" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/my/walletBg.png)` }">
+                <view class="balance-top">
+                    <view>
+                        <view class="label">总资产(元)</view>
+                        <view class="total num-font">{{ formatMoney(walletData.total) }}</view>
+                    </view>
+                    <view class="detail-link" @click="toDetail">
+                        <text>查看明细</text>
                         <uni-icons type="right" size="14" color="#fff" />
                     </view>
-                    <view class="num num-font">{{ formatMoney(walletData.frozen) }}</view>
                 </view>
-            </view>
-        </view>
-
-        <!-- 充值金额 -->
-        <view class="card">
-            <view class="card-title">
-                <text>充值金额(元)</text>
-                <text class="link" @click="amendPwdHandler">修改密码</text>
-            </view>
-            <view class="input-row">
-                <text class="symbol">￥</text>
-                <input class="input-row-input" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
-            </view>
-            <view class="rule-tip" :class="{ error: ruleError }">
-                {{ ruleTip }}
-            </view>
-            <view class="preview-box">
-                <view class="preview-row">
-                    <text>可用(元)</text>
-                    <text class="value">¥{{ pricePreview.usable }}</text>
-                </view>
-                <view class="preview-row">
-                    <view class="flex-center" @click="freezeTipPopup = true">
-                        <text>冻结中(元)</text>
-                        <image class="tips-icon" :src="`${imgPrefix}wxa4.0/other/icon-help.png`" mode="widthFix" />
+                <view class="balance-bottom">
+                    <view class="flex-1">
+                        <view class="label small">可用(元)</view>
+                        <view class="num num-font">{{ formatMoney(walletData.balance) }}</view>
                     </view>
-                    <text class="value">¥{{ pricePreview.freeze }}</text>
+                    <view class="flex-1" @click="toFrozen">
+                        <view class="label small">
+                            <text>冻结中(元)</text>
+                            <uni-icons type="right" size="14" color="#fff" />
+                        </view>
+                        <view class="num num-font">{{ formatMoney(walletData.frozen) }}</view>
+                    </view>
                 </view>
             </view>
-        </view>
 
-        <!-- 邀请码 -->
-        <view class="card flex  gap-md">
-            <view class="card-title flex-shrink-0">邀请码(选填)</view>
-            <input class="flex-1" type="number" v-model="employeeCode" placeholder="请输入邀请码" />
-        </view>
-
-        <!-- 支付方式 -->
-        <view class="card">
-            <view class="card-title">支付方式</view>
-            <view class="pay-item">
-                <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
-                <text class="pay-item-text">微信支付</text>
-                <custom-radio :model-value="true" :size="36" />
-            </view>
-        </view>
-
-        <!-- 充值规则 -->
-        <view class="rules" v-if="descriptions.length">
-            <view class="rules-title">充值规则</view>
-            <view class="rules-text" v-for="(item, i) in descriptions" :key="i">{{ item }}</view>
-        </view>
-
-        <!-- 底部充值按钮 -->
-        <btn-fixed :disabled="ruleError || !priceNum" @click="payChange">充值</btn-fixed>
-
-        <!-- 弹窗: 开通钱包 -->
-        <view class="modal-mask" v-if="walletPopup">
-            <view class="modal-content">
-                <view class="modal-title">开通电子钱包</view>
-                <view class="modal-body">暂未开通电子钱包，请先开通再充值</view>
-                <view class="modal-btns">
-                    <button class="modal-btns-btn btn-cancel" @click="walletPopup = false">不同意</button>
-                    <button class="modal-btns-btn btn-confirm" @click="toRegister">同意</button>
+            <!-- 充值金额 -->
+            <view class="card">
+                <view class="card-title">
+                    <text>充值金额(元)</text>
+                    <text class="link" @click="amendPwdHandler">修改密码</text>
+                </view>
+                <view class="input-row">
+                    <text class="symbol">￥</text>
+                    <input class="input-row-input" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
+                </view>
+                <view class="rule-tip" :class="{ error: ruleError }">
+                    {{ ruleTip }}
+                </view>
+                <view class="preview-box">
+                    <view class="preview-row">
+                        <text>可用(元)</text>
+                        <text class="value">¥{{ pricePreview.usable }}</text>
+                    </view>
+                    <view class="preview-row">
+                        <view class="flex-center" @click="freezeTipPopup = true">
+                            <text>冻结中(元)</text>
+                            <image class="tips-icon" :src="`${imgPrefix}wxa4.0/other/icon-help.png`" mode="widthFix" />
+                        </view>
+                        <text class="value">¥{{ pricePreview.freeze }}</text>
+                    </view>
                 </view>
             </view>
-        </view>
 
-        <!-- 弹窗: 实名认证 -->
-        <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
-        <!-- 弹窗: 冻结规则 -->
-        <freeze-rule-modal v-model:show="freezeTipPopup" :frozen-rule="walletData.frozenRule" />
+            <!-- 邀请码 -->
+            <view class="card flex  gap-md">
+                <view class="card-title flex-shrink-0">邀请码(选填)</view>
+                <input class="flex-1" type="number" v-model="employeeCode" placeholder="请输入邀请码" />
+            </view>
+
+            <!-- 支付方式 -->
+            <view class="card">
+                <view class="card-title">支付方式</view>
+                <view class="pay-item">
+                    <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
+                    <text class="pay-item-text">微信支付</text>
+                    <custom-radio :model-value="true" :size="36" />
+                </view>
+            </view>
+
+            <!-- 充值规则 -->
+            <view class="rules" v-if="descriptions.length">
+                <view class="rules-title">充值规则</view>
+                <view class="rules-text" v-for="(item, i) in descriptions" :key="i">{{ item }}</view>
+            </view>
+
+            <!-- 底部充值按钮 -->
+            <btn-fixed :disabled="ruleError || !priceNum" @click="payChange">充值</btn-fixed>
+
+            <!-- 弹窗: 开通钱包 -->
+            <view class="modal-mask" v-if="walletPopup">
+                <view class="modal-content">
+                    <view class="modal-title">开通电子钱包</view>
+                    <view class="modal-body">暂未开通电子钱包，请先开通再充值</view>
+                    <view class="modal-btns">
+                        <button class="modal-btns-btn btn-cancel" @click="walletPopup = false">不同意</button>
+                        <button class="modal-btns-btn btn-confirm" @click="toRegister">同意</button>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 弹窗: 实名认证 -->
+            <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
+            <!-- 弹窗: 冻结规则 -->
+            <freeze-rule-modal v-model:show="freezeTipPopup" :frozen-rule="walletData.frozenRule" />
+        </scroll-view>
     </view>
 </template>
 
@@ -273,12 +275,6 @@ onShow(() => {
 </script>
 
 <style scoped>
-.wallet-page {
-    min-height: 100vh;
-    background: #f5f5f5;
-    padding: 32rpx 32rpx 200rpx;
-    box-sizing: border-box;
-}
 
 /* ===== 余额卡片 ===== */
 .balance-card {
@@ -333,10 +329,6 @@ onShow(() => {
     font-size: 28rpx;
     font-weight: 600;
     margin-top: 6rpx;
-}
-
-.balance-bottom .freeze {
-    margin-left: auto;
 }
 
 /* ===== 通用卡片 ===== */

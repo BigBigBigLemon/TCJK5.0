@@ -1,7 +1,8 @@
 <template>
-  <custom-navbar title="我的优惠券" />
-  <view class="root">
-    <!-- 兑换码入口 -->
+  <view class="flex-root">
+    <custom-navbar title="我的优惠券" />
+
+    <!-- 兑换码入口 (flex 流里, 固定在 scroll 区上方) -->
     <view class="contTpp">
       <view class="inputBox">
         <input class="input-box-input" type="text" v-model="couponCode" placeholder="请输入兑换码" confirm-type="done"
@@ -11,16 +12,16 @@
       </view>
     </view>
 
-    <!-- Tab 切换 -->
+    <!-- Tab 切换 (flex 流里, 固定在 scroll 区上方) -->
     <view class="tabHeader">
       <view class="tabItem" :class="{ active: currentTab === 'self' }" @click="switchTab('self')">自营渠道</view>
       <view class="tabItem" :class="{ active: currentTab === 'third' }" @click="switchTab('third')">三方渠道</view>
     </view>
 
-    <!-- 自营渠道列表 -->
-    <view class="list" v-if="currentTab === 'self'">
-      <view class="listBox" v-if="selfList.length">
-        <view class="listItem" v-for="item in selfList" :key="item.couponNo" @click="toSelfDetail(item)">
+    <!-- 自营渠道列表 (scroll-view flex:1, 自动占剩余空间) -->
+    <scroll-view v-if="currentTab === 'self'" scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false">
+      <template v-if="selfList.length">
+        <view class="listItem" v-for="item in selfList" :key="item.couponNo" list-item @click="toSelfDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
             <view class="price num-font">
               <text class="price-unit" v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item) }}</text>
@@ -45,19 +46,19 @@
               @click.stop="jumpToSearch(item)">去使用</view>
           </template>
         </view>
-      </view>
+      </template>
       <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
 
-      <view class="bottomText" @click="toInvalid('self')">
+      <view class="bottomText" list-item @click="toInvalid('self')">
         <text class="bottom-text-label">查看自营渠道无效优惠劵</text>
         <uni-icons type="right" size="14" color="#757575" />
       </view>
-    </view>
+    </scroll-view>
 
-    <!-- 三方渠道列表 -->
-    <view class="list" v-if="currentTab === 'third'">
-      <view class="listBox" v-if="thirdList.length">
-        <view class="listItem" v-for="item in thirdList" :key="item.couponCode" @click="toThirdDetail(item)">
+    <!-- 三方渠道列表 (scroll-view flex:1) -->
+    <scroll-view v-if="currentTab === 'third'" scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false">
+      <template v-if="thirdList.length">
+        <view class="listItem" v-for="item in thirdList" :key="item.couponCode" list-item @click="toThirdDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
             <view class="price num-font">
               <text class="price-unit">￥</text>{{ item.couponValue }}
@@ -74,14 +75,14 @@
           <view class="tags">{{ item.couponButtonDesc || '可用' }}</view>
           <view class="list-item-btn" v-if="item.isBtn" @click.stop="jumpToSearch(item)">去使用</view>
         </view>
-      </view>
+      </template>
       <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
 
-      <view class="bottomText" @click="toInvalid('third')">
+      <view class="bottomText" list-item @click="toInvalid('third')">
         <text class="bottom-text-label">查看三方渠道无效优惠劵</text>
         <uni-icons type="right" size="14" color="#757575" />
       </view>
-    </view>
+    </scroll-view>
 
     <!-- 底部领券中心按钮 -->
     <btn-fixed @click="toGetCoupon">领券中心</btn-fixed>
@@ -204,11 +205,6 @@ onShow(() => {
 </script>
 
 <style scoped>
-.root {
-  width: 100vw;
-  min-height: 100vh;
-  background: #f5f5f5;
-}
 
 /* 顶部兑换码 */
 .contTpp {
@@ -277,13 +273,7 @@ onShow(() => {
   border-radius: 2rpx;
 }
 
-/* 列表 */
-.list {
-  margin-top: 32rpx;
-  margin-bottom: 152rpx;
-  padding: 0 32rpx;
-}
-
+/* 列表样式 (原来的 .listBox 已删除, v-for 直接在 scroll-view 里) */
 .listItem {
   display: flex;
   align-items: center;

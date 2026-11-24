@@ -1,10 +1,5 @@
 <template>
-  <half-sheet v-model:show="visible" hide-tab-bar :z-index="999">
-    <!-- 头部标题栏 -->
-    <view class="vipcode-header">
-      <text class="vipcode-header-title">电子钱包信息</text>
-      <uni-icons class="vipcode-header-close" type="closeempty" size="20" color="#999" @click="close" />
-    </view>
+  <half-sheet v-model:show="visible" title="电子钱包信息" hide-tab-bar :z-index="999">
     <!-- 提示信息 -->
     <view class="tips">温馨提示：线上不开放充值，请到线下门店充值</view>
 
@@ -97,28 +92,6 @@ watch(visible, (v) => emit('update:show', v))
 </script>
 
 <style scoped>
-/* ===== 头部 ===== */
-.vipcode-header {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32rpx 32rpx 24rpx;
-}
-
-.vipcode-header-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #111;
-}
-
-.vipcode-header-close {
-  position: absolute;
-  right: 32rpx;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
 .tips {
   font-size: 24rpx;
   text-align: center;

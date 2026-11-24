@@ -1,113 +1,113 @@
 <template>
-    <custom-navbar title="啤酒卡" />
-  <view class="beer-page">
-        <!-- 余额卡片 -->
-        <view class="balance-card">
-            <view class="balance-top">
-                <view>
-                    <view class="label">总资产(元)</view>
-                    <view class="total num-font">{{ formatMoney(beerData.total) }}</view>
-                </view>
-                <view class="detail-link label" @click="toDetail">
-                    <text>查看明细</text>
-                    <uni-icons type="right" size="14" color="#000" />
-                </view>
-            </view>
-            <view class="balance-bottom flex">
-                <view class="flex-1">
-                    <view class="label"><text>可用(元)</text></view>
-                    <view class="num num-font">{{ formatMoney(beerData.balance) }}</view>
-                </view>
-                <view class="flex-1" @click="toFrozen">
-                    <view class="label">
-                        <text>冻结中(元)</text>
+    <view class="flex-root">
+        <custom-navbar title="啤酒卡" />
+        <scroll-view scroll-y class="page-scroll" :padding="[16, 16, 72, 16]" :show-scrollbar="false">
+            <!-- 余额卡片 -->
+            <view class="balance-card">
+                <view class="balance-top">
+                    <view>
+                        <view class="label">总资产(元)</view>
+                        <view class="total num-font">{{ formatMoney(beerData.total) }}</view>
+                    </view>
+                    <view class="detail-link label" @click="toDetail">
+                        <text>查看明细</text>
                         <uni-icons type="right" size="14" color="#000" />
                     </view>
-                    <view class="num num-font">{{ formatMoney(beerData.frozen) }}</view>
                 </view>
-            </view>
-        </view>
-
-        <!-- 充值金额 -->
-        <view class="card">
-            <view class="card-title">充值金额(元)</view>
-            <view class="input-row">
-                <text class="symbol">￥</text>
-                <input class="input-row-input" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
-            </view>
-            <view class="rule-tip" :class="{ error: ruleError }">
-                只能输入100的整数倍
-            </view>
-            <view class="preview-box">
-                <view class="preview-row">
-                    <text>可用(元)</text>
-                    <text class="value">¥{{ pricePreview.usable }}</text>
-                </view>
-                <view class="preview-row">
-                    <view class="flex-center" @click="freezeTipPopup = true">
-                        <text>冻结(元)</text>
-                        <image class="tips-icon" :src="`${imgPrefix}wxa4.0/other/icon-help.png`" mode="widthFix" />
+                <view class="balance-bottom flex">
+                    <view class="flex-1">
+                        <view class="label"><text>可用(元)</text></view>
+                        <view class="num num-font">{{ formatMoney(beerData.balance) }}</view>
                     </view>
-                    <text class="value">¥{{ pricePreview.freeze }}</text>
+                    <view class="flex-1" @click="toFrozen">
+                        <view class="label">
+                            <text>冻结中(元)</text>
+                            <uni-icons type="right" size="14" color="#000" />
+                        </view>
+                        <view class="num num-font">{{ formatMoney(beerData.frozen) }}</view>
+                    </view>
                 </view>
             </view>
-        </view>
 
-        <!-- 邀请码 -->
-        <view class="card flex  gap-md">
-            <view class="card-title flex-shrink-0">邀请码(选填)</view>
-            <input class="flex-1" type="number" v-model="employeeCode" placeholder="请输入邀请码" />
-        </view>
-
-        <!-- 支付方式 -->
-        <view class="card">
-            <view class="card-title">支付方式</view>
-            <view class="pay-item">
-                <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
-                <text class="pay-item-text">微信支付</text>
-                <custom-radio :model-value="true" :size="36" />
-            </view>
-        </view>
-
-        <!-- 充值规则 -->
-        <view class="rules" v-if="descriptions.length">
-            <view class="rules-title">充值规则</view>
-            <view class="rules-text" v-for="(item, i) in descriptions" :key="i">{{ i + 1 }}. {{ item }}</view>
-        </view>
-
-        <!-- 底部充值按钮 -->
-        <view class="bottom-btn">
-            <button class="bottom-btn-btn" :disabled="ruleError || !priceNum" @click="payChange">充值</button>
-        </view>
-
-        <!-- 弹窗: 开通啤酒卡 -->
-        <view class="modal-mask" v-if="openPopup">
-            <view class="modal-content">
-                <view class="modal-title">同意开通啤酒卡吗?</view>
-                <view class="modal-btns">
-                    <button class="modal-btns-btn btn-cancel" @click="openPopup = false">再想想</button>
-                    <button class="modal-btns-btn btn-confirm" @click="openBeerCard">同意</button>
+            <!-- 充值金额 -->
+            <view class="card">
+                <view class="card-title">充值金额(元)</view>
+                <view class="input-row">
+                    <text class="symbol">￥</text>
+                    <input class="input-row-input" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
+                </view>
+                <view class="rule-tip" :class="{ error: ruleError }">
+                    只能输入100的整数倍
+                </view>
+                <view class="preview-box">
+                    <view class="preview-row">
+                        <text>可用(元)</text>
+                        <text class="value">¥{{ pricePreview.usable }}</text>
+                    </view>
+                    <view class="preview-row">
+                        <view class="flex-center" @click="freezeTipPopup = true">
+                            <text>冻结(元)</text>
+                            <image class="tips-icon" :src="`${imgPrefix}wxa4.0/other/icon-help.png`" mode="widthFix" />
+                        </view>
+                        <text class="value">¥{{ pricePreview.freeze }}</text>
+                    </view>
                 </view>
             </view>
-        </view>
 
-        <!-- 弹窗: 实名认证 -->
-        <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
+            <!-- 邀请码 -->
+            <view class="card flex  gap-md">
+                <view class="card-title flex-shrink-0">邀请码(选填)</view>
+                <input class="flex-1" type="number" v-model="employeeCode" placeholder="请输入邀请码" />
+            </view>
 
-        <!-- 弹窗: 冻结规则 -->
-        <freeze-rule-modal v-model:show="freezeTipPopup" :frozen-rule="beerData.frozenRule" />
-
-        <!-- 弹窗: 充值成功 -->
-        <view class="modal-mask" v-if="successPopup">
-            <view class="modal-content">
-                <view class="modal-title">充值成功</view>
-                <view class="modal-btns">
-                    <button class="modal-btns-btn btn-cancel"
-                        @click="successPopup = false; openFreezePopup">继续充值</button>
-                    <button class="modal-btns-btn btn-confirm" @click="jumpToWine">去购物</button>
+            <!-- 支付方式 -->
+            <view class="card">
+                <view class="card-title">支付方式</view>
+                <view class="pay-item">
+                    <image class="pay-item-icon" :src="`${imgPrefix}wxa4.0/other/weChat.png`" mode="widthFix" />
+                    <text class="pay-item-text">微信支付</text>
+                    <custom-radio :model-value="true" :size="36" />
                 </view>
             </view>
-        </view>
+
+            <!-- 充值规则 -->
+            <view class="rules" v-if="descriptions.length">
+                <view class="rules-title">充值规则</view>
+                <view class="rules-text" v-for="(item, i) in descriptions" :key="i">{{ i + 1 }}. {{ item }}</view>
+            </view>
+
+            <!-- 底部充值按钮 -->
+            <btn-fixed :disabled="ruleError || !priceNum" font-size="32rpx" @click="payChange">充值</btn-fixed>
+
+            <!-- 弹窗: 开通啤酒卡 -->
+            <view class="modal-mask" v-if="openPopup">
+                <view class="modal-content">
+                    <view class="modal-title">同意开通啤酒卡吗?</view>
+                    <view class="modal-btns">
+                        <button class="modal-btns-btn btn-cancel" @click="openPopup = false">再想想</button>
+                        <button class="modal-btns-btn btn-confirm" @click="openBeerCard">同意</button>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 弹窗: 实名认证 -->
+            <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
+
+            <!-- 弹窗: 冻结规则 -->
+            <freeze-rule-modal v-model:show="freezeTipPopup" :frozen-rule="beerData.frozenRule" />
+
+            <!-- 弹窗: 充值成功 -->
+            <view class="modal-mask" v-if="successPopup">
+                <view class="modal-content">
+                    <view class="modal-title">充值成功</view>
+                    <view class="modal-btns">
+                        <button class="modal-btns-btn btn-cancel"
+                            @click="successPopup = false; openFreezePopup">继续充值</button>
+                        <button class="modal-btns-btn btn-confirm" @click="jumpToWine">去购物</button>
+                    </view>
+                </view>
+            </view>
+        </scroll-view>
     </view>
 </template>
 
@@ -262,13 +262,6 @@ onShow(() => {
 </script>
 
 <style scoped>
-.beer-page {
-    min-height: 100vh;
-    background: #f5f5f5;
-    padding: 32rpx 32rpx 200rpx;
-    box-sizing: border-box;
-}
-
 /* ===== 余额卡片 ===== */
 .balance-card {
     background: linear-gradient(58deg, #FFD01C 0.01%, #FFB31C 100%);
@@ -436,33 +429,6 @@ onShow(() => {
     color: #757575;
     line-height: 36rpx;
     margin-top: 4rpx;
-}
-
-/* ===== 底部按钮 ===== */
-.bottom-btn {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: #fff;
-    padding: 32rpx 32rpx calc(env(safe-area-inset-bottom));
-    box-sizing: border-box;
-}
-
-.bottom-btn-btn {
-    width: 100%;
-    height: 88rpx;
-    line-height: 88rpx;
-    background: #241dc2;
-    color: #fff;
-    border-radius: 44rpx;
-    font-size: 32rpx;
-    font-weight: 500;
-    text-align: center;
-}
-
-.bottom-btn-btn::after {
-    border: none;
 }
 
 /* ===== 弹窗 ===== */

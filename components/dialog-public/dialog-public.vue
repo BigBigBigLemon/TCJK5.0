@@ -4,7 +4,7 @@
       <image v-if="state.icon === 'success'" class="dialog-icon mb-md" :src="iconSuccess" mode="aspectFit" />
       <image v-else-if="state.icon === 'fail'" class="dialog-icon mb-md" :src="iconFail" mode="aspectFit" />
 
-      <text v-if="state.title" class="dialog-title font-semibold text-regular mb-sm text-center">{{ state.title }}</text>
+      <text v-if="state.title" class="dialog-title font-w700 text-regular mb-sm text-center">{{ state.title }}</text>
       <text v-if="state.content" class="dialog-content text-lg text-secondary text-center mb-lg">{{ state.content }}</text>
 
       <view v-if="state.buttons.length" class="dialog-buttons flex w-full gap-md">

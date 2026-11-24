@@ -5,7 +5,7 @@
         <view class="pagetop-box">
             <view class="pagetop flex-center">
                 <uni-icons type="location-filled" color="#111" size="22" />
-                <text class="city flex-shrink-0 flex  text-base font-medium"
+                <text class="city flex-shrink-0 flex  text-base font-w500"
                     @click="showDialogArea = true">{{ cityName || '未开启定位权限' }}</text>
                 <uni-icons type="down" color="#111" size="14" />
                 <view class="inputbox flex-center flex-1">
@@ -47,7 +47,7 @@
                     <view class="myaddress-item-header flex ">
                         <text v-if="item.labelName" class="tag">{{
                             item.labelName }}</text>
-                        <text class="address flex-1 text-lg font-medium text-ellipsis">{{ shortAddress(item.addressName)
+                        <text class="address flex-1 text-lg font-w500 text-ellipsis">{{ shortAddress(item.addressName)
                         }}</text>
                     </view>
                     <text class="userinfo flex text-base">{{ item.consigneeName }}&ensp;{{ item.mobile }}</text>
@@ -61,7 +61,7 @@
             <!-- 空态 -->
             <view v-else class="empty flex-between">
                 <text class="text-base">当前暂未添加收货地址</text>
-                <view class="empty-btn flex-center text-base font-medium text-white bg-brand" @click="goEditAddress">去添加
+                <view class="empty-btn flex-center text-base font-w500 text-white bg-brand" @click="goEditAddress">去添加
                 </view>
             </view>
         </view>
@@ -72,7 +72,7 @@
             </view>
             <view class="empty flex-between">
                 <text class="text-base">登录后使用我的收货地址</text>
-                <view class="empty-btn flex-center text-base font-medium text-white bg-brand"
+                <view class="empty-btn flex-center text-base font-w500 text-white bg-brand"
                     @click="loginModalShow = true">去登录
                 </view>
             </view>
@@ -97,7 +97,7 @@
             <view class="searchAddressList-child flex-between" v-for="(item, i) in searchResults" :key="i"
                 @click="handleSelectAddress(item, 'search')">
                 <view class="left">
-                    <view class="name text-lg font-medium">{{ item.name }}</view>
+                    <view class="name text-lg font-w500">{{ item.name }}</view>
                     <view class="address text-base">{{ item.address }}</view>
                 </view>
             </view>

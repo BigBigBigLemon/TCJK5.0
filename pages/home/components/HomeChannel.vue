@@ -5,7 +5,7 @@
     <scroll-view scroll-x class="cg-channel__tabs w-full box-border" scroll-with-animation
       :scroll-into-view="'nav' + currentTab" :show-scrollbar="false">
       <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i"
-        class="cg-channel__tab text-center font-medium transition-colors" :class="{ active: currentTab === i }"
+        class="cg-channel__tab text-center font-w500 transition-colors" :class="{ active: currentTab === i }"
         @tap="switchTab(i)">
         {{ tab.firstTitle }}
         <view class="cg-channel__active-bg"></view>
@@ -28,8 +28,8 @@
                   class="cg-channel__card-original text-xs text-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
                 </view>
-                <view class="cg-channel__card-price text-brand text-xl font-bold">
-                  <text class="cg-channel__card-yuan text-xs font-bold">￥</text>{{
+                <view class="cg-channel__card-price text-brand text-xl font-w900">
+                  <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
                   priceYuan(item.normalFinalTPrice) }}
                 </view>
               </view>
@@ -52,8 +52,8 @@
                   class="cg-channel__card-original text-xs text-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
                 </view>
-                <view class="cg-channel__card-price text-brand text-xl font-bold">
-                  <text class="cg-channel__card-yuan text-xs font-bold">￥</text>{{
+                <view class="cg-channel__card-price text-brand text-xl font-w900">
+                  <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
                   priceYuan(item.normalFinalTPrice) }}
                 </view>
               </view>

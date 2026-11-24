@@ -5,7 +5,7 @@
         <view class="pagetop-box">
             <view class="pagetop flex-center">
                 <uni-icons type="location-filled" color="#111" size="22" />
-                <text class="city flex-shrink-0 flex  text-base font-medium"
+                <text class="city flex-shrink-0 flex  text-base font-w500"
                     @click="showDialogArea = true">{{ cityName || '未开启定位权限' }}</text>
                 <uni-icons type="down" color="#111" size="14" />
                 <view class="inputbox flex-center flex-1">
@@ -19,7 +19,7 @@
                 <view class="searchAddressList-child flex-between" v-for="(item, i) in searchResults" :key="i"
                     @click="handleSelectAddress(item, 'search')">
                     <view class="left">
-                        <view class="name text-lg font-medium">{{ item.name }}</view>
+                        <view class="name text-lg font-w500">{{ item.name }}</view>
                         <view class="address text-base">{{ item.address }}</view>
                     </view>
                 </view>

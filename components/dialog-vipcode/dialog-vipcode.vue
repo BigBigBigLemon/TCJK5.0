@@ -1,11 +1,5 @@
 <template>
-    <half-sheet class="vipcode-dialog" v-model:show="visible" :height="'auto'" :hide-tab-bar="true" :z-index="999">
-        <!-- 头部标题栏 -->
-        <view class="vipcode-header">
-            <text class="vipcode-header-title">会员码</text>
-            <uni-icons class="vipcode-header-close" type="closeempty" size="20" color="#999" @click="close" />
-        </view>
-
+    <half-sheet class="vipcode-dialog" v-model:show="visible" title="会员码" :height="'auto'" :hide-tab-bar="true" :z-index="999">
         <!-- 内容卡片 —— 主题 CSS 变量注入, 子节点消费 -->
         <view class="vipcode-content" :style="vipThemeVars">
             <!-- 会员信息区 -->
@@ -41,7 +35,7 @@
         <image v-if="memberType !== 'SVIP_MEMBER' && memberCardInfo.icon" class="vipcode-membercard"
             :src="imgPrefix + memberCardInfo.icon" mode="scaleToFill" />
 
-        <!-- 底部 CTA —— 与 .vipcode-content 平级, 拿不到 CSS 变量, 单独传颜色 -->
+        <!-- 底部 CTA -->
         <view v-if="memberType !== 'SVIP_MEMBER'" class="vipcode-cta" :style="{ backgroundImage: `url(${btnBgUrl})` }"
             @click="goToVipPage">
             <text class="vipcode-cta-text" :style="{ color: ctaTextColor }">{{ vipCtaText }}</text>
@@ -310,28 +304,6 @@ onBeforeUnmount(stopTimer)
 </script>
 
 <style scoped>
-/* ===== 头部 ===== */
-.vipcode-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32rpx 32rpx 24rpx;
-}
-
-.vipcode-header-title {
-    font-size: 32rpx;
-    font-weight: 600;
-    color: #111;
-}
-
-.vipcode-header-close {
-    position: absolute;
-    right: 32rpx;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
 /* ===== 会员卡片 —— CSS 变量由 JS vipThemeVars 注入, 此处仅兜底 ===== */
 .vipcode-content {
     --vip-bg: #ffd01c;
@@ -341,7 +313,7 @@ onBeforeUnmount(stopTimer)
 
     position: relative;
     margin: 0 30rpx;
-    height: 760rpx;
+    height: 790rpx;
     border-radius: 20rpx;
     overflow: hidden;
     background: var(--vip-bg);
@@ -425,8 +397,8 @@ onBeforeUnmount(stopTimer)
 }
 
 .vipcode-equity-img {
-    width: 96rpx;
-    height: 96rpx;
+    width: 88rpx;
+    height: 88rpx;
 }
 
 .vipcode-equity-name {
@@ -444,7 +416,7 @@ onBeforeUnmount(stopTimer)
     margin: 30rpx;
 }
 
-/* ===== 底部 CTA —— 背景图由模板 :style 直接注入 ===== */
+/* ===== 底部 CTA ===== */
 .vipcode-cta {
     width: 690rpx;
     height: 120rpx;

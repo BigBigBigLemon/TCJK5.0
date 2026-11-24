@@ -4,7 +4,7 @@
     <!-- tab 横滑 -->
     <scroll-view scroll-x class="cg-tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab"
       :show-scrollbar="false">
-      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="cg-tab text-center font-medium transition-colors"
+      <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="cg-tab text-center font-w500 transition-colors"
         :class="{ active: currentTab === i }" @tap="switchTab(i)">
         {{ tab.firstTitle }}
         <view class="cg-tab__active-bg"></view>
@@ -22,10 +22,10 @@
                 :src="item.logo ? imgPrefix + item.logo : defaultImg" mode="aspectFill" />
             </view>
             <view class="cg-item__info w-full box-border">
-              <text class="cg-item__title text-clamp-2 text-primary font-medium" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
+              <text class="cg-item__title text-clamp-2 text-primary font-w500" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
               <view class="cg-item__price-row flex  mt-sm">
-                <view class="cg-item__price text-brand text-xl font-bold">
-                  <text class="cg-item__yuan text-brand text-xs font-bold">￥</text>{{ priceYuan(item.normalFinalTPrice)
+                <view class="cg-item__price text-brand text-xl font-w900">
+                  <text class="cg-item__yuan text-brand text-xs font-w900">￥</text>{{ priceYuan(item.normalFinalTPrice)
                   }}
                 </view>
                 <view v-if="item.normalFinalPrice > item.normalFinalTPrice"

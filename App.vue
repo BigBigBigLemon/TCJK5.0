@@ -92,6 +92,7 @@ page {
 
 /* ===== 2. Page 基础 ===== */
 page {
+  height: 100%;
   background-color: var(--color-bg);
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica,
     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -115,6 +116,20 @@ page {
 .page-container {
   padding: var(--spacing-page);
   box-sizing: border-box;
+}
+
+/* Skyline 滚动页面标准布局: flex-root + page-scroll */
+/* 配合 custom-navbar 使用, navbar 自带占位 view 在 flex 流中 */
+.flex-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.page-scroll {
+  flex: 1;
+  width: 100%;
+  overflow: auto;
 }
 
 /* --------- 字号 --------- */
@@ -172,20 +187,17 @@ page {
 }
 
 /* --------- 字重 --------- */
-.font-medium {
+.font-w500 {
   font-weight: 500;
 }
 
-.font-semibold {
-  font-weight: 600;
-}
-
-.font-bold {
+.font-w700 {
   font-weight: 700;
 }
 
-/* --------- 行高 --------- */
-/* (zero-ref 已删) */
+.font-w900 {
+  font-weight: 900;
+}
 
 /* --------- Flex --------- */
 .flex-center {
@@ -238,7 +250,6 @@ page {
 
 .flex {
   display: flex;
-  flex-direction: row;
 }
 
 .flex-wrap {

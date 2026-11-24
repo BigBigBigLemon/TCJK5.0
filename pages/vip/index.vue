@@ -1,6 +1,7 @@
 ﻿﻿<template>
   <!-- 根容器（主题 class 由当前卡类型自动切换）Skyline 不支持 page 级滚动, 必须用 scroll-view -->
-  <scroll-view scroll-y class="vip-root" :class="themeClass" :style="{ height: nav.windowHeight + 'px' }" :show-scrollbar="false">
+  <scroll-view scroll-y class="vip-root" :class="themeClass" :style="{ height: nav.windowHeight + 'px' }"
+    :show-scrollbar="false">
 
     <!-- ========== 未登录空态 ========== -->
     <view v-if="!userStore.isLogin" class="no-login flex-col-center">
@@ -13,37 +14,27 @@
     <!-- ========== 已登录 ========== -->
     <template v-else>
       <!-- ========== 会员卡片 swiper ========== -->
-      <VipCardSwiper :equity-list="equityList" :current="current" :vip-type="vipType"
-        @update:current="current = $event" @card-cta-click="onCardCtaClick" />
+      <VipCardSwiper :equity-list="equityList" :current="current" :vip-type="vipType" @update:current="current = $event"
+        @card-cta-click="onCardCtaClick" />
 
       <!-- ========== 会员专属券包 ========== -->
       <VipGiftBag :swiper-vip-type="currentType" :user-vip-type="vipType" @receive="receiveGiftBag" />
       <!-- ========== 会员专属权益 ========== -->
       <VipRights :rights-list="equityList[current]?.svr" :text-color="themeTextColor" />
-
-      <!-- ========== 会员开通按钮 ========== -->
-      <VipBottomBtn v-if="!popupShow" :visible="showBottomBtn" :swiper-vip-type="currentType"
-        :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew"
-        :location-permission="locate.locationPermission" @open-popup="openPopup" />
     </template>
 
-    <!-- ========== 开通/续费弹窗 ========== -->
-    <VipPopup v-model:show="popupShow" :title="popupTitle" v-model:recommender-value="recommenderValue"
-      :coupon-list="couponList" v-model:selected-gift="selectedGiftId" :theme="popupTheme">
-      <!-- 弹窗内的开通按钮 —— inline 模式始终显示, 不受 showBottomBtn (顶级会员隐藏底部 CTA) 影响 -->
-      <VipBottomBtn :visible="true" :swiper-vip-type="currentType" :is-plus-upgrade="isPlusUpgrade"
-        :is-renew="isRenew" :location-permission="locate.locationPermission" inline @confirm="onConfirmVip" />
-
-      <!-- 勾选协议 -->
-      <view class="agreement" :class="{ shake: shakeAgreement }" @click="agreed = !agreed">
-        <uni-icons :type="agreed ? 'checkbox-filled' : 'circle'" :size="18" :color="agreed ? '#241DC2' : '#ccc'" />
-        <text class="agreement-text">购买即视为同意</text>
-        <text class="agreement-link" @click.stop="openAgreement">《{{ agreementTitle }}》</text>
-      </view>
-    </VipPopup>
-
-    <!-- ========== E. 登录弹窗（全局浮层） ========== -->
   </scroll-view>
+  <!-- ========== 会员开通按钮 ========== -->
+  <VipBottomBtn v-if="!popupShow" :visible="showBottomBtn" :swiper-vip-type="currentType"
+    :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew" :location-permission="locate.locationPermission"
+    @open-popup="openPopup" />
+  <!-- ========== 开通/续费弹窗 ========== -->
+  <VipPopup v-model:show="popupShow" :title="popupTitle" v-model:recommender-value="recommenderValue"
+    :coupon-list="couponList" v-model:selected-gift="selectedGiftId" :theme="popupTheme"
+    :swiper-vip-type="currentType" :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew"
+    :location-permission="locate.locationPermission"
+    v-model:agreed="agreed" :agreement-title="agreementTitle" :is-plus-agreement="isPlusAgreement"
+    @confirm="onConfirmVip" />
 </template>
 
 <script setup>
@@ -81,8 +72,7 @@ const popupShow = ref(false)
 const recommenderValue = ref('')
 const selectedGiftId = ref(null)
 const current = ref(0)
-const agreed = ref(false) // 同意协议
-const shakeAgreement = ref(false)
+const agreed = ref(false) // 同意协议 (VipPopup 内勾选, 通过 v-model:agreed 回传)
 // 弹窗来源上下文, 用于区分 "PAID 用户看 PAID 卡时 BottomBtn 弹升级" vs "卡片底部弹续费"
 // 'normal'      —— 默认, 普通开通场景 (NORMAL开PLUS/VIP, PAID开VIP等)
 // 'upgrade'     —— PAID 用户点 BottomBtn, 弹窗标题 "开通VIP会员套餐", 调 rechargeVip
@@ -318,14 +308,9 @@ const buildPayParams = () => {
 }
 
 const onConfirmVip = async () => {
-  if (!agreed.value) {
-    shakeAgreement.value = true
-    setTimeout(() => shakeAgreement.value = false, 600)
-    return
-  }
+  // 协议校验已在 VipPopup 内部处理 (shakeAgreement + agreed 检查)
   const params = buildPayParams()
   try {
-    // payApi 由 (vipType, currentType, popupContext) 三元组决定
     const apiMap = { plus: rechargePlus, vip: rechargeVip, upgradeVip: rechargePlusUpgradeVip }
     const payData = await apiMap[payApi.value](params)
 
@@ -342,16 +327,9 @@ const onConfirmVip = async () => {
         popupShow.value = false
         refreshAll()
       },
-      fail: () => {
-        toast('支付未完成')
-      },
+      fail: () => toast('支付未完成'),
     })
   } catch { return }  // 拦截器已 toast, 这里只负责短路
-}
-
-const openAgreement = () => {
-  const file = isPlusAgreement.value ? 'userPLUS.html' : 'userVIP.html'
-  uni.navigateTo({ url: `/pages_order/webView?url=${import.meta.env.VITE_IMG_PREFIX}agreement/${file}` })
 }
 
 

@@ -1,6 +1,6 @@
 ﻿<template>
     <custom-navbar title="修改手机号" />
-  <view class="phone-page">
+    <view class="phone-page">
         <view class="list-card">
             <!-- 当前手机 / 新手机 -->
             <view class="list-item">
@@ -41,7 +41,8 @@
 
         <!-- 语音验证码 -->
         <view class="voice-tip" @click="sendVoiceCode">
-            没收到短信？试试 <text>语音验证码</text>
+            <text class="voice-text">没收到短信？试试</text>
+            <text class="voice-btn">获取语音验证码</text>
         </view>
     </view>
 </template>
@@ -261,8 +262,14 @@ const hidePhone = (mobile) => {
     justify-content: flex-end;
 }
 
-.voice-tip text {
+.voice-text {
+    color: #999;
+    display: inline-block;
+}
+
+.voice-btn {
     color: #241dc2;
+    display: inline-block;
 }
 
 /* ===== 主按钮 ===== */

@@ -2,7 +2,7 @@
   <view class="rights">
     <!-- 标题栏 -->
     <view class="title-box flex-between ">
-      <view class="title font-bold">专属权益</view>
+      <view class="title font-w900">专属权益</view>
       <view class="desc text-sm" :style="{ color: textColor }">查看权益详情<uni-icons type="right" size="14" :color="textColor" /></view>
     </view>
 

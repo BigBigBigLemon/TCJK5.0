@@ -1,198 +1,185 @@
 <template>
-  <view v-if="visible || closing" class="half-sheet fixed inset-0 pointer-events-none"
-    :class="{ 'half-sheet--show': animating }" :style="{ zIndex: zIndex }" @touchmove.stop.prevent="handleTouchmove">
-    <!-- 蒙层 -->
-    <view v-if="maskClosable" class="half-sheet__mask absolute inset-0" :class="{ 'half-sheet__mask--show': animating }"
-      @tap="handleMask"></view>
+  <!--
+    Skyline 兼容要点:
+    1. 根元素 fixed inset-0 + 背景色 —— hideTabBar 后 tabBar 位置不漏黑
+    2. 面板 position: fixed bottom: 0 —— 直接贴屏幕底部, 不受任何占位影响
+    3. pointer-events 初始透传, --show 态才开启
+  -->
+  <view v-if="shouldRender" class="half-sheet" :class="{ 'half-sheet--show': animating }"
+    @touchmove.stop.prevent>
 
-    <!-- 弹窗面板 -->
-    <view class="half-sheet__panel absolute left-0 right-0 bottom-0 bg-card box-border flex-col overflow-hidden"
-      :class="{ 'half-sheet__panel--show': animating }" :style="{ transitionDuration: duration + 'ms' }">
-      <!-- header slot -->
-      <view v-if="$slots.header" class="half-sheet__header flex-shrink-0">
-        <slot name="header" />
+    <!-- 蒙层 -->
+    <view v-if="maskClosable" class="half-sheet__mask" :class="{ 'half-sheet__mask--show': animating }"
+      @tap="onMaskTap"></view>
+
+    <!-- 面板: fixed bottom:0 贴屏幕底部 -->
+    <view class="half-sheet__panel" :class="{ 'half-sheet__panel--show': animating }"
+      :style="{ transitionDuration: duration + 'ms' }">
+
+      <!-- 关闭按钮 (通用交互, 内置到组件) -->
+      <view v-if="showClose" class="half-sheet__close" @click="emit('update:show', false)">
+        <uni-icons type="closeempty" size="22" color="#666"></uni-icons>
       </view>
 
-      <!-- default slot -->
-      <view class="half-sheet__body flex-1 hide-scrollbar">
+      <view v-if="title" class="half-sheet__header flex-shrink-0">
+        <text class="half-sheet__title font-w500">{{ title }}</text>
+      </view>
+
+      <view class="half-sheet__body flex-1">
         <slot />
       </view>
 
-      <!-- 安全区适配 -->
-      <view class="half-sheet__safe"></view>
+      <view class="half-sheet__safe" :style="{ height: safeBottom + 'px' }"></view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { onBackPress } from '@dcloudio/uni-app'
+import { getNavInfo } from '@/utils/nav'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
-  height: { type: String, default: '60vh' },
+  title: { type: String, default: '' },
   maskClosable: { type: Boolean, default: true },
-  zIndex: { type: Number, default: 999 },
+  hideTabBar: { type: Boolean, default: true },
   duration: { type: Number, default: 300 },
-  hideTabBar: { type: Boolean, default: true }
+  showClose: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:show', 'open', 'close'])
 
-/**
- * visible —— 是否渲染到 DOM（v-if 条件）
- * animating —— 是否处于动画目标态（class 控制 transform 0 / 100%）
- * closing —— 是否正在播放退出动画
- */
-const visible = ref(props.show)
+const shouldRender = ref(false)
 const animating = ref(false)
-const closing = ref(false)
 
-// v-if 条件：打开中 || 关闭动画中
-const shouldRender = computed(() => visible.value || closing.value)
+// 底部安全区: 有安全区取系统值, 无安全区兜底 16px (≈32rpx)
+const _nav = getNavInfo()
+const safeBottom = Math.min(_nav.safeBottomInset || 0, 16)
 
-// 项目 tabBar 页面列表（与 pages.json 保持同步）
-const TABBAR_PATHS = new Set([
-  'pages/home/index',
-  'pages/wine/index',
-  'pages/vip/index',
-  'pages/order/index',
-  'pages/my/index',
+const _TABBAR_ROUTES = new Set([
+  'pages/home/index', 'pages/wine/index',
+  'pages/vip/index', 'pages/order/index', 'pages/my/index',
 ])
 
-// 是否在 tabBar 页面（缓存到模块级，组件不销毁就不重复计算）
-let _cachedIsTabBarPage = null
-const _isCurrentTabBarPage = () => {
-  if (_cachedIsTabBarPage != null) return _cachedIsTabBarPage
+const _isTabBarPage = () => {
   try {
-    const pages = getCurrentPages()
-    const current = pages[pages.length - 1]
-    if (!current) { _cachedIsTabBarPage = false; return false }
-    const route = current.route || ''
-    _cachedIsTabBarPage = TABBAR_PATHS.has(route) || TABBAR_PATHS.has(route + '/index')
-  } catch (_) {
-    _cachedIsTabBarPage = false
-  }
-  return _cachedIsTabBarPage
+    const route = getCurrentPages()?.pop()?.route || ''
+    return _TABBAR_ROUTES.has(route) || _TABBAR_ROUTES.has(route + '/index')
+  } catch (_) { return false }
 }
 
-// 页面滚动锁定（兼容小程序 H5）— 必须在 watch(immediate:true) 之前定义
-const _lockPageScroll = (lock) => {
-  // #ifdef H5
-  document.body.style.overflow = lock ? 'hidden' : ''
-  // #endif
-  // 小程序通过 @touchmove.stop.prevent 处理
-}
-
-// 首次挂载标记：watch 因 immediate:true 在组件创建时触发一次，此时 false 分支
-// （关闭流程）中的 tabBar 操作是多余的，需要跳过
 let _isFirstRun = true
 
 watch(() => props.show, (val) => {
   if (val) {
-    // 打开流程
-    visible.value = true
-    closing.value = false
-    animating.value = false  // 起始态：transform: translateY(100%)
+    shouldRender.value = true
+    animating.value = false
 
-    // 隐藏原生 tabBar
-    if (props.hideTabBar && _isCurrentTabBarPage()) {
-      uni.hideTabBar({ animation: true })
-    }
+    // 先 hideTabBar, 等动画开始消退 (约 120ms) 再弹 sheet
+    // 模拟器下 hideTabBar 动画残留导致 tabBar 位置漏黑底
+    if (props.hideTabBar && _isTabBarPage()) uni.hideTabBar({ animation: true })
 
-    // 等一轮渲染 + reflow 后切到目标态，触发 CSS transition 补帧
     setTimeout(() => {
-      animating.value = true   // 目标态：transform: translateY(0)
-      // 进入动画结束后 emit open
-      setTimeout(() => emit('open'), props.duration + 20)
-    }, 30)
-    // 锁定背景滚动
-    _lockPageScroll(true)
+      animating.value = true
+      setTimeout(() => emit('open'), props.duration + 50)
+    }, 120)
   } else {
-    // 关闭流程
-    closing.value = true
-    animating.value = false   // 移除 --show class → transform 100%，CSS 自动播放退出
+    animating.value = false
     emit('close')
 
-    // 恢复 tabBar —— 和关闭动画同时开始, 不再等动画结束
-    // 注意：首次挂载时 show 已经是 false，此时不需要执行 tabBar 操作
-    if (!_isFirstRun && props.hideTabBar && _isCurrentTabBarPage()) {
+    if (!_isFirstRun && props.hideTabBar && _isTabBarPage()) {
       uni.showTabBar({ animation: true })
     }
 
-    // 退出动画结束后清理 DOM
     setTimeout(() => {
-      closing.value = false
-      visible.value = false
-    }, props.duration + 50)
-
-    // 解锁背景滚动
-    _lockPageScroll(false)
+      shouldRender.value = false
+    }, props.duration + 80)
   }
-
-  // 首次运行完毕后清除标记
   _isFirstRun = false
 }, { immediate: true })
 
-// 打开时阻止页面 touchmove 穿透
-const handleTouchmove = (e) => {
-  if (animating.value) {
-    e.preventDefault?.()
-    e.stopPropagation?.()
-  }
-}
+const onMaskTap = () => props.maskClosable && emit('update:show', false)
 
-const handleMask = () => {
-  if (props.maskClosable) {
-    emit('update:show', false)
-  }
-}
-
-// 返回键拦截
 onBackPress(() => {
-  if (props.show) {
-    emit('update:show', false)
-    return true
-  }
+  if (props.show) { emit('update:show', false); return true }
 })
 </script>
 
 <style scoped>
-/* half-sheet: 前缀 half-sheet-，BEM 结构 half-sheet__element--modifier */
+/* ---------- 根 ---------- */
+.half-sheet {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 999;
+}
 .half-sheet--show {
   pointer-events: auto;
 }
 
-/* 蒙层 */
+/* ---------- 蒙层 ---------- */
 .half-sheet__mask {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
   background-color: rgba(0, 0, 0, 0);
+  pointer-events: auto;
   transition: background-color 0.2s linear;
 }
-
 .half-sheet__mask--show {
   background-color: rgba(0, 0, 0, 0.5);
 }
 
-/* 弹窗面板 */
+/* ---------- 面板 ---------- */
+/* position: fixed bottom: 0 —— 直接贴屏幕底部, 不受 tabBar 占位影响 */
 .half-sheet__panel {
-  border-top-left-radius: var(--radius-xl);
-  border-top-right-radius: var(--radius-xl);
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background-color: var(--color-card);
+  border-top-left-radius: 24rpx;
+  border-top-right-radius: 24rpx;
   transform: translateY(100%);
   transition: transform cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
 }
-
 .half-sheet__panel--show {
   transform: translateY(0);
 }
 
-.half-sheet__body {
-  overflow-y: auto;
-  border-top-left-radius: var(--radius-xl);
-  border-top-right-radius: var(--radius-xl);
+/* ---------- 关闭按钮 ---------- */
+.half-sheet__close {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
 }
 
-/* iPhone 安全区 */
+/* ---------- header ---------- */
+.half-sheet__header {
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.half-sheet__title {
+  font-size: 32rpx;
+  color: #111;
+}
+
+/* ---------- 内部 ---------- */
+.half-sheet__body {
+  min-height: 0;
+  overflow-y: auto;
+}
 .half-sheet__safe {
-  height: env(safe-area-inset-bottom);
+  background-color: inherit;
 }
 </style>
