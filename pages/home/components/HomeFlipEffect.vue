@@ -41,15 +41,17 @@
         </view>
       </template>
 
-      <!-- ====== 翻转卡片层 (Skyline 不支持 3D transform, 用 2D 淡入淡出替代) ====== -->
+      <!-- ====== 翻转卡片层 (WebView 3D 翻转) ====== -->
       <view class="flip-card-overturn" @click="handleCardClick">
-        <view class="flip-card-face flip-card-front" :class="{ 'flip-card-face--hidden': !isFront }" @click.stop="flip">
-          <image v-if="data.mainPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.mainPic"
-            mode="aspectFill" />
-        </view>
-        <view class="flip-card-face flip-card-back" :class="{ 'flip-card-face--hidden': !isBack }" @click.stop="flip">
-          <image v-if="data.secPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.secPic"
-            mode="aspectFill" />
+        <view class="flip-card-inner" :style="{ transform: isFront ? 'rotateY(0deg)' : 'rotateY(180deg)' }">
+          <view class="flip-card-face flip-card-front" @click.stop="flip">
+            <image v-if="data.mainPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.mainPic"
+              mode="aspectFill" />
+          </view>
+          <view class="flip-card-face flip-card-back" @click.stop="flip">
+            <image v-if="data.secPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.secPic"
+              mode="aspectFill" />
+          </view>
         </view>
       </view>
     </view>
@@ -103,7 +105,7 @@ const beerRightImgs = [
   { size: 370, src: beerCircleSrc, anim: 'fe-sway8 5.8s infinite ease-in-out' },
 ]
 
-// ====== 2D 翻转状态 (Skyline 不支持 3D transform, 用前后层切换替代) ======
+// ====== 3D 翻转状态 ======
 const isFront = ref(true)
 const isBack = computed(() => !isFront.value)
 
@@ -147,9 +149,19 @@ const handleCardClick = () => {
   left: 10%;
   top: 70rpx;
   z-index: 11;
+  perspective: 1000px;
 }
 
-/* ====== 前后两层 (绝对定位叠加, 切换 opacity 实现 2D 翻牌) ====== */
+/* ====== 3D 翻转内层: rotateY 动画核心 ====== */
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ====== 前后两层 (绝对定位叠加, backface-visibility 隐藏背面) ====== */
 .flip-card-face {
   position: absolute;
   width: 100%;
@@ -157,19 +169,16 @@ const handleCardClick = () => {
   box-shadow: 0 12rpx 35rpx rgba(0, 0, 0, 0.15);
   overflow: hidden;
   border-radius: 18rpx;
-  transition: opacity 0.3s ease-out;
-  opacity: 1;
-  z-index: 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
-.flip-card-face--hidden {
-  opacity: 0;
-  z-index: 0;
-  pointer-events: none;
+.flip-card-front {
+  transform: rotateY(0deg);
 }
 
 .flip-card-back {
-  transform: none;
+  transform: rotateY(180deg);
 }
 
 .flip-card-img {

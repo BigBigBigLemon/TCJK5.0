@@ -3,7 +3,8 @@
         {
             "path": "pages/home/index",
             "style": {
-                "navigationBarTitleText": "首页"
+                "navigationBarTitleText": "首页",
+                "renderer": "webview"
             }
         },
         {
@@ -21,8 +22,7 @@
         {
             "path": "pages/order/index",
             "style": {
-                "navigationBarTitleText": "订单",
-                "renderer": "skyline"
+                "navigationBarTitleText": "订单"
             }
         },
         {
@@ -54,25 +54,29 @@
                 {
                     "path": "address/addressList",
                     "style": {
-                        "navigationBarTitleText": "我的收货地址"
+                        "navigationBarTitleText": "我的收货地址",
+                        "renderer": "webview"
                     }
                 },
                 {
                     "path": "address/selectAddress",
                     "style": {
-                        "navigationBarTitleText": "选择收货地址"
+                        "navigationBarTitleText": "选择收货地址",
+                        "renderer": "webview"
                     }
                 },
                 {
                     "path": "address/mapAddress",
                     "style": {
-                        "navigationBarTitleText": "选择收货地址"
+                        "navigationBarTitleText": "选择收货地址",
+                        "renderer": "webview"
                     }
                 },
                 {
                     "path": "address/editAddress",
                     "style": {
-                        "navigationBarTitleText": ""
+                        "navigationBarTitleText": "",
+                        "renderer": "webview"
                     }
                 },
                 {

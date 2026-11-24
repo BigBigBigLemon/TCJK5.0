@@ -128,7 +128,7 @@ const onGoodsTap = (item) => {
 
 /* --- 卡片容器: 四角不对称圆角 + 内联属性 --- */
 .ranking-swiper-cont {
-  width: 580rpx;
+  width: 625rpx;
   border-radius: 10rpx 60rpx 10rpx 10rpx;
   overflow: hidden;
   background: #fff;

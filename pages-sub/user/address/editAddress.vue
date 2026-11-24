@@ -1,6 +1,6 @@
 ﻿<template>
-    <custom-navbar title="" />
-  <view class="root">
+    <custom-navbar :title="title" />
+    <view class="root">
         <!-- 地图选点区 -->
         <view class="map-wrap">
             <tencent-map ref="mapRef" class="map" :latitude="addressInfo.loginLat" :longitude="addressInfo.loginLon"
@@ -77,6 +77,8 @@ const addressStore = useAddressStore()
 /** 'add' 新增 | 'edit' 编辑 */
 const mode = ref('add')
 const TITLE_MAP = { add: '新增收货地址', edit: '编辑收货地址' }
+const title = computed(() => TITLE_MAP[mode.value])
+
 
 // ===== 标签列表 (接口动态获取) =====
 const tags = ref([])
@@ -190,7 +192,7 @@ onLoad(async (options) => {
 
     // 1. 模式
     mode.value = options?.mode === 'edit' ? 'edit' : 'add'
-    uni.setNavigationBarTitle({ title: TITLE_MAP[mode.value] })
+    title.value = TITLE_MAP[mode.value]
 
     // 2. 编辑模式: 接收 addressInfo 对象
     if (mode.value === 'edit' && options?.addressInfo) {
@@ -288,8 +290,6 @@ onUnload(() => uni.$off('selectAddress', handleMapPicked))
     font-size: 24rpx;
     color: #666;
 }
-
-
 
 .addressbox .modify-btn {
     flex-shrink: 0;
