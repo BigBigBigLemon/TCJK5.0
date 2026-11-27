@@ -224,6 +224,13 @@
                         "navigationBarTitleText": "订单评价",
                         "renderer": "webview"
                     }
+                },
+                {
+                    "path": "return/return",
+                    "style": {
+                        "navigationBarTitleText": "售后详情",
+                        "renderer": "webview"
+                    }
                 }
             ]
         }

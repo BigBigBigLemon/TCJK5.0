@@ -441,8 +441,12 @@ const onMainBtnClick = (action) => {
     case 'go_payment': goPay(); break
     case 'again_buy': againBuy(); break
     case 'conform_delivery': confirmDelivery(); break
-    case 'apply_returns': navigatePlaceholder('申请售后'); break
-    case 'lookup_return': navigatePlaceholder('售后进度'); break
+    case 'apply_returns': // 申请售后
+      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${dataDetail.value?.orderCode || ''}` })
+      break
+    case 'lookup_return': // 售后进度
+      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${dataDetail.value?.orderCode || ''}&scene=detail` })
+      break
     case 'cancel': confirmCancel(); break
     case 'delete_order': confirmDelete(); break
     case 'go_comments': jumpToEvaluate(orderDetail.value); break

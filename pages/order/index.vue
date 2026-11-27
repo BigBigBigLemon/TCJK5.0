@@ -80,7 +80,8 @@
               </view>
             </view>
             <!-- 售后状态 -->
-            <text v-if="item.afterSalesStatus" class="after-sale-state text-color-accent">{{ item.afterSalesStatus }}</text>
+            <text v-if="item.afterSalesStatus" class="after-sale-state text-color-accent">{{ item.afterSalesStatus
+              }}</text>
             <!-- 主按钮 -->
             <view class="btnbox">
               <button v-for="btn in item.displayedButtons" :key="btn.action"
@@ -270,8 +271,12 @@ const btnClick = (item, action) => {
     case 'go_payment': goPay(item); break
     case 'again_buy': againBuy(item); break
     case 'conform_delivery': confirmDelivery(item); break
-    case 'apply_returns': navigatePlaceholder('申请售后'); break
-    case 'lookup_return': navigatePlaceholder('售后进度'); break
+    case 'apply_returns':
+      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${item.orderCode}` })
+      break
+    case 'lookup_return': // 售后进度
+      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${item.orderCode}&scene=detail` })
+      break
     case 'cancel': cancelConfirm(item); break
     case 'delete_order': deleteConfirm(item); break
     case 'go_comments': jumpToEvaluate(item); break
