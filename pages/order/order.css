@@ -5,7 +5,6 @@
 
 .order-page {
   box-sizing: border-box;
-  padding: 0 32rpx;
 }
 
 .root {
@@ -29,18 +28,34 @@
    猜你喜欢
    ================================================================ */
 .like {
-  margin-top: var(--spacing-lg);
-  padding-top: 20rpx;
-  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/order/like-bgimg.png") center / 100% 100% no-repeat;
+  position: relative;
+  margin: 32rpx;
   border-radius: var(--radius-md);
   overflow: hidden;
   transition: all 0.3s ease-in-out;
 }
 
+/* 背景图用 <image> 组件 + absolute 定位, 避免 WebView CSS background-image 被循环重请求的 bug */
+.like-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+}
+
+.like .text-changmai,
+.like .like-list {
+  position: relative;
+  z-index: 1;
+}
+
 .text-changmai {
   width: 90rpx;
   height: 32rpx;
-  margin-left: 22rpx;
+  margin: 26rpx 26rpx 0 26rpx;
 }
 
 .like-list {
@@ -80,53 +95,11 @@
 }
 
 /* ================================================================
-   tabs 切换 (Skyline sticky-header 吸顶)
-   ================================================================ */
-.tabs-wrapper {
-  background-color: var(--color-bg);
-  z-index: 100;
-}
-
-.tabs {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 86rpx;
-  padding: 0 12rpx;
-  gap: 40rpx;
-}
-
-.tabs text {
-  position: relative;
-  height: 100%;
-  padding: 4rpx 20rpx 0;
-  font-size: var(--font-lg);
-  line-height: 86rpx;
-  color: var(--color-text-secondary);
-}
-
-.tabs text.active {
-  font-weight: 700;
-  color: var(--brand-primary);
-}
-
-.tabs text.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: calc(100% - 40rpx);
-  height: 4rpx;
-  margin: 0 auto;
-  background-color: var(--brand-primary);
-}
-
-/* ================================================================
    订单列表容器
    ================================================================ */
 .orderlist {
   margin-bottom: 80rpx;
+  padding: 0 32rpx;
 }
 
 /* ================================================================
@@ -136,9 +109,6 @@
   padding: var(--spacing-md) var(--spacing-lg);
   background-color: var(--color-card);
   border-radius: var(--radius-md);
-}
-
-.order-child+.order-child {
   margin-top: var(--spacing-lg);
 }
 

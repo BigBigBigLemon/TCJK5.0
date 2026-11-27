@@ -23,7 +23,7 @@
                         <view class="address text-base">{{ item.address }}</view>
                     </view>
                 </view>
-                <view v-if="!searchResults.length" class="da-empty text-center text-base text-tertiary">未找到相关地址</view>
+                <view v-if="!searchResults.length" class="da-empty text-center text-base text-color-tertiary">未找到相关地址</view>
             </view>
         </view>
         <!-- 地图 -->

@@ -14,14 +14,14 @@
                         placeholder-style="color:#999" @input="debouncedSearch" />
                 </view>
             </view>
-            <view class="tip text-center text-base text-accent">注：因各地区商品可能存在差异，请选择准确的收货地址</view>
+            <view class="tip text-center text-base text-color-accent">注：因各地区商品可能存在差异，请选择准确的收货地址</view>
         </view>
 
         <!-- 定位区域 -->
         <view class="card locatebox bg-card radius-md">
             <view class="locatebox-header flex-between">
-                <text class="locatebox-title text-base text-tertiary">当前定位</text>
-                <text class="locatebox-action text-base text-brand" @click="handleRepositioning">重新定位</text>
+                <text class="locatebox-title text-base text-color-tertiary">当前定位</text>
+                <text class="locatebox-action text-base text-color-brand" @click="handleRepositioning">重新定位</text>
             </view>
             <view class="locatebox-address" @click="handleLocateSelect">
                 <template v-if="locateStore.locationPermission">
@@ -29,7 +29,7 @@
                     <view class="address text-base" v-if="locateAddress?.detailAddress">{{
                         locateAddress.detailAddress }}</view>
                 </template>
-                <view v-else class="no-permission text-base text-tertiary">定位服务未授权</view>
+                <view v-else class="no-permission text-base text-color-tertiary">定位服务未授权</view>
             </view>
         </view>
 
@@ -37,7 +37,7 @@
         <view class="card myaddress bg-card radius-md" v-if="userStore.isLogin">
             <view class="section-head flex-between text-base">
                 <text class="section-title flex ">我的收货地址</text>
-                <text class="section-action text-brand border" @click="goEditAddress">新增收货地址</text>
+                <text class="section-action text-color-brand border" @click="goEditAddress">新增收货地址</text>
             </view>
 
             <!-- 列表 -->
@@ -61,7 +61,7 @@
             <!-- 空态 -->
             <view v-else class="empty flex-between">
                 <text class="text-base">当前暂未添加收货地址</text>
-                <view class="empty-btn flex-center text-base font-w500 text-white bg-brand" @click="goEditAddress">去添加
+                <view class="empty-btn flex-center text-base font-w500 text-color-inverse bg-brand" @click="goEditAddress">去添加
                 </view>
             </view>
         </view>
@@ -72,7 +72,7 @@
             </view>
             <view class="empty flex-between">
                 <text class="text-base">登录后使用我的收货地址</text>
-                <view class="empty-btn flex-center text-base font-w500 text-white bg-brand"
+                <view class="empty-btn flex-center text-base font-w500 text-color-inverse bg-brand"
                     @click="loginModalShow = true">去登录
                 </view>
             </view>
@@ -101,7 +101,7 @@
                     <view class="address text-base">{{ item.address }}</view>
                 </view>
             </view>
-            <view v-if="!searchResults.length" class="da-empty text-center text-base text-tertiary">未找到相关地址</view>
+            <view v-if="!searchResults.length" class="da-empty text-center text-base text-color-tertiary">未找到相关地址</view>
         </view>
     </view>
 

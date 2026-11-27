@@ -1,11 +1,11 @@
 ﻿﻿<template>
   <!-- A. 自定义导航栏 (fixed, 透明 → 白色渐变, scroll-animated 驱动) -->
   <custom-navbar title="酒库" :show-back="false" show-search scroll-animated :scroll-top="navScrollTop"
-    :scroll-distance="bannerHeight - nav.navHeight" scroll-bg-color="#ffffff" search-placeholder="搜索酒品、活动..." />
+    :scroll-distance="bannerHeight - nav.navigationBarHeight" scroll-bg-color="#ffffff" search-placeholder="搜索酒品、活动..." />
 
   <!-- Skyline: type="custom" 开启 sticky-section / sticky-header 支持 -->
-  <scroll-view type="custom" scroll-y class="wine-page" :scroll-into-view="outerScrollId" scroll-with-animation :show-scrollbar="false"
-    @scroll="onOuterScroll" :style="{ height: nav.windowHeight + 'px' }">
+  <scroll-view type="custom" scroll-y class="wine-page" :scroll-into-view="outerScrollId" :scroll-into-view-offset="-94"
+    scroll-with-animation :show-scrollbar="false" @scroll="onOuterScroll" :style="{ height: nav.windowHeight + 'px' }">
 
     <!-- B. 广告轮播图 (自然流, 在 sticky-section 之前) -->
     <swiper class="banner" autoplay circular indicator-dots indicator-color="rgba(255,255,255,0.4)"
@@ -16,11 +16,11 @@
     </swiper>
 
     <!-- ========== sticky-section ==========
-         sticky-header 吸顶到 nav.navHeight 下方, D 区内容继续滚在 header 下面
+         sticky-header 吸顶到 nav.navigationBarHeight 下方, D 区内容继续滚在 header 下面
     -->
     <sticky-section>
       <!-- C. 配送 + 一级分类 (sticky-header 吸顶) -->
-      <sticky-header :offset-top="nav.navHeight">
+      <sticky-header :offset-top="nav.navigationBarHeight">
         <view class="section-c">
           <view class="delivery-bar">
             <view class="addr">
@@ -30,14 +30,16 @@
               <uni-icons type="right" size="12" color="#999" />
             </view>
             <view class="mode-switch">
-              <view class="mode-item" :class="{ active: deliveryMode === 'pickup' }" @tap="deliveryMode = 'pickup'">自取</view>
-              <view class="mode-item" :class="{ active: deliveryMode === 'delivery' }" @tap="deliveryMode = 'delivery'">配送</view>
+              <view class="mode-item" :class="{ active: deliveryMode === 'pickup' }" @tap="deliveryMode = 'pickup'">自取
+              </view>
+              <view class="mode-item" :class="{ active: deliveryMode === 'delivery' }" @tap="deliveryMode = 'delivery'">
+                配送</view>
             </view>
           </view>
           <view class="top-cats">
             <scroll-view scroll-x class="top-cats-scroll" :show-scrollbar="false">
-              <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat" :class="{ active: activeTopIdx === i }"
-                @tap="onTopCatTap(i)">
+              <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat"
+                :class="{ active: activeTopIdx === i }" @tap="onTopCatTap(i)">
                 <text>{{ cat.name }}</text>
                 <view v-if="activeTopIdx === i" class="top-cat-bar" />
               </view>
@@ -68,10 +70,9 @@
         </scroll-view>
 
         <scroll-view v-else scroll-y="true" :show-scrollbar="false" class="side-cats"
-          :class="{ 'side-cats--fixed': d1Stuck }"
-          :scroll-into-view="'side-' + activeSubIdx"
-          :style="d1Stuck ? { top: stickyD1Top + 'px', height: bodyHeight + 'px' } : {}"
-          scroll-with-animation @touchmove.stop.prevent>
+          :class="{ 'side-cats--fixed': d1Stuck }" :scroll-into-view="'side-' + activeSubIdx"
+          :style="d1Stuck ? { top: stickyD1Top + 'px', height: bodyHeight + 'px' } : {}" scroll-with-animation
+          @touchmove.stop.prevent>
           <view v-for="(sub, i) in currentTopData.subCategories" :key="sub.id" :id="'side-' + i" class="side-cat"
             :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">
             {{ sub.name }}
@@ -80,8 +81,8 @@
 
         <!-- D2: 右侧商品列表 (不滚, 内容自然流) -->
         <view class="product-list">
-          <view v-for="(sub, gi) in currentTopData.subCategories" :key="sub.id" :id="'group-' + gi" class="product-group"
-            :style="{ scrollMarginTop: stickyD1Top + 'px' }">
+          <view v-for="(sub, gi) in currentTopData.subCategories" :key="sub.id" :id="'group-' + gi"
+            class="product-group" :style="{ scrollMarginTop: stickyD1Top + 'px' }">
             <view class="group-title">{{ sub.name }}</view>
             <view v-for="p in sub.products" :key="p.id" class="product-card">
               <image class="product-img" :src="p.img" mode="aspectFill" />
@@ -149,7 +150,7 @@ const genProds = (prefix, count) =>
 
 const CATS = [
   ['茅台', '五粮液', '汾酒', '泸州老窖', '洋河', '剑南春', '西凤酒', '古井贡', '董酒', '习酒',
-   '郎酒', '金沙', '酒鬼酒', '舍得', '水井坊', '今世缘', '口子窖', '迎驾贡', '牛栏山', '红星二锅头'],
+    '郎酒', '金沙', '酒鬼酒', '舍得', '水井坊', '今世缘', '口子窖', '迎驾贡', '牛栏山', '红星二锅头'],
   ['法国', '意大利', '西班牙', '智利', '澳大利亚', '美国', '阿根廷'],
   ['威士忌', '伏特加', '金酒', '朗姆酒', '龙舌兰', '清酒', '梅酒'],
   ['进口啤酒', '国产啤酒'],
@@ -183,12 +184,12 @@ const navScrollTop = ref(0)
 
 const BANNER_RPX = 500
 const bannerHeight = computed(() => nav.windowWidth * BANNER_RPX / 750)
-const stickyD1Top = computed(() => nav.navHeight + sectionCHeight.value)
+const stickyD1Top = computed(() => nav.navigationBarHeight + sectionCHeight.value)
 const bodyHeight = computed(() => nav.windowHeight - stickyD1Top.value)
 
 // scrollTop 阈值: C 的底部到视口顶部
-// scrollTop >= bannerHeight - nav.navHeight → C 开始吸顶 → D1 开始吸顶
-const D1_STICK_THRESHOLD = computed(() => bannerHeight.value - nav.navHeight)
+// scrollTop >= bannerHeight - nav.navigationBarHeight → C 开始吸顶 → D1 开始吸顶
+const D1_STICK_THRESHOLD = computed(() => bannerHeight.value - nav.navigationBarHeight)
 
 // d1Stuck 和 d1ScrollYEnabled 同步切换:
 //   d1Stuck      = true  → D1 position:fixed (JS manual sticky)

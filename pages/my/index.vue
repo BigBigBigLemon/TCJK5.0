@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view :class="themeKey" :style="themeVars">
     <!-- 顶部区域 -->
     <view class="pagetop" :style="{ backgroundImage: pagetopBg }">
@@ -14,7 +14,7 @@
             <text class="font-w900">Hi，等你好酒了</text>
             <text class="font-w900">欢迎来到同城酒库～</text>
           </view>
-          <view class="login-btn bg-brand text-white text-md" @click="handleLogin">登录/注册</view>
+          <view class="login-btn bg-brand text-color-inverse text-md" @click="handleLogin">登录/注册</view>
         </view>
         <text class="tip text-base">登录后查看更多精彩内容</text>
       </view>

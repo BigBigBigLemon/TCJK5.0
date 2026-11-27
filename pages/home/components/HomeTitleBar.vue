@@ -1,7 +1,7 @@
-<template>
+﻿<template>
   <view class="home-title-bar flex-col">
-    <text class="home-title-bar__main text-xl font-w900 text-primary">{{ data.mainTitle }}</text>
-    <text v-if="data.subTitle" class="home-title-bar__sub text-base text-tertiary">{{ data.subTitle }}</text>
+    <text class="home-title-bar__main text-xl font-w900 text-color-primary">{{ data.mainTitle }}</text>
+    <text v-if="data.subTitle" class="home-title-bar__sub text-base text-color-tertiary">{{ data.subTitle }}</text>
   </view>
 </template>
 

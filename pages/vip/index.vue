@@ -25,7 +25,7 @@
 
   </scroll-view>
   <!-- ========== 会员开通按钮 ========== -->
-  <VipBottomBtn v-if="!popupShow" :visible="showBottomBtn" :swiper-vip-type="currentType"
+  <VipBottomBtn v-if="!popupShow && userStore.isLogin" :visible="showBottomBtn" :swiper-vip-type="currentType"
     :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew" :location-permission="locate.locationPermission"
     @open-popup="openPopup" />
   <!-- ========== 开通/续费弹窗 ========== -->

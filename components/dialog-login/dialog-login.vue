@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <half-sheet :show="sheetShow" height="78vh" :z-index="1000" @update:show="handleSheetUpdate" @open="onOpen"
     @close="onClose">
     <image class="headerBg" :src="`${imgPrefix}wxa4.0/login/loginBg.png`" mode="widthFix"></image>
@@ -43,8 +43,8 @@
           <text v-else>登录/注册</text>
         </view>
         <view class="voice-link-row flex-center py-md text-md">
-          <text class="voice-text text-tertiary">没有收到短信验证？请尝试</text>
-          <text class="voice-link text-brand" @click="sendVoiceCode">语音验证码</text>
+          <text class="voice-text text-color-tertiary">没有收到短信验证？请尝试</text>
+          <text class="voice-link text-color-brand" @click="sendVoiceCode">语音验证码</text>
         </view>
       </view>
 
@@ -62,8 +62,8 @@
           <image class="icon-circle" :src="currentView === 'quick'
             ? `${imgPrefix}wxa4.0/other/login-phone.png`
             : `${imgPrefix}wxa4.0/other/login-wechat.png`" mode="aspectFit" />
-          <text class="icon-label text-base text-secondary">{{ currentView === 'quick' ? '手机号' : '微信登录' }}</text>
-          <text class="text-sm text-tertiary">{{ currentView === 'quick' ? '' : '未注册手机号登录后自动注册为同城酒库会员' }}</text>
+          <text class="icon-label text-base text-color-secondary">{{ currentView === 'quick' ? '手机号' : '微信登录' }}</text>
+          <text class="text-sm text-color-tertiary">{{ currentView === 'quick' ? '' : '未注册手机号登录后自动注册为同城酒库会员' }}</text>
         </view>
       </view>
     </view>
@@ -72,19 +72,19 @@
     <view v-if="popupStatus" class="agreement-popup fixed inset-0 flex-center">
       <view class="agreement-popup-content bg-card radius-lg">
         <view class="agreement-popup-title text-center font-w700 mb-md">用户协议与隐私政策</view>
-        <text class="agreement-popup-text text-md text-secondary mb-lg">
+        <text class="agreement-popup-text text-md text-color-secondary mb-lg">
           未注册手机号登录后将自动生成账号, 请认真阅读
-          <text class="link text-brand" @click="openAgreement('agreement/summary.html')">《隐私政策》</text>
+          <text class="link text-color-brand" @click="openAgreement('agreement/summary.html')">《隐私政策》</text>
           和
-          <text class="link text-brand" @click="openAgreement('agreement/user.html')">《用户协议》</text>
+          <text class="link text-color-brand" @click="openAgreement('agreement/user.html')">《用户协议》</text>
           的全部条款, 接受后可开始使用我们的服务
         </text>
         <view class="agreement-popup-btns flex gap-md">
-          <view class="agreement-btn flex-1 flex-center radius-pill text-brand" @click="popupStatus = false">不同意</view>
+          <view class="agreement-btn flex-1 flex-center radius-pill text-color-brand" @click="popupStatus = false">不同意</view>
           <button v-if="currentView === 'quick'"
-            class="agreement-btn flex-1 flex-center radius-pill bg-brand text-white" open-type="getPhoneNumber"
+            class="agreement-btn flex-1 flex-center radius-pill bg-brand text-color-inverse" open-type="getPhoneNumber"
             @getphonenumber="agreePopup($event)">同意</button>
-          <view v-else class="agreement-btn flex-1 flex-center radius-pill bg-brand text-white" @click="agreePopup()">同意
+          <view v-else class="agreement-btn flex-1 flex-center radius-pill bg-brand text-color-inverse" @click="agreePopup()">同意
           </view>
         </view>
       </view>

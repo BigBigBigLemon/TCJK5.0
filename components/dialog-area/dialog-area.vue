@@ -4,10 +4,10 @@
 
     <!-- Tab 条 -->
     <view class="da-tabs flex px-lg border-b">
-      <text :class="{ active: levelIdx === 0, 'font-w900 text-brand': levelIdx === 0 }"
-        class="da-tab relative text-lg text-secondary" @tap="switchLevel(0)">{{ selects[0].name || '请选择省' }}</text>
-      <text v-if="selects[0].id" :class="{ active: levelIdx === 1, 'font-w900 text-brand': levelIdx === 1 }"
-        class="da-tab relative text-lg text-secondary" @tap="switchLevel(1)">{{ selects[1].name || '请选择市'
+      <text :class="{ active: levelIdx === 0, 'font-w900 text-color-brand': levelIdx === 0 }"
+        class="da-tab relative text-lg text-color-secondary" @tap="switchLevel(0)">{{ selects[0].name || '请选择省' }}</text>
+      <text v-if="selects[0].id" :class="{ active: levelIdx === 1, 'font-w900 text-color-brand': levelIdx === 1 }"
+        class="da-tab relative text-lg text-color-secondary" @tap="switchLevel(1)">{{ selects[1].name || '请选择市'
         }}</text>
     </view>
 
@@ -17,18 +17,18 @@
         @scroll="onScroll" :show-scrollbar="false">
         <view v-for="(items, letter) in groupedList" :key="letter" :id="`da-group-${letter}`"
           class="da-group overflow-hidden">
-          <text class="da-index mt-md px-sm text-sm text-tertiary">{{ letter }}</text>
+          <text class="da-index mt-md px-sm text-sm text-color-tertiary">{{ letter }}</text>
           <view class="da-items">
             <text v-for="item in items" :key="item.id"
-              :class="{ active: item.id === selects[levelIdx].id, 'text-brand font-w500': item.id === selects[levelIdx].id }"
-              class="da-item py-md px-sm text-lg text-regular" @tap="onPick(item)">{{ item.name }}</text>
+              :class="{ active: item.id === selects[levelIdx].id, 'text-color-brand font-w500': item.id === selects[levelIdx].id }"
+              class="da-item py-md px-sm text-lg text-color-regular" @tap="onPick(item)">{{ item.name }}</text>
           </view>
         </view>
       </scroll-view>
 
       <view class="da-side flex-col-center">
         <text v-for="letter in alphabet" :key="letter"
-          :class="{ active: activeLetter === letter, 'text-white bg-brand': activeLetter === letter }"
+          :class="{ active: activeLetter === letter, 'text-color-inverse bg-brand': activeLetter === letter }"
           class="da-side-item text-center text-xs radius-xs" @tap="onLetterTap(letter)">{{ letter }}</text>
       </view>
     </view>

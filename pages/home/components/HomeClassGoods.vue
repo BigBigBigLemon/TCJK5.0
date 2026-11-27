@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- ClassGoods: 精选推荐, 3 列 flex-wrap 网格 + tab 切换 -->
   <view class="class-goods" v-if="tabs.length">
     <!-- tab 横滑 -->
@@ -22,14 +22,14 @@
                 :src="item.logo ? imgPrefix + item.logo : defaultImg" mode="aspectFill" />
             </view>
             <view class="cg-item__info w-full box-border">
-              <text class="cg-item__title text-clamp-2 text-primary font-w500" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
+              <text class="cg-item__title text-clamp-2 text-color-primary font-w500" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
               <view class="cg-item__price-row flex  mt-sm">
-                <view class="cg-item__price text-brand text-xl font-w900">
-                  <text class="cg-item__yuan text-brand text-xs font-w900">￥</text>{{ priceYuan(item.normalFinalTPrice)
+                <view class="cg-item__price text-color-brand text-xl font-w900">
+                  <text class="cg-item__yuan text-color-brand text-xs font-w900">￥</text>{{ priceYuan(item.normalFinalTPrice)
                   }}
                 </view>
                 <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                  class="cg-item__price-original text-xs text-tertiary">
+                  class="cg-item__price-original text-xs text-color-tertiary">
                   ￥{{ priceYuan(item.normalFinalPrice) }}
                 </view>
               </view>
@@ -41,7 +41,7 @@
         </view>
       </swiper-item>
     </swiper>
-    <view v-if="!hasItems" class="cg-empty text-center text-base text-tertiary">暂无数据</view>
+    <view v-if="!hasItems" class="cg-empty text-center text-base text-color-tertiary">暂无数据</view>
   </view>
 </template>
 
@@ -173,6 +173,7 @@ const goDetail = (item) => {
 
 .cg-item__info {
   padding: 24rpx 16rpx;
+  height: 230rpx;
 }
 
 .cg-item__title {

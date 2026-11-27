@@ -27,7 +27,7 @@ export const switchTab = (url) => {
  */
 export const formatMoney = (fen) => {
   const num = Number(fen) || 0
-  return (num / 100).toFixed(2)
+  return (num / 100).toFixed(2).replace(/\.?0+$/, '')
 }
 
 /**
@@ -54,3 +54,36 @@ export const hidePhone = (mobile) => {
 
 // 通用跳转工具（含登录拦截）
 export { navigate, consumePendingNav } from './navigator.js'
+
+/**
+ * 时间戳 → 格式化日期字符串
+ * @param {number} timestamp 毫秒时间戳
+ * @param {string} format 格式模板 (占位符: yyyy MM dd hh mm ss)
+ * @param {string} defaultValue 为空时的默认值
+ * @returns {string}
+ */
+export const timestampToDate = (timestamp, format = 'yyyy-MM-dd hh:mm', defaultValue = '') => {
+  if (!timestamp) return defaultValue
+  const date = new Date(Number(timestamp))
+  if (isNaN(date.getTime())) return defaultValue
+  const pad = (n) => String(n).padStart(2, '0')
+  return format
+    .replace('yyyy', date.getFullYear())
+    .replace('MM', pad(date.getMonth() + 1))
+    .replace('dd', pad(date.getDate()))
+    .replace('hh', pad(date.getHours()))
+    .replace('mm', pad(date.getMinutes()))
+    .replace('ss', pad(date.getSeconds()))
+}
+
+/**
+ * 复制文本到剪贴板
+ * @param {string} text
+ */
+export const copyContent = (text) => {
+  uni.setClipboardData({
+    data: String(text || ''),
+    success: () => toast('复制成功'),
+    fail: () => toast('复制失败'),
+  })
+}

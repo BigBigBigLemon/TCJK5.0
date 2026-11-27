@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
 
 onLaunch(() => {
@@ -158,31 +158,31 @@ page {
 }
 
 /* --------- 颜色 --------- */
-.text-primary {
+.text-color-primary {
   color: var(--color-text-primary);
 }
 
-.text-regular {
+.text-color-regular {
   color: var(--color-text-regular);
 }
 
-.text-secondary {
+.text-color-secondary {
   color: var(--color-text-secondary);
 }
 
-.text-tertiary {
+.text-color-tertiary {
   color: var(--color-text-tertiary);
 }
 
-.text-white {
+.text-color-inverse {
   color: var(--color-text-inverse);
 }
 
-.text-brand {
+.text-color-brand {
   color: var(--brand-primary);
 }
 
-.text-accent {
+.text-color-accent {
   color: var(--brand-accent);
 }
 

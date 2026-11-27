@@ -1,6 +1,6 @@
 ﻿<template>
     <custom-navbar title="我的收货地址" />
-  <view class="root">
+    <view class="root">
         <!-- 空态 -->
         <view v-if="!displayList.length" class="empty-wrap">
             <empty-data img-url="wxa4.0/noData3.png" first-line="暂无收货地址" />

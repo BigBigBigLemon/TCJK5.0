@@ -9,3 +9,5 @@ export const payScanOrderV3 = (data) => post('/order/v3/orderPay', data, { showL
 export const confirmReceipt = (data) => post('/order/confirmReceipt', data, { showLoading: true })
 export const cancelOrder = (data) => post('/order/cancelOrder', data, { showLoading: true })
 export const deleteOrder = (params) => get('/order/deleteOrder', params)
+export const reminderOrder = (data) => post('/order/reminderOrder', data)
+export const updateSubscriptionPhoneNoB = (data) => post('/order/updateSubscriptionPhoneNoB', data)

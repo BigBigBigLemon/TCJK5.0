@@ -167,7 +167,6 @@ onBackPress(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1rpx solid #f0f0f0;
 }
 .half-sheet__title {
   font-size: 32rpx;

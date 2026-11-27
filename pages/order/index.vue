@@ -1,10 +1,8 @@
 ﻿<template>
   <custom-navbar title="订单" :showBack="false" />
   <scroll-view scroll-y type="custom" class="order-page" :show-scrollbar="false"
-    :style="{ height: scrollAreaHeight + 'px' }"
-    :scroll-top="orderScrollTop"
-    :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onOrderRefresh"
-    @scrolltolower="onOrderScrollLower">
+    :style="{ height: scrollAreaHeight + 'px' }" :scroll-top="orderScrollTop" :refresher-enabled="true"
+    :refresher-triggered="refreshing" @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower">
     <!-- 第一块 root: 未登录 / 常买列表 -->
     <view class="root">
       <!-- 未登录 -->
@@ -17,13 +15,14 @@
 
       <!-- 已登录: 常买列表 -->
       <view v-if="userStore.isLogin && likeList.length" class="like flex-col animate-fade-down animate-delay-1">
+        <image class="like-bg" :src="imgPrefix + 'wxa4.0/order/like-bgimg.png'" mode="aspectFill" />
         <image class="text-changmai" :src="imgPrefix + 'wxa4.0/other/text-changmai.png'" mode="aspectFill" />
         <scroll-view class="like-list" :scroll-x="true" enable-flex :show-scrollbar="false">
           <view class="like-list-item" v-for="item in likeList" :key="item.productCode">
             <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
               mode="aspectFill" />
             <text class="name text-ellipsis font-w700">{{ item.name }}</text>
-            <text class="num text-ellipsis text-tertiary">{{ item.saleCountTip }}</text>
+            <text class="num text-ellipsis text-color-tertiary">{{ item.saleCountTip }}</text>
           </view>
         </scroll-view>
       </view>
@@ -31,12 +30,8 @@
 
     <!-- tabs 吸顶区 (sticky-header 必须是 scroll-view 的直接子节点) -->
     <sticky-header v-if="userStore.isLogin">
-      <view class="tabs-wrapper">
-        <view id="tabs" class="tabs">
-          <text v-for="tab in tabs" :key="tab.key" :class="{ active: tabsActive === tab.key }"
-            @click="switchTab(tab.key)">{{ tab.label }}</text>
-        </view>
-      </view>
+      <custom-tabs v-model:active="tabsActive" :items="tabs" :item-width="140" :item-height="86" :gap="40" :padding="32"
+        :show-shadow="true" @change="onTabChange" />
     </sticky-header>
 
     <!-- 第二块 root: 订单列表 + 空状态 -->
@@ -47,8 +42,9 @@
           @click="jumpToDetail(item)">
           <!-- 头部 -->
           <view class="header">
-            <text class="text-primary font-w900 text-md">订单编号：{{ item.orderCode }}</text>
-            <text class="status" :class="{ 'text-accent': item.nowState === 'WAIT_PAY' }">
+            <text v-if="!item.returnCode" class="text-color-primary font-w900 text-md">订单编号：{{ item.orderCode }}</text>
+            <text v-else class="text-color-primary font-w900 text-md">退单编号：{{ item.returnCode }}</text>
+            <text class="status" :class="{ 'text-color-accent': item.nowState === 'WAIT_PAY' }">
               <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>
               {{ item.nowStateStr }}
             </text>
@@ -57,7 +53,7 @@
           <!-- 店铺 -->
           <view class="dianpu">
             <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
-            <text class="text-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
+            <text class="text-color-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
           </view>
 
           <!-- 商品 + 金额 -->
@@ -67,8 +63,8 @@
                 lazy-load :src="imgPrefix + (orderItem.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
             </view>
             <view class="pricebox">
-              <text class="num-font text-primary">{{ formatMoney(item.payableAmount) }}</text>
-              <text class="text-tertiary text-sm">共{{ item.quantity }}件</text>
+              <text class="num-font text-color-primary">{{ formatMoney(item.payableAmount) }}</text>
+              <text class="text-color-tertiary text-sm">共{{ item.quantity }}件</text>
             </view>
           </view>
 
@@ -77,14 +73,14 @@
             <!-- 更多 -->
             <view v-if="item.moreDisplayedButtons?.length" class="morebox">
               <view v-if="item.showMoreBtn" class="mask" @click.stop="toggleMore(item)"></view>
-              <button class="btn-more text-brand" @click.stop="toggleMore(item)">更多</button>
+              <button class="btn-more text-color-brand" @click.stop="toggleMore(item)">更多</button>
               <view v-if="item.showMoreBtn" class="btnlist">
-                <text v-for="btn in item.moreDisplayedButtons" :key="btn.action" class="text-brand"
+                <text v-for="btn in item.moreDisplayedButtons" :key="btn.action" class="text-color-brand"
                   @click.stop="btnClick(item, btn.action)">{{ btn.title }}</text>
               </view>
             </view>
             <!-- 售后状态 -->
-            <text v-if="item.afterSalesStatus" class="after-sale-state text-accent">{{ item.afterSalesStatus }}</text>
+            <text v-if="item.afterSalesStatus" class="after-sale-state text-color-accent">{{ item.afterSalesStatus }}</text>
             <!-- 主按钮 -->
             <view class="btnbox">
               <button v-for="btn in item.displayedButtons" :key="btn.action"
@@ -120,7 +116,7 @@ const userStore = useUserStore()
 // scroll-view 精确高度 = 窗口高度 - 导航栏高度
 const scrollAreaHeight = computed(() => {
   const nav = getNavInfo()
-  return nav.windowHeight - nav.navHeight
+  return nav.windowHeight - nav.navigationBarHeight
 })
 
 // ========== 状态 ==========
@@ -248,20 +244,17 @@ const startCountdown = (item) => {
 }
 
 // ========== 事件 ==========
-const switchTab = (key) => {
-  if (tabsActive.value === key) return
-  tabsActive.value = key
-  // scroll-top 只在值变化时触发, 先清再设确保每次都滚回顶部
-  orderScrollTop.value = -1
-  nextTick(() => { orderScrollTop.value = 0 })
+/** 切换 tab 时触发 */
+const onTabChange = (key) => {
+  // 滚动到顶部, 避免列表加载时滚动到顶部位置
+  orderScrollTop.value = 0
 }
-
 const toggleMore = (item) => {
   item.showMoreBtn = !item.showMoreBtn
 }
 
 const jumpToDetail = (item) => {
-  uni.navigateTo({ url: `/pages-sub/user/address/selectAddress?orderCode=${item.orderCode}` })
+  uni.navigateTo({ url: `/pages-sub/order/detail/detail?orderCode=${item.orderCode}` })
 }
 
 /**

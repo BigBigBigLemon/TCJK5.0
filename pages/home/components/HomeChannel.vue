@@ -1,9 +1,9 @@
-<template>
+﻿<template>
   <!-- Channel: 商品频道, 多 tab + 两列瀑布流 -->
   <view class="cg-channel" v-if="tabs.length">
     <!-- tab 横滑 -->
     <scroll-view scroll-x class="cg-channel__tabs w-full box-border" scroll-with-animation
-      :scroll-into-view="'nav' + currentTab" :show-scrollbar="false">
+      :scroll-into-view="'nav' + currentTab" :show-scrollbar="false" >
       <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i"
         class="cg-channel__tab text-center font-w500 transition-colors" :class="{ active: currentTab === i }"
         @tap="switchTab(i)">
@@ -23,12 +23,12 @@
                 @click="goDetail(item)">
                 <image class="cg-channel__card-img" :src="item.logo ? imgPrefix + item.logo : ''"
                   mode="widthFix" lazy-load />
-                <text class="cg-channel__card-title text-clamp-2 text-primary" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
+                <text class="cg-channel__card-title text-clamp-2 text-color-primary" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
                 <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                  class="cg-channel__card-original text-xs text-tertiary">
+                  class="cg-channel__card-original text-xs text-color-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
                 </view>
-                <view class="cg-channel__card-price text-brand text-xl font-w900">
+                <view class="cg-channel__card-price text-color-brand text-xl font-w900">
                   <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
                   priceYuan(item.normalFinalTPrice) }}
                 </view>
@@ -47,12 +47,12 @@
                 @click="goDetail(item)">
                 <image class="cg-channel__card-img" :src="item.logo ? imgPrefix + item.logo : ''"
                   mode="widthFix" lazy-load />
-                <text class="cg-channel__card-title text-clamp-2 text-primary" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
+                <text class="cg-channel__card-title text-clamp-2 text-color-primary" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
                 <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                  class="cg-channel__card-original text-xs text-tertiary">
+                  class="cg-channel__card-original text-xs text-color-tertiary">
                   <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
                 </view>
-                <view class="cg-channel__card-price text-brand text-xl font-w900">
+                <view class="cg-channel__card-price text-color-brand text-xl font-w900">
                   <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
                   priceYuan(item.normalFinalTPrice) }}
                 </view>

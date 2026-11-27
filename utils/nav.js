@@ -15,13 +15,11 @@ export const getNavInfo = () => {
   const menuButtonLeft = menuButtonInfo.left
   const menuButtonRight = menuButtonInfo.right
   const menuButtonHeight = menuButtonInfo.height
-  const navigationBarHeight = 44
-  const navHeight = statusBarHeight + navigationBarHeight
+  const navigationBarHeight = menuButtonBottom + 8
 
   cached = {
     statusBarHeight,
     navigationBarHeight,
-    navHeight,
     menuButtonTop,
     menuButtonBottom,
     menuButtonLeft,
@@ -32,7 +30,7 @@ export const getNavInfo = () => {
     safeAreaInsets,
     safeBottomInset,
     scrollHeight(extraTop = 0, extraBottom = 50) {
-      return windowHeight - navHeight - extraTop - extraBottom
+      return windowHeight - navigationBarHeight - extraTop - extraBottom
     },
   }
 

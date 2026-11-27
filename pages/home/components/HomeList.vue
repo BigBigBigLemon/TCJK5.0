@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- List (Ranking): 热销排行榜 -->
   <view class="rankingList w-full">
     <!-- tab 横向滚动 (sticky, 灰色条) -->
@@ -34,13 +34,13 @@
                 <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="widthFix" lazy-load />
               </view>
               <view class="ranking-item-right flex flex-col flex-1">
-                <text class="ranking-item-title text-clamp-2 text-primary font-w500" max-lines="2" overflow="ellipsis">{{ listItem.name }}</text>
+                <text class="ranking-item-title text-clamp-2 text-color-primary font-w500" max-lines="2" overflow="ellipsis">{{ listItem.name }}</text>
                 <view class="ranking-item-priceBox flex  mt-sm">
                   <view class="ranking-item-price flex items-baseline text-xl font-w900">
                     <text class="text-sm font-w900">¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
                   </view>
                   <view v-if="listItem.normalFinalPrice > listItem.normalFinalTPrice"
-                    class="ranking-item-original text-xs text-tertiary">
+                    class="ranking-item-original text-xs text-color-tertiary">
                     <text>¥</text>{{ ((listItem.normalFinalPrice || 0) / 100).toFixed(2) }}
                   </view>
                 </view>
@@ -50,7 +50,7 @@
               </view>
             </view>
           </scroll-view>
-          <view v-else class="ranking-empty text-center text-base text-tertiary">暂无数据</view>
+          <view v-else class="ranking-empty text-center text-base text-color-tertiary">暂无数据</view>
         </view>
       </swiper-item>
     </swiper>

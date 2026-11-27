@@ -1,13 +1,13 @@
-﻿﻿﻿<template>
+﻿﻿<template>
   <view class="custom-navbar fixed box-border" :style="navbarStyle">
     <!-- 顶部占位: 状态栏高度 -->
-    <view :style="{ height: nav.statusBarHeight + 'px' }"></view>
+    <view :style="{ height: nav.menuButtonTop + 'px' }"></view>
 
     <!-- 导航栏内容行 -->
-    <view class="custom-navbar__row" :style="{ height: nav.navigationBarHeight + 'px' }">
+    <view class="custom-navbar__row" :style="{ height: nav.menuButtonHeight + 'px' }">
       <!-- 左侧: 返回按钮 (正常 flex 布局) -->
       <view class="custom-navbar__side custom-navbar__side--left">
-        <view v-if="showBack" class="custom-navbar__back flex-center h-full text-regular"
+        <view v-if="showBack" class="custom-navbar__back flex-center h-full text-color-regular"
           :style="{ width: nav.menuHeight + 'px' }" @tap="handleBack">
           <uni-icons type="left" size="20" color="#333"></uni-icons>
         </view>
@@ -22,13 +22,13 @@
       <!-- ========== 中间: 搜索框 or 标题 (absolute 脱离 flex 流, 绝对屏幕正中) ========== -->
       <!-- pointer-events: none 让点击穿透到下层左右按钮; 子元素独立开启 pointer-events -->
       <view class="custom-navbar__center">
-        <view v-if="showSearch" class="custom-navbar__search pointer-events-auto w-full radius-pill bg-bg text-md text-tertiary box-border"
+        <view v-if="showSearch" class="custom-navbar__search pointer-events-auto w-full radius-pill bg-bg text-md text-color-tertiary box-border"
           :style="{ height: nav.menuHeight + 'px', maxWidth: searchMaxWidth }" @tap="handleSearch">
           <text class="custom-navbar__search-icon text-lg">⌕</text>
           <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>
         </view>
         <view v-else
-          class="custom-navbar__title pointer-events-auto text-xl font-w500 text-regular overflow-hidden text-ellipsis">
+          class="custom-navbar__title pointer-events-auto text-md font-w500 text-color-primary overflow-hidden text-ellipsis">
           <slot>{{ title }}</slot>
         </view>
       </view>
@@ -36,7 +36,7 @@
   </view>
 
   <!-- 占位: 撑开状态栏 + 导航栏高度, 防止内容被 fixed 导航栏覆盖 -->
-  <view :style="{ height: nav.navHeight + 'px' }"></view>
+  <view class="placeholder" :style="{ height: nav.menuButtonBottom + 8 + 'px' }"></view>
 </template>
 
 <script setup>
@@ -61,6 +61,7 @@ const emit = defineEmits(['back', 'search'])
 
 const nav = computed(() => {
   const info = getNavInfo()
+  console.log(info)
   return { ...info, menuHeight: info.menuButtonInfo?.height || 32 }
 })
 
@@ -82,7 +83,7 @@ const bgOpacity = computed(() => {
 // 背景色：不启用动画 → 直接用 bgColor；启用 → hex 转 rgba 带 opacity
 const navbarStyle = computed(() => {
   const base = {
-    height: nav.value.navHeight + 'px',
+    height: nav.value.menuButtonBottom + 8 + 'px',
     backgroundColor: props.scrollBgColor
   }
   if (props.scrollAnimated) {

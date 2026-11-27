@@ -206,6 +206,19 @@
                     }
                 }
             ]
+        },
+        {
+            "root": "pages-sub/order",
+            "name": "order",
+            "pages": [
+                {
+                    "path": "detail/detail",
+                    "style": {
+                        "navigationBarTitleText": "订单详情",
+                        "renderer": "webview"
+                    }
+                }
+            ]
         }
     ],
     "tabBar": {
@@ -260,6 +273,7 @@
             "^btn-fixed$": "@/components/btn-fixed/btn-fixed.vue",
             "^custom-radio$": "@/components/custom-radio/custom-radio.vue",
             "^custom-navbar$": "@/components/custom-navbar/custom-navbar.vue",
+            "^custom-tabs$": "@/components/custom-tabs/custom-tabs.vue",
             "^dialog-area$": "@/components/dialog-area/dialog-area.vue",
             "^dialog-vipcode$": "@/components/dialog-vipcode/dialog-vipcode.vue",
             "^dialog-wallet$": "@/components/dialog-wallet/dialog-wallet.vue",

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- KVPlate: 首页最顶部的运营板, banner + 地址栏 + 搜索 + 用户卡 + 入口 + 二级菜单 -->
   <view class="home-kv-plate">
     <!-- 滚动联动渐显渐隐的 sticky 顶栏 -->
@@ -6,7 +6,7 @@
       <view class="menuItem flex-col  gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i">
         <image class="menuIcon" :src="item.Pic" mode="widthFix"
           :style="{ marginTop: menuButtonInfo.menuButtonTop + 'px' }"></image>
-        <view class="name home-font text-primary">{{ item.firstTitle }}</view>
+        <view class="name home-font text-color-primary">{{ item.firstTitle }}</view>
       </view>
     </view>
     <!-- 背景 banner - 绝对定位铺满整块 -->
@@ -19,7 +19,7 @@
       <view class="address-content flex  gap-xs pl-10rpx"
         @click="uni.navigateTo({ url: '/pages-sub/user/address/selectAddress' })">
         <uni-icons type="location-filled" color="#111" size="18" />
-        <text class="address text-md font-w900 text-primary">{{ displayAddress }}</text>
+        <text class="address text-md font-w900 text-color-primary">{{ displayAddress }}</text>
         <uni-icons type="right" color="#111" size="14" />
       </view>
     </view>
@@ -28,21 +28,21 @@
     <view
       class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
       <uni-icons type="search" color="#111" size="18" />
-      <text class="searchText text-base pl-12rpx text-tertiary">试试搜索 送礼推荐</text>
+      <text class="searchText text-base pl-12rpx text-color-tertiary">试试搜索 送礼推荐</text>
     </view>
 
     <!-- 用户卡片 -->
     <view class="section user-card bg-card radius-md p-lg mb-sm">
       <view class="user-card-login flex-between height-80rpx" v-if="!userStore.isLogin">
-        <text class="welcome text-lg font-w900 text-primary">欢迎您，请登录</text>
-        <view class="login-btn text-white text-base font-w900 bg-brand" @click="handleLogin">立即登录</view>
+        <text class="welcome text-lg font-w900 text-color-primary">欢迎您，请登录</text>
+        <view class="login-btn text-color-inverse text-base font-w900 bg-brand" @click="handleLogin">立即登录</view>
       </view>
       <view v-else class="user-card-info flex-between">
         <view class="user-card-left flex-center">
           <image class="vip-code mr-20rpx" :src="`${imgPrefix}wxa4.0/other/vip-code.png`" @click="handleVipCodeClick"
             mode="widthFix"></image>
           <view class="vip-info flex-col items-start justify-center font-w900 text-lg leading-48rpx">
-            <text class="vip-nickname text-primary">Hi {{ userStore.userInfo.nickName || '用户-' +
+            <text class="vip-nickname text-color-primary">Hi {{ userStore.userInfo.nickName || '用户-' +
               userStore.userInfo.mobile.slice(-4) }}</text>
             <image class="vip-type" :src="vipTypeImg" mode="heightFix" />
           </view>
@@ -50,12 +50,12 @@
         <view class="user-card-right flex-center">
           <view class="user-card-right-item flex-col-center"
             @click="uni.navigateTo({ url: '/pages-sub/user/coupon/coupon' })">
-            <view class="text text-base text-primary">优惠劵</view>
+            <view class="text text-base text-color-primary">优惠劵</view>
             <view class="num num-font">{{ userStore.userInfo.couponQuantity || 0 }}</view>
           </view>
           <view class="border"></view>
           <view class="user-card-right-item flex-col-center" @click="handleWalletClick">
-            <view class="text text-base text-primary">余额</view>
+            <view class="text text-base text-color-primary">余额</view>
             <view class="num num-font">{{ formatMoney(userStore.userInfo.walletBalance) }}</view>
           </view>
         </view>
@@ -70,7 +70,7 @@
             <view v-for="(item, i) in page" :key="i"
               class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
               <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
-              <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{
+              <text class="home-kv-plate__second-title text-xs text-color-secondary text-center text-ellipsis maxw-110rpx">{{
                 item.firstTitle }}</text>
             </view>
           </view>
@@ -80,7 +80,7 @@
         <view v-for="(item, i) in secondContents" :key="i"
           class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
           <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
-          <text class="home-kv-plate__second-title text-xs text-secondary text-center text-ellipsis maxw-110rpx">{{
+          <text class="home-kv-plate__second-title text-xs text-color-secondary text-center text-ellipsis maxw-110rpx">{{
             item.firstTitle }}</text>
         </view>
       </view>
@@ -92,8 +92,8 @@
       <view v-for="(item, i) in mainContents" :key="i" class="menu-item flex-around" @click="handleJump(item)">
         <image class="menu-img mt-6rpx mr-16rpx" :src="item.Pic" mode="widthFix" />
         <view class="menu-text">
-          <text class="menu-title home-font text-lg text-primary">{{ item.firstTitle }}</text>
-          <text class="menu-sub text-xs text-tertiary text-ellipsis">{{ item.secTitle }}</text>
+          <text class="menu-title home-font text-lg text-color-primary">{{ item.firstTitle }}</text>
+          <text class="menu-sub text-xs text-color-tertiary text-ellipsis">{{ item.secTitle }}</text>
         </view>
       </view>
     </view>

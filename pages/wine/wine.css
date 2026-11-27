@@ -1,6 +1,6 @@
 /* ========== 整体 ========== */
 /* scroll-view 必须 position: fixed 从 page y=0 开始
-   否则 custom-navbar 渲染的占位 view 会把它往下推 navHeight, 导致 sticky 双倍偏移 */
+   否则 custom-navbar 渲染的占位 view 会把它往下推 nav.navigationBarHeight, 导致 sticky 双倍偏移 */
 .wine-page {
   position: fixed;
   top: 0;
@@ -23,7 +23,7 @@
 
 /* ========== C. 配送 + 一级分类 (Skyline sticky-header 组件负责吸顶)
    旧方案: position: sticky + using-sticky
-   新方案: scroll-view type="custom" + sticky-header offset-top="nav.navHeight"
+   新方案: scroll-view type="custom" + sticky-header offset-top="nav.navigationBarHeight"
 */
 .section-c {
   z-index: 100;
