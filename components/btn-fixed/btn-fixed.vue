@@ -65,7 +65,7 @@ const rootStyle = computed(() => {
   if (props.bg) s.background = props.bg
   else if (props.mode === 'bar') s.background = '#fff'
   if (props.mode === 'float') s.bottom = props.bottomGap
-  console.log(s)
+  s.bottom = props.bottomGap
   return s
 })
 
@@ -112,7 +112,7 @@ const handleClick = (e) => {
 
 .btn-fixed--mode-float {
   left: 50%;
-  width: auto;
+  /* width: auto; */
   transform: translateX(-50%);
 }
 

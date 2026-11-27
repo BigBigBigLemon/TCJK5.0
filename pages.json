@@ -217,6 +217,13 @@
                         "navigationBarTitleText": "订单详情",
                         "renderer": "webview"
                     }
+                },
+                {
+                    "path": "evaluate/index",
+                    "style": {
+                        "navigationBarTitleText": "订单评价",
+                        "renderer": "webview"
+                    }
                 }
             ]
         }
@@ -284,7 +291,7 @@
             "^agreement-(.*)": "@/components/dialog-login/agreement-$1.vue",
             "^kyc-(.*)": "@/pages-sub/user/components/kyc-$1/kyc-$1.vue",
             "^freeze-(.*)": "@/pages-sub/user/components/freeze-$1/freeze-$1.vue",
-            "^tencent-(.*)": "@/pages-sub/user/components/tencent-$1/tencent-$1.vue",
+            "^tencent-(.*)": "@/components/tencent-$1/tencent-$1.vue",
             "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue"
         }
     },

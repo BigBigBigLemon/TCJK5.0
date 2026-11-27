@@ -5,8 +5,14 @@
     <order-state :order-detail="orderDetail" :sticky-top="navigationBarHeight" :is-stuck="stickyActive"
       @get-detail="getDetail" />
 
+    <!-- 骑手位置地图 (配送中 + 有坐标时显示) -->
+    <view v-if="showMap" class="map-wrap">
+      <tencent-map ref="mapRef" :latitude="mapCenter.latitude" :longitude="mapCenter.longitude" :markers="markers"
+        coord-system="bd09" @region-change="onRegionChange" @marker-tap="onMarkerTap" @map-tap="onMapTap"
+        @updated="onMapUpdated" @locate-success="onLocateSuccess" @locate-fail="onLocateFail" />
+    </view>
     <!-- ========== 门店配送 ========== -->
-    <view v-if="isStoreDelivery" class="deliver-card card">
+    <view v-if="isStoreDelivery" class="deliver-card card" :style="{ 'margin-top': showMap ? '-120rpx' : '32rpx' }">
       <template v-if="!isClosed">
         <!-- 送达时间 -->
         <text class="deliver-expect-time font-w700">
@@ -16,7 +22,7 @@
         </text>
         <!-- 收货地址 -->
         <view class="consignee-address font-w700">
-          <text class="addresstext text-ellipsis">{{ consigneeAddress }}</text>
+          <text class="addresstext">{{ consigneeAddress }}</text>
         </view>
         <!-- 收货人 -->
         <view class="consignee-name">{{ orderDetail.consignee.consigneeName }}&emsp;{{
@@ -53,7 +59,7 @@
     <view v-if="isThirdDelivery" class="third-card card">
       <view class="consignee-address font-w700">{{ consigneeAddress }}</view>
       <view class="consignee-name">{{ orderDetail.consignee.consigneeName }}&emsp;{{
-          orderDetail.consignee.consigneeMobile }}</view>
+        orderDetail.consignee.consigneeMobile }}</view>
       <view class="express">
         <text class="font-w700">送货物流</text>
         <text>{{ orderDetail.delivery?.expressName }}</text>
@@ -238,11 +244,6 @@
         :class="['paybtn', item.action, { 'paybtn--main': isPrimaryAction(item.action) }]"
         :plain="!isPrimaryAction(item.action)" @click.stop="onMainBtnClick(item.action)">{{ item.title }}</view>
     </view>
-
-    <!-- ========== 弹层 ========== -->
-    <DialogContactTheRider v-if="showContactRider" :order-detail="orderDetail" @close="showContactRider = false"
-      @own-number="openOwnNumber" />
-    <DialogOwnNumber v-if="showOwnNumber" :order-detail="orderDetail" @close="showOwnNumber = false" />
   </view>
 </template>
 
@@ -250,12 +251,10 @@
 import { ref, computed } from 'vue'
 import { onLoad, onPageScroll } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
-import { getOrderByCode, confirmReceipt, cancelOrder as apiCancelOrder, deleteOrder, getPaymentType, reminderOrder } from '@/api/order'
+import { getOrderByCode, confirmReceipt, cancelOrder, deleteOrder, getPaymentType, reminderOrder } from '@/api/order'
 import { buyAgain } from '@/api/cart'
 import { getProductDetail } from '@/api/product'
 import { formatMoney, timestampToDate, copyContent, toast } from '@/utils'
-import DialogContactTheRider from './components/dialog-contact-the-rider.vue'
-import DialogOwnNumber from './components/dialog-own-number.vue'
 import OrderState from './components/order-state.vue'
 import UmiBarcode from '@/uni_modules/umi-barcode/components/umi-barcode/umi-barcode.vue'
 import { getNavInfo } from '@/utils/nav'
@@ -280,8 +279,6 @@ const orderCode = ref('')
 const orderDetail = ref({})
 const showDiscountAmount = ref(false)
 const showMoreBtn = ref(false)
-const showContactRider = ref(false)
-const showOwnNumber = ref(false)
 
 /** sticky 吸顶状态: 组件上方 32rpx 间距, 滚过就吸顶 */
 const stickyActive = ref(false)
@@ -322,6 +319,84 @@ const discountDetails = computed(() => {
     { label: '优惠活动', value: d.discountPromotionMoneyTotal },
   ]
 })
+
+// ========== 骑手位置地图 ==========
+/** 坐标提取工具: 父对象 + 经纬度字段名 → { latitude, longitude } | null */
+const toCoord = (obj, latKey, lngKey) => {
+  if (!obj) return null
+  const lat = obj[latKey], lng = obj[lngKey]
+  if (lat == null || lng == null) return null
+  return { latitude: Number(lat), longitude: Number(lng) }
+}
+
+/** 骑手坐标 */
+const riderCoord = computed(() => toCoord(orderDetail.value.delivery, 'shipLat', 'shipLon'))
+/** 收货地址坐标 */
+const addressCoord = computed(() => toCoord(orderDetail.value.consignee, 'consigneeLat', 'consigneeLon'))
+/** 门店坐标 */
+const storeCoord = computed(() => toCoord(orderDetail.value, 'depotLat', 'depotLon'))
+
+/** 地图展示条件: 门店配送 + 配送中状态 */
+const DELIVERY_STATES = ['WAIT_PICKING', 'PICKING', 'WAIT_DELIVERY', 'WAIT_RECEIVE']
+const showMap = computed(() => {
+  return isStoreDelivery.value
+    && DELIVERY_STATES.includes(orderDetail.value.nowState)
+})
+
+/** 地图初始中心 — 取第二个 marker 坐标, 渲染完后 fitToMarkers 会自动调整视野 */
+const DEFAULT_CENTER = { latitude: 37.788308, longitude: 112.56496 }
+const mapCenter = computed(() => markers.value[1] || DEFAULT_CENTER)
+
+/**
+ * 地图 markers — 始终展示两个点:
+ *   有骑手坐标 → 骑手位置 + 收货地址
+ *   无骑手坐标 → 门店位置 + 收货地址
+ */
+const markers = computed(() => {
+  const list = []
+  if (riderCoord.value) {
+    list.push({
+      id: 1,
+      ...riderCoord.value,
+      title: '骑手位置',
+      width: 32, height: 32,
+      iconPath: imgPrefix + 'wxa4.0/other/map-delivery.png',
+    })
+  } else if (storeCoord.value) {
+    list.push({
+      id: 1,
+      ...storeCoord.value,
+      title: '门店位置',
+      width: 32, height: 32,
+      iconPath: imgPrefix + 'wxa4.0/other/map-tcjk.png',
+    })
+  }
+  if (addressCoord.value) {
+    list.push({
+      id: 2,
+      ...addressCoord.value,
+      title: '收货地址',
+      width: 32, height: 32,
+      iconPath: imgPrefix + 'wxa4.0/other/map-consignee.png',
+    })
+  }
+  return list
+})
+
+const mapRef = ref(null)
+
+/** 地图渲染完成 → 自动 fit 到所有 markers, 骑手/地址同屏可见 */
+const onMapUpdated = () => {
+  const pts = markers.value.map((m) => ({ latitude: m.latitude, longitude: m.longitude }))
+  mapRef.value?.fitToMarkers(pts, 190)
+}
+
+/** 地图事件 — 仅 log, 业务可按需扩展 */
+const onRegionChange = (e) => { console.log('[map] region-change:', e) }
+const onMarkerTap = (e) => { console.log('[map] marker-tap:', e) }
+const onMapTap = (e) => { console.log('[map] map-tap:', e) }
+const onLocateSuccess = (e) => { console.log('[map] locate-success:', e) }
+const onLocateFail = (e) => { console.log('[map] locate-fail:', e) }
 
 const getDeliveryTimeText = (format) => {
   const d = orderDetail.value.delivery
@@ -370,11 +445,13 @@ const onMainBtnClick = (action) => {
     case 'lookup_return': navigatePlaceholder('售后进度'); break
     case 'cancel': confirmCancel(); break
     case 'delete_order': confirmDelete(); break
-    case 'go_comments': navigatePlaceholder('评价晒单'); break
+    case 'go_comments': jumpToEvaluate(orderDetail.value); break
     case 're_order': reOrder(); break
   }
 }
-
+const jumpToEvaluate = (item) => {
+  uni.navigateTo({ url: `/pages-sub/order/evaluate/index?orderCode=${item.orderCode}` })
+}
 const goPay = async () => {
   try {
     const res = await getPaymentType({ userId: userStore.memberId, orderCode: orderDetail.value.orderCode })
@@ -415,7 +492,7 @@ const confirmCancel = () => {
     title: '提示', content: '您确定取消该订单吗？',
     success: async (r) => {
       if (!r.confirm) return
-      try { await apiCancelOrder({ orderCode: orderDetail.value.orderCode, cause: '' }); toast('订单取消成功'); setTimeout(() => uni.navigateBack(), 800) }
+      try { await cancelOrder({ orderCode: orderDetail.value.orderCode, cause: '' }); toast('订单取消成功'); setTimeout(() => uni.navigateBack(), 800) }
       catch (e) { console.warn('[detail] confirmCancel failed:', e?.errMsg || e) }
     }
   })
@@ -435,23 +512,16 @@ const reOrder = async () => {
   catch (e) { console.warn('[detail] reOrder failed:', e?.errMsg || e) }
 }
 const remindOrder = async () => {
-  try { await reminderOrder({ orderCode: orderCode.value }); toast('催单成功'); setTimeout(getDetail, 1200) }
+  try { await reminderOrder({ orderCode: orderCode.value }); toast('催单成功'); getDetail() }
   catch (e) { console.warn('[detail] remindOrder failed:', e?.errMsg || e) }
 }
-const contactStore = () => {
-  const phone = orderDetail.value.telPhone
-  if (!phone) { toast('电话为空，拨打失败'); return }
+const contactStore = () => { makePhoneCall(orderDetail.value.telPhone) }
+const contactRider = () => { makePhoneCall(orderDetail.value.delivery?.shipMobile) }
+
+/** 通用拨号 — 有号码直接拨, 空值提示 */
+const makePhoneCall = (phone) => {
+  if (!phone) { toast('号码为空，拨打失败'); return }
   uni.makePhoneCall({ phoneNumber: phone })
-}
-const contactRider = () => {
-  if (orderDetail.value.secretNo) { showContactRider.value = true; return }
-  const phone = orderDetail.value.delivery?.shipMobile
-  if (!phone) { toast('手机号为空，拨打失败'); return }
-  uni.makePhoneCall({ phoneNumber: phone })
-}
-const openOwnNumber = () => {
-  showContactRider.value = false
-  showOwnNumber.value = true
 }
 
 // ========== 生命周期 ==========
@@ -517,8 +587,10 @@ onPageScroll((e) => {
   line-height: 42rpx;
   font-size: 28rpx;
   font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
@@ -546,6 +618,14 @@ onPageScroll((e) => {
   width: 124rpx;
   height: 52rpx;
   margin-right: 24rpx;
+}
+
+/* 地图 */
+.map-wrap {
+  margin-top: -160rpx;
+  height: 800rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
 }
 
 .mbp-text {

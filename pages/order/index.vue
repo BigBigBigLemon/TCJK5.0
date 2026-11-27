@@ -257,6 +257,10 @@ const jumpToDetail = (item) => {
   uni.navigateTo({ url: `/pages-sub/order/detail/detail?orderCode=${item.orderCode}` })
 }
 
+const jumpToEvaluate = (item) => {
+  uni.navigateTo({ url: `/pages-sub/order/evaluate/index?orderCode=${item.orderCode}` })
+}
+
 /**
  * 按钮点击分发
  */
@@ -270,7 +274,7 @@ const btnClick = (item, action) => {
     case 'lookup_return': navigatePlaceholder('售后进度'); break
     case 'cancel': cancelConfirm(item); break
     case 'delete_order': deleteConfirm(item); break
-    case 'go_comments': navigatePlaceholder('评价晒单'); break
+    case 'go_comments': jumpToEvaluate(item); break
     case 're_order': reOrder(item); break
   }
 }

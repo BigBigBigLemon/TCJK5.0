@@ -1,6 +1,6 @@
-﻿<template>
+<template>
   <!--
-    TencentMap 腾讯地图封装组件
+    TencentMap 腾讯地图封装组件 (主包组件, 所有子包可引用)
     ============================================================
     基于 uniapp 原生 <map> 组件二次封装, 统一腾讯地图坐标系 (GCJ02),
     提供基础地图能力 + 多端兼容 + 易用的事件回调
@@ -168,8 +168,6 @@ const initMapContext = () => {
 // 事件处理 —— 统一 polyfill 不同平台事件名/参数差异
 // ==============================================================
 const handleRegionChange = (e) => {
-  // uniapp 封装后: e.type = 'begin' | 'end'
-  // 微信原生回调里 e.type 是 number 0/1, uniapp 已经做了映射
   emit('region-change', {
     phase: e.type || e.causedBy || 'begin',
     center: e.detail?.center || null,
@@ -228,18 +226,17 @@ const doLocate = () => {
 //   mapRef.value.fitToMarkers(markers)
 // ==============================================================
 
-/**
- * 移动地图中心 (GCJ02 坐标)
- * 方式: 直接改 displayCenter ref, map 组件响应式更新
- * 注意: 如果父组件同时更新了 :latitude / :longitude prop, props 的 watch 会覆盖这里的值
- *       建议 moveTo 后不要让父组件继续 prop 驱动中心, 或配合 v-model 用法
- */
 const moveTo = (lng, lat) => {
-  displayCenter.value.latitude = lat
-  displayCenter.value.longitude = lng
+  if (props.coordSystem === 'bd09') {
+    const c = bd09ToGcj02(lng, lat)
+    displayCenter.value.latitude = c.lat
+    displayCenter.value.longitude = c.lng
+  } else {
+    displayCenter.value.latitude = lat
+    displayCenter.value.longitude = lng
+  }
 }
 
-/** 获取当前地图中心 (回调), 异步因为要等 MapContext 就绪 */
 const getCenter = (callback) => {
   const tryGet = () => {
     if (!contextReady.value) { callback?.(null); return }
@@ -252,12 +249,44 @@ const getCenter = (callback) => {
   else nextTick(tryGet)
 }
 
-/** 让视野自动缩放/平移以包含所有 markers (仅微信小程序支持) */
 const fitToMarkers = (points, padding = 40) => {
   if (!points?.length) return
+  // coord-system=bd09 时批量转换为 GCJ02 再传给原生 API
+  const finalPoints = props.coordSystem === 'bd09'
+    ? points.map((p) => {
+        const c = bd09ToGcj02(p.longitude, p.latitude)
+        return { ...p, latitude: c.lat, longitude: c.lng }
+      })
+    : points
+
+  // 计算 bbox, 用于手动扩展边距 (微信原生 includePoints 的 padding 多数版本不生效)
+  let minLng = Infinity, maxLng = -Infinity
+  let minLat = Infinity, maxLat = -Infinity
+  finalPoints.forEach((p) => {
+    minLng = Math.min(minLng, p.longitude)
+    maxLng = Math.max(maxLng, p.longitude)
+    minLat = Math.min(minLat, p.latitude)
+    maxLat = Math.max(maxLat, p.latitude)
+  })
+
+  // 扩展 bbox —— 边距取经纬度跨度的 paddingRatio 比例
+  // padding 原意为像素 (默认 40px), 这里转成相对比例约 8%
+  const ratio = padding / 500
+  const lngSpan = Math.max(maxLng - minLng, 0.0001)
+  const latSpan = Math.max(maxLat - minLat, 0.0001)
+  const lngPad = lngSpan * ratio
+  const latPad = latSpan * ratio
+  const paddedCorners = [
+    { latitude: minLat - latPad, longitude: minLng - lngPad },
+    { latitude: minLat - latPad, longitude: maxLng + lngPad },
+    { latitude: maxLat + latPad, longitude: minLng - lngPad },
+    { latitude: maxLat + latPad, longitude: maxLng + lngPad },
+  ]
+
   const tryFit = () => {
     if (!contextReady.value || !mapContext?.includePoints) return
-    mapContext.includePoints({ padding, points })
+    // 扩展后的 bbox 四角作为虚拟点, includePoints 会自动把所有点纳入视野中心
+    mapContext.includePoints({ points: [...finalPoints, ...paddedCorners] })
   }
   if (contextReady.value) tryFit()
   else nextTick(tryFit)

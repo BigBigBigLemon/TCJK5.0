@@ -6,7 +6,9 @@ export const state = reactive({
   content: '',
   icon: '',
   buttons: [],
-  onMask: true
+  onMask: true,
+  showClose: false,
+  onClose: null,
 })
 
 export const dialog = {
@@ -16,6 +18,8 @@ export const dialog = {
     state.icon = options.icon || ''
     state.buttons = options.buttons || [{ text: '确定' }]
     state.onMask = options.onMask !== false
+    state.showClose = !!options.showClose
+    state.onClose = options.onClose || null
     state.show = true
 
     // Promise 化：点击按钮后 resolve
