@@ -28,7 +28,7 @@
           <!-- 条形码 (Code128) -->
           <view class="code-block">
             <view class="code-label">券码: {{ details.qrCode }}</view>
-            <umi-barcode type="barcode" format="code128" :value="details.qrCode" height="140" width="700" :margin="0" />
+            <umi-barcode type="barcode" format="code128" :value="details.qrCode" height="140" width="620" :margin="0" />
           </view>
           <!-- 未生效遮罩 -->
           <view v-if="!details.isShow" class="failure-mask">优惠券未生效，暂不可使用</view>

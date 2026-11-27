@@ -5,11 +5,8 @@
     <order-state :order-detail="orderDetail" :sticky-top="navigationBarHeight" :is-stuck="stickyActive"
       @get-detail="getDetail" />
 
-    <!-- ========== 自取单: 自提码 + 门店信息 ========== -->
-    <!-- <self-code-store-address :order-detail="orderDetail" /> -->
-
     <!-- ========== 门店配送 ========== -->
-    <view v-if="isStoreDelivery" class="deliver-card">
+    <view v-if="isStoreDelivery" class="deliver-card card">
       <template v-if="!isClosed">
         <!-- 送达时间 -->
         <text class="deliver-expect-time font-w700">
@@ -22,8 +19,8 @@
           <text class="addresstext text-ellipsis">{{ consigneeAddress }}</text>
         </view>
         <!-- 收货人 -->
-        <text class="consignee-name">{{ orderDetail.consignee.consigneeName }}&emsp;{{
-          orderDetail.consignee.consigneeMobile }}</text>
+        <view class="consignee-name">{{ orderDetail.consignee.consigneeName }}&emsp;{{
+          orderDetail.consignee.consigneeMobile }}</view>
         <!-- 慢必赔 -->
         <view v-if="orderDetail.slowWillCompensateInfo" class="mbp">
           <image class="mbp-icon" :src="`${imgPrefix}wxa4.0/takeout/confirmOrder/manbipei.png`" mode="aspectFit" />
@@ -41,8 +38,29 @@
       </view>
     </view>
 
+    <!-- ========== 自提 ========== -->
+    <view v-if="isSelfPickup" class="self-card card">
+      <view class="store-name font-w700">{{ orderDetail.depotName }}</view>
+      <view class="store-tel">{{ orderDetail.telPhone }}</view>
+    </view>
+    <view v-if="isSelfPickup && selfCode" class="self-card card">
+      <umi-barcode type="barcode" format="code128" :value="selfCode" :height="140" :width="600" :margin="0" />
+      <view class="self-code">自提码：<text class="self-code-num">{{ selfCode }}</text></view>
+      <view class="tip">凭自提码提货</view>
+    </view>
+
+    <!-- ==========  三方物流 ========== -->
+    <view v-if="isThirdDelivery" class="third-card card">
+      <view class="consignee-address font-w700">{{ consigneeAddress }}</view>
+      <view class="consignee-name">{{ orderDetail.consignee.consigneeName }}&emsp;{{
+          orderDetail.consignee.consigneeMobile }}</view>
+      <view class="express">
+        <text class="font-w700">送货物流</text>
+        <text>{{ orderDetail.delivery?.expressName }}</text>
+      </view>
+    </view>
     <!-- ========== 订单商品区域 ========== -->
-    <view class="order-box">
+    <view class="card">
       <view class="order-store-info">
         <text class="store-name font-w700">{{ orderDetail.depotName }}</text>
         <text class="store-sub">{{ orderDetail.shortName }}</text>
@@ -73,8 +91,8 @@
     </view>
 
     <!-- ========== 计算商品金额区域 ========== -->
-    <view class="count">
-      <view class="countchild">
+    <view class="card">
+      <view class="card-child">
         <text class="label">商品总额</text>
         <view class="rightbox">
           <text class="price num-font"><text class="price-symbol num-font">￥</text>{{
@@ -83,7 +101,7 @@
         </view>
       </view>
       <!-- 优惠金额 (点击展开/收起明细) -->
-      <view class="countchild" @click="showDiscountAmount = !showDiscountAmount">
+      <view class="card-child" @click="showDiscountAmount = !showDiscountAmount">
         <text class="label">优惠金额</text>
         <view class="rightbox flex-start discount-color">
           <text class="minus discount-color">-</text>
@@ -97,7 +115,7 @@
 
       <!-- 折扣明细抽屉 -->
       <view class="count-drawer" :class="{ 'count-drawer--expanded': showDiscountAmount }">
-        <view v-for="item in discountDetails" :key="item.label" class="countchild countchild--sub">
+        <view v-for="item in discountDetails" :key="item.label" class="card-child card-child--sub">
           <text class="label disable">{{ item.label }}</text>
           <view class="rightbox">
             <text class="minus discount-color">-</text>
@@ -106,7 +124,7 @@
           </view>
         </view>
       </view>
-      <view class="countchild">
+      <view class="card-child">
         <text class="label">积分</text>
         <view class="rightbox">
           <text class="minus discount-color">-</text>
@@ -115,7 +133,7 @@
           }}</text>
         </view>
       </view>
-      <view class="countchild">
+      <view class="card-child">
         <text class="label">包装费</text>
         <view class="rightbox">
           <text class="price num-font"><text class="price-symbol num-font">￥</text>{{
@@ -123,7 +141,7 @@
           }}</text>
         </view>
       </view>
-      <view class="countchild">
+      <view class="card-child">
         <text class="label">配送费</text>
         <view class="rightbox">
           <text v-if="orderDetail.actualDeliveryFee" class="deliveryFeeTips">已减免配送费</text>
@@ -143,8 +161,8 @@
     </view>
 
     <!-- ========== 订单备注 ========== -->
-    <view class="commonlist">
-      <view class="commonlist-child">
+    <view class="card">
+      <view class="card-child">
         <text class="label">订单备注</text>
         <view class="rightbox">
           <text class="info-text">{{ orderDetail.userRemark || '无备注' }}</text>
@@ -153,15 +171,15 @@
     </view>
 
     <!-- ========== 订单信息 ========== -->
-    <view class="commonlist">
-      <view v-if="!isSelfPickup && orderDetail.consignee" class="commonlist-child">
+    <view class="card">
+      <view v-if="!isSelfPickup && orderDetail.consignee" class="card-child">
         <text class="label">配送地址</text>
         <view class="rightbox">
           <text class="info-text">{{ orderDetail.consignee.consigneeAddress }}
             {{ orderDetail.consignee.consigneeName }} {{ orderDetail.consignee.consigneeMobile }}</text>
         </view>
       </view>
-      <view class="commonlist-child">
+      <view class="card-child">
         <text class="label">订单编号</text>
         <view class="rightbox">
           <text class="info-text">{{ orderDetail.orderCode }}</text>
@@ -169,35 +187,35 @@
         </view>
       </view>
       <template v-if="orderDetail.orderPaymentVos?.length">
-        <view class="commonlist-child payment-header">
+        <view class="card-child payment-header">
           <text class="label">支付方式</text>
         </view>
-        <view v-for="item in orderDetail.orderPaymentVos" :key="item.paymentWay" class="commonlist-child">
+        <view v-for="item in orderDetail.orderPaymentVos" :key="item.paymentWay" class="card-child">
           <text class="label payment-label">{{ item.paymentWayText }}</text>
           <view class="rightbox">
             <text class="paynum num-font"><text class="price-symbol">￥</text>{{ formatMoney(item.paidAmount) }}</text>
           </view>
         </view>
       </template>
-      <view class="commonlist-child">
+      <view class="card-child">
         <text class="label">配送方式</text>
         <view class="rightbox">
           <text class="info-text">{{ orderDetail.delivery?.deliveryName }}</text>
         </view>
       </view>
-      <view class="commonlist-child">
+      <view class="card-child">
         <text class="label">下单时间</text>
         <view class="rightbox">
           <text class="info-text">{{ timestampToDate(orderDetail.createOrderTime) }}</text>
         </view>
       </view>
-      <view class="commonlist-child">
+      <view class="card-child">
         <text class="label">{{ isSelfPickup ? '自提时间' : '预计送达时间' }}</text>
         <view class="rightbox">
           <text class="info-text">{{ getDeliveryTimeText('yyyy-MM-dd hh:mm') }}</text>
         </view>
       </view>
-      <view v-if="orderDetail.delivery?.receiveTimestamp" class="commonlist-child">
+      <view v-if="orderDetail.delivery?.receiveTimestamp" class="card-child">
         <text class="label">实际送达时间</text>
         <view class="rightbox">
           <text class="info-text">{{ timestampToDate(orderDetail.delivery.receiveTimestamp) }}</text>
@@ -239,7 +257,7 @@ import { formatMoney, timestampToDate, copyContent, toast } from '@/utils'
 import DialogContactTheRider from './components/dialog-contact-the-rider.vue'
 import DialogOwnNumber from './components/dialog-own-number.vue'
 import OrderState from './components/order-state.vue'
-import SelfCodeAndStoreAddress from './components/self-code-store-address.vue'
+import UmiBarcode from '@/uni_modules/umi-barcode/components/umi-barcode/umi-barcode.vue'
 import { getNavInfo } from '@/utils/nav'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
@@ -278,6 +296,9 @@ const isAppointment = computed(() => !!orderDetail.value?.delivery?.isAppointmen
 // ========== 订单状态 ==========
 const isWaitPay = computed(() => orderDetail.value.nowState === 'WAIT_PAY') // 待付款
 const isClosed = computed(() => orderDetail.value.nowState === 'CLOSE') // 已关闭
+// ========== 自提码 ==========
+const selfCode = computed(() => orderDetail.value.delivery?.selfCode || '')
+
 // ========== 按钮展示 ==========
 const topButtons = computed(() => orderDetail.value.orderTopButtons || [])
 const orderButtons = computed(() => orderDetail.value.orderButtons || [])
@@ -435,7 +456,7 @@ const openOwnNumber = () => {
 
 // ========== 生命周期 ==========
 onLoad((options) => {
-  orderCode.value = options.orderCode || 'ST26090400031'
+  orderCode.value = options.orderCode || '1025-00081728'
   if (orderCode.value) getDetail()
 })
 
@@ -456,16 +477,19 @@ onPageScroll((e) => {
   padding-bottom: 160rpx;
 }
 
+.card {
+  padding: 32rpx;
+  margin: 32rpx 32rpx 0;
+  border-radius: 12rpx;
+  background-color: #fff;
+}
+
 /* ===============================================
  * 送达时间卡片
  * =============================================== */
 .deliver-card {
   position: relative;
   z-index: 1;
-  padding: 32rpx 32rpx 22rpx;
-  margin: 32rpx 32rpx 0;
-  border-radius: 12rpx;
-  background-color: #fff;
 }
 
 /* 预计时间 */
@@ -479,15 +503,13 @@ onPageScroll((e) => {
   margin: 0 8rpx;
   font-size: 40rpx;
   font-weight: 600;
-  color: #241DC2;
+  color: var(--brand-primary);
 }
 
 /* 收货地址 */
 .consignee-address {
   display: flex;
   align-items: center;
-  height: 42rpx;
-  margin-top: 20rpx;
 }
 
 .consignee-address .addresstext {
@@ -529,7 +551,7 @@ onPageScroll((e) => {
 .mbp-text {
   font-size: 22rpx;
   font-weight: 500;
-  color: #241DC2;
+  color: var(--brand-primary);
 }
 
 /* ===== 顶部操作按钮 (旧 .delivertime-operate, 伪元素图标→view, 去 gap 用 margin) ===== */
@@ -568,16 +590,60 @@ onPageScroll((e) => {
   margin-bottom: 8rpx;
 }
 
+/* 自提卡片 */
+.self-card .store-name {
+  font-size: 36rpx;
+  color: #111;
+}
+
+.self-card .store-tel {
+  font-size: 26rpx;
+  color: #999;
+  margin-top: 12rpx;
+}
+
+.self-card .self-code-num {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.self-card .self-code {
+  margin-top: 18rpx;
+  text-align: center;
+}
+
+.self-card .tip {
+  font-size: 24rpx;
+  color: #999;
+  text-align: center;
+}
+
+/* 三方物流卡片 */
+.third-card .consignee-address {
+  font-size: 32rpx;
+  line-height: 42rpx;
+  font-weight: 700;
+  color: #111;
+}
+
+.third-card .consignee-name {
+  font-size: 26rpx;
+  color: #757575;
+  margin: 16rpx 0 32rpx 0;
+}
+
+.third-card .express {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 32rpx;
+  border-top: 2rpx dashed #ccc;
+}
+
 /* ===============================================
  * 订单商品区域
  * =============================================== */
-.order-box {
-  position: relative;
-  padding: 32rpx;
-  margin: 32rpx 32rpx 0;
-  background-color: #fff;
-  border-radius: 12rpx;
-}
 
 /* 头部 */
 .order-store-info {
@@ -588,13 +654,11 @@ onPageScroll((e) => {
 
 .store-name {
   font-size: 24rpx;
-  font-weight: 500;
 }
 
 .store-sub {
-  display: flex;
-  align-items: center;
   height: 32rpx;
+  line-height: 32rpx;
   padding: 0 12rpx;
   margin-left: 12rpx;
   font-size: 20rpx;
@@ -643,7 +707,6 @@ onPageScroll((e) => {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .item-num {
@@ -683,56 +746,40 @@ onPageScroll((e) => {
   height: 32rpx;
   font-size: 32rpx;
   font-weight: 600;
-  color: #241DC2;
+  color: var(--brand-primary);
 }
 
 .price-symbol {
   margin-right: 2rpx;
   font-size: 20rpx;
-  color: #241DC2;
-}
-
-.remark {
-  flex-shrink: 0;
-  line-height: 68rpx;
-  font-size: 24rpx;
-  font-weight: 500;
-  color: #757575;
-  align-items: right;
+  color: var(--brand-primary);
 }
 
 /* ===============================================
  * 计算区域
  * =============================================== */
-.count {
-  position: relative;
-  padding: 16rpx 32rpx 32rpx;
-  margin: 32rpx 32rpx 0;
-  background-color: #fff;
-  border-radius: 12rpx;
-  overflow: hidden;
-}
 
-/* 计算行 */
-.countchild {
+/* 卡片内通用行 */
+.card-child {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   min-height: 68rpx;
 }
 
-.countchild .label {
+.card-child .label {
   flex-shrink: 0;
+  line-height: 68rpx;
   font-size: 24rpx;
   font-weight: 500;
 }
 
-.countchild .label.disable {
+.card-child .label.disable {
   color: #757575;
 }
 
-.countchild .rightbox {
+.card-child .rightbox {
   flex: 1;
   display: flex;
   justify-content: flex-end;
@@ -742,17 +789,17 @@ onPageScroll((e) => {
   overflow: hidden;
 }
 
-.countchild .rightbox .minus {
+.card-child .rightbox .minus {
   margin-right: 4rpx;
   font-size: 28rpx;
   font-weight: 700;
 }
 
-.countchild .rightbox .price {
+.card-child .rightbox .price {
   line-height: 68rpx;
   font-size: 32rpx;
   font-weight: 600;
-  color: #241DC2;
+  color: var(--brand-primary);
 }
 
 /* 配送费提示 */
@@ -780,11 +827,6 @@ onPageScroll((e) => {
   transform: rotate(90deg);
 }
 
-/* 可点击行 — 手型提示 */
-.countchild--clickable {
-  cursor: pointer;
-}
-
 /* 折扣明细抽屉 — max-height 过渡实现平滑展开/收起 */
 .count-drawer {
   overflow: hidden;
@@ -797,7 +839,7 @@ onPageScroll((e) => {
 }
 
 /* 抽屉内子行 — 视觉缩进 */
-.countchild--sub {
+.card-child--sub {
   padding-left: 32rpx;
 }
 
@@ -811,13 +853,7 @@ onPageScroll((e) => {
   margin-top: 16rpx;
 }
 
-.counttotal .counttotal-discount {
-  margin-left: 32rpx;
-  line-height: 40rpx;
-  font-size: 24rpx;
-  font-weight: 500;
-}
-
+.counttotal .counttotal-discount,
 .counttotal .counttotal-pay {
   margin-left: 32rpx;
   line-height: 40rpx;
@@ -833,7 +869,7 @@ onPageScroll((e) => {
   margin-left: 16rpx;
   font-size: 40rpx;
   font-weight: 600;
-  color: #241DC2;
+  color: var(--brand-primary);
 }
 
 .pay-symbol {
@@ -845,38 +881,8 @@ onPageScroll((e) => {
 /* ===============================================
  * 公共列表
  * =============================================== */
-.commonlist {
-  padding: 16rpx 32rpx;
-  margin: 32rpx 32rpx 0;
-  background-color: #fff;
-  border-radius: 12rpx;
-}
 
-.commonlist-child {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 68rpx;
-}
-
-.commonlist-child .label {
-  flex-shrink: 0;
-  line-height: 68rpx;
-  font-size: 24rpx;
-  font-weight: 500;
-}
-
-.commonlist-child .rightbox {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  position: relative;
-  margin-left: 32rpx;
-  overflow: hidden;
-}
-
-.commonlist-child .rightbox .info-text {
+.card-child .rightbox .info-text {
   flex: 1;
   line-height: 34rpx;
   text-align: right;
@@ -893,22 +899,22 @@ onPageScroll((e) => {
   margin-left: 8rpx;
   font-size: 20rpx;
   border-radius: 24rpx 12rpx 2rpx 24rpx;
-  background-color: #241DC2;
+  background-color: var(--brand-primary);
   color: #fff;
   line-height: 32rpx;
   text-align: center;
 }
 
-.commonlist-child .rightbox .paynum {
+.card-child .rightbox .paynum {
   flex: 1;
   text-align: right;
   font-size: 32rpx;
   font-weight: 600;
-  color: #241DC2;
+  color: var(--brand-primary);
 }
 
 /* 支付方式子行 */
-.commonlist-child.payment-header {
+.card-child.payment-header {
   border-bottom: 1rpx solid #eee;
   margin-bottom: 8rpx;
 }
@@ -947,14 +953,14 @@ onPageScroll((e) => {
   font-size: 24rpx;
   font-weight: 500;
   border-radius: 32rpx 32rpx 8rpx 32rpx;
-  border: 1rpx solid #241DC2;
+  border: 1rpx solid var(--brand-primary);
   background-color: #fff;
-  color: #241DC2;
+  color: var(--brand-primary);
   margin-left: 24rpx;
 }
 
 .paybtn--main {
-  background-color: #241DC2;
+  background-color: var(--brand-primary);
   color: #fff;
   border: none;
 }
@@ -981,11 +987,9 @@ onPageScroll((e) => {
   z-index: 2;
   height: 64rpx;
   padding: 0 16rpx;
-  padding-top: 0;
-  padding-bottom: 0;
   font-size: 24rpx;
   font-weight: 700;
-  color: #241DC2;
+  color: var(--brand-primary);
   background-color: transparent;
   border: none;
 }
@@ -1021,7 +1025,7 @@ onPageScroll((e) => {
   line-height: 90rpx;
   font-size: 24rpx;
   font-weight: 700;
-  color: #241DC2;
+  color: var(--brand-primary);
   text-align: left;
 }
 </style>

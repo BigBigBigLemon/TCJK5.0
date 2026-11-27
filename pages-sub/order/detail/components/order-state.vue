@@ -142,9 +142,8 @@ onUnmounted(stopCountdown)
 }
 
 .dp {
-  display: flex;
-  align-items: center;
   height: 32rpx;
+  line-height: 32rpx;
   padding: 0 12rpx;
   margin-left: 14rpx;
   font-size: 20rpx;
