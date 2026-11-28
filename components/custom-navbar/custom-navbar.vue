@@ -9,7 +9,7 @@
       <view class="custom-navbar__side custom-navbar__side--left">
         <view v-if="showBack" class="custom-navbar__back flex-center h-full text-color-regular"
           :style="{ width: nav.menuHeight + 'px' }" @tap="handleBack">
-          <uni-icons type="left" size="20" color="#333"></uni-icons>
+          <uni-icons type="left" size="20" :color="backIconColor"></uni-icons>
         </view>
       </view>
 
@@ -28,7 +28,9 @@
           <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>
         </view>
         <view v-else
-          class="custom-navbar__title pointer-events-auto text-md font-w500 text-color-primary overflow-hidden text-ellipsis">
+          class="custom-navbar__title pointer-events-auto text-md font-w500 overflow-hidden text-ellipsis"
+          :class="titleColor ? '' : 'text-color-primary'"
+          :style="titleColor ? { color: titleColor } : {}">
           <slot>{{ title }}</slot>
         </view>
       </view>
@@ -45,7 +47,11 @@ import { getNavInfo } from '@/utils/nav'
 
 const props = defineProps({
   title: { type: String, default: '' },
+  /** 标题文字颜色, 默认跟随主题变量 */
+  titleColor: { type: String, default: '' },
   showBack: { type: Boolean, default: true },
+  /** 返回按钮 icon 颜色, 默认 #333 */
+  backIconColor: { type: String, default: '#333' },
   showSearch: { type: Boolean, default: false },
   searchPlaceholder: { type: String, default: '搜索' },
   // 搜索框最大宽度 (rpx, 避免过长时压到胶囊)

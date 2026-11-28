@@ -1,7 +1,7 @@
 <template>
-  <view class="rights">
+  <view class="rights" >
     <!-- 标题栏 -->
-    <view class="title-box flex-between ">
+    <view class="title-box flex-between" @click="goEquity">
       <view class="title font-w900">专属权益</view>
       <view class="desc text-sm" :style="{ color: textColor }">查看权益详情<uni-icons type="right" size="14" :color="textColor" /></view>
     </view>
@@ -30,6 +30,7 @@ const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const props = defineProps({
   rightsList: { type: Array, default: () => [] },
   textColor: { type: String, default: '#333' },
+  memberType: { type: String, default: '' },
 })
 
 // 一次遍历分左右列, 模板里直接用 splitLR.L / splitLR.R
@@ -42,7 +43,17 @@ const splitLR = computed(() =>
   }, { L: [], R: [] })
 )
 
-defineEmits(['item-click', 'navigate'])
+const goEquity = () => {
+  uni.navigateTo({
+    url: `/pages-sub/vip/equity?memberType=${props.memberType}`,
+  })
+}
+
+defineExpose({
+  goEquity,
+})
+
+defineEmits(['item-click'])
 </script>
 
 <style scoped>

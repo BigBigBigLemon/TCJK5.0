@@ -20,7 +20,7 @@
       <!-- ========== 会员专属券包 ========== -->
       <VipGiftBag :swiper-vip-type="currentType" :user-vip-type="vipType" @receive="receiveGiftBag" />
       <!-- ========== 会员专属权益 ========== -->
-      <VipRights :rights-list="equityList[current]?.svr" :text-color="themeTextColor" />
+      <VipRights :rights-list="equityList[current]?.svr" :text-color="themeTextColor" :member-type="currentType" />
     </template>
 
   </scroll-view>
@@ -30,9 +30,8 @@
     @open-popup="openPopup" />
   <!-- ========== 开通/续费弹窗 ========== -->
   <VipPopup v-model:show="popupShow" :title="popupTitle" v-model:recommender-value="recommenderValue"
-    :coupon-list="couponList" v-model:selected-gift="selectedGiftId" :theme="popupTheme"
-    :swiper-vip-type="currentType" :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew"
-    :location-permission="locate.locationPermission"
+    :coupon-list="couponList" v-model:selected-gift="selectedGiftId" :theme="popupTheme" :swiper-vip-type="currentType"
+    :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew" :location-permission="locate.locationPermission"
     v-model:agreed="agreed" :agreement-title="agreementTitle" :is-plus-agreement="isPlusAgreement"
     @confirm="onConfirmVip" />
 </template>
@@ -223,6 +222,7 @@ const fetchRights = async () => {
   try {
     const res = await getMemberEquity()
     equityListRaw.value = res?.equityList || []
+    memberStore.equityList = equityListRaw.value  // 同步存 store, 分包页面直接取
   } catch (e) { console.error('fetchRights failed:', e) }
 }
 
@@ -333,8 +333,6 @@ const onConfirmVip = async () => {
 }
 
 
-const openRightsAgreement = () => { navigateStub('权益细则') }
-const viewSaveDetail = (memberType) => { toast(`保存明细页面开发中 (${memberType})`) }
 const navigateStub = (name) => { toast(`${name}页面开发中`) }
 
 const receiveGiftBag = async () => {

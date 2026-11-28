@@ -110,7 +110,7 @@
                     }
                 },
                 {
-                    "path": "wallet/detail",
+                    "path": "wallet/details",
                     "style": {
                         "navigationBarTitleText": "消费明细"
                     }
@@ -128,7 +128,7 @@
                     }
                 },
                 {
-                    "path": "beerCard/detail",
+                    "path": "beerCard/details",
                     "style": {
                         "navigationBarTitleText": "啤酒卡详情"
                     }
@@ -212,7 +212,7 @@
             "name": "order",
             "pages": [
                 {
-                    "path": "detail/detail",
+                    "path": "details/details",
                     "style": {
                         "navigationBarTitleText": "订单详情",
                         "renderer": "webview"
@@ -229,6 +229,40 @@
                     "path": "return/return",
                     "style": {
                         "navigationBarTitleText": "售后详情",
+                        "renderer": "webview"
+                    }
+                }
+            ]
+        },
+        {
+            "root": "pages-sub/vip",
+            "name": "vip",
+            "pages": [
+                {
+                    "path": "equity",
+                    "style": {
+                        "navigationBarTitleText": "会员权益",
+                        "renderer": "webview"
+                    }
+                },
+                {
+                    "path": "record",
+                    "style": {
+                        "navigationBarTitleText": "会员记录",
+                        "renderer": "webview"
+                    }
+                },
+                {
+                    "path": "refund",
+                    "style": {
+                        "navigationBarTitleText": "省钱退差",
+                        "renderer": "webview"
+                    }
+                },
+                {
+                    "path": "savingDetails",
+                    "style": {
+                        "navigationBarTitleText": "省钱明细",
                         "renderer": "webview"
                     }
                 }
@@ -299,7 +333,8 @@
             "^kyc-(.*)": "@/pages-sub/user/components/kyc-$1/kyc-$1.vue",
             "^freeze-(.*)": "@/pages-sub/user/components/freeze-$1/freeze-$1.vue",
             "^tencent-(.*)": "@/components/tencent-$1/tencent-$1.vue",
-            "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue"
+            "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue",
+            "^ring-chart$": "@/pages-sub/vip/components/ring-chart.vue"
         }
     },
     "uniIdRouter": {}

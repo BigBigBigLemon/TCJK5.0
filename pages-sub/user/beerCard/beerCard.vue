@@ -184,7 +184,7 @@ const openBeerCard = async () => {
     }
 }
 
-const toDetail = () => uni.navigateTo({ url: '/pages-sub/user/beerCard/detail' })
+const toDetail = () => uni.navigateTo({ url: '/pages-sub/user/beerCard/details' })
 const toFrozen = () => uni.navigateTo({ url: '/pages-sub/user/beerCard/frozen' })
 
 const payChange = () => {

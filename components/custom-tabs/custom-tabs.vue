@@ -1,5 +1,13 @@
 ﻿<template>
-  <view class="custom-tabs-wrapper" :class="{ 'shadow-md': showShadow }">
+  <scroll-view v-if="scrollX" scroll-x class="custom-tabs-wrapper custom-tabs-wrapper--scroll"
+    :class="{ 'shadow-md': showShadow }" :style="{ height: itemHeight + 'rpx' }" :show-scrollbar="false">
+    <view class="custom-tabs custom-tabs--scroll" :style="tabsStyle">
+      <text v-for="tab in items" :key="tab.key" class="custom-tabs-item" :class="{ active: currentActive === tab.key }"
+        :style="itemStyle" @click="handleClick(tab.key)">{{ tab.label }}</text>
+      <view class="custom-tabs-indicator" :style="indicatorStyle" />
+    </view>
+  </scroll-view>
+  <view v-else class="custom-tabs-wrapper" :class="{ 'shadow-md': showShadow }">
     <view class="custom-tabs" :style="tabsStyle">
       <text v-for="tab in items" :key="tab.key" class="custom-tabs-item" :class="{ active: currentActive === tab.key }"
         :style="itemStyle" @click="handleClick(tab.key)">{{ tab.label }}</text>
@@ -28,6 +36,8 @@ const props = defineProps({
   padding: { type: Number, default: 32 },
   /** 是否显示下阴影 (shadow-md) */
   showShadow: { type: Boolean, default: false },
+  /** 是否启用横向滚动 (分类数量不定时设为 true) */
+  scrollX: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:modelValue', 'update:active', 'change'])
@@ -106,5 +116,16 @@ const handleClick = (key) => {
   border-radius: 2rpx;
   background-color: var(--brand-primary);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* scrollX 模式: 内部 .custom-tabs 不换行 + 不被压缩, scroll-view 外层处理溢出 */
+.custom-tabs-wrapper--scroll {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.custom-tabs--scroll {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
 }
 </style>

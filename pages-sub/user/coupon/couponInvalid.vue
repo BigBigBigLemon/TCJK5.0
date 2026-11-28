@@ -1,10 +1,8 @@
 <template>
   <custom-navbar title="失效优惠券" />
   <view class="root">
-    <view class="contTpp">
-      <view class="tabItem" v-for="(tab, idx) in tabs" :key="tab.key" :class="{ tabAct: currentIdx === idx }"
-        @click="switchTab(idx)">{{ tab.label }}</view>
-    </view>
+    <custom-tabs v-model:active="activeKey" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
+      @change="switchTab" />
 
     <view class="list">
       <view class="listBox" v-if="list.length">
@@ -63,7 +61,7 @@ const bgImg = `${imgPrefix}wxa4.0/my/couponBg.png`
 const channel = ref('self')   // 'self' | 'third'
 
 // ===== 状态 =====
-const currentIdx = ref(0)
+const activeKey = ref('')
 const list = ref([])
 
 // ===== 计算 =====
@@ -73,7 +71,9 @@ const tabs = computed(() => {
   return channel.value === 'self' ? SELF_INVALID_MAP : THIRD_INVALID_MAP
 })
 
-/** 是否是 tabAct !== 0 的失效态（决定 couponBg2 样式） */
+const currentIdx = computed(() => tabs.value.findIndex(t => t.key === activeKey.value))
+
+/** 是否是 tabAct !== 第一个 的失效态（决定 priceBox 和 tags2 样式） */
 const isInvalid = computed(() => currentIdx.value !== 0)
 
 // ===== helpers =====
@@ -85,17 +85,16 @@ const itemTimeRange = (item) => {
 }
 
 // ===== 方法 =====
-const switchTab = (idx) => {
-  if (currentIdx.value === idx) return
-  currentIdx.value = idx
+const switchTab = (key) => {
+  if (activeKey.value === key) return
+  activeKey.value = key
   loadList()
 }
 
 /** 加载列表 — 走 store 缓存 */
 const loadList = async () => {
   try {
-    const status = tabs.value[currentIdx.value].key
-    list.value = await couponStore.fetchMyCoupons(channel.value, status)
+    list.value = await couponStore.fetchMyCoupons(channel.value, activeKey.value)
   } catch (e) {
     console.error('[couponInvalid loadList]', e)
     list.value = []
@@ -105,7 +104,7 @@ const loadList = async () => {
 // ===== 生命周期 =====
 onLoad((option) => {
   channel.value = option?.channel === 'third' ? 'third' : 'self'
-  currentIdx.value = 0
+  activeKey.value = tabs.value[0]?.key || ''
   loadList()
 })
 </script>
@@ -117,28 +116,7 @@ onLoad((option) => {
   background: #f5f5f5;
 }
 
-.contTpp {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  padding: 16rpx 32rpx 0;
-}
-
-.tabItem {
-  color: #111;
-  font-size: 28rpx;
-  margin-right: 80rpx;
-  line-height: 42rpx;
-  padding-bottom: 16rpx;
-  border-bottom: 4rpx solid #fff;
-}
-
-.tabItem.tabAct {
-  border-color: #241DC2;
-  color: #241DC2;
-  font-weight: 700;
-}
-
+/* Tab 已替换为 custom-tabs */
 .list {
   margin-top: 32rpx;
   padding: 0 32rpx;

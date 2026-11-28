@@ -2,17 +2,9 @@
   <view class="flex-root">
     <custom-navbar title="领券中心" />
 
-    <!-- 横向分类 tabs (flex 流固定) -->
-    <view class="contTpp">
-      <scroll-view class="scroll-view_H" scroll-x :scroll-left="scrollLeft" :show-scrollbar="false">
-        <view class="tabs-scroll-box">
-          <view class="tabItem" v-for="(tab, idx) in tabsData" :key="tab.categoryCode" @click="switchTab(idx)"
-            :class="{ tabAct: currentIdx === idx }">
-            <view class="title">{{ tab.categoryName }}</view>
-          </view>
-        </view>
-      </scroll-view>
-    </view>
+    <!-- 横向分类 tabs (scroll-x 模式) -->
+    <custom-tabs v-model:active="activeKey" :items="categoryItems" :scroll-x="true" :item-width="150" :item-height="86"
+      :gap="40" :padding="32" @change="switchTab" />
 
     <!-- 券列表 (scroll-view flex:1, 自动占剩余空间) -->
     <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 32, 16]">
@@ -22,10 +14,10 @@
             <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
               <view class="price num-font">
                 <text class="price-unit" v-if="item.promotionTypeCode !== 'DISCOUNT'">{{ formatCouponUnit(item)
-                  }}</text>
+                }}</text>
                 {{ formatCouponValue(item) }}
                 <text class="price-unit" v-if="item.promotionTypeCode === 'DISCOUNT'">{{ formatCouponUnit(item)
-                  }}</text>
+                }}</text>
               </view>
             </view>
             <view class="center">
@@ -46,8 +38,8 @@
               </view>
               <text class="text">已抢<text class="progress-num">{{ progressPercent(item) }}</text>%</text>
             </view>
-            <view class="btn-receive" :class="{ disabled: item.status !== 'NORMAL' }" :disabled="item.status !== 'NORMAL'"
-              @click.stop="onReceive(item)">{{ btnEnum[item.status]?.name || '' }}
+            <view class="btn-receive" :class="{ disabled: item.status !== 'NORMAL' }"
+              :disabled="item.status !== 'NORMAL'" @click.stop="onReceive(item)">{{ btnEnum[item.status]?.name || '' }}
             </view>
           </view>
         </view>
@@ -84,11 +76,19 @@ const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const bgImg = `${imgPrefix}wxa4.0/my/couponBg.png`
 
 // ===== 状态 =====
-const currentIdx = ref(0)
-const scrollLeft = ref(0)
-const tabsData = ref([])   // [{ categoryName, categoryCode, firstList: { content: [] }, loaded: false }]
+const activeKey = ref('')
+const tabsData = ref([])   // [{ categoryCode, categoryName, firstList: { content: [] }, loaded: false }]
 
 // ===== 计算 =====
+
+/** custom-tabs 需要的 { key, label } 数组 */
+const categoryItems = computed(() =>
+  tabsData.value.map(t => ({ key: t.categoryCode, label: t.categoryName }))
+)
+
+/** 当前激活 tab 在 tabsData 里的下标 */
+const currentIdx = computed(() => tabsData.value.findIndex(t => t.categoryCode === activeKey.value))
+
 const activeList = computed(() => {
   return tabsData.value[currentIdx.value]?.firstList?.content || []
 })
@@ -100,11 +100,11 @@ const progressPercent = (item) => {
 }
 
 // ===== 方法 =====
-const switchTab = (idx) => {
-  if (currentIdx.value === idx) return
-  currentIdx.value = idx
-  if (!tabsData.value[idx].loaded) {
-    loadTabContent(idx)
+const switchTab = (key) => {
+  if (activeKey.value === key) return
+  activeKey.value = key
+  if (!tabsData.value[currentIdx.value]?.loaded) {
+    loadTabContent(currentIdx.value)
   }
 }
 
@@ -117,7 +117,10 @@ const loadCategory = async () => {
       loaded: false,
     }))
     tabsData.value = tabs
-    if (tabs.length) loadTabContent(0)
+    if (tabs.length) {
+      activeKey.value = tabs[0].categoryCode
+      loadTabContent(0)
+    }
   } catch (e) {
     console.error('[getCoupon loadCategory]', e)
   }
@@ -176,45 +179,6 @@ onShow(() => {
 </script>
 
 <style scoped>
-
-.contTpp {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  padding: 24rpx 40rpx 0;
-}
-
-.scroll-view_H {
-  width: 100%;
-  white-space: nowrap;
-}
-
-.tabs-scroll-box {
-  display: inline-block;
-}
-
-.tabItem {
-  display: inline-block;
-  padding-bottom: 16rpx;
-  border-bottom: 4rpx solid #fff;
-  margin-right: 80rpx;
-}
-
-.tabItem .title {
-  color: #111;
-  font-size: 28rpx;
-  line-height: 42rpx;
-}
-
-.tabItem.tabAct {
-  border-color: #241DC2;
-}
-
-.tabItem.tabAct .title {
-  color: #241DC2;
-  font-weight: 700;
-}
-
 .listItem {
   background: #fff;
   border-radius: 12rpx;
@@ -327,6 +291,7 @@ onShow(() => {
 .progress-num {
   color: #241DC2;
 }
+
 .btn-receive {
   color: #fff;
   border-radius: 40rpx;

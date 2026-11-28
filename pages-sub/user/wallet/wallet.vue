@@ -198,7 +198,7 @@ const amendPwdHandler = () => {
 }
 
 const toDetail = () => {
-    uni.navigateTo({ url: '/pages-sub/user/wallet/detail' })
+    uni.navigateTo({ url: '/pages-sub/user/wallet/details' })
 }
 const toFrozen = () => {
     uni.navigateTo({ url: '/pages-sub/user/wallet/frozen' })

@@ -13,13 +13,12 @@
     </view>
 
     <!-- Tab 切换 (flex 流里, 固定在 scroll 区上方) -->
-    <view class="tabHeader">
-      <view class="tabItem" :class="{ active: currentTab === 'self' }" @click="switchTab('self')">自营渠道</view>
-      <view class="tabItem" :class="{ active: currentTab === 'third' }" @click="switchTab('third')">三方渠道</view>
-    </view>
+    <custom-tabs v-model:active="currentTab" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
+      :show-shadow="true" @change="switchTab" />
 
     <!-- 自营渠道列表 (scroll-view flex:1, 自动占剩余空间) -->
-    <scroll-view v-if="currentTab === 'self'" scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false">
+    <scroll-view v-if="currentTab === 'self'" scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]"
+      :show-scrollbar="false">
       <template v-if="selfList.length">
         <view class="listItem" v-for="item in selfList" :key="item.couponNo" list-item @click="toSelfDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
@@ -56,7 +55,8 @@
     </scroll-view>
 
     <!-- 三方渠道列表 (scroll-view flex:1) -->
-    <scroll-view v-if="currentTab === 'third'" scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false">
+    <scroll-view v-if="currentTab === 'third'" scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]"
+      :show-scrollbar="false">
       <template v-if="thirdList.length">
         <view class="listItem" v-for="item in thirdList" :key="item.couponCode" list-item @click="toThirdDetail(item)">
           <view class="priceBox" :style="{ backgroundImage: `url(${bgImg})` }">
@@ -111,6 +111,11 @@ const couponCode = ref('')
 const currentTab = ref('self')   // 'self' | 'third'
 const selfList = ref([])
 const thirdList = ref([])
+
+const tabs = [
+  { key: 'self', label: '自营渠道' },
+  { key: 'third', label: '三方渠道' },
+]
 
 // ===== 方法 =====
 
@@ -205,7 +210,6 @@ onShow(() => {
 </script>
 
 <style scoped>
-
 /* 顶部兑换码 */
 .contTpp {
   display: flex;
@@ -238,39 +242,6 @@ onShow(() => {
   color: #241DC2;
   font-size: 24rpx;
   font-weight: 500;
-}
-
-/* Tab 切换 */
-.tabHeader {
-  display: flex;
-  background: #fff;
-  padding: 0 32rpx;
-}
-
-.tabItem {
-  flex: 1;
-  text-align: center;
-  padding: 24rpx 0;
-  position: relative;
-  color: #666;
-  font-size: 28rpx;
-}
-
-.tabItem.active {
-  color: #241DC2;
-  font-weight: 600;
-}
-
-.tabItem.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 120rpx;
-  height: 4rpx;
-  background: #241DC2;
-  border-radius: 2rpx;
 }
 
 /* 列表样式 (原来的 .listBox 已删除, v-for 直接在 scroll-view 里) */

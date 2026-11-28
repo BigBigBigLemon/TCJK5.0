@@ -25,6 +25,23 @@ export const useMemberStore = defineStore('member', () => {
 
   // 会员月券包
   const monthCouponList = ref([])
+  const equityList = ref([])
+
+  /** TYPE 枚举值 → equityList index (index.vue / equity.vue 统一用这个) */
+  const EQUITY_INDEX_MAP = {
+    NORMAL_MEMBER: 0,
+    PAID_MEMBER: 1,
+    VIP_MEMBER: 2,
+    FRANCHISEE_MEMBER: 2,
+    SVIP_MEMBER: 3,
+  }
+
+  /** 按 TYPE 取对应权益项 (equity.vue / savingDetails.vue 等分包页面复用) */
+  const getEquityItemByType = (memberType) => {
+    const idx = EQUITY_INDEX_MAP[memberType]
+    if (idx == null) return null
+    return equityList.value[idx] || null
+  }
 
   // 券包总额: 只计通用券 (promotionTypeCode != 'DISCOUNT'), 单位分
   const giftBagTotalAmount = computed(() =>
@@ -78,6 +95,7 @@ export const useMemberStore = defineStore('member', () => {
     plusCardInfo, vipCardInfo, plusUpgradeInfo,
     monthCouponList, giftBagTotalAmount, isCouponReceived, hasMonthCoupons, plusCardPrice, vipCardPrice, plusUpgradePrice,
     plusCardPriceUnderline, vipCardPriceUnderline, plusUpgradePriceUnderline,
+    equityList, getEquityItemByType,
     fetchPlusCardInfo, fetchVipCardInfo, fetchPlusUpgradeInfo,
     fetchMonthCouponList,
   }

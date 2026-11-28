@@ -10,7 +10,7 @@
           <view class="wallet-card__label">总资产(元)</view>
           <view class="wallet-card__total num-font">{{ (walletData.total || 0) / 100 }}</view>
         </view>
-        <view class="wallet-card__detail" @click="navigate('/pages-sub/user/wallet/detail')">
+        <view class="wallet-card__detail" @click="navigate('/pages-sub/user/wallet/details')">
           <text>查看明细</text>
           <image :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
         </view>

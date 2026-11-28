@@ -30,7 +30,7 @@
 
     <!-- tabs 吸顶区 (sticky-header 必须是 scroll-view 的直接子节点) -->
     <sticky-header v-if="userStore.isLogin">
-      <custom-tabs v-model:active="tabsActive" :items="tabs" :item-width="140" :item-height="86" :gap="40" :padding="32"
+      <custom-tabs v-model:active="tabsActive" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
         :show-shadow="true" @change="onTabChange" />
     </sticky-header>
 
@@ -255,7 +255,7 @@ const toggleMore = (item) => {
 }
 
 const jumpToDetail = (item) => {
-  uni.navigateTo({ url: `/pages-sub/order/detail/detail?orderCode=${item.orderCode}` })
+  uni.navigateTo({ url: `/pages-sub/order/details/details?orderCode=${item.orderCode}` })
 }
 
 const jumpToEvaluate = (item) => {

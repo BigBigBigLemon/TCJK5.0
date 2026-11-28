@@ -87,3 +87,29 @@ export const copyContent = (text) => {
     fail: () => toast('复制失败'),
   })
 }
+
+/**
+ * 保留两位小数 (给已经是"元"单位的金额字符串/数字补 2 位)
+ * @param {number|string} val 金额(元, 已经是小数)
+ * @returns {string} 如 "12.30"
+ */
+export const toDecimal = (val) => {
+  const num = Number(val) || 0
+  return num.toFixed(2)
+}
+
+/**
+ * 计算从 startDate 到今天的完整天数
+ * @param {string|Date} startDate 起始日期 (如 "2024.01.01" 或 Date 实例)
+ * @returns {number} 天数
+ */
+export const getFullDaysSince = (startDate) => {
+  if (!startDate) return 0
+  const base = startDate instanceof Date
+    ? startDate
+    : new Date(String(startDate).replace(/[.\-]/g, '/'))
+  if (isNaN(base.getTime())) return 0
+  const now = new Date()
+  const ms = now.getTime() - base.getTime()
+  return Math.max(0, Math.floor(ms / (86400000)))
+}

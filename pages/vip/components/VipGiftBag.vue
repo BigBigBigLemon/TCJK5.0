@@ -31,8 +31,8 @@
           <swiper class="coupon-swiper" acceleration next-margin="80rpx">
             <swiper-item v-for="(group, gi) in monthCouponGrouped" :key="gi" class="coupon-swiper-item-group">
               <view class="coupon-pair">
-                <view v-for="item in group" :key="item.eventId" class="coupon-card"
-                  :style="{ backgroundImage: `url(${theme.couponBg})` }">
+                <view v-for="item in group" :key="item.eventId" class="coupon-card">
+                  <image class="coupon-card-bg" :src="theme.couponBg" mode="aspectFill" />
                   <!-- coupon-info 的 color 由 CSS 继承父 .coupon-card 背景对比决定, 不走内联 -->
                   <view class="coupon-info" :style="{ color: theme.couponText }">
                     <text class="coupon-name" max-lines="1" overflow="ellipsis">{{ item.typeName }}</text>
@@ -154,6 +154,10 @@ const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel
 }
 
 /* ===== 开卡礼 ===== */
+.welcome-gift-container {
+  display: flex;
+  flex-direction: column;
+}
 .welcome-gift-image {
   display: block;
   width: 100%;
@@ -162,6 +166,7 @@ const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel
 }
 
 .welcome-gift-scroll {
+  height: 400rpx;
   white-space: nowrap;
   padding: 24rpx;
   box-sizing: border-box;
@@ -175,7 +180,9 @@ const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel
   flex-shrink: 0;
   height: 352rpx;
   width: auto;
+  margin-right: 16rpx;
 }
+.welcome-gift-item:last-child { margin-right: 0; }
 
 /* ===== 会员券包 ===== */
 .title-box {
@@ -248,13 +255,22 @@ const showMonthCoupons = computed(() => hasMonthCoupons.value && isMatchingLevel
 .coupon-card {
   width: 196rpx;
   height: 164rpx;
-  background-size: auto 100%;
-  background-repeat: no-repeat;
   padding: 10rpx;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.coupon-card-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
 }
 
 .coupon-info {
