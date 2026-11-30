@@ -56,6 +56,8 @@ const props = defineProps({
   searchPlaceholder: { type: String, default: '搜索' },
   // 搜索框最大宽度 (rpx, 避免过长时压到胶囊)
   searchMaxWidth: { type: String, default: '500rpx' },
+  /** 固定背景色, 一旦传入则跳过滚动动画, 直接用这个颜色 */
+  bgColor: { type: String, default: '#fff' },
   // 滚动动画配置
   scrollAnimated: { type: Boolean, default: false },
   scrollBgColor: { type: String, default: '#ffffff' },
@@ -86,14 +88,17 @@ const bgOpacity = computed(() => {
   return Number(ratio.toFixed(3))
 })
 
-// 背景色：不启用动画 → 直接用 bgColor；启用 → hex 转 rgba 带 opacity
+// 背景色优先级: bgColor (固定) > scrollAnimated (hex+opacity) > scrollBgColor (默认)
 const navbarStyle = computed(() => {
   const base = {
-    height: nav.value.menuButtonBottom + 8 + 'px',
-    backgroundColor: props.scrollBgColor
+    height: nav.value.menuButtonBottom + 8 + 'px'
   }
-  if (props.scrollAnimated) {
+  if (props.bgColor) {
+    base.backgroundColor = props.bgColor
+  } else if (props.scrollAnimated) {
     base.backgroundColor = hexToRgba(props.scrollBgColor, bgOpacity.value)
+  } else {
+    base.backgroundColor = props.scrollBgColor
   }
   return base
 })

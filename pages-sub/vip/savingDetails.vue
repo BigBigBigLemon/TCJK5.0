@@ -1,20 +1,21 @@
 <template>
   <view class="root" :class="memberType">
-    <custom-navbar title="每单节省明细"  />
+    <custom-navbar title="每单节省明细" :backIconColor="'#fff'" :titleColor="'#fff'" :bgColor="navbarBgColor" />
     <!-- 个人信息 -->
     <view class="info-box" @click="goToVipRecord">
       <image class="portrait" :src="statisticsData.portraitUrl" mode="aspectFill" />
       <view class="text-box">
         <view class="title">
-          <text>{{ userInfo?.nickName || '' }}</text>
-          <image :style="{ width: memberTypeIconWidth }" :src="memberTypeIconUrl" mode="widthFix" />
+          <text class="nick-name">{{ userInfo?.nickName || '' }}</text>
+          <image class="member-icon" :src="memberTypeIconUrl" mode="heightFix" />
         </view>
-        <view class="text">已尊享{{ memberTypeLabel }}会员服务<text>{{ statisticsData.days }}</text>天</view>
+        <view class="text text-color-inverse text-sm">已尊享{{ memberTypeLabel }}会员服务<text class="days-num">{{
+          statisticsData.days }}</text>天</view>
         <view class="vip-class">查看过往会员等级<uni-icons type="right" size="12" color="#ccc" /></view>
       </view>
       <view class="info-right" @click.stop="goToWebView(statisticsData.ruleUrl)">
-        <text>说明</text>
-        <image :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
+        <text class="info-label">说明</text>
+        <uni-icons type="right" size="14" color="#FFF" />
       </view>
     </view>
 
@@ -33,10 +34,10 @@
         <!-- 退差提示 -->
         <view class="hint" v-if="statisticsData?.expireflag && tabsAct === 0 && memberType !== 'SVIP_MEMBER'">
           <template v-if="statisticsData.expireTip">
-            <view class="title">{{ statisticsData.expireTip }}</view>
+            <view class="hint-title">{{ statisticsData.expireTip }}</view>
             <view class="title-right" v-if="statisticsData.flag" @click="goToRefund">
-              <text>申请退差</text>
-              <image :src="`${imgPrefix}wxa4.0/other/right2.png`" mode="widthFix" />
+              <text class="refund-label">申请退差</text>
+              <uni-icons type="right" size="14" color="#FFF" />
             </view>
           </template>
         </view>
@@ -45,8 +46,8 @@
         <view class="chart-box">
           <ring-chart :data="ringChartData" :size="210" :trigger="chartTrigger" />
           <view class="text-box">
-            <view class="name">{{ tabsData[tabsAct]?.name }}</view>
-            <view class="price">
+            <view class="chart-name">{{ tabsData[tabsAct]?.name }}</view>
+            <view class="chart-price">
               <text class="tag">￥</text>
               <text class="price-num num-font">{{ priceNum.toFixed(2) }}</text>
             </view>
@@ -69,8 +70,8 @@
       <!-- 省钱明细列表 -->
       <view class="list">
         <view class="list-title">
-          <image :src="`${imgPrefix}wxa4.0/other/${memberTypeIconBg}.png`" mode="widthFix" />
-          <view class="name">省钱明细</view>
+          <image class="list-badge" :src="`${imgPrefix}wxa4.0/other/${memberTypeIconBg}.png`" mode="heightFix" />
+          <view class="list-name">省钱明细</view>
         </view>
 
         <template v-if="detailsSav.length">
@@ -79,37 +80,35 @@
             <template v-if="item.dateType != 2">
               <view class="item-top">
                 <view class="top-left">
-                  <view class="text">订单编号：</view>
+                  <view class="top-text">订单编号：</view>
                   <view class="text-img">
-                    <text>{{ item.orderCode }}</text>
-                    <image :src="`${imgPrefix}wxa4.0/other/right6.png`" mode="widthFix" />
+                    <text class="order-code">{{ item.orderCode }}</text>
+                    <image class="row-arrow" :src="`${imgPrefix}wxa4.0/other/right6.png`" mode="widthFix" />
                   </view>
                 </view>
                 <view class="top-right">{{ item.orderDate }}</view>
               </view>
               <view class="item-cont">
-                <view class="cont-list" v-for="(subItem, subIdx) in item.items" :key="subIdx">
-                  <image :src="subItem.logo" mode="aspectFill" />
-                </view>
+                <image class="cont-list" v-for="(subItem, subIdx) in item.items" :key="subIdx" :src="subItem.logo"
+                  mode="aspectFill" />
                 <view class="num">
                   <view class="num-text" @click="goToOrderDetail(item.orderCode)">
-                    <text>共{{ item.itemSize }}件</text>
-                    <image :src="`${imgPrefix}wxa4.0/other/right6.png`" mode="widthFix" />
+                    <text class="num-label">共{{ item.itemSize }}件</text>
+                    <image class="row-arrow" :src="`${imgPrefix}wxa4.0/other/right6.png`" mode="widthFix" />
                   </view>
                 </view>
               </view>
               <view class="price-box">
                 <view class="price" @click="priceChange(index)">
-                  <text>省</text>
+                  <text class="save-label">省</text>
                   <text class="accent">￥</text>
                   <text class="accent bold">{{ toDecimal(item.sumDiscounts) }}</text>
-                  <image
-                    :src="`${imgPrefix}wxa4.0/other/${priceStatus && priceAct === index ? 'priceT' : 'priceB'}.png`"
-                    mode="widthFix" />
+                  <uni-icons class="expand-arrow" :class="{ 'expand-arrow--open': priceStatus && priceAct === index }"
+                    type="down" size="16" color="#FF581B" />
                 </view>
                 <view class="price-list" v-if="priceStatus && priceAct === index && item.discounts">
                   <view class="item-price" v-for="(d, di) in item.discounts" :key="di">
-                    <view class="name">{{ d.discountName }}</view>
+                    <view class="item-name">{{ d.discountName }}</view>
                     <view class="price-num num-font">￥{{ d.discount }}</view>
                   </view>
                 </view>
@@ -121,29 +120,28 @@
               <view class="top-box">
                 <view class="price-juan-box" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/my/couponBg.png)` }">
                   <view class="price">
-                    <text>￥</text>
+                    <text class="price-symbol">￥</text>
                     {{ item.sumDiscounts }}
                   </view>
                   <view class="text">礼品劵</view>
                 </view>
                 <view class="right">
-                  <view class="title">{{ item.couponName }}</view>
+                  <view class="coupon-title">{{ item.couponName }}</view>
                   <view class="text-box">
                     <view class="text-l">{{ item.orderDate }}</view>
                     <view class="price" @click="priceChange(index)">
-                      <text>省</text>
+                      <text class="save-label">省</text>
                       <text class="accent">￥</text>
                       <text class="accent bold">{{ toDecimal(item.sumDiscounts) }}</text>
-                      <image
-                        :src="`${imgPrefix}wxa4.0/other/${priceStatus && priceAct === index ? 'priceT' : 'priceB'}.png`"
-                        mode="widthFix" />
+                      <uni-icons class="expand-arrow" :class="{ 'expand-arrow--open': priceStatus && priceAct === index }"
+                        type="down" size="16" color="#FF581B" />
                     </view>
                   </view>
                 </view>
               </view>
               <view class="price-list" v-if="priceStatus && priceAct === index">
                 <view class="item-price" v-for="(d, di) in item.discounts" :key="di">
-                  <view class="name">{{ d.discountName }}</view>
+                  <view class="item-name">{{ d.discountName }}</view>
                   <view class="price-num num-font">￥{{ d.discount }}</view>
                 </view>
               </view>
@@ -163,11 +161,10 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { onLoad, onReachBottom, onPageScroll } from '@dcloudio/uni-app'
+import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
-import { findAllDiscountStatisticsByMemberId, findDiscountStatisticsByMemberId, findAllDiscountStatisticsPage } from '@/api/vip'
+import { findAllDiscountStatisticsByMemberId, findDiscountStatisticsByMemberId, findDiscountStatisticsPage, findAllDiscountStatisticsPage } from '@/api/vip'
 import { getFullDaysSince, toDecimal } from '@/utils'
-import { ringChart } from './components/ring-chart.vue'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
@@ -204,43 +201,48 @@ const priceNum = computed(() => {
   return currentData.value.priceNum || 0
 })
 
-/** 背景图资源 */
-const memberBgKey = computed(() => {
-  switch (memberType.value) {
-    case 'PAID_MEMBER': return 'savePlusBg'
-    case 'FRANCHISEE_MEMBER': return 'saveVipBg'
-    case 'SVIP_MEMBER': return 'svipBg'
-    default: return 'saveVipBg'
-  }
-})
+/** 会员类型配置表 (消除 4 个重复的 switch) */
+const MEMBER_TYPE_CONFIG = {
+  PAID_MEMBER: {
+    bgColor: '#241DC2',
+    label: 'PLUS',
+    icon: 'plusIcon.png',
+    iconWidth: '72rpx',
+    iconBg: 'plusIcon2',
+  },
+  VIP_MEMBER: {
+    bgColor: '#111111',
+    label: 'VIP',
+    icon: 'vipIcon.png',
+    iconWidth: '60rpx',
+    iconBg: 'vipIcon',
+  },
+  FRANCHISEE_MEMBER: {
+    bgColor: '#111111',
+    label: 'VIP',
+    icon: 'vipIcon.png',
+    iconWidth: '60rpx',
+    iconBg: 'vipIcon',
+  },
+  SVIP_MEMBER: {
+    bgColor: '#16171F',
+    label: 'SVIP',
+    icon: 'svipIcon.png',
+    iconWidth: '60rpx',
+    iconBg: 'svipIcon',
+  },
+}
 
-/** 会员类型图标 */
-const memberTypeIconUrl = computed(() => {
-  switch (memberType.value) {
-    case 'PAID_MEMBER': return `${imgPrefix}wxa4.0/other/plusIcon.png`
-    case 'FRANCHISEE_MEMBER': return `${imgPrefix}wxa4.0/other/vipIcon.png`
-    case 'SVIP_MEMBER': return `${imgPrefix}wxa4.0/other/svipIcon.png`
-    default: return `${imgPrefix}wxa4.0/other/vipIcon.png`
-  }
-})
+/** 当前会员类型的全部属性 (找不到时 fallback 到 FRANCHISEE_MEMBER) */
+const memberTypeConfig = computed(() =>
+  MEMBER_TYPE_CONFIG[memberType.value] || MEMBER_TYPE_CONFIG.FRANCHISEE_MEMBER
+)
 
-const memberTypeIconWidth = computed(() => memberType.value === 'PAID_MEMBER' ? '72rpx' : '60rpx')
-const memberTypeIconBg = computed(() => {
-  switch (memberType.value) {
-    case 'PAID_MEMBER': return 'plusIcon2'
-    case 'FRANCHISEE_MEMBER': return 'vipIcon'
-    case 'SVIP_MEMBER': return 'svipIcon'
-    default: return 'vipIcon'
-  }
-})
-const memberTypeLabel = computed(() => {
-  switch (memberType.value) {
-    case 'PAID_MEMBER': return 'PLUS'
-    case 'FRANCHISEE_MEMBER': return 'VIP'
-    case 'SVIP_MEMBER': return 'SVIP'
-    default: return 'VIP'
-  }
-})
+// ========== 下面这些都是只读的便捷别名, 模板里直接用 ==========
+const navbarBgColor = computed(() => memberTypeConfig.value.bgColor)
+const memberTypeLabel = computed(() => memberTypeConfig.value.label)
+const memberTypeIconUrl = computed(() => `${imgPrefix}wxa4.0/other/${memberTypeConfig.value.icon}`)
+const memberTypeIconBg = computed(() => memberTypeConfig.value.iconBg)
 
 // ========== 方法 ==========
 
@@ -253,14 +255,13 @@ const goToWebView = (h5Url) => {
   goTo(`/pages-sub/common/webview?url=${encodeURIComponent(h5Url)}`)
 }
 const goToOrderDetail = (orderCode) => {
-  goTo(`/pages-sub/order/detail/detail?orderCode=${orderCode}`)
+  goTo(`/pages-sub/order/details/details?orderCode=${orderCode}`)
 }
 const goToRefund = () => {
   const d = statisticsData.value
   goTo(`/pages-sub/vip/refund?memberType=${memberType.value}&sumDiscounts=${d.sumDiscounts || 0}&moneySum=${d.moneySum || 0}&difference=${d.difference || 0}`)
 }
 const goToVipRecord = () => {
-  // TODO: 新项目会员记录路径待确认, 暂跳 record 页面
   goTo('/pages-sub/vip/record')
 }
 
@@ -314,6 +315,7 @@ const detailsSavHttp = async (more) => {
   try {
     const ret = await findAllDiscountStatisticsPage({
       memberType: memberType.value,
+      memberId: userInfo.memberId,
       page: page.value,
       size,
     })
@@ -352,8 +354,9 @@ const currentPeriod = async () => {
 /** 本期省钱明细 */
 const currentList = async (more) => {
   try {
-    const ret = await findAllDiscountStatisticsPage({
+    const ret = await findDiscountStatisticsPage({
       memberType: memberType.value,
+      memberId: userInfo.memberId,
       page: page.value,
       size,
     })
@@ -383,18 +386,16 @@ const more = () => {
 onLoad(async (option) => {
   memberExpire.value = option.memberExpire
   memberType.value = option.memberType || ''
-  console.log('memberExpire.value', memberExpire.value)
   // 未过期 → 展示累计 + 本期
   if (memberExpire.value === 'false') {
     tabsData.value = [{ name: '累计省钱', dateTime: '' }, { name: '本期省钱', dateTime: '' }]
     await currentPeriod()
-    // await currentList()
+    await currentList()
   } else {
     tabsData.value = [{ name: '累计省钱', dateTime: '' }]
   }
   await listDetails()
-  // await detailsSavHttp()
-
+  await detailsSavHttp()
   // 初始展示累计省钱
   tabsAct.value = 0
   discounts.value = statisticsData.value.discounts || []
@@ -405,7 +406,12 @@ onReachBottom(() => { more() })
 </script>
 
 <style scoped>
-/* ============ 根容器 memberType 背景色 ============ */
+/* ============ 根容器 (按会员类型背景色) ============ */
+.root {
+  width: 100vw;
+  min-height: 100vh;
+}
+
 .root.PAID_MEMBER {
   background-color: #241DC2;
 }
@@ -418,24 +424,17 @@ onReachBottom(() => { more() })
   background-color: #16171F;
 }
 
-.root {
-  width: 100vw;
-  min-height: 100vh;
-  position: relative;
-}
-
 /* ============ 个人信息 ============ */
 .info-box {
   display: flex;
-  position: relative;
-  padding: 32rpx 32rpx 0;
+  padding: 24rpx 32rpx 0;
 }
 
 .portrait {
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
-  border: 4rpx solid #FFF6;
+  border: 4rpx solid rgba(255, 255, 255, 0.4);
 }
 
 .info-box .text-box {
@@ -448,7 +447,7 @@ onReachBottom(() => { more() })
   align-items: center;
 }
 
-.info-box .text-box .title text {
+.info-box .text-box .title .nick-name {
   color: #FFF;
   font-size: 32rpx;
   font-weight: 700;
@@ -456,54 +455,41 @@ onReachBottom(() => { more() })
   padding-right: 16rpx;
 }
 
-.info-box .text-box .title image {
-  width: 72rpx;
-  border-radius: inherit;
+.member-icon {
+  height: 30rpx;
 }
 
-.info-box .text-box .text {
-  margin-top: 8rpx;
-  color: #FFF;
-  font-size: 24rpx;
-  line-height: 28rpx;
-}
-
-.info-box .text-box .text text {
+.info-box .text-box .text .days-num {
   color: #FFD01C;
   font-size: 28rpx;
   padding: 0 4rpx;
 }
 
-.info-box .text-box .vip-class {
+.vip-class {
   color: #ccc;
   font-size: 22rpx;
-  margin-top: 12rpx;
+  margin-top: 4rpx;
 }
 
-.info-box .info-right {
+.info-right {
   display: flex;
   align-items: center;
 }
 
-.info-box .info-right text {
+.info-label {
   color: #FFF;
   font-size: 24rpx;
 }
 
-.info-box .info-right image {
-  width: 32rpx;
-}
-
 /* ============ 内容区 ============ */
 .content {
-  position: relative;
   padding: 0 32rpx;
 }
 
 .charts {
   background: #fff;
   border-radius: 16rpx;
-  margin: 40rpx 0;
+  margin: 20rpx 0;
   padding: 32rpx;
 }
 
@@ -549,7 +535,6 @@ onReachBottom(() => { more() })
 
 /* 退差提示 */
 .hint {
-  width: fit-content;
   max-width: 680rpx;
   height: 52rpx;
   background: rgba(255, 208, 28, 0.10);
@@ -558,27 +543,22 @@ onReachBottom(() => { more() })
   margin: 24rpx auto 0;
   display: flex;
   align-items: center;
-  text-align: center;
 }
 
-.hint .title {
+.hint-title {
   color: #999;
   font-size: 24rpx;
 }
 
-.hint .title-right {
+.title-right {
   display: flex;
   align-items: center;
 }
 
-.hint .title-right text {
+.refund-label {
   color: #241DC2;
   font-size: 24rpx;
   padding-left: 20rpx;
-}
-
-.hint .title-right image {
-  width: 32rpx;
 }
 
 /* 图表 */
@@ -596,28 +576,28 @@ onReachBottom(() => { more() })
   text-align: center;
 }
 
-.chart-box .text-box .name {
+.chart-name {
   color: #999;
   font-size: 24rpx;
   line-height: 36rpx;
 }
 
-.chart-box .text-box .price {
+.chart-price {
   margin-top: 8rpx;
 }
 
-.chart-box .text-box .price .tag {
+.chart-price .tag {
   color: #241DC2;
   font-size: 32rpx;
   font-weight: 700;
 }
 
-.chart-box .text-box .price .price-num {
+.chart-price .price-num {
   font-size: 56rpx;
   color: #241DC2;
 }
 
-.chart-box .text-box .time-box {
+.time-box {
   color: #999;
   font-size: 20rpx;
   padding: 0 20rpx;
@@ -675,11 +655,11 @@ onReachBottom(() => { more() })
   margin-bottom: 24rpx;
 }
 
-.list-title image {
-  width: 72rpx;
+.list-badge {
+  height: 32rpx;
 }
 
-.list-title .name {
+.list-name {
   color: #111;
   font-size: 28rpx;
   font-weight: 700;
@@ -706,31 +686,31 @@ onReachBottom(() => { more() })
   border-bottom: 2rpx solid #F5F5F5;
 }
 
-.item-top .top-left {
+.top-left {
   display: flex;
 }
 
-.item-top .top-left .text {
+.top-text {
   color: #111;
   font-size: 24rpx;
 }
 
-.item-top .top-left .text-img {
+.text-img {
   display: flex;
   align-items: center;
 }
 
-.item-top .top-left .text-img text {
+.order-code {
   color: #757575;
   font-size: 24rpx;
 }
 
-.item-top .top-left .text-img image {
+.row-arrow {
   width: 32rpx;
   margin-left: 4rpx;
 }
 
-.item-top .top-right {
+.top-right {
   color: #999;
   font-size: 24rpx;
 }
@@ -739,68 +719,66 @@ onReachBottom(() => { more() })
   display: flex;
 }
 
-.item-cont .cont-list {
+.cont-list {
   margin-right: 16rpx;
-}
-
-.item-cont .cont-list image {
   width: 144rpx;
   height: 144rpx;
 }
 
-.item-cont .num {
-  width: 144rpx;
+.num {
+  flex: 1;
   height: 144rpx;
   display: flex;
   justify-content: flex-end;
-  flex: 1;
 }
 
-.item-cont .num .num-text {
+.num-text {
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.item-cont .num .num-text text {
+.num-label {
   color: #999;
   font-size: 20rpx;
   line-height: 30rpx;
 }
 
-.item-cont .num .num-text image {
-  width: 32rpx;
-  margin-left: 4rpx;
-}
+/* row-arrow 已在上方定义 */
 
 .price-box {
   margin-top: 24rpx;
 }
 
-.price-box .price {
+.price {
   display: flex;
   justify-content: flex-end;
   align-items: baseline;
 }
 
-.price-box .price text {
+/* price-box 和礼品券的 "省" 字共用 */
+.save-label {
   color: #999;
   font-size: 24rpx;
 }
 
-.price-box .price .accent {
+/* 省金额 accent (price-box 和礼品券共用) */
+.accent {
   color: #FF581B;
   font-size: 24rpx;
 }
 
-.price-box .price .accent.bold {
-  color: #FF581B;
+.accent.bold {
   font-size: 40rpx;
   font-weight: 600;
 }
 
-.price-box .price image {
-  width: 32rpx;
+.expand-arrow {
+  transition: transform 0.25s ease;
+}
+
+.expand-arrow--open {
+  transform: rotate(180deg);
 }
 
 .price-list {
@@ -809,25 +787,31 @@ onReachBottom(() => { more() })
   padding: 24rpx 0;
   margin-top: 16rpx;
   border-radius: 8rpx;
+  animation: price-list-fade 0.25s ease;
 }
 
-.price-list .item-price {
+@keyframes price-list-fade {
+  from { opacity: 0; transform: translateY(-8rpx); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.item-price {
   flex: 1;
   border-right: 1rpx solid #ccc;
 }
 
-.price-list .item-price:last-child {
+.item-price:last-child {
   border-right: none;
 }
 
-.price-list .item-price .name {
+.item-name {
   text-align: center;
   color: #999;
   font-size: 24rpx;
   line-height: 36rpx;
 }
 
-.price-list .item-price .price-num {
+.item-price .price-num {
   text-align: center;
   color: #241DC2;
   font-size: 28rpx;
@@ -840,7 +824,7 @@ onReachBottom(() => { more() })
   padding-top: 32rpx;
 }
 
-.top-box .price-juan-box {
+.price-juan-box {
   width: 156rpx;
   height: 148rpx;
   background-size: 100% 100%;
@@ -850,24 +834,21 @@ onReachBottom(() => { more() })
   align-items: center;
 }
 
-.top-box .price-juan-box .price {
-  display: flex;
+.price-juan-box .price {
   color: #241DC2;
   font-size: 64rpx;
   font-weight: 700;
 }
 
-.top-box .price-juan-box .price text {
+.price-symbol {
   font-size: 24rpx;
-  color: #241DC2;
   font-weight: 500;
 }
 
-.top-box .price-juan-box .text {
+.price-juan-box .text {
   font-size: 20rpx;
   color: #241DC2;
   font-weight: 500;
-  line-height: 30rpx;
   padding: 0 10rpx;
   text-align: center;
   white-space: nowrap;
@@ -876,7 +857,7 @@ onReachBottom(() => { more() })
   width: 100%;
 }
 
-.top-box .right {
+.right {
   flex: 1;
   margin-left: 24rpx;
   display: flex;
@@ -884,49 +865,23 @@ onReachBottom(() => { more() })
   justify-content: space-between;
 }
 
-.top-box .right .title {
+.coupon-title {
   color: #111;
   font-size: 24rpx;
   font-weight: 500;
   line-height: 36rpx;
 }
 
-.top-box .right .text-box {
+.right .text-box {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
 }
 
-.top-box .right .text-box .text-l {
+.text-l {
   color: #999;
   font-size: 24rpx;
   line-height: 36rpx;
-}
-
-.top-box .right .text-box .price {
-  display: flex;
-  justify-content: flex-end;
-  align-items: baseline;
-}
-
-.top-box .right .text-box .price text {
-  color: #999;
-  font-size: 24rpx;
-}
-
-.top-box .right .text-box .price .accent {
-  color: #FF581B;
-  font-size: 24rpx;
-}
-
-.top-box .right .text-box .price .accent.bold {
-  color: #FF581B;
-  font-size: 40rpx;
-  font-weight: 600;
-}
-
-.top-box .right .text-box .price image {
-  width: 32rpx;
 }
 
 /* 底部 */

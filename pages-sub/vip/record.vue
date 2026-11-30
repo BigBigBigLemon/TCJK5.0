@@ -1,14 +1,11 @@
 <template>
   <view class="container">
+    <custom-navbar title="会员开通记录" />
     <!-- 会员记录列表 -->
     <view class="record-list" v-if="recordList.length">
-      <view
-        class="record-item"
+      <view class="record-item"
         :class="{ 'effect-record': item.effect === '1', 'experience-record': item.effect !== '1' }"
-        v-for="(item, index) in recordList"
-        :key="index"
-        @click="clickRecordItem(item)"
-      >
+        v-for="(item, index) in recordList" :key="index" @click="clickRecordItem(item)">
         <!-- 生效状态 -->
         <view v-if="item.effect === '1'" class="effect-sign">生效中</view>
 
@@ -22,9 +19,10 @@
 
         <!-- 会员信息 -->
         <view class="record-info">
-          <view>有效期：{{ item.startDate }}-{{ item.endDate }}</view>
+          <view>有效期：{{ item.startDate }} 至 {{ item.endDate }}</view>
           <view v-if="item.chargeOrderCode">订单号：{{ item.chargeOrderCode }}</view>
-          <view v-if="item.discountPrice">应付款：<text class="discountPrice">¥{{ formatMoney(item.discountPrice) }}</text></view>
+          <view v-if="item.discountPrice">应付款：<text class="discountPrice">¥{{ formatMoney(item.discountPrice) }}</text>
+          </view>
         </view>
 
         <!-- 支付信息 -->
@@ -33,13 +31,13 @@
         </view>
       </view>
     </view>
-
+    <empty-data v-else img-url="wxa4.0/noData4.png" first-line="暂无开通记录" />
     <!-- 底部提示 -->
     <view class="bottom-tip" v-if="recordList.length && recordList.length >= total">
       <text class="bottom-text"> - 已经到底了 - </text>
     </view>
 
-    <empty-data v-else img-url="wxa4.0/noData4.png" first-line="暂无开通记录" />
+
   </view>
 </template>
 
@@ -100,26 +98,34 @@ onReachBottom(() => { loadMore() })
 .container {
   width: 100%;
   min-height: 100vh;
-  background-color: #F5F5F5;
+  background-color: #FFF;
 }
 
 /* 列表 */
 .record-list {
   padding: 20rpx 0;
 }
+
 .record-item {
   border-radius: 16rpx;
   margin: 32rpx;
   padding: 30rpx;
   position: relative;
 }
+
 .record-item.effect-record {
   background-color: #EFF4FE;
   padding-top: 56rpx;
 }
+
+.effect-record .member-type {
+  color: #000;
+}
+
 .record-item.experience-record {
   background-color: #F5F5F5;
 }
+
 .effect-sign {
   position: absolute;
   top: 0;
@@ -128,43 +134,52 @@ onReachBottom(() => { loadMore() })
   border-radius: 16rpx 0 12rpx 0;
   font-size: 24rpx;
   color: #fff;
-  padding: 10rpx 12rpx;
+  padding: 4rpx 12rpx;
 }
+
 .record-header {
   display: flex;
   justify-content: space-between;
 }
+
 .member-type {
   color: #6C6C6C;
   font-size: 34rpx;
   font-weight: 600;
 }
+
 .amount {
   color: #6C6C6C;
   font-size: 26rpx;
   font-weight: 500;
 }
+
 .amount .symbol {
   font-size: 24rpx;
   font-weight: 600;
   padding: 0 10rpx;
 }
+
 .amount .amount-value {
   font-size: 40rpx;
   font-weight: 600;
 }
+
 .record-info {
   margin-top: 16rpx;
 }
-.record-info > view {
+
+.record-info>view {
   color: #999;
   font-size: 28rpx;
   padding: 8rpx 0;
 }
+
 .discountPrice {
   color: #111;
   font-weight: 600;
 }
+
 .pay-time {
   color: #999;
   font-size: 28rpx;
@@ -176,6 +191,7 @@ onReachBottom(() => { loadMore() })
   text-align: center;
   padding: 40rpx 0 80rpx 0;
 }
+
 .bottom-text {
   color: #999;
   font-size: 28rpx;

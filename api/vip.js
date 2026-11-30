@@ -31,6 +31,10 @@ export const findAllDiscountStatisticsByMemberId = (memberType) =>
 export const findDiscountStatisticsByMemberId = () =>
   get('/discount/findDiscountStatisticsByMemberId')
 
-/** 折扣统计-分页列表（累计 + 本期共用同一接口，memberType 决定查哪份） */
+/** 折扣统计-分页列表（本期省钱） */
+export const findDiscountStatisticsPage = (data) =>
+  post('/discount/findDiscountStatisticsPage', data)
+
+/** 折扣统计-分页列表（累计省钱） */
 export const findAllDiscountStatisticsPage = (data) =>
   post('/discount/findAllDiscountStatisticsPage', data)

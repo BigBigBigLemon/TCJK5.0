@@ -103,7 +103,7 @@
         <view class="rightbox">
           <text class="price num-font"><text class="price-symbol num-font">￥</text>{{
             formatMoney(orderDetail.orderProductPriceTotal)
-          }}</text>
+            }}</text>
         </view>
       </view>
       <!-- 优惠金额 (点击展开/收起明细) -->
@@ -136,7 +136,7 @@
           <text class="minus discount-color">-</text>
           <text class="price discount-color num-font"><text class="price-symbol discount-color">￥</text>{{
             formatMoney(orderDetail.discountIntegralConsume)
-          }}</text>
+            }}</text>
         </view>
       </view>
       <view class="card-child">
@@ -144,7 +144,7 @@
         <view class="rightbox">
           <text class="price num-font"><text class="price-symbol num-font">￥</text>{{
             formatMoney(orderDetail.packingFee)
-          }}</text>
+            }}</text>
         </view>
       </view>
       <view class="card-child">
@@ -152,10 +152,10 @@
         <view class="rightbox">
           <text v-if="orderDetail.actualDeliveryFee" class="deliveryFeeTips">已减免配送费</text>
           <text v-if="orderDetail.actualDeliveryFee" class="actualDeliveryFee">¥{{ orderDetail.actualDeliveryFee
-          }}</text>
+            }}</text>
           <text class="price num-font"><text class="price-symbol num-font">￥</text>{{
             formatMoney(orderDetail.deliveryFee)
-          }}</text>
+            }}</text>
         </view>
       </view>
       <view class="counttotal">
@@ -1027,6 +1027,7 @@ onPageScroll((e) => {
   box-sizing: border-box;
   background-color: #fff;
   box-shadow: 0 -10rpx 40rpx 0 rgba(31, 40, 51, 0.05);
+  padding-bottom: 32rpx;
 }
 
 .paybtn {
@@ -1070,16 +1071,12 @@ onPageScroll((e) => {
   position: relative;
   z-index: 2;
   height: 64rpx;
+  line-height: 64rpx;
   padding: 0 16rpx;
   font-size: 24rpx;
   font-weight: 700;
   color: var(--brand-primary);
   background-color: transparent;
-  border: none;
-}
-
-.more-btn::after {
-  border: none;
 }
 
 .btnlist {
