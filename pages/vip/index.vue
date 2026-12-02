@@ -20,10 +20,13 @@
       <!-- ========== 会员专属券包 ========== -->
       <VipGiftBag :swiper-vip-type="currentType" :user-vip-type="vipType" @receive="receiveGiftBag" />
       <!-- ========== 会员专属权益 ========== -->
-      <VipRights :rights-list="equityList[current]?.svr" :text-color="themeTextColor" :member-type="currentType" />
+      <VipRights :rights-info="equityList[current]" :text-color="themeTextColor" :member-type="currentType"
+        @birthday-click="onGetBirthdayCoupon" @active-gift-click="onOpenActiveGift" />
     </template>
 
   </scroll-view>
+  <!-- ========== 活跃礼弹窗 ========== -->
+  <DialogActiveGift v-model:show="activeGiftShow" @receive-result="onActiveGiftResult" />
   <!-- ========== 会员开通按钮 ========== -->
   <VipBottomBtn v-if="!popupShow && userStore.isLogin" :visible="showBottomBtn" :swiper-vip-type="currentType"
     :is-plus-upgrade="isPlusUpgrade" :is-renew="isRenew" :location-permission="locate.locationPermission"
@@ -53,6 +56,7 @@ import VipGiftBag from './components/VipGiftBag.vue'
 import VipRights from './components/VipRights.vue'
 import VipBottomBtn from './components/VipBottomBtn.vue'
 import VipPopup from './components/VipPopup.vue'
+import DialogActiveGift from './components/DialogActiveGift.vue'
 
 // ================================================================
 // Store & 基础状态
@@ -68,6 +72,7 @@ const vipType = computed(() => userStore.userInfo?.type || TYPE.NORMAL)
 
 const loginModalShow = ref(false)
 const popupShow = ref(false)
+const activeGiftShow = ref(false)
 const recommenderValue = ref('')
 const selectedGiftId = ref(null)
 const current = ref(0)
@@ -80,7 +85,6 @@ const popupContext = ref('normal')
 
 // 权益
 const equityListRaw = ref([])
-const currentTextJson = ref({})
 
 // ================================================================
 // Computed
@@ -169,8 +173,8 @@ const themeClass = computed(() => {
 // 主题文字颜色 (供子组件的 uni-icons 等需要传 color prop 的元素使用)
 const themeTextColor = computed(() => {
   const ct = currentType.value
-  if (VIP_FAMILY.includes(ct)) return '#FFD293'
-  if (ct === TYPE.SVIP) return '#C4CFF6'
+  if (VIP_FAMILY.includes(ct)) return '#FFD293'             // VIP 深色 + 金色
+  if (ct === TYPE.SVIP) return '#C4CFF6'                     // SVIP 深蓝紫
   return '#333'
 })
 
@@ -332,9 +336,6 @@ const onConfirmVip = async () => {
   } catch { return }  // 拦截器已 toast, 这里只负责短路
 }
 
-
-const navigateStub = (name) => { toast(`${name}页面开发中`) }
-
 const receiveGiftBag = async () => {
   if (memberStore.isCouponReceived) return
   const eventIds = memberStore.monthCouponList.map(i => i.eventId).filter(Boolean)
@@ -346,24 +347,30 @@ const receiveGiftBag = async () => {
   } catch (_) { }
 }
 
-const rightsItemClick = async (item) => {
-  if (item.sort === '15' && item.title === '活跃礼') return navigateStub('活跃领券')
-  if (item.sort === '12' && item.title === '省不足退差额') return toast('省不足退差额')
-  if (item.sort === '7' && item.title === '生日礼遇') {
-    const status = currentTextJson.value?.birthdayCouponStatus
-    if (status == null) return toast('不满足领取条件')
-    if (status === 'BIRTHDAY_INFO_NOT_INCOMPLETE') {
-      uni.showModal({
-        content: '您还没有完善生日信息，请完善生日信息再领取',
-        confirmText: '去完善',
-        success: r => { if (r.confirm) navigateStub('完善生日信息') },
-      })
-      return
-    }
-    if (status === 'RECEIVED') return toast('已领取生日礼')
-    try { await sendBirthdayCoupon(); toast('领取成功') } catch (_) { }
+// 领取生日礼
+const onGetBirthdayCoupon = async (item) => {
+  try {
+    await sendBirthdayCoupon(item)
+    toast('领取成功')
+  } catch (_) { }
+}
+
+// 活跃礼 — 打开弹窗
+const onOpenActiveGift = () => {
+  console.log('onOpenActiveGift')
+   activeGiftShow.value = true
+}
+
+// 活跃礼领取结果
+const onActiveGiftResult = (result) => {
+  toast(result.content || (result.type === 'success' ? '领取成功' : '领取失败'))
+  if (result.type === 'success') {
+    activeGiftShow.value = false
+    refreshAll()
   }
 }
+
+
 
 // ================================================================
 // 生命周期

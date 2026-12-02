@@ -5,11 +5,11 @@
 
 // ========== 底层 type 常量 (后端返回 / swiper 卡片 type 字段) ==========
 export const TYPE = {
-  NORMAL: 'NORMAL_MEMBER',
+  NORMAL: 'NORMAL_MEMBER',          // 同城会员
   PAID: 'PAID_MEMBER',              // PLUS
-  VIP: 'VIP_MEMBER',
+  VIP: 'VIP_MEMBER',               // 充值会员
   FRANCHISEE: 'FRANCHISEE_MEMBER', // 付费会员 (与 VIP_MEMBER 样式一致)
-  SVIP: 'SVIP_MEMBER',
+  SVIP: 'SVIP_MEMBER',             // SVIP 会员
 }
 
 // 哪些 type 归为 VIP 族 (VipGiftBag / VipBottomBtn 里 switch 会合并处理)
@@ -29,11 +29,11 @@ export const MODES = {
 // key = 后端原始 TYPE 值, value = 该身份能看到哪些卡片 type
 // 设计意图: FRANCHISEE_MEMBER 与 VIP_MEMBER 完全等价, 统一只展示 VIP_MEMBER 那张卡
 export const EQUITY_DISPLAY = {
-  [TYPE.NORMAL]:     [TYPE.NORMAL, TYPE.PAID, TYPE.VIP],
-  [TYPE.PAID]:       [TYPE.PAID, TYPE.VIP],
-  [TYPE.VIP]:        [TYPE.VIP],
+  [TYPE.NORMAL]: [TYPE.NORMAL, TYPE.PAID, TYPE.VIP],
+  [TYPE.PAID]: [TYPE.PAID, TYPE.VIP],
+  [TYPE.VIP]: [TYPE.VIP],
   [TYPE.FRANCHISEE]: [TYPE.VIP],
-  [TYPE.SVIP]:       [TYPE.SVIP],
+  [TYPE.SVIP]: [TYPE.SVIP],
 }
 
 // ========== type → mode 映射 ==========

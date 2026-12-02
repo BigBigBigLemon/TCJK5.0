@@ -110,6 +110,12 @@ page {
   font-family: 'homeFont-95W';
 }
 
+.yahei-font {
+  /* 跨平台黑体 fallback: iOS 苹方 → Android 系统黑体 → Windows 微软雅黑 → 兜底 */
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+
 /* ===== 4. 全局工具类（Atomic CSS）===== */
 
 /* --------- 页面容器 --------- */

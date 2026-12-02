@@ -64,8 +64,18 @@ const rootStyle = computed(() => {
   const s = { zIndex: props.zIndex }
   if (props.bg) s.background = props.bg
   else if (props.mode === 'bar') s.background = '#fff'
-  if (props.mode === 'float') s.bottom = props.bottomGap
-  s.bottom = props.bottomGap
+
+  if (props.mode === 'float') {
+    // float 悬浮: 整个容器往上浮, 用 bottom 定位
+    s.bottom = props.bottomGap
+  } else {
+    // bar 贴底: 保持 CSS 的 bottom:0, 底部间距 — 有 safe area 用 safe area, 没有固定 32rpx
+    const pb = props.safeArea
+      ? 'calc(env(safe-area-inset-bottom))'
+      : '32rpx'
+    s.paddingBottom = pb
+  }
+
   return s
 })
 
@@ -102,6 +112,7 @@ const handleClick = (e) => {
   left: auto;
   width: auto;
   display: inline-block;
+  box-shadow: 8rpx 8rpx 16rpx rgba(0, 0, 0, 0.1);
 }
 
 .btn-fixed--mode-bar {

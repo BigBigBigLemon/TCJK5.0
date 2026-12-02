@@ -29,10 +29,10 @@
       <!-- 订单区域 (detail 用 returnAmount) -->
       <view class="order-box">
         <text class="depot-name">{{ orderInfo.depotName || '' }}<text class="depot-code" v-if="orderInfo.depotCode">{{
-          orderInfo.depotCode}}号库</text></text>
+          orderInfo.depotCode }}号库</text></text>
         <view class="order-list">
-          <view class="order-item" v-for="(item, index) in orderInfo.items || []"
-            :key="item.productCode + '-' + index" v-show="openAllOrder || index < 3">
+          <view class="order-item" v-for="(item, index) in orderInfo.items || []" :key="item.productCode + '-' + index"
+            v-show="openAllOrder || index < 3">
             <image class="order-img" lazy-load :src="imgPrefix + item.logo" mode="aspectFill" />
             <view class="order-info">
               <view class="order-head">
@@ -41,7 +41,7 @@
               </view>
               <view class="order-price">
                 <text class="price num-font"><text class="price-symbol">￥</text>{{ formatMoney(item.finalPrice)
-                }}</text>
+                  }}</text>
               </view>
             </view>
           </view>
@@ -50,7 +50,7 @@
           <text class="open-text" v-if="!openAllOrder && (orderInfo.items?.length || 0) > 3"
             @click="openAllOrder = true">展开全部<text class="text-label">{{ `（${orderInfo.items.length}件）` }}</text></text>
           <text class="refund-amount">退款金额<text class="refund-value">{{ formatMoney(orderInfo.returnAmount)
-              }}</text></text>
+          }}</text></text>
         </view>
       </view>
 
@@ -89,8 +89,8 @@
         <view class="reason-preview">
           <text class="text-content">{{ orderInfo.returnUserDescription || '无' }}</text>
           <view class="reason-imgs" v-if="orderInfo.returnUserImages?.length">
-            <image class="reason-img" lazy-load v-for="(img, idx) in orderInfo.returnUserImages"
-              :key="idx" :src="imgPrefix + img" mode="aspectFill" />
+            <image class="reason-img" lazy-load v-for="(img, idx) in orderInfo.returnUserImages" :key="idx"
+              :src="imgPrefix + img" mode="aspectFill" />
           </view>
         </view>
       </view>
@@ -118,8 +118,8 @@
       <view class="order-box">
         <text class="box-title">退单信息</text>
         <view class="order-list">
-          <view class="order-item" v-for="(item, index) in orderInfo.items || []"
-            :key="item.productCode + '-' + index" v-show="openAllOrder || index < 3">
+          <view class="order-item" v-for="(item, index) in orderInfo.items || []" :key="item.productCode + '-' + index"
+            v-show="openAllOrder || index < 3">
             <image class="order-img" lazy-load :src="imgPrefix + item.logo" mode="aspectFill" />
             <view class="order-info">
               <view class="order-head">
@@ -131,7 +131,7 @@
               </view>
               <view class="order-price">
                 <text class="price num-font"><text class="price-symbol">￥</text>{{ formatMoney(item.finalPrice)
-                }}</text>
+                  }}</text>
               </view>
             </view>
           </view>
@@ -140,7 +140,7 @@
           <text class="open-text" v-if="!openAllOrder && (orderInfo.items?.length || 0) > 3"
             @click="openAllOrder = true">展开全部<text class="text-label">{{ `（${orderInfo.items.length}件）` }}</text></text>
           <text class="refund-amount">退款金额<text class="refund-value">{{ formatMoney(orderInfo.paidAmount)
-              }}</text></text>
+          }}</text></text>
         </view>
       </view>
 
@@ -388,6 +388,7 @@ const submitExpress = async () => {
 onLoad(async (option) => {
   orderCode.value = option.orderCode || ''
   // scene 不传时, 根据数据实际情况自动判断: 先查 detail 接口
+  console.log(option.scene)
   if (option.scene === 'apply') {
     scene.value = 'apply'
     await fetchApply()
@@ -733,9 +734,10 @@ onLoad(async (option) => {
 .return-type-btn {
   flex: 1;
   height: 72rpx;
+  line-height: 74rpx;
+  text-align: center;
   border: 2rpx solid #f5f5f5;
   font-size: 24rpx;
-  font-weight: 500;
   color: #111;
   background-color: #f5f5f5;
   border-radius: 8rpx;
@@ -772,7 +774,7 @@ onLoad(async (option) => {
   min-height: 68rpx;
 }
 
-.common-item + .common-item {
+.common-item+.common-item {
   border-top: 2rpx solid #f5f5f5;
 }
 
@@ -882,7 +884,7 @@ onLoad(async (option) => {
   gap: 8rpx;
 }
 
-.store-item + .store-item {
+.store-item+.store-item {
   margin-top: 16rpx;
 }
 
@@ -905,7 +907,7 @@ onLoad(async (option) => {
   padding-top: 43rpx;
 }
 
-.form-item + .form-item {
+.form-item+.form-item {
   border-top: 2rpx solid #f5f5f5;
   padding-top: 43rpx;
 }

@@ -442,10 +442,10 @@ const onMainBtnClick = (action) => {
     case 'again_buy': againBuy(); break
     case 'conform_delivery': confirmDelivery(); break
     case 'apply_returns': // 申请售后
-      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${dataDetail.value?.orderCode || ''}` })
+      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${orderDetail.value?.orderCode || ''}&scene=apply` })
       break
     case 'lookup_return': // 售后进度
-      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${dataDetail.value?.orderCode || ''}&scene=detail` })
+      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${orderDetail.value?.orderCode || ''}&scene=detail` })
       break
     case 'cancel': confirmCancel(); break
     case 'delete_order': confirmDelete(); break

@@ -271,8 +271,8 @@ const btnClick = (item, action) => {
     case 'go_payment': goPay(item); break
     case 'again_buy': againBuy(item); break
     case 'conform_delivery': confirmDelivery(item); break
-    case 'apply_returns':
-      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${item.orderCode}` })
+    case 'apply_returns': // 售后申请
+      uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${item.orderCode}&scene=apply` })
       break
     case 'lookup_return': // 售后进度
       uni.navigateTo({ url: `/pages-sub/order/return/return?orderCode=${item.orderCode}&scene=detail` })
