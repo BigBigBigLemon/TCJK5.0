@@ -1,24 +1,25 @@
 <template>
   <view class="root">
     <custom-navbar :title="isDetailScene ? '售后详情' : '售后申请'" />
+
     <!-- ================================================================
          SCENE: detail 已申请 → 展示审核状态 + 进度 + 详情
          ================================================================ -->
     <template v-if="isDetailScene">
       <!-- 审核状态 -->
       <view class="audit-status">
-        <text class="audit-status__title" :class="auditIconClass">{{ returnStateText }}</text>
-        <text class="audit-status__tip" v-if="auditTip">{{ auditTip }}</text>
+        <text class="audit-title" :class="auditIconClass">{{ returnStateText }}</text>
+        <text class="audit-tip" v-if="auditTip">{{ auditTip }}</text>
       </view>
 
       <!-- 退单进度 -->
-      <view class="progressbox">
-        <text class="boxtitle">退单进度</text>
-        <view class="progresslist">
-          <view class="progresslist-child" v-for="item in orderInfo.returnOrderProgress || []" :key="item.progressText"
+      <view class="progress-box">
+        <text class="box-title">退单进度</text>
+        <view class="progress-list">
+          <view class="progress-item" v-for="item in orderInfo.returnOrderProgress || []" :key="item.progressText"
             :class="item.state">
-            <text class="progresslist-child__label">{{ item.progressText }}</text>
-            <text class="progresslist-child__date" v-if="item.dealTime">
+            <text class="progress-label">{{ item.progressText }}</text>
+            <text class="progress-date" v-if="item.dealTime">
               {{ timestampToDate(item.dealTime).slice(5, 16) }}
             </text>
           </view>
@@ -26,58 +27,57 @@
       </view>
 
       <!-- 订单区域 (detail 用 returnAmount) -->
-      <view class="orderbox">
-        <!-- <text class="boxtitle">退单信息</text> -->
+      <view class="order-box">
         <text class="depot-name">{{ orderInfo.depotName || '' }}<text class="depot-code" v-if="orderInfo.depotCode">{{
           orderInfo.depotCode}}号库</text></text>
-        <view class="orderlist">
-          <view class="orderlist-child" v-for="(item, index) in orderInfo.items || []"
+        <view class="order-list">
+          <view class="order-item" v-for="(item, index) in orderInfo.items || []"
             :key="item.productCode + '-' + index" v-show="openAllOrder || index < 3">
-            <image class="orderlist-child__img" lazy-load :src="imgPrefix + item.logo" mode="aspectFill" />
-            <view class="orderlist-child-rightbox">
-              <view class="orderlist-child-rightbox__header">
-                <text class="ordername">{{ item.productName }}</text>
+            <image class="order-img" lazy-load :src="imgPrefix + item.logo" mode="aspectFill" />
+            <view class="order-info">
+              <view class="order-head">
+                <text class="order-name">{{ item.productName }}</text>
                 <text class="num">x{{ item.quantity }}</text>
               </view>
-              <view class="orderlist-child-rightbox__price">
+              <view class="order-price">
                 <text class="price num-font"><text class="price-symbol">￥</text>{{ formatMoney(item.finalPrice)
                 }}</text>
               </view>
             </view>
           </view>
         </view>
-        <view class="orderbox-bottom">
-          <text class="opentext" v-if="!openAllOrder && (orderInfo.items?.length || 0) > 3"
-            @click="openAllOrder = true">展开全部<text>{{ `（${orderInfo.items.length}件）` }}</text></text>
-          <text class="refundamount">退款金额<text class="refundamount__value">{{ formatMoney(orderInfo.returnAmount)
+        <view class="order-bottom">
+          <text class="open-text" v-if="!openAllOrder && (orderInfo.items?.length || 0) > 3"
+            @click="openAllOrder = true">展开全部<text class="text-label">{{ `（${orderInfo.items.length}件）` }}</text></text>
+          <text class="refund-amount">退款金额<text class="refund-value">{{ formatMoney(orderInfo.returnAmount)
               }}</text></text>
         </view>
       </view>
 
       <!-- 退货信息列表 -->
-      <view class="commonlist">
-        <view class="commonlist-child">
-          <text class="commonlist-child__label">退货编号</text>
-          <view class="commonlist-child__rightbox">
+      <view class="common-list">
+        <view class="common-item">
+          <text class="common-label">退货编号</text>
+          <view class="common-right">
             <text>{{ orderInfo.refundCode }}</text>
             <text class="btn-copy" @click="copyContent(orderInfo.refundCode)">复制</text>
           </view>
         </view>
-        <view class="commonlist-child">
-          <text class="commonlist-child__label">服务类型</text>
-          <view class="commonlist-child__rightbox">
+        <view class="common-item">
+          <text class="common-label">服务类型</text>
+          <view class="common-right">
             <text>{{ returnTypeText }}</text>
           </view>
         </view>
-        <view class="commonlist-child">
-          <text class="commonlist-child__label">申请金额</text>
-          <view class="commonlist-child__rightbox">
+        <view class="common-item">
+          <text class="common-label">申请金额</text>
+          <view class="common-right">
             <text>¥{{ formatMoney(orderInfo.returnAmount) }}</text>
           </view>
         </view>
-        <view class="commonlist-child">
-          <text class="commonlist-child__label">申请时间</text>
-          <view class="commonlist-child__rightbox">
+        <view class="common-item">
+          <text class="common-label">申请时间</text>
+          <view class="common-right">
             <text>{{ timestampToDate(orderInfo.applyTimestamp) }}</text>
           </view>
         </view>
@@ -85,11 +85,11 @@
 
       <!-- 退货原因 (只读展示) -->
       <view class="reason">
-        <text class="boxtitle">退货原因</text>
-        <view class="reasonpreview">
-          <text>{{ orderInfo.returnUserDescription || '无' }}</text>
-          <view class="reasonpreview-imglist" v-if="orderInfo.returnUserImages?.length">
-            <image class="reasonpreview-imglist__item" lazy-load v-for="(img, idx) in orderInfo.returnUserImages"
+        <text class="box-title">退货原因</text>
+        <view class="reason-preview">
+          <text class="text-content">{{ orderInfo.returnUserDescription || '无' }}</text>
+          <view class="reason-imgs" v-if="orderInfo.returnUserImages?.length">
+            <image class="reason-img" lazy-load v-for="(img, idx) in orderInfo.returnUserImages"
               :key="idx" :src="imgPrefix + img" mode="aspectFill" />
           </view>
         </view>
@@ -101,76 +101,76 @@
          ================================================================ -->
     <template v-else>
       <!-- 退货类型 -->
-      <view class="thlx">
-        <text class="boxtitle">退货类型</text>
-        <view class="thlx__btnbox">
-          <button class="thlx__btn" :class="{ active: form.returnType === 'REFUND_AND_SALES_RETURN' }"
-            @click="form.returnType = 'REFUND_AND_SALES_RETURN'">退货并退款</button>
-          <button class="thlx__btn" :class="{ active: form.returnType === 'REFUND_AND_NO_RETURN' }"
-            @click="form.returnType = 'REFUND_AND_NO_RETURN'">仅退款不退货</button>
+      <view class="return-type">
+        <text class="box-title">退货类型</text>
+        <view class="return-type-btns">
+          <view class="return-type-btn" :class="{ active: form.returnType === 'REFUND_AND_SALES_RETURN' }"
+            @click="form.returnType = 'REFUND_AND_SALES_RETURN'">退货并退款</view>
+          <view class="return-type-btn" :class="{ active: form.returnType === 'REFUND_AND_NO_RETURN' }"
+            @click="form.returnType = 'REFUND_AND_NO_RETURN'">仅退款不退货</view>
         </view>
-        <text class="thlx__tip" v-if="form.returnType === 'REFUND_AND_NO_RETURN'">
+        <text class="return-type-tip" v-if="form.returnType === 'REFUND_AND_NO_RETURN'">
           注：仅退款不退货，仅限商品已经损坏或无法再次售卖情况，需要上传照片并通过审核
         </text>
       </view>
 
       <!-- 订单区域 (apply 用 paidAmount) -->
-      <view class="orderbox">
-        <text class="boxtitle">退单信息</text>
-        <view class="orderlist">
-          <view class="orderlist-child" v-for="(item, index) in orderInfo.items || []"
+      <view class="order-box">
+        <text class="box-title">退单信息</text>
+        <view class="order-list">
+          <view class="order-item" v-for="(item, index) in orderInfo.items || []"
             :key="item.productCode + '-' + index" v-show="openAllOrder || index < 3">
-            <image class="orderlist-child__img" lazy-load :src="imgPrefix + item.logo" mode="aspectFill" />
-            <view class="orderlist-child-rightbox">
-              <view class="orderlist-child-rightbox__header">
-                <text class="ordername">{{ item.productName }}</text>
+            <image class="order-img" lazy-load :src="imgPrefix + item.logo" mode="aspectFill" />
+            <view class="order-info">
+              <view class="order-head">
+                <text class="order-name">{{ item.productName }}</text>
                 <text class="num">x{{ item.quantity }}</text>
               </view>
-              <view class="orderlist-child-rightbox__ice" v-if="item.iceQuantity > 0">
+              <view class="order-ice" v-if="item.iceQuantity > 0">
                 {{ item.iceQuantity === item.quantity ? '全冰镇' : `冰镇x${item.iceQuantity}` }}
               </view>
-              <view class="orderlist-child-rightbox__price">
+              <view class="order-price">
                 <text class="price num-font"><text class="price-symbol">￥</text>{{ formatMoney(item.finalPrice)
                 }}</text>
               </view>
             </view>
           </view>
         </view>
-        <view class="orderbox-bottom">
-          <text class="opentext" v-if="!openAllOrder && (orderInfo.items?.length || 0) > 3"
-            @click="openAllOrder = true">展开全部<text>{{ `（${orderInfo.items.length}件）` }}</text></text>
-          <text class="refundamount">退款金额<text class="refundamount__value">{{ formatMoney(orderInfo.paidAmount)
+        <view class="order-bottom">
+          <text class="open-text" v-if="!openAllOrder && (orderInfo.items?.length || 0) > 3"
+            @click="openAllOrder = true">展开全部<text class="text-label">{{ `（${orderInfo.items.length}件）` }}</text></text>
+          <text class="refund-amount">退款金额<text class="refund-value">{{ formatMoney(orderInfo.paidAmount)
               }}</text></text>
         </view>
       </view>
 
       <!-- 退货原因 -->
       <view class="reason">
-        <text class="boxtitle">退货原因</text>
-        <view class="reasonform">
-          <view class="textareabox">
+        <text class="box-title">退货原因</text>
+        <view class="reason-form">
+          <view class="textarea-box">
             <textarea class="textarea-input" v-model="form.returnUserDescription" maxlength="500"
               placeholder="请填写退货原因" />
-            <text class="textareabox__count">{{ (form.returnUserDescription || '').length }}/500</text>
+            <text class="textarea-count">{{ (form.returnUserDescription || '').length }}/500</text>
           </view>
-          <view class="reasonform-uploadbox">
-            <img-picker :limit="3" v-model="form.returnUserImages" class="common-uploadimgbox" />
+          <view class="reason-upload">
+            <img-picker :limit="3" v-model="form.returnUserImages" class="common-upload-img" />
           </view>
         </view>
       </view>
 
       <!-- 门店信息 -->
-      <view class="storeinfo">
-        <text class="boxtitle">门店信息</text>
-        <text class="storeinfo__tips">目前暂不提供上门取货服务，退货请您将商品送到门店</text>
-        <view class="storeinfo-list">
-          <view class="storeinfo-list-child" v-if="orderInfo.depot">
-            <text class="storeinfo-list-child__label">门店名称：</text>
-            <text>{{ orderInfo.depot.name }}</text>
+      <view class="store-box">
+        <text class="box-title">门店信息</text>
+        <text class="store-tip">目前暂不提供上门取货服务，退货请您将商品送到门店</text>
+        <view class="store-list">
+          <view class="store-item" v-if="orderInfo.depot">
+            <text class="store-label">门店名称：</text>
+            <text class="text-content">{{ orderInfo.depot.name }}</text>
           </view>
-          <view class="storeinfo-list-child" v-if="orderInfo.depot">
-            <text class="storeinfo-list-child__label">门店地址：</text>
-            <text>{{ orderInfo.depot.address }}</text>
+          <view class="store-item" v-if="orderInfo.depot">
+            <text class="store-label">门店地址：</text>
+            <text class="text-content">{{ orderInfo.depot.address }}</text>
           </view>
         </view>
       </view>
@@ -183,21 +183,21 @@
          物流弹框 (仅 detail 场景 RETURNING 状态需要)
          ================================================================ -->
     <half-sheet v-model:show="expressVisible" title="填写退货物流" :mask-closable="true">
-      <view class="popupLogistics-form">
+      <view class="express-form">
         <view class="form-item">
-          <text class="form-item__label">物流公司</text>
-          <input v-model="expressForm.expressName" placeholder="请填写物流公司" class="form-item__ipt" />
+          <text class="form-label">物流公司</text>
+          <input v-model="expressForm.expressName" placeholder="请填写物流公司" class="form-input" />
         </view>
         <view class="form-item">
-          <text class="form-item__label">物流单号</text>
-          <input v-model="expressForm.expressNumber" placeholder="请填写物流单号" class="form-item__ipt" />
+          <text class="form-label">物流单号</text>
+          <input v-model="expressForm.expressNumber" placeholder="请填写物流单号" class="form-input" />
         </view>
         <view class="form-item">
-          <text class="form-item__label">退货说明</text>
-          <input v-model="expressForm.expressDescription" placeholder="请填写退货说明" class="form-item__ipt" />
+          <text class="form-label">退货说明</text>
+          <input v-model="expressForm.expressDescription" placeholder="请填写退货说明" class="form-input" />
         </view>
-        <view class="form-item">
-          <text class="form-item__label">上传照片</text>
+        <view class="form-item upload-item">
+          <text class="form-label">上传照片</text>
           <img-picker :limit="3" v-model="expressForm.expressUserImages" />
         </view>
       </view>
@@ -208,8 +208,8 @@
     <!-- ================================================================
          detail 场景底部操作栏
          ================================================================ -->
-    <view class="detail-bottombar" v-if="isDetailScene && showDetailActions">
-      <button v-if="orderInfo.returnState === 'AUDITING'" class="detail-bottombar__btn detail-bottombar__btn--ghost"
+    <view class="detail-bottom" v-if="isDetailScene && showDetailActions">
+      <button v-if="orderInfo.returnState === 'AUDITING'" class="detail-btn detail-btn--ghost"
         @click="onCancelReturn">取消售后</button>
       <btn-fixed v-if="orderInfo.returnState === 'RETURNING' && !orderInfo.deliveryState" mode="bar"
         @click="expressVisible = true">填写物流信息</btn-fixed>
@@ -358,7 +358,7 @@ const onCancelReturn = () => {
       if (!r.confirm) return
       try {
         await cancelReturnOrder({
-          orderCode: orderCode.value,
+          orderCode: orderInfo.value,
           returnCode: orderInfo.value.refundCode,
         })
         toast('取消成功', 'success')
@@ -416,7 +416,7 @@ onLoad(async (option) => {
   background-color: #f5f5f5;
 }
 
-.boxtitle {
+.box-title {
   display: block;
   line-height: 42rpx;
   font-size: 28rpx;
@@ -433,7 +433,7 @@ onLoad(async (option) => {
   border-radius: 12rpx;
 }
 
-.audit-status__title {
+.audit-title {
   display: flex;
   align-items: center;
   font-size: 32rpx;
@@ -441,7 +441,7 @@ onLoad(async (option) => {
   color: #241DC2;
 }
 
-.audit-status__title::before {
+.audit-title::before {
   content: '';
   width: 48rpx;
   height: 48rpx;
@@ -450,43 +450,43 @@ onLoad(async (option) => {
   background-size: 100%;
 }
 
-.audit-status__title.ing::before {
+.audit-title.ing::before {
   background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/order/audit-ing.png");
 }
 
-.audit-status__title.fail::before {
+.audit-title.fail::before {
   background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/order/audit-fail.png");
 }
 
-.audit-status__title.success::before {
+.audit-title.success::before {
   background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/order/audit-success.png");
 }
 
-.audit-status__title.daituikuan::before {
+.audit-title.daituikuan::before {
   background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/order/audit-daituikuan.png");
 }
 
-.audit-status__tip {
+.audit-tip {
   margin-left: 32rpx;
   font-size: 24rpx;
   color: #FF581B;
 }
 
 /* =========================== 退单进度 =========================== */
-.progressbox {
+.progress-box {
   padding: 32rpx;
   margin-top: 32rpx;
   background-color: #fff;
   border-radius: 12rpx;
 }
 
-.progresslist {
+.progress-list {
   display: flex;
   position: relative;
   margin-top: 24rpx;
 }
 
-.progresslist::before {
+.progress-list::before {
   content: '';
   position: absolute;
   top: 0;
@@ -497,14 +497,14 @@ onLoad(async (option) => {
   border-radius: 6rpx;
 }
 
-.progresslist-child {
+.progress-item {
   flex: 1;
   flex-shrink: 0;
   position: relative;
   padding-top: 38rpx;
 }
 
-.progresslist-child::before {
+.progress-item::before {
   content: '';
   position: absolute;
   top: 0;
@@ -513,23 +513,23 @@ onLoad(async (option) => {
   height: 8rpx;
 }
 
-.progresslist-child.DONE::before {
+.progress-item.DONE::before {
   background-color: #241DC2;
 }
 
-.progresslist-child.DISAGREE::before {
+.progress-item.DISAGREE::before {
   background-color: #CCC;
 }
 
-.progresslist-child:first-child::before {
+.progress-item:first-child::before {
   border-radius: 6rpx 0 0 6rpx;
 }
 
-.progresslist-child:last-child::before {
+.progress-item:last-child::before {
   border-radius: 0 6rpx 6rpx 0;
 }
 
-.progresslist-child::after {
+.progress-item::after {
   content: '';
   position: absolute;
   top: -10rpx;
@@ -543,24 +543,24 @@ onLoad(async (option) => {
   border-radius: 50%;
 }
 
-.progresslist-child.DONE::after {
+.progress-item.DONE::after {
   background-color: #241DC2;
   border-color: #fff;
 }
 
-.progresslist-child.DISAGREE::after {
+.progress-item.DISAGREE::after {
   background-color: #ccc;
   border-color: #fff;
 }
 
-.progresslist-child__label {
+.progress-label {
   display: block;
   text-align: center;
   line-height: 24rpx;
   font-size: 24rpx;
 }
 
-.progresslist-child__date {
+.progress-date {
   display: block;
   text-align: center;
   margin-top: 8rpx;
@@ -569,23 +569,23 @@ onLoad(async (option) => {
 }
 
 /* =========================== 订单区域 (apply + detail 共用) =========================== */
-.orderbox {
+.order-box {
   padding: 32rpx;
   margin-top: 32rpx;
   background-color: #fff;
   border-radius: 12rpx;
 }
 
-.orderlist {
+.order-list {
   margin-top: 16rpx;
 }
 
-.orderlist-child {
+.order-item {
   display: flex;
   padding: 24rpx 0;
 }
 
-.orderlist-child__img {
+.order-img {
   flex-shrink: 0;
   width: 144rpx;
   height: 144rpx;
@@ -593,20 +593,20 @@ onLoad(async (option) => {
   border-radius: 4rpx;
 }
 
-.orderlist-child-rightbox {
+.order-info {
   flex: 1;
   position: relative;
   margin-left: 16rpx;
   overflow: hidden;
 }
 
-.orderlist-child-rightbox__header {
+.order-head {
   display: flex;
   justify-content: space-between;
   height: 68rpx;
 }
 
-.ordername {
+.order-name {
   line-height: 34rpx;
   font-size: 24rpx;
   font-weight: 500;
@@ -626,13 +626,13 @@ onLoad(async (option) => {
   color: #999;
 }
 
-.orderlist-child-rightbox__ice {
+.order-ice {
   line-height: 32rpx;
   font-size: 20rpx;
   color: #999;
 }
 
-.orderlist-child-rightbox__price {
+.order-price {
   position: absolute;
   right: 0;
   bottom: 8rpx;
@@ -652,13 +652,13 @@ onLoad(async (option) => {
   margin-right: 2rpx;
 }
 
-.orderbox-bottom {
+.order-bottom {
   border-top: 2rpx dotted #ccc;
   padding-top: 32rpx;
   margin-top: 16rpx;
 }
 
-.opentext {
+.open-text {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -667,11 +667,11 @@ onLoad(async (option) => {
   color: #757575;
 }
 
-.opentext text {
+.open-text .text-label {
   color: #111;
 }
 
-.opentext::after {
+.open-text::after {
   content: '';
   width: 32rpx;
   height: 32rpx;
@@ -679,7 +679,7 @@ onLoad(async (option) => {
   background-size: 100% 100%;
 }
 
-.refundamount {
+.refund-amount {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -688,13 +688,13 @@ onLoad(async (option) => {
   font-weight: 500;
 }
 
-.refundamount__value {
+.refund-value {
   margin-left: 16rpx;
   font-size: 40rpx;
   font-weight: 600;
 }
 
-.refundamount__value::before {
+.refund-value::before {
   content: '¥';
   margin-right: 4rpx;
   font-size: 24rpx;
@@ -717,20 +717,20 @@ onLoad(async (option) => {
 }
 
 /* =========================== apply: 退货类型 =========================== */
-.thlx {
+.return-type {
   padding: 32rpx;
   background-color: #fff;
   border-radius: 12rpx;
 }
 
-.thlx__btnbox {
+.return-type-btns {
   display: flex;
   justify-content: space-between;
   margin-top: 24rpx;
   gap: 20rpx;
 }
 
-.thlx__btn {
+.return-type-btn {
   flex: 1;
   height: 72rpx;
   border: 2rpx solid #f5f5f5;
@@ -742,17 +742,13 @@ onLoad(async (option) => {
   padding: 0;
 }
 
-.thlx__btn.active {
+.return-type-btn.active {
   border-color: #241DC2;
   color: #241DC2;
   background-color: #EFF4FE;
 }
 
-.thlx__btn::after {
-  border: none;
-}
-
-.thlx__tip {
+.return-type-tip {
   display: block;
   margin-top: 24rpx;
   font-size: 22rpx;
@@ -761,7 +757,7 @@ onLoad(async (option) => {
 }
 
 /* =========================== 公共列表 =========================== */
-.commonlist {
+.common-list {
   padding: 16rpx 32rpx;
   margin-top: 32rpx;
   background-color: #fff;
@@ -769,25 +765,25 @@ onLoad(async (option) => {
   overflow: hidden;
 }
 
-.commonlist-child {
+.common-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 68rpx;
 }
 
-.commonlist-child+.commonlist-child {
+.common-item + .common-item {
   border-top: 2rpx solid #f5f5f5;
 }
 
-.commonlist-child__label {
+.common-label {
   flex-shrink: 0;
   line-height: 68rpx;
   font-size: 24rpx;
   font-weight: 500;
 }
 
-.commonlist-child__rightbox {
+.common-right {
   flex: 1;
   display: flex;
   align-items: center;
@@ -814,7 +810,7 @@ onLoad(async (option) => {
   border-radius: 12rpx;
 }
 
-.textareabox {
+.textarea-box {
   position: relative;
   height: 226rpx;
   margin-top: 24rpx;
@@ -829,7 +825,7 @@ onLoad(async (option) => {
   font-size: 24rpx;
 }
 
-.textareabox__count {
+.textarea-count {
   position: absolute;
   right: 24rpx;
   bottom: 22rpx;
@@ -838,38 +834,38 @@ onLoad(async (option) => {
   color: #999;
 }
 
-.reasonform-uploadbox {
+.reason-upload {
   margin-top: 36rpx;
 }
 
-.reasonpreview text {
+.reason-preview .text-content {
   display: block;
   margin-top: 24rpx;
   line-height: 36rpx;
   font-size: 24rpx;
 }
 
-.reasonpreview-imglist {
+.reason-imgs {
   display: flex;
   margin-top: 32rpx;
   gap: 16rpx;
 }
 
-.reasonpreview-imglist__item {
+.reason-img {
   width: 144rpx;
   height: 144rpx;
   border-radius: 4rpx;
 }
 
 /* =========================== 门店信息 =========================== */
-.storeinfo {
+.store-box {
   padding: 32rpx;
   margin-top: 32rpx;
   background-color: #fff;
   border-radius: 12rpx;
 }
 
-.storeinfo__tips {
+.store-tip {
   display: block;
   margin-top: 8rpx;
   line-height: 34rpx;
@@ -877,30 +873,30 @@ onLoad(async (option) => {
   color: #999;
 }
 
-.storeinfo-list {
+.store-list {
   margin-top: 24rpx;
 }
 
-.storeinfo-list-child {
+.store-item {
   display: flex;
   gap: 8rpx;
 }
 
-.storeinfo-list-child+.storeinfo-list-child {
+.store-item + .store-item {
   margin-top: 16rpx;
 }
 
-.storeinfo-list-child text {
+.store-item .text-content {
   line-height: 34rpx;
   font-size: 24rpx;
 }
 
-.storeinfo-list-child__label {
+.store-label {
   flex-shrink: 0;
 }
 
 /* =========================== 物流弹框 =========================== */
-.popupLogistics-form {
+.express-form {
   padding: 0 32rpx 32rpx;
 }
 
@@ -909,7 +905,7 @@ onLoad(async (option) => {
   padding-top: 43rpx;
 }
 
-.form-item+.form-item {
+.form-item + .form-item {
   border-top: 2rpx solid #f5f5f5;
   padding-top: 43rpx;
 }
@@ -918,7 +914,7 @@ onLoad(async (option) => {
   border-top: none;
 }
 
-.form-item__label {
+.form-label {
   flex-shrink: 0;
   height: 50rpx;
   line-height: 50rpx;
@@ -926,7 +922,7 @@ onLoad(async (option) => {
   font-weight: 500;
 }
 
-.form-item__ipt {
+.form-input {
   flex: 1;
   margin-left: 24rpx;
   padding-bottom: 29rpx;
@@ -936,13 +932,13 @@ onLoad(async (option) => {
   font-weight: 500;
 }
 
-.form-item:has(.common-uploadimgbox) {
+.upload-item {
   display: block;
   padding-top: 43rpx;
 }
 
 /* =========================== detail 底部操作栏 =========================== */
-.detail-bottombar {
+.detail-bottom {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -953,7 +949,7 @@ onLoad(async (option) => {
   z-index: 10;
 }
 
-.detail-bottombar__btn {
+.detail-btn {
   height: 64rpx;
   padding: 0 24rpx;
   font-size: 24rpx;
@@ -965,11 +961,11 @@ onLoad(async (option) => {
   margin-left: auto;
 }
 
-.detail-bottombar__btn::after {
+.detail-btn::after {
   border: none;
 }
 
-.detail-bottombar__btn--ghost {
+.detail-btn--ghost {
   background-color: #EFF4FE;
   color: #241DC2;
   margin-right: 24rpx;

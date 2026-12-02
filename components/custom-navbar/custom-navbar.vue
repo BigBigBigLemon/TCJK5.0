@@ -69,7 +69,6 @@ const emit = defineEmits(['back', 'search'])
 
 const nav = computed(() => {
   const info = getNavInfo()
-  console.log(info)
   return { ...info, menuHeight: info.menuButtonInfo?.height || 32 }
 })
 
