@@ -28,7 +28,7 @@
     <view
       class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
       <uni-icons type="search" color="#111" size="18" />
-      <text class="searchText text-base pl-12rpx text-color-tertiary">试试搜索 送礼推荐</text>
+      <text class="searchText text-base text-color-tertiary">试试搜索 送礼推荐</text>
     </view>
 
     <!-- 用户卡片 -->
@@ -234,6 +234,8 @@ const handleJump = (item) => {
 }
 
 .searchBox {
+  display: flex;
+  align-self: center;
   height: 60rpx;
   padding-left: 30rpx;
   margin: 0 20rpx 20rpx 20rpx;
@@ -241,11 +243,6 @@ const handleJump = (item) => {
   border-radius: 50rpx;
   background: rgba(255, 255, 255, 0.6);
   box-sizing: border-box;
-}
-
-.searchText {
-  padding-left: 12rpx;
-  line-height: 60rpx;
 }
 
 .section {

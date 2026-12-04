@@ -12,7 +12,7 @@
           </view>
           <image class="vip-logo" :src="item.logoSrc" mode="heightFix" />
           <!-- 省钱描述 -->
-          <view class="saving-desc" v-if="item.validityDesc">
+          <view class="saving-desc" v-if="item.discountTitleVo">
             <view class="text-sm text-color-secondary">已为您省下</view>
             <view class="discount-row" :style="{ color: item.bottomThemeColor }">
               <text class="discount-symbol font-w700">¥</text>

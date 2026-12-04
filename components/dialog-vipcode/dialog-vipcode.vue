@@ -413,14 +413,14 @@ onBeforeUnmount(stopTimer)
     display: block;
     width: calc(100% - 60rpx);
     height: 240rpx;
-    margin: 30rpx;
+    margin: 24rpx 30rpx 0 30rpx;
 }
 
 /* ===== 底部 CTA ===== */
 .vipcode-cta {
     width: 690rpx;
     height: 120rpx;
-    margin: 0 30rpx;
+    margin: 24rpx 30rpx 0 30rpx;
     display: flex;
     align-items: center;
     justify-content: center;

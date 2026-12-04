@@ -1,7 +1,7 @@
 ﻿<template>
   <!-- Skyline: 不支持 page 级滚动, 必须用 scroll-view 实现 -->
   <!-- HomeKVPlate 有自己的 fixed 顶栏, 不需要额外 custom-navbar -->
-  <scroll-view scroll-y class="home-page" :style="{ height: nav.windowHeight + 'px' }" @scroll="onHomeScroll" :show-scrollbar="false" >
+  <scroll-view scroll-y class="home-page" :style="{ height: scrollViewHeight + 'px' }" @scroll="onHomeScroll" :show-scrollbar="false" >
     <!-- ========== 首页模块区 ========== -->
     <template v-for="(item, i) in programs" :key="i">
       <!-- KV板 (需要滚动位置) -->
@@ -62,6 +62,11 @@ const addressStore = useAddressStore()
 const locateStore = useLocateStore()
 const depotStore = useDepotStore()
 const nav = getNavInfo()
+
+// ====== scroll-view 高度: windowHeight - tabbar(50px) - safe area bottom ======
+//   首页是 tabbar 页面, 原生 tabbar 覆盖在 windowHeight 底部, 内容被盖住一截
+const TABBAR_HEIGHT = 50
+const scrollViewHeight = nav.windowHeight - TABBAR_HEIGHT - (nav.safeAreaInsets.bottom || 0)
 
 const loginModalShow = ref(false)
 const vipCodeShow = ref(false)

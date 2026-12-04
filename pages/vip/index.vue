@@ -357,7 +357,6 @@ const onGetBirthdayCoupon = async (item) => {
 
 // 活跃礼 — 打开弹窗
 const onOpenActiveGift = () => {
-  console.log('onOpenActiveGift')
    activeGiftShow.value = true
 }
 

@@ -334,7 +334,8 @@
             "^freeze-(.*)": "@/pages-sub/user/components/freeze-$1/freeze-$1.vue",
             "^tencent-(.*)": "@/components/tencent-$1/tencent-$1.vue",
             "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue",
-            "^ring-chart$": "@/pages-sub/vip/components/ring-chart.vue"
+            "^ring-chart$": "@/pages-sub/vip/components/ring-chart.vue",
+            "^member-price$": "@/components/member-price/member-price.vue"
         }
     },
     "uniIdRouter": {}

@@ -33,8 +33,8 @@
                   ￥{{ priceYuan(item.normalFinalPrice) }}
                 </view>
               </view>
-              <view class="cg-item__member flex mt-xs">
-                <text v-if="item.vipPrice !== undefined">会员价 ￥{{ priceYuan(item.vipPrice) }}</text>
+              <view class="cg-item__member-box">
+                <member-price :item="item" />
               </view>
             </view>
           </view>
@@ -46,17 +46,28 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import { getNavInfo } from '@/utils/nav'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
-const instance = getCurrentInstance()
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const defaultImg = imgPrefix + 'wxaNew/tcjk_1.png'
 
+// ====== 网格尺寸常量 (与 .cg-grid / .cg-item / .cg-item__img-box / .cg-item__info 样式对应) ======
+const GRID_COLS = 3           // 3 列
+const ITEM_IMG_H_RPX = 218    // 图片容器高
+const ITEM_INFO_H_RPX = 230   // 信息区高 (固定, 不自动换行)
+const ITEM_MB_RPX = 20        // item 底部间距
+const GRID_PT_RPX = 20        // grid 顶部 padding
+const ITEM_TOTAL_H_RPX = ITEM_IMG_H_RPX + ITEM_INFO_H_RPX + ITEM_MB_RPX  // 单行 (含底间距)
+
+// ====== rpx → px 换算 (swiper height 必须是 px) ======
+const { windowWidth } = getNavInfo()
+const rpxToPx = (rpx) => rpx * windowWidth / 750
+
 const tabs = computed(() => props.data?.contents || [])
 const currentTab = ref(0)
-const swiperHeight = ref(150)
 
 const hasItems = computed(() => tabs.value[currentTab.value]?.Items?.length > 0)
 
@@ -70,25 +81,16 @@ const onSwiperChange = (e) => {
   currentTab.value = e.detail.current
 }
 
-// ====== 动态测量 swiper 高度 ======
-// 每个 tab 的商品数不同 → 网格高度不同, 需要测出来再赋给 swiper
-const setSwiperHeight = () => {
-  const elId = '#cg-content-' + currentTab.value
-  uni.createSelectorQuery().in(instance)
-    .select(elId).boundingClientRect((rect) => {
-      if (rect?.height) swiperHeight.value = rect.height
-    }).exec()
-}
-
-// tab 切换后测量
-watch(currentTab, () => {
-  nextTick(setSwiperHeight)
+/**
+ * swiper 高度 
+ *   总高 = grid paddingTop + 行数 × 单行高度
+ */
+const swiperHeight = computed(() => {
+  const count = tabs.value[currentTab.value]?.Items?.length || 0
+  const rows = Math.ceil(count / GRID_COLS)                         // 0 商品 → 0 行
+  const totalRpx = rows ? GRID_PT_RPX + rows * ITEM_TOTAL_H_RPX : 0  // 空态 0 高度, 下面显示"暂无数据"
+  return Math.round(rpxToPx(totalRpx))
 })
-
-// 初始加载后测量
-watch(tabs, (val) => {
-  if (val?.length) nextTick(setSwiperHeight)
-}, { immediate: true })
 
 const goDetail = (item) => {
   if (!item?.productCode) return
@@ -104,7 +106,7 @@ const goDetail = (item) => {
 /* ====== tab 横滑 ====== */
 .cg-tabs {
   white-space: nowrap;
-  padding: 6rpx 0;
+  /* padding: 6rpx 0; */
 }
 
 .cg-tab {
@@ -180,9 +182,15 @@ const goDetail = (item) => {
   font-size: 24rpx;
   line-height: 36rpx;
   min-height: 68rpx;
+  max-height: 72rpx;      /* 2 行 × 36rpx, 强制最多 2 行 */
   color: #111;
   font-weight: 500;
   overflow: hidden;
+  /* 多行省略号 — webview/skyline/小程序原生 通用方案 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
 }
 
 .cg-item__price-row {
@@ -206,7 +214,8 @@ const goDetail = (item) => {
   margin-left: 4rpx;
 }
 
-.cg-item__member {
+/* member-price 胶囊 tag 在卡片内的间距 (旧项目 .memberBox) */
+.cg-item__member-box {
   margin-top: 8rpx;
 }
 
