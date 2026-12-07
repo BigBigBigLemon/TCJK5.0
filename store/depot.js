@@ -4,7 +4,7 @@ import { searchDepot, findNearDepot, getDepotOrderInfo } from '@/api/depot'
 
 export const useDepotStore = defineStore('depot', () => {
   const depotList = ref([])
-  const recommendDepot = ref({})
+  const recommendDepot = ref(uni.getStorageSync('recommendDepotData') || {})
   const chosenDeliveryDepot = ref(uni.getStorageSync('chosenDeliveryDepotData') || {})
   const chosenPickupDepot = ref(uni.getStorageSync('chosenPickupDepotData') || {})
   const nearDepot = ref([])

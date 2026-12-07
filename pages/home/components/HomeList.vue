@@ -26,27 +26,25 @@
           </view>
 
           <!-- 商品列表 -->
-          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList box-border"
-            :show-scrollbar="false">
-            <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex"
-              class="ranking-item flex mb-36rpx" @click="onGoodsTap(listItem)">
+          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList box-border" :show-scrollbar="false">
+            <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item flex mb-36rpx"
+              @click="onGoodsTap(listItem)">
               <view class="ranking-item-imgBox relative flex-center flex-shrink-0">
                 <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="widthFix" lazy-load />
               </view>
               <view class="ranking-item-right flex flex-col flex-1">
-                <text class="ranking-item-title text-clamp-2 text-color-primary font-w500" max-lines="2" overflow="ellipsis">{{ listItem.name }}</text>
+                <text class="ranking-item-title text-clamp-2 text-color-primary font-w500" max-lines="2"
+                  overflow="ellipsis">{{ listItem.name }}</text>
                 <view class="ranking-item-priceBox flex  mt-sm">
-                  <view class="ranking-item-price flex items-baseline text-xl font-w900">
-                    <text class="text-sm font-w900">¥</text>{{ ((listItem.normalFinalTPrice || 0) / 100).toFixed(2) }}
+                  <view class="ranking-item-price flex items-baseline text-xl font-w900 num-font">
+                    <text class="ranking-item-price-yen text-sm font-w900">¥</text>{{ formatMoney(listItem.normalFinalTPrice) }}
                   </view>
                   <view v-if="listItem.normalFinalPrice > listItem.normalFinalTPrice"
                     class="ranking-item-original text-xs text-color-tertiary">
-                    <text>¥</text>{{ ((listItem.normalFinalPrice || 0) / 100).toFixed(2) }}
+                    <text>¥</text>{{ formatMoney(listItem.normalFinalPrice) }}
                   </view>
                 </view>
-                <view class="ranking-item-member flex min-h-32rpx">
-                  <!-- TODO: MemberPrice 会员价 -->
-                </view>
+                <member-price :item="listItem" />
               </view>
             </view>
           </scroll-view>
@@ -59,6 +57,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { formatMoney } from '@/utils'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
@@ -87,6 +86,7 @@ const onGoodsTap = (item) => {
 .rankingList {
   margin: 0 24rpx;
 }
+
 /* --- tab 滚动区 --- */
 .scroll-view_H {
   white-space: nowrap;
@@ -124,7 +124,9 @@ const onGoodsTap = (item) => {
 }
 
 /* --- swiper --- */
-.rankingSwiper { height: 930rpx; }
+.rankingSwiper {
+  height: 930rpx;
+}
 
 /* --- 卡片容器: 四角不对称圆角 + 内联属性 --- */
 .ranking-swiper-cont {
@@ -151,7 +153,9 @@ const onGoodsTap = (item) => {
   padding: 32rpx 16rpx;
 }
 
-.ranking-item { margin-bottom: 36rpx; }
+.ranking-item {
+  margin-bottom: 36rpx;
+}
 
 .ranking-item-imgBox {
   width: 218rpx;
@@ -180,7 +184,9 @@ const onGoodsTap = (item) => {
   overflow: hidden;
 }
 
-.ranking-item-priceBox { margin-top: 16rpx; }
+.ranking-item-priceBox {
+  margin-top: 16rpx;
+}
 
 .ranking-item-price {
   color: #241DC2;
@@ -192,6 +198,7 @@ const onGoodsTap = (item) => {
 .ranking-item-price-yen {
   color: #241DC2;
   font-size: 20rpx;
+  margin-right: 6rpx;
 }
 
 .ranking-item-original {
@@ -200,11 +207,8 @@ const onGoodsTap = (item) => {
   padding-left: 6rpx;
 }
 
-.ranking-item-original-yen { color: #999; }
-
-.ranking-item-member {
-  margin-top: 8rpx;
-  min-height: 32rpx;
+.ranking-item-original-yen {
+  color: #999;
 }
 
 .ranking-empty {

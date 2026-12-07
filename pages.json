@@ -267,6 +267,24 @@
                     }
                 }
             ]
+        },
+        {
+            "root": "pages-sub/product",
+            "name": "product",
+            "pages": [
+                {
+                    "path": "search",
+                    "style": {
+                        "navigationBarTitleText": "搜索"
+                    }
+                },
+                {
+                    "path": "detail",
+                    "style": {
+                        "navigationBarTitleText": "商品详情"
+                    }
+                }
+            ]
         }
     ],
     "tabBar": {
@@ -335,7 +353,8 @@
             "^tencent-(.*)": "@/components/tencent-$1/tencent-$1.vue",
             "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue",
             "^ring-chart$": "@/pages-sub/vip/components/ring-chart.vue",
-            "^member-price$": "@/components/member-price/member-price.vue"
+            "^member-price$": "@/components/member-price/member-price.vue",
+            "^goods-item$": "@/pages-sub/product/components/goods-item.vue"
         }
     },
     "uniIdRouter": {}

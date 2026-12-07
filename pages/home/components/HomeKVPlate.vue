@@ -3,7 +3,7 @@
   <view class="home-kv-plate">
     <!-- 滚动联动渐显渐隐的 sticky 顶栏 -->
     <view class="MainContents fixed top-0 left-0 w-full z-100 bg-card shadow-md flex" :style="mainContentsStyle">
-      <view class="menuItem flex-col  gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i">
+      <view class="menuItem flex-col gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i">
         <image class="menuIcon" :src="item.Pic" mode="widthFix"
           :style="{ marginTop: menuButtonInfo.menuButtonTop + 'px' }"></image>
         <view class="name home-font text-color-primary">{{ item.firstTitle }}</view>
@@ -26,7 +26,7 @@
 
     <!-- 搜索栏 -->
     <view
-      class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border">
+      class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border" @click="handleSearchClick">
       <uni-icons type="search" color="#111" size="18" />
       <text class="searchText text-base text-color-tertiary">试试搜索 送礼推荐</text>
     </view>
@@ -178,6 +178,10 @@ const handleWalletClick = () => {
   emit('open-wallet')
 }
 
+const handleSearchClick = () => {
+  uni.navigateTo({ url: '/pages-sub/product/search' })
+}
+
 const handleJump = (item) => {
   const url = item?.url || item?.ActionVal
   if (!url) return
@@ -237,14 +241,15 @@ const handleJump = (item) => {
   display: flex;
   align-self: center;
   height: 60rpx;
-  padding-left: 30rpx;
   margin: 0 20rpx 20rpx 20rpx;
-  gap: 8rpx;
+  padding-left: 30rpx;
+  gap: 28rpx;
   border-radius: 50rpx;
   background: rgba(255, 255, 255, 0.6);
-  box-sizing: border-box;
 }
-
+.searchText {
+  line-height: 62rpx;
+}
 .section {
   margin: 0 24rpx;
 }

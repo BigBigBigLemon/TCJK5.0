@@ -22,20 +22,20 @@
                 :src="item.logo ? imgPrefix + item.logo : defaultImg" mode="aspectFill" />
             </view>
             <view class="cg-item__info w-full box-border">
-              <text class="cg-item__title text-clamp-2 text-color-primary font-w500" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
-              <view class="cg-item__price-row flex  mt-sm">
-                <view class="cg-item__price text-color-brand text-xl font-w900">
-                  <text class="cg-item__yuan text-color-brand text-xs font-w900">￥</text>{{ priceYuan(item.normalFinalTPrice)
+              <text class="cg-item__title text-clamp-2 text-color-primary font-w500" max-lines="2"
+                overflow="ellipsis">{{ item.name }}</text>
+              <view class="cg-item__price-row flex-start mt-sm">
+                <view class="cg-item__price text-color-brand text-xl font-w900 num-font">
+                  <text class="cg-item__yuan text-color-brand text-xs font-w900">￥</text>{{
+                    formatMoney(item.normalFinalTPrice)
                   }}
                 </view>
                 <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                  class="cg-item__price-original text-xs text-color-tertiary">
-                  ￥{{ priceYuan(item.normalFinalPrice) }}
+                  class="cg-item__price-original text-xs text-color-tertiary num-font">
+                  ￥{{ formatMoney(item.normalFinalPrice) }}
                 </view>
               </view>
-              <view class="cg-item__member-box">
-                <member-price :item="item" />
-              </view>
+              <member-price :item="item" />
             </view>
           </view>
         </view>
@@ -48,6 +48,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { getNavInfo } from '@/utils/nav'
+import { formatMoney } from '@/utils'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
@@ -57,7 +58,7 @@ const defaultImg = imgPrefix + 'wxaNew/tcjk_1.png'
 // ====== 网格尺寸常量 (与 .cg-grid / .cg-item / .cg-item__img-box / .cg-item__info 样式对应) ======
 const GRID_COLS = 3           // 3 列
 const ITEM_IMG_H_RPX = 218    // 图片容器高
-const ITEM_INFO_H_RPX = 230   // 信息区高 (固定, 不自动换行)
+const ITEM_INFO_H_RPX = 210   // 信息区高 (固定, 不自动换行)
 const ITEM_MB_RPX = 20        // item 底部间距
 const GRID_PT_RPX = 20        // grid 顶部 padding
 const ITEM_TOTAL_H_RPX = ITEM_IMG_H_RPX + ITEM_INFO_H_RPX + ITEM_MB_RPX  // 单行 (含底间距)
@@ -70,8 +71,6 @@ const tabs = computed(() => props.data?.contents || [])
 const currentTab = ref(0)
 
 const hasItems = computed(() => tabs.value[currentTab.value]?.Items?.length > 0)
-
-const priceYuan = (fen) => (fen / 100).toFixed(2)
 
 const switchTab = (i) => {
   currentTab.value = i
@@ -103,6 +102,7 @@ const goDetail = (item) => {
 .class-goods {
   margin: 0 24rpx;
 }
+
 /* ====== tab 横滑 ====== */
 .cg-tabs {
   white-space: nowrap;
@@ -174,15 +174,16 @@ const goDetail = (item) => {
 }
 
 .cg-item__info {
-  padding: 24rpx 16rpx;
-  height: 230rpx;
+  padding: 12rpx 8rpx;
+  height: 210rpx;
 }
 
 .cg-item__title {
   font-size: 24rpx;
   line-height: 36rpx;
   min-height: 68rpx;
-  max-height: 72rpx;      /* 2 行 × 36rpx, 强制最多 2 行 */
+  max-height: 72rpx;
+  /* 2 行 × 36rpx, 强制最多 2 行 */
   color: #111;
   font-weight: 500;
   overflow: hidden;
@@ -194,7 +195,7 @@ const goDetail = (item) => {
 }
 
 .cg-item__price-row {
-  margin-top: 16rpx;
+  margin-top: 8rpx;
 }
 
 .cg-item__price {
@@ -205,6 +206,7 @@ const goDetail = (item) => {
 .cg-item__yuan {
   font-size: 20rpx;
   font-weight: 700;
+  margin-right: 6rpx;
 }
 
 .cg-item__price-original {
@@ -212,11 +214,6 @@ const goDetail = (item) => {
   font-weight: 400;
   text-decoration: line-through;
   margin-left: 4rpx;
-}
-
-/* member-price 胶囊 tag 在卡片内的间距 (旧项目 .memberBox) */
-.cg-item__member-box {
-  margin-top: 8rpx;
 }
 
 .cg-empty {

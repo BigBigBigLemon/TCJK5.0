@@ -7,6 +7,7 @@ import { setCommonParams } from '@/utils/request'
 export const useAppStore = defineStore('app', () => {
   const vipInfo = ref(getVIPInfo() || {})
   const initData = ref(getInitData())
+  const hotKeywords = ref('')
   const memberEquity = ref(null)
 
   const fetchVIPInfo = async (params) => {
@@ -26,6 +27,7 @@ export const useAppStore = defineStore('app', () => {
   const fetchInit = async (data) => {
     const result = await getAppInit(data)
     initData.value = result
+    hotKeywords.value = result?.appConfig?.hotKeywords || ''
     setInitData(result)
     return result
   }
@@ -54,6 +56,7 @@ export const useAppStore = defineStore('app', () => {
   return {
     vipInfo,
     initData,
+    hotKeywords,
     memberEquity,
     fetchVIPInfo,
     fetchInitByLocation,

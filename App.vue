@@ -93,7 +93,7 @@ page {
 /* ===== 2. Page 基础 ===== */
 page {
   height: 100%;
-  background-color: var(--color-bg);
+  /* background-color: var(--color-bg); */
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica,
     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   font-size: var(--font-lg);

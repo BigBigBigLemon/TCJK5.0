@@ -24,17 +24,17 @@
                   lazy-load />
                 <text class="cg-channel__card-title text-clamp-2 text-color-primary" max-lines="2"
                   overflow="ellipsis">{{ item.name }}</text>
-                <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                  class="cg-channel__card-original text-xs text-color-tertiary">
-                  <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
+                <view class="cg-channel__price-row flex items-baseline">
+                  <view class="cg-channel__card-price text-color-brand text-xl font-w900 num-font">
+                    <text class="cg-channel__card-yuan text-xs font-w900 num-font">￥</text>{{
+                      formatMoney(item.normalFinalTPrice) }}
+                  </view>
+                  <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
+                    class="cg-channel__card-original text-xs text-color-tertiary num-font">
+                    <text>￥{{ formatMoney(item.normalFinalPrice) }}</text>
+                  </view>
                 </view>
-                <view class="cg-channel__card-price text-color-brand text-xl font-w900">
-                  <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
-                    priceYuan(item.normalFinalTPrice) }}
-                </view>
-                <view class="cg-channel__member-box">
-                  <member-price :item="item" />
-                </view>
+                <member-price :item="item" />
               </view>
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
@@ -51,17 +51,17 @@
                   lazy-load />
                 <text class="cg-channel__card-title text-clamp-2 text-color-primary" max-lines="2"
                   overflow="ellipsis">{{ item.name }}</text>
-                <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                  class="cg-channel__card-original text-xs text-color-tertiary">
-                  <text>￥{{ priceYuan(item.normalFinalPrice) }}</text>
+                <view class="cg-channel__price-row flex items-baseline">
+                  <view class="cg-channel__card-price text-color-brand text-xl font-w900 num-font">
+                    <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
+                      formatMoney(item.normalFinalTPrice) }}
+                  </view>
+                  <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
+                    class="cg-channel__card-original text-xs text-color-tertiary num-font">
+                    <text>￥{{ formatMoney(item.normalFinalPrice) }}</text>
+                  </view>
                 </view>
-                <view class="cg-channel__card-price text-color-brand text-xl font-w900">
-                  <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
-                    priceYuan(item.normalFinalTPrice) }}
-                </view>
-                <view class="cg-channel__member-box">
-                  <member-price :item="item" />
-                </view>
+                <member-price :item="item" />
               </view>
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
@@ -79,6 +79,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { getNavInfo } from '@/utils/nav'
+import { formatMoney } from '@/utils'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
@@ -86,7 +87,6 @@ const tabs = computed(() => props.data?.Contents || [])
 const currentTab = ref(0)
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
-const priceYuan = (fen) => (fen / 100).toFixed(2)
 
 // ====== rpx → px 换算 (swiper height 必须是 px) ======
 const { windowWidth } = getNavInfo()
@@ -230,14 +230,16 @@ const goAdv = () => {
 
 .cg-channel__card-original {
   padding: 0 8rpx;
-  margin-top: 4rpx;
   font-size: 20rpx;
   text-decoration: line-through;
 }
 
-.cg-channel__card-price {
+.cg-channel__price-row {
   padding: 0 8rpx;
   margin-top: 4rpx;
+}
+
+.cg-channel__card-price {
   font-size: 32rpx;
   font-weight: 700;
 }
@@ -245,16 +247,12 @@ const goAdv = () => {
 .cg-channel__card-yuan {
   font-size: 20rpx;
   font-weight: 700;
+  margin-right: 6rpx;
 }
 
 .cg-channel__adv-img {
   width: 100%;
   border-radius: 16rpx;
   background: #f5f5f5;
-}
-
-/* member-price 胶囊 tag 在卡片内的间距 */
-.cg-channel__member-box {
-  margin-top: 8rpx;
 }
 </style>

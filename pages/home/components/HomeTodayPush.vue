@@ -37,12 +37,11 @@
           <text class="home-today-push__abstract-sub">{{ currentItem?.subTitle }}</text>
           <view class="home-today-push__abstract-price">
             <text class="home-today-push__price-symbol">¥</text>
-            <text class="home-today-push__price-now">{{ (currentItem?.normalFinalTPrice || 0) / 100 }}</text>
-            <text v-if="hasOriginalPrice" class="home-today-push__price-origin">¥{{ (currentItem?.normalFinalPrice || 0)
+            <text class="home-today-push__price-now num-font">{{ (currentItem?.normalFinalTPrice || 0) / 100 }}</text>
+            <text v-if="hasOriginalPrice" class="home-today-push__price-origin num-font">¥{{ (currentItem?.normalFinalPrice || 0)
               / 100 }}</text>
           </view>
-          <!-- TODO: 会员价 MemberPrice 组件, 需要读取 userStore.vipType -->
-          <!-- <MemberPrice :item="currentItem" /> -->
+          <member-price :item="currentItem" :center="true" />
         </view>
       </view>
     </view>

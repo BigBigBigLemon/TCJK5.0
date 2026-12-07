@@ -18,11 +18,11 @@
       <view class="wallet-card__nums">
         <view>
           <view class="wallet-card__label wallet-card__label--sm">可用(元)</view>
-          <view class="wallet-card__num num-font">{{ decimal(walletData.balance) }}</view>
+          <view class="wallet-card__num num-font">{{ formatMoney(walletData.balance) }}</view>
         </view>
         <view class="wallet-card__freeze" @click="navigate('/pages_user/wallet/freezeDet')">
           <view class="wallet-card__label wallet-card__label--sm">冻结中(元)</view>
-          <view class="wallet-card__num num-font">{{ decimal(walletData.frozen) }}</view>
+          <view class="wallet-card__num num-font">{{ formatMoney(walletData.frozen) }}</view>
         </view>
       </view>
     </view>
@@ -48,6 +48,7 @@
 import { ref, watch } from 'vue'
 import { getWalletBalance } from '@/api'
 import { navigate } from '@/utils/navigator'
+import { formatMoney } from '@/utils'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
@@ -62,9 +63,6 @@ const actionList = [
   { label: '查看附近门店', icon: '/static/images/other/icon-store.png', path: '/pages_takeout/store/list?from=daodian' },
   { label: '修改密码', icon: '/static/images/other/icon-password.png', path: '/pages-sub/user/wallet/register' },
 ]
-
-// 分转元, 保留两位
-const decimal = (val) => ((val || 0) / 100).toFixed(2)
 
 const fetchBalance = async () => {
   try { walletData.value = await getWalletBalance() } catch (_) { }

@@ -12,6 +12,9 @@ export const deleteOrder = (params) => get('/order/deleteOrder', params)
 export const reminderOrder = (data) => post('/order/reminderOrder', data)
 export const updateSubscriptionPhoneNoB = (data) => post('/order/updateSubscriptionPhoneNoB', data)
 
+// ====== 评价 ======
+export const getEvaluationByProduct = (data) => post('/order/findEvaluationByProductCodeV2', data)
+
 // ====== 退货/售后 ======
 /** 售后查询订单 (申请前查可退货数据) */
 export const queryReturnApply = (data) => post('/order/returnOrder/queryByOrderCode4AfterSale', data)
