@@ -37,8 +37,8 @@
     </view>
   </view>
 
-  <!-- 占位: 撑开状态栏 + 导航栏高度, 防止内容被 fixed 导航栏覆盖 -->
-  <view class="placeholder" :style="{ height: nav.menuButtonBottom + 8 + 'px' }"></view>
+  <!-- 占位: 撑开状态栏 + 导航栏高度, 防止内容被 fixed 导航栏覆盖 (可通过 needPlaceholder 关闭) -->
+  <view v-if="needPlaceholder" class="placeholder" :style="{ height: nav.menuButtonBottom + 8 + 'px' }"></view>
 </template>
 
 <script setup>
@@ -62,7 +62,9 @@ const props = defineProps({
   scrollAnimated: { type: Boolean, default: false },
   scrollBgColor: { type: String, default: '#ffffff' },
   scrollDistance: { type: Number, default: 200 },
-  scrollTop: { type: Number, default: null }
+  scrollTop: { type: Number, default: null },
+  /** 是否渲染下方的占位 view, 默认 true (撑住 fixed 导航栏) */
+  needPlaceholder: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['back', 'search'])
@@ -152,6 +154,12 @@ const handleSearch = () => {
 }
 .custom-navbar__side--left { justify-content: flex-start; }
 .custom-navbar__side--right { justify-content: flex-end; }
+
+.custom-navbar__back {
+  border-radius: 50%;
+  background: #fff9;
+  margin-left: 20rpx;
+}
 
 /* ========== 中间层 (absolute 覆盖整行, 点击穿透, 内部居中) ========== */
 .custom-navbar__center {

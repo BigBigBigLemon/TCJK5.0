@@ -195,7 +195,7 @@ const onAddCart = () => emit('add-cart', props.item)
 .goods-item-add {
   position: absolute;
   right: 0;
-  bottom: 24rpx;
+  bottom: 34rpx;
   width: 44rpx;
   height: 40rpx;
 }

@@ -29,15 +29,10 @@
       </view>
       <view v-if="filterType" class="filter-overlay" @click="closePanel">
         <view class="filter-panel" @click.stop>
-          <scroll-view scroll-y class="filter-scroll">
-            <view class="filter-option"
-              v-for="item in filterType === 'category' ? categories : SORT_OPTIONS"
-              :key="item.id"
-              :class="{ active: filterType === 'category' ? filter.categoryId === item.id : filter.sort === item.id }"
-              @click="selectFilterItem(item)">
-              {{ item.name }}
-            </view>
-          </scroll-view>
+          <view v-for="item in filterOptions" :key="item.id" class="filter-option"
+            :class="{ active: isFilterActive(item) }" @click="selectFilterItem(item)">
+            {{ item.name }}
+          </view>
         </view>
       </view>
     </view>
@@ -46,7 +41,7 @@
       <!-- 输入时: 实时建议词 (最高优先级, 盖过搜索历史和搜索结果) -->
       <view v-if="showSuggest && keyword" class="suggest-list">
         <text v-for="(item, i) in suggestList" :key="i" class="suggest-item" @click="doSearch(item)">{{ item
-        }}</text>
+          }}</text>
       </view>
 
       <!-- 未搜索时: 搜索历史 + 热门 -->
@@ -66,16 +61,16 @@
           </view>
           <view class="tag-list">
             <text v-for="k in hotKeywords" :key="k" class="tag-item" @click="doSearch(k)">{{ k
-            }}</text>
+              }}</text>
           </view>
         </view>
       </template>
 
       <!-- 搜索结果 -->
-      <template v-else>        <!-- 商品列表 -->
+      <template v-else> <!-- 商品列表 -->
         <view v-if="productList.length" class="goods-list">
-          <goods-item v-for="item in productList" :key="item.productCode" :item="item"
-            @click="toDetail" @add-cart="handleAddCart" />
+          <goods-item v-for="item in productList" :key="item.productCode" :item="item" @click="toDetail"
+            @add-cart="handleAddCart" />
         </view>
 
         <!-- 空态 -->
@@ -103,14 +98,13 @@ import { useAddressStore } from '@/store/address'
 import { useDepotStore } from '@/store/depot'
 import { getSuggestKeyword, searchProduct } from '@/api/product'
 
-const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const appStore = useAppStore()
 const addressStore = useAddressStore()
 const depotStore = useDepotStore()
 
 // ====== 常量 ======
 const HISTORY_KEY = 'search_history'
-const PAGE_SIZE = 20
+const PAGE_SIZE = 10
 const SORT_OPTIONS = [
   { name: '匹配度排序', id: 'DEFAULT_SORT' },
   { name: '销量排序', id: 'SALES_VOLUME_DESC' },
@@ -162,8 +156,18 @@ const currentSortName = computed(() => {
   return SORT_OPTIONS.find(s => s.id === filter.value.sort)?.name || '匹配度排序'
 })
 
+// filterType 对应的选项列表 — 提取到 computed, 模板更简洁
+const filterOptions = computed(() => {
+  return filterType.value === 'category' ? categories.value : SORT_OPTIONS
+})
+// 判断选项是否高亮 — 模板里 :class 用
+const isFilterActive = (item) => {
+  return filterType.value === 'category'
+    ? filter.value.categoryId === item.id
+    : filter.value.sort === item.id
+}
+
 // ====== 初始化数据 (从 appStore 取, /init/app 统一在门店信息就绪后 / depotCode 变更后触发) ======
-const appInitData = computed(() => appStore.initData || { categories: [] })
 const hotKeywords = computed(() => {
   const raw = appStore.hotKeywords || ''
   if (!raw) return []
@@ -171,7 +175,7 @@ const hotKeywords = computed(() => {
 })
 // 品类列表前插 "全部品类" — 页面本地加工, 不改 appStore 原始数据
 const categories = computed(() => {
-  const list = appInitData.value.categories || []
+  const list = appStore.categories || []
   if (!list.length) return []
   if (list[0]?.id === '') return list  // 已处理过
   return [{ id: '', name: '全部品类' }, ...list]
@@ -275,9 +279,6 @@ const fetchProductList = async (isLoadMore) => {
       page: isLoadMore ? currentPage.value + 1 : 0,
       pageSize: PAGE_SIZE,
     }, { commonParams: commonParams.value })
-
-    // 旧项目里 formatProductPrice + specialQuantityLogic 已由后端处理价格字段 (plusFinalTPrice / vipFinalTPrice / svipFinalPrice / showMarketPrice 等)
-    // 新项目接口直接返回带 show* 标记的商品数据, 无需再前端二次加工
 
     if (isLoadMore) {
       productList.value = [...productList.value, ...(res.content || [])]
@@ -421,6 +422,7 @@ onLoad(() => {
 /* ====== 筛选条 ====== */
 .search-filter {
   position: relative;
+  z-index: 100;  /* 让整个筛选条层叠上下文高于 scroll-view (Skyline 必要) */
   background-color: #fff;
 }
 
@@ -457,34 +459,34 @@ onLoad(() => {
 
 .filter-overlay {
   position: absolute;
-  top: 100%;
+  top: 90%;
   left: 0;
   right: 0;
-  z-index: 10;
+  height: 2000rpx;   /* 足够大, 覆盖整个商品列表区域 */
+  z-index: 99;       /* 在 search-filter 的层叠上下文内最高 */
   background-color: rgba(0, 0, 0, 0.4);
 }
 
 .filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
   background-color: #fff;
   border-radius: 0 0 24rpx 24rpx;
   padding: 24rpx 32rpx;
 }
 
-.filter-scroll {
-  max-height: 600rpx;
-}
-
 .filter-option {
+  width: calc((100% - 36rpx) / 4);   /* (100% - 3个gap) / 4列 */
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 72rpx;
-  margin-bottom: 12rpx;
-  padding: 0 24rpx;
-  font-size: 26rpx;
+  height: 64rpx;
+  font-size: 24rpx;
   color: #757575;
   background-color: #f6f6f6;
   border-radius: 8rpx;
+  box-sizing: border-box;
 }
 
 .filter-option.active {

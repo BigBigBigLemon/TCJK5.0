@@ -1,29 +1,30 @@
 <template>
-  <!-- Detail: 商品详情页 — 旧项目 pages_takeout/goodsDetail/index.vue 重写 -->
-  <!-- renderer: webview (独立子包) -->
+  <!-- Detail: 普通商品详情页 -->
   <view class="flex-root">
-    <custom-navbar title="商品详情" />
+    <custom-navbar title="" :bgColor="`transparent`" :needPlaceholder="false" />
 
     <scroll-view scroll-y type="list" class="page-scroll">
       <!-- ====== 商品主图 ====== -->
-      <view class="detail-section detail-section--img">
+      <view class="detail-section">
         <swiper class="detail-swiper" :current="imgCurrent" :indicator-dots="(images.length + videoCount) > 1"
           :autoplay="false" indicator-color="rgba(255,255,255,0.4)" indicator-active-color="#fff"
           @change="onSwiperChange">
-          <swiper-item v-if="productVideo">
-            <video id="detailVideo" class="detail-video" :src="imgPrefix + productVideo" controls show-center-play-btn
+          <swiper-item class="detail-video-item" v-if="productVideo">
+            <video id="detailVideo" class="swiper-video" :src="imgPrefix + productVideo" controls show-center-play-btn
               show-play-btn />
           </swiper-item>
-          <swiper-item v-for="(img, i) in images" :key="'main-' + i">
-            <image class="detail-img" lazy-load :src="imgPrefix + img" mode="widthFix" />
+          <swiper-item class="swiper-img-item" v-for="(img, i) in images" :key="'main-' + i">
+            <image class="swiper-img" lazy-load :src="imgPrefix + img" mode="widthFix" />
           </swiper-item>
-          <swiper-item v-for="(img, i) in parameterImages" :key="'param-' + i">
-            <image class="detail-img" lazy-load :src="imgPrefix + img" mode="widthFix" />
+          <swiper-item class="swiper-img-item" v-for="(img, i) in parameterImages" :key="'param-' + i">
+            <image class="swiper-img" lazy-load :src="imgPrefix + img" mode="widthFix" />
           </swiper-item>
         </swiper>
 
-        <!-- 主图/参数图 切换 tab -->
-        <view v-if="parameterImages.length" class="img-tabs">
+        <!-- 主图/参数图 切换 tab (带滑块过渡动画) -->
+        <view v-if="parameterImages.length" class="img-tabs" :class="{ 'is-param': imgTab === 'param' }">
+          <!-- 滑块: 背景蓝色胶囊, 跟着 imgTab 左右滑动 -->
+          <view class="img-slider"></view>
           <text class="img-tab" :class="{ active: imgTab === 'main' }" @click="imgTab = 'main'">主图</text>
           <text class="img-tab" :class="{ active: imgTab === 'param' }" @click="imgTab = 'param'">参数</text>
         </view>
@@ -210,18 +211,18 @@
     </scroll-view>
 
     <!-- ====== 固定加购栏 ====== -->
-    <view class="bottom-bar">
+    <view class="bottom-bar" :style="{ paddingBottom: bottomBarPadding }">
       <view v-if="!canBuy" class="sold-out-tip">
         该商品已{{ productDetail.saleStatus !== 'ON_SALE' ? '下架' : '售罄' }}啦！
       </view>
       <view v-else class="bottom-actions">
-        <view class="bottom-btn bottom-btn--cart" @click="toCart">
-          <uni-icons type="shop" size="20" color="#666" />
-          <text class="bottom-btn-text">购物车</text>
-        </view>
         <view class="bottom-btn bottom-btn--service" @click="toService">
           <uni-icons type="headphones" size="20" color="#666" />
           <text class="bottom-btn-text">客服</text>
+        </view>
+        <view class="bottom-btn bottom-btn--cart" @click="toCart">
+          <uni-icons type="shop" size="20" color="#666" />
+          <text class="bottom-btn-text">购物车</text>
         </view>
         <view class="bottom-btn bottom-btn--add" @click="handleAddToCart">加入购物车</view>
         <view class="bottom-btn bottom-btn--buy" @click="handleBuyNow">立即购买</view>
@@ -238,6 +239,7 @@ import { useAddressStore } from '@/store/address'
 import { useDepotStore } from '@/store/depot'
 import { formatMoney } from '@/utils'
 import { navigate } from '@/utils/navigator'
+import { getNavInfo } from '@/utils/nav'
 import { getProductDetail, getRecommendProductDetail } from '@/api/product'
 import { getCouponsByProduct } from '@/api/coupon'
 import { getEvaluationByProduct } from '@/api/order'
@@ -269,6 +271,13 @@ const imgCurrent = ref(0)
 const imgTab = ref('main')   // main / param
 const foodPairingMore = ref(false)
 const addressInfo = computed(() => addressStore.chosenAddress || {})
+
+/** 底部固定栏 padding-bottom: max(32rpx, 安全区底部), 统一用 px 计算 */
+const bottomBarPadding = computed(() => {
+  const { safeBottomInset } = getNavInfo()
+  console.log(safeBottomInset)
+  return Math.max(16, safeBottomInset/2) + 'px'
+})
 
 // ====== 主图 / 参数图 / 视频 ======
 const images = computed(() => productDetail.value.images || [])
@@ -458,7 +467,6 @@ onShareTimeline(() => ({
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: #f5f5f5;
 }
 
 .page-scroll {
@@ -477,10 +485,6 @@ onShareTimeline(() => ({
   background-color: #fff;
 }
 
-.detail-section--img {
-  margin-top: 0;
-}
-
 .section-head {
   padding: 24rpx 32rpx 16rpx;
 }
@@ -494,8 +498,13 @@ onShareTimeline(() => ({
 /* ====== 商品主图 ====== */
 .detail-swiper {
   width: 100%;
-  height: 750rpx;
-  background-color: #000;
+  height: 990rpx;
+  background-color: #fff;
+}
+
+.swiper-img-item {
+  display: flex;
+  align-items: center;
 }
 
 .detail-video {
@@ -503,7 +512,7 @@ onShareTimeline(() => ({
   height: 100%;
 }
 
-.detail-img {
+.swiper-img {
   width: 100%;
 }
 
@@ -512,22 +521,45 @@ onShareTimeline(() => ({
   right: 32rpx;
   bottom: 32rpx;
   display: flex;
-  gap: 0;
-  background-color: rgba(0, 0, 0, 0.4);
-  border-radius: 32rpx;
-  overflow: hidden;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.45);
+  border-radius: 36rpx;
+  padding: 6rpx;
+}
+
+/* 滑块: 蓝色胶囊, 绝对定位, 通过 transform 左右滑动 */
+.img-slider {
+  position: absolute;
+  top: 6rpx;
+  left: 6rpx;
+  width: calc(50% - 6rpx);
+  height: calc(100% - 12rpx);
+  background-color: #241DC2;
+  border-radius: 30rpx;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+}
+/* 切到 "参数" 时, 滑块右移: 自身宽度(50%容器) + 两倍 padding 差抵消 = translateX(100% + 12rpx - 6rpx*2)... 简化: */
+.img-tabs.is-param .img-slider {
+  transform: translateX(calc(100% + 12rpx));
 }
 
 .img-tab {
-  padding: 8rpx 28rpx;
+  position: relative;
+  z-index: 1;            /* 文字在滑块之上 */
+  flex: 1;
+  text-align: center;
+  padding: 10rpx 32rpx;
   font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.65);
+  transition: color 0.2s ease;
+  white-space: nowrap;
 }
 
+/* 选中项: 在蓝色滑块上, 文字变白 */
 .img-tab.active {
   color: #fff;
-  font-weight: 700;
-  background-color: rgba(255, 255, 255, 0.2);
+  font-weight: 600;
 }
 
 /* ====== 价格区 ====== */
@@ -949,9 +981,7 @@ onShareTimeline(() => ({
   bottom: 0;
   display: flex;
   align-items: center;
-  height: 120rpx;
-  padding: 0 24rpx;
-  padding-bottom: calc(env(safe-area-inset-bottom));
+  padding: 24rpx 24rpx 0;
   background-color: #fff;
   box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.05);
   z-index: 100;
@@ -968,7 +998,6 @@ onShareTimeline(() => ({
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 12rpx;
 }
 
 .bottom-btn {
@@ -976,7 +1005,6 @@ onShareTimeline(() => ({
   align-items: center;
   justify-content: center;
   height: 88rpx;
-  border-radius: 44rpx;
   font-size: 26rpx;
   font-weight: 700;
 }
@@ -988,6 +1016,7 @@ onShareTimeline(() => ({
   height: 88rpx;
   gap: 2rpx;
   background-color: #fff;
+  margin-right: 24rpx;
 }
 
 .bottom-btn-text {
@@ -998,14 +1027,18 @@ onShareTimeline(() => ({
 .bottom-btn--add,
 .bottom-btn--buy {
   flex: 1;
-  color: #fff;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #241DC2;
 }
 
 .bottom-btn--add {
-  background: linear-gradient(90deg, #241DC2, #667eea);
+  background-color: #F3F4F9;
+  border-radius: 88rpx 0rpx 0rpx 88rpx;
 }
 
 .bottom-btn--buy {
-  background: linear-gradient(90deg, #FF6B00, #FF9500);
+  background-color: #FFD01C;
+  border-radius: 0rpx 48rpx 16rpx 0rpx;
 }
 </style>
