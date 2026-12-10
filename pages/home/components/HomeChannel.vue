@@ -19,23 +19,7 @@
           <!-- 左列 -->
           <view class="cg-channel__col flex-1 flex-col">
             <template v-for="(item, idx) in masonryMap[ci]?.left" :key="'l' + idx">
-              <view v-if="item.Type === 'goods'" class="cg-channel__card overflow-hidden" @click="goDetail(item)">
-                <image class="cg-channel__card-img" :src="item.logo ? imgPrefix + item.logo : ''" mode="widthFix"
-                  lazy-load />
-                <text class="cg-channel__card-title text-clamp-2 text-color-primary" max-lines="2"
-                  overflow="ellipsis">{{ item.name }}</text>
-                <view class="cg-channel__price-row flex items-baseline">
-                  <view class="cg-channel__card-price text-color-brand text-xl font-w900 num-font">
-                    <text class="cg-channel__card-yuan text-xs font-w900 num-font">￥</text>{{
-                      formatMoney(item.normalFinalTPrice) }}
-                  </view>
-                  <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                    class="cg-channel__card-original text-xs text-color-tertiary num-font">
-                    <text>￥{{ formatMoney(item.normalFinalPrice) }}</text>
-                  </view>
-                </view>
-                <member-price :item="item" />
-              </view>
+              <goods-card v-if="item.Type === 'goods'" :item="item" :fixed-img-height="false" @click="goDetail" />
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
                 <image v-if="item.Advcon?.[0]?.Pic" class="cg-channel__adv-img" :src="item.Advcon[0].Pic"
@@ -46,23 +30,7 @@
           <!-- 右列 -->
           <view class="cg-channel__col flex-1 flex-col">
             <template v-for="(item, idx) in masonryMap[ci]?.right" :key="'r' + idx">
-              <view v-if="item.Type === 'goods'" class="cg-channel__card overflow-hidden" @click="goDetail(item)">
-                <image class="cg-channel__card-img" :src="item.logo ? imgPrefix + item.logo : ''" mode="widthFix"
-                  lazy-load />
-                <text class="cg-channel__card-title text-clamp-2 text-color-primary" max-lines="2"
-                  overflow="ellipsis">{{ item.name }}</text>
-                <view class="cg-channel__price-row flex items-baseline">
-                  <view class="cg-channel__card-price text-color-brand text-xl font-w900 num-font">
-                    <text class="cg-channel__card-yuan text-xs font-w900">￥</text>{{
-                      formatMoney(item.normalFinalTPrice) }}
-                  </view>
-                  <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                    class="cg-channel__card-original text-xs text-color-tertiary num-font">
-                    <text>￥{{ formatMoney(item.normalFinalPrice) }}</text>
-                  </view>
-                </view>
-                <member-price :item="item" />
-              </view>
+              <goods-card v-if="item.Type === 'goods'" :item="item" :fixed-img-height="false" @click="goDetail" />
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
                 <image v-if="item.Advcon?.[0]?.Pic" class="cg-channel__adv-img" :src="item.Advcon[0].Pic"
@@ -79,24 +47,21 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { getNavInfo } from '@/utils/nav'
-import { formatMoney } from '@/utils'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
 const tabs = computed(() => props.data?.Contents || [])
 const currentTab = ref(0)
 
-const imgPrefix = import.meta.env.VITE_IMG_PREFIX
-
 // ====== rpx → px 换算 (swiper height 必须是 px) ======
 const { windowWidth } = getNavInfo()
 const rpxToPx = (rpx) => rpx * windowWidth / 750
 
-// ====== 瀑布流尺寸常量 (与 .cg-channel__card / .cg-channel__col / .cg-channel__grid 样式对应) ======
-const EST_ITEM_H_RPX = 480   // 原 440 + member-price 胶囊 tag 40rpx (32 高 + 8 margin-top)
-const EST_ADV_H_RPX = 300    // 广告卡估算高
-const CARD_GAP_RPX = 16      // 列内卡片间距 (gap: 16rpx)
-const HEIGHT_BUFFER_RPX = 40 // 估算 buffer (mode=widthFix 动态图高 + 小数 + 边框, 原 selectorQuery 用的 +20px ≈ 40rpx)
+// ====== 瀑布流尺寸常量 (与 goods-card variant="grid" 对应) ======
+const EST_ITEM_H_RPX = 420   // goods-card: img 218 + info ~160 + padding-bottom 16 + tags/price/member/discount 可选 ≈ 420
+const EST_ADV_H_RPX = 300   // 广告卡估算高
+const CARD_GAP_RPX = 16     // 列内卡片间距 (gap: 16rpx)
+const HEIGHT_BUFFER_RPX = 40
 
 /** 瀑布流分矮列 + 返回总高度 */
 const splitMasonry = (items = []) => {
@@ -212,43 +177,7 @@ const goAdv = () => {
   overflow: hidden;
 }
 
-.cg-channel__card-img {
-  width: 100%;
-  min-height: 300rpx;
-  border-radius: 16rpx 16rpx 0 0;
-  background: #f5f5f5;
-}
-
-.cg-channel__card-title {
-  font-size: 24rpx;
-  line-height: 32rpx;
-  overflow: hidden;
-  margin-top: 8rpx;
-  padding: 0 8rpx;
-  word-break: break-all;
-}
-
-.cg-channel__card-original {
-  padding: 0 8rpx;
-  font-size: 20rpx;
-  text-decoration: line-through;
-}
-
-.cg-channel__price-row {
-  padding: 0 8rpx;
-  margin-top: 4rpx;
-}
-
-.cg-channel__card-price {
-  font-size: 32rpx;
-  font-weight: 700;
-}
-
-.cg-channel__card-yuan {
-  font-size: 20rpx;
-  font-weight: 700;
-  margin-right: 6rpx;
-}
+/* --- 商品卡样式已迁移到 goods-card 组件 --- */
 
 .cg-channel__adv-img {
   width: 100%;

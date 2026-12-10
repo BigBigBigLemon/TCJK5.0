@@ -39,7 +39,6 @@
 <script setup>
 import { computed } from 'vue'
 import { formatMoney } from '@/utils'
-import MemberPrice from '@/components/member-price/member-price.vue'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -62,7 +61,6 @@ const onAddCart = () => emit('add-cart', props.item)
 <style scoped>
 .goods-item {
   position: relative;
-  /* 作为加购按钮的定位基准 */
   display: flex;
   gap: 20rpx;
   padding: 24rpx 0;
@@ -101,7 +99,6 @@ const onAddCart = () => emit('add-cart', props.item)
   flex: 1;
   min-width: 0;
   margin-right: 56rpx;
-  /* 右下角加购按钮占位, 防止价格文字被遮挡 */
 }
 
 .goods-item-title {

@@ -27,22 +27,18 @@
 
           <!-- 商品列表 -->
           <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList box-border" :show-scrollbar="false">
-            <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item flex mb-36rpx"
+            <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item mb-36rpx"
               @click="onGoodsTap(listItem)">
-              <view class="ranking-item-imgBox relative flex-center flex-shrink-0">
-                <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="widthFix" lazy-load />
+              <view class="ranking-item-imgBox flex-shrink-0">
+                <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="aspectFill" lazy-load />
               </view>
-              <view class="ranking-item-right flex flex-col flex-1">
-                <text class="ranking-item-title text-clamp-2 text-color-primary font-w500" max-lines="2"
-                  overflow="ellipsis">{{ listItem.name }}</text>
-                <view class="ranking-item-priceBox flex  mt-sm">
-                  <view class="ranking-item-price flex items-baseline text-xl font-w900 num-font">
-                    <text class="ranking-item-price-yen text-sm font-w900">¥</text>{{ formatMoney(listItem.normalFinalTPrice) }}
-                  </view>
-                  <view v-if="listItem.normalFinalPrice > listItem.normalFinalTPrice"
-                    class="ranking-item-original text-xs text-color-tertiary">
-                    <text>¥</text>{{ formatMoney(listItem.normalFinalPrice) }}
-                  </view>
+              <view class="ranking-item-right">
+                <text class="ranking-item-title">{{ listItem.name }}</text>
+                <view class="ranking-item-priceBox">
+                  <text class="ranking-item-price num-font">￥{{ formatMoney(listItem.normalFinalTPrice) }}</text>
+                  <text v-if="listItem.normalFinalPrice > listItem.normalFinalTPrice" class="ranking-item-original num-font">
+                    ￥{{ formatMoney(listItem.normalFinalPrice) }}
+                  </text>
                 </view>
                 <member-price :item="listItem" />
               </view>
@@ -154,61 +150,60 @@ const onGoodsTap = (item) => {
 }
 
 .ranking-item {
-  margin-bottom: 36rpx;
+  display: flex;
+  gap: 24rpx;
 }
 
 .ranking-item-imgBox {
   width: 218rpx;
   height: 218rpx;
   border-radius: 10rpx;
-}
-
-.ranking-item-img {
-  width: 218rpx;
-  height: 218rpx;
-  border-radius: 10rpx;
-}
-
-.ranking-item-right {
-  margin-left: 24rpx;
-  min-width: 0;
-}
-
-/* --- 商品标题: max-lines 多行截断 (Skyline/WebView 通用) --- */
-.ranking-item-title {
-  line-height: 42rpx;
-  min-height: 68rpx;
-  color: #111;
-  font-size: 28rpx;
-  font-weight: 500;
+  background-color: #f5f5f5;
   overflow: hidden;
 }
 
+.ranking-item-img {
+  width: 100%;
+  height: 100%;
+}
+
+.ranking-item-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ranking-item-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 42rpx;
+  color: #111;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  min-height: 68rpx;
+}
+
 .ranking-item-priceBox {
-  margin-top: 16rpx;
+  display: flex;
+  align-items: baseline;
+  margin-top: 12rpx;
 }
 
 .ranking-item-price {
-  color: #241DC2;
   font-size: 32rpx;
   font-weight: 700;
-  line-height: 1;
-}
-
-.ranking-item-price-yen {
   color: #241DC2;
-  font-size: 20rpx;
-  margin-right: 6rpx;
 }
 
 .ranking-item-original {
+  margin-left: 6rpx;
   font-size: 20rpx;
-  text-decoration: line-through;
-  padding-left: 6rpx;
-}
-
-.ranking-item-original-yen {
   color: #999;
+  text-decoration: line-through;
 }
 
 .ranking-empty {

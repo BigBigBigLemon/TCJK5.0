@@ -354,7 +354,8 @@
             "^float-btn$": "@/pages-sub/user/coupon/components/floatBtn.vue",
             "^ring-chart$": "@/pages-sub/vip/components/ring-chart.vue",
             "^member-price$": "@/components/member-price/member-price.vue",
-            "^goods-item$": "@/pages-sub/product/components/goods-item.vue"
+            "^goods-item$": "@/components/goods-item/goods-item.vue",
+            "^goods-card$": "@/components/goods-card/goods-card.vue"
         }
     },
     "uniIdRouter": {}

@@ -14,7 +14,7 @@
 
     <!-- 面板: fixed bottom:0 贴屏幕底部 -->
     <view class="half-sheet__panel" :class="{ 'half-sheet__panel--show': animating }"
-      :style="{ transitionDuration: duration + 'ms' }">
+      :style="{ transitionDuration: duration + 'ms', maxHeight: maxHeight || undefined }">
 
       <!-- 关闭按钮 (通用交互, 内置到组件) -->
       <view v-if="showClose" class="half-sheet__close" @click="emit('update:show', false)">
@@ -25,9 +25,9 @@
         <text class="half-sheet__title font-w500">{{ title }}</text>
       </view>
 
-      <view class="half-sheet__body flex-1">
+      <scroll-view scroll-y type="list" class="half-sheet__body">
         <slot />
-      </view>
+      </scroll-view>
 
       <view class="half-sheet__safe" :style="{ height: safeBottom + 'px' }"></view>
     </view>
@@ -46,6 +46,7 @@ const props = defineProps({
   hideTabBar: { type: Boolean, default: true },
   duration: { type: Number, default: 300 },
   showClose: { type: Boolean, default: true },
+  maxHeight: { type: String, default: '' },
 })
 
 const emit = defineEmits(['update:show', 'open', 'close'])
@@ -175,8 +176,8 @@ onBackPress(() => {
 
 /* ---------- 内部 ---------- */
 .half-sheet__body {
+  flex: 1;
   min-height: 0;
-  overflow-y: auto;
 }
 .half-sheet__safe {
   background-color: inherit;

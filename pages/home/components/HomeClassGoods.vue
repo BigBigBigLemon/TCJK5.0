@@ -15,29 +15,9 @@
     <swiper class="cg-swiper w-full" :current="currentTab" @change="onSwiperChange"
       :style="{ height: swiperHeight + 'px' }">
       <swiper-item v-for="(content, ci) in tabs" :key="ci">
-        <view :id="'cg-content-' + ci" class="cg-grid flex flex-wrap flex-start">
-          <view v-for="(item, ii) in content.Items" :key="ii" class="cg-item overflow-hidden" @click="goDetail(item)">
-            <view class="cg-item__img-box flex-center">
-              <image lazy-load :lazy-load-margin="1" class="cg-item__img"
-                :src="item.logo ? imgPrefix + item.logo : defaultImg" mode="aspectFill" />
-            </view>
-            <view class="cg-item__info w-full box-border">
-              <text class="cg-item__title text-clamp-2 text-color-primary font-w500" max-lines="2"
-                overflow="ellipsis">{{ item.name }}</text>
-              <view class="cg-item__price-row flex-start mt-sm">
-                <view class="cg-item__price text-color-brand text-xl font-w900 num-font">
-                  <text class="cg-item__yuan text-color-brand text-xs font-w900">￥</text>{{
-                    formatMoney(item.normalFinalTPrice)
-                  }}
-                </view>
-                <view v-if="item.normalFinalPrice > item.normalFinalTPrice"
-                  class="cg-item__price-original text-xs text-color-tertiary num-font">
-                  ￥{{ formatMoney(item.normalFinalPrice) }}
-                </view>
-              </view>
-              <member-price :item="item" />
-            </view>
-          </view>
+        <view :id="'cg-content-' + ci" class="cg-grid flex flex-wrap">
+          <goods-card v-for="(item, ii) in content.Items" class="cg-item" :key="ii" :item="item" :showTags="false"
+            :fixed-img-height="false" @click="goDetail" />
         </view>
       </swiper-item>
     </swiper>
@@ -48,20 +28,17 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { getNavInfo } from '@/utils/nav'
-import { formatMoney } from '@/utils'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
-const imgPrefix = import.meta.env.VITE_IMG_PREFIX
-const defaultImg = imgPrefix + 'wxaNew/tcjk_1.png'
-
-// ====== 网格尺寸常量 (与 .cg-grid / .cg-item / .cg-item__img-box / .cg-item__info 样式对应) ======
-const GRID_COLS = 3           // 3 列
-const ITEM_IMG_H_RPX = 218    // 图片容器高
-const ITEM_INFO_H_RPX = 210   // 信息区高 (固定, 不自动换行)
-const ITEM_MB_RPX = 20        // item 底部间距
-const GRID_PT_RPX = 20        // grid 顶部 padding
-const ITEM_TOTAL_H_RPX = ITEM_IMG_H_RPX + ITEM_INFO_H_RPX + ITEM_MB_RPX  // 单行 (含底间距)
+// ====== 网格尺寸常量 (与 goods-card variant="grid" 对应) ======
+const GRID_COLS = 3
+const ITEM_IMG_H_RPX = 218        // goods-card__img-box 固定高
+const ITEM_INFO_H_RPX = 210       // goods-card__info + tags + price + member-price + discount (可选)
+const ITEM_MB_RPX = 20            // item 底部间距
+const GRID_PT_RPX = 20            // grid 顶部 padding
+const ITEM_PADDING_BOTTOM_RPX = 16 // goods-card--grid 自带 padding-bottom
+const ITEM_TOTAL_H_RPX = ITEM_IMG_H_RPX + ITEM_INFO_H_RPX + ITEM_MB_RPX + ITEM_PADDING_BOTTOM_RPX
 
 // ====== rpx → px 换算 (swiper height 必须是 px) ======
 const { windowWidth } = getNavInfo()
@@ -149,71 +126,15 @@ const goDetail = (item) => {
   padding-top: 20rpx;
 }
 
-/* ====== 商品卡片 ====== */
+/* ====== 商品卡片网格容器 (goods-card 组件负责卡片内部) ====== */
 .cg-item {
-  border-radius: 10rpx;
-  width: calc((100% - 40rpx) / 3);
-  margin-bottom: 20rpx;
-  margin-right: 20rpx;
-  background: #fff;
+  width: calc((100% - 25rpx) / 3);
+  margin-bottom: 12rpx;
+  margin-right: 12rpx;
 }
 
 .cg-item:nth-child(3n) {
   margin-right: 0;
-}
-
-.cg-item__img-box {
-  height: 218rpx;
-  border-radius: 0 0 10rpx 10rpx;
-  background: #f5f5f5;
-}
-
-.cg-item__img {
-  width: 218rpx;
-  height: 218rpx;
-}
-
-.cg-item__info {
-  padding: 12rpx 8rpx;
-  height: 210rpx;
-}
-
-.cg-item__title {
-  font-size: 24rpx;
-  line-height: 36rpx;
-  min-height: 68rpx;
-  max-height: 72rpx;
-  /* 2 行 × 36rpx, 强制最多 2 行 */
-  color: #111;
-  font-weight: 500;
-  overflow: hidden;
-  /* 多行省略号 — webview/skyline/小程序原生 通用方案 */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
-}
-
-.cg-item__price-row {
-  margin-top: 8rpx;
-}
-
-.cg-item__price {
-  font-size: 32rpx;
-  font-weight: 700;
-}
-
-.cg-item__yuan {
-  font-size: 20rpx;
-  font-weight: 700;
-  margin-right: 6rpx;
-}
-
-.cg-item__price-original {
-  font-size: 20rpx;
-  font-weight: 400;
-  text-decoration: line-through;
-  margin-left: 4rpx;
 }
 
 .cg-empty {
