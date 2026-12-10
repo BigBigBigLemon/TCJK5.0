@@ -283,6 +283,12 @@
                     "style": {
                         "navigationBarTitleText": "商品详情"
                     }
+                },
+                {
+                    "path": "evaluation",
+                    "style": {
+                        "navigationBarTitleText": "用户评价"
+                    }
                 }
             ]
         }

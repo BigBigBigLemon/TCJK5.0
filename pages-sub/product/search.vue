@@ -92,11 +92,11 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onLoad, onReachBottom } from '@dcloudio/uni-app'
-import { useAppStore } from '@/store/app'
-import { useAddressStore } from '@/store/address'
-import { useDepotStore } from '@/store/depot'
 import { getSuggestKeyword, searchProduct } from '@/api/product'
+import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+import { useAddressStore } from '@/store/address'
+import { useAppStore } from '@/store/app'
+import { useDepotStore } from '@/store/depot'
 
 const appStore = useAppStore()
 const addressStore = useAddressStore()
@@ -422,7 +422,8 @@ onLoad(() => {
 /* ====== 筛选条 ====== */
 .search-filter {
   position: relative;
-  z-index: 100;  /* 让整个筛选条层叠上下文高于 scroll-view (Skyline 必要) */
+  z-index: 100;
+  /* 让整个筛选条层叠上下文高于 scroll-view (Skyline 必要) */
   background-color: #fff;
 }
 
@@ -462,8 +463,10 @@ onLoad(() => {
   top: 90%;
   left: 0;
   right: 0;
-  height: 2000rpx;   /* 足够大, 覆盖整个商品列表区域 */
-  z-index: 99;       /* 在 search-filter 的层叠上下文内最高 */
+  height: 2000rpx;
+  /* 足够大, 覆盖整个商品列表区域 */
+  z-index: 99;
+  /* 在 search-filter 的层叠上下文内最高 */
   background-color: rgba(0, 0, 0, 0.4);
 }
 
@@ -477,7 +480,8 @@ onLoad(() => {
 }
 
 .filter-option {
-  width: calc((100% - 36rpx) / 4);   /* (100% - 3个gap) / 4列 */
+  width: calc((100% - 36rpx) / 4);
+  /* (100% - 3个gap) / 4列 */
   display: flex;
   align-items: center;
   justify-content: center;

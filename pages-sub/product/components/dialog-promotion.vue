@@ -1,12 +1,16 @@
 <template>
-	<half-sheet v-model:show="visible" title="优惠" max-height="70vh">
+	<half-sheet :show="show" @update:show="emit('update:show', $event)" title="优惠" max-height="70vh">
 		<view class="dp-body flex-col">
 			<!-- ====== 促销活动 ====== -->
 			<view v-if="promotionList.length" class="dp-section">
 				<text class="dp-title">促销活动</text>
 				<view class="dp-promo-list">
 					<view v-for="(item, i) in promotionList" :key="i" class="dp-promo-item">
+						<image class="dp-promo-edge" :src="imgPrefix + 'wxa4.0/takeout/promotionTag-before.png'"
+							mode="scaleToFill" />
 						<text class="dp-promo-tag">{{ item.tag }}</text>
+						<image class="dp-promo-edge" :src="imgPrefix + 'wxa4.0/takeout/promotionTag-after.png'"
+							mode="scaleToFill" />
 						<text class="dp-promo-name">{{ item.name }}</text>
 					</view>
 				</view>
@@ -19,9 +23,9 @@
 					<view v-for="(item, i) in couponList" :key="i" class="dp-coupon-item">
 						<view class="dp-coupon-face">
 							<text v-if="item.promotionTypeCode === 'MONEY_OFF'" class="dp-coupon-value">
-								<text class="dp-coupon-symbol">￥</text>{{ formatCouponValue(item.faceValue) }}
+								<text class="dp-coupon-symbol">￥</text><text class="num-font">{{ formatCouponValue(item.faceValue) }}</text>
 							</text>
-							<text v-else class="dp-coupon-value">
+							<text v-else class="dp-coupon-value num-font">
 								{{ Number(item.faceValue) * 10 }}<text class="dp-coupon-symbol">折</text>
 							</text>
 						</view>
@@ -38,9 +42,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { receiveCoupon } from '@/api/coupon'
 import { toast } from '@/utils'
+
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
 const props = defineProps({
 	show: { type: Boolean, default: false },
@@ -49,11 +54,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:show', 'receive'])
-
-const visible = computed({
-	get: () => props.show,
-	set: (val) => emit('update:show', val),
-})
 
 const formatCouponValue = (val) => Number(val).toFixed(2).replace(/\.00$/, '')
 
@@ -103,8 +103,6 @@ const handleReceive = async (item) => {
 	position: relative;
 	height: 36rpx;
 	line-height: 36rpx;
-	padding: 0 8rpx;
-	margin: 0 16rpx 0 6rpx;
 	font-size: 20rpx;
 	font-weight: 500;
 	color: #FF581B;
@@ -112,10 +110,15 @@ const handleReceive = async (item) => {
 	border-bottom: 1rpx solid #FF581B;
 }
 
+.dp-promo-edge {
+  width: 6px;
+  height: 39rpx;
+}
+
 .dp-promo-name {
 	flex: 1;
 	font-size: 24rpx;
-	font-weight: 500;
+	padding-left: 12rpx;
 }
 
 /* ====== 优惠券 ====== */

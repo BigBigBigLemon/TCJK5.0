@@ -74,7 +74,8 @@
 
         <!-- ====== 促销标签 ====== -->
         <view v-if="promotionList.length || couponRespVos.length">
-          <view v-for="(item, i) in promotionList.slice(0, 2)" :key="'pro-' + i" class="promotion-item" @click="promoVisible = true">
+          <view v-for="(item, i) in promotionList.slice(0, 2)" :key="'pro-' + i" class="promotion-item"
+            @click="promoVisible = true">
             <image class="promotion-item-promo-edge" :src="imgPrefix + 'wxa4.0/takeout/promotionTag-before.png'"
               mode="scaleToFill" />
             <text class="promotion-label">{{ item.tag }}</text>
@@ -83,7 +84,8 @@
             <text class="promotion-text">{{ item.name }}</text>
             <uni-icons class="promotion-arrow" type="right" size="12" color="#999" />
           </view>
-          <view v-for="(item, i) in couponRespVos.slice(0, 1)" :key="'coupon-' + i" class="promotion-item">
+          <view v-for="(item, i) in couponRespVos.slice(0, 1)" :key="'coupon-' + i" class="promotion-item"
+            @click="promoVisible = true">
             <image class="promotion-item-promo-edge" :src="imgPrefix + 'wxa4.0/takeout/promotionTag-before.png'"
               mode="scaleToFill" />
             <text class="promotion-label">优惠券</text>
@@ -120,7 +122,8 @@
 
       <!-- ====== 产品参数 ====== -->
       <view v-if="productDetail.extendProducts?.length" class="detail-section detail-section--params">
-        <view class="section-title">产品参数<uni-icons class="promotion-arrow" type="right" size="16" color="#111" />
+        <view class="section-title" @click="paramsVisible = true">产品参数<uni-icons class="promotion-arrow" type="right"
+            size="16" color="#111" />
         </view>
         <view class="params-list">
           <template v-for="(item, i) in productDetail.extendProducts.slice(0, 3)" :key="'param-' + i">
@@ -200,7 +203,7 @@
         </view>
       </view>
       <!-- ====== 用户评价入口 ====== -->
-      <view v-if="evaluateTotalCount > 0" class="detail-section detail-section--evaluate">
+      <view v-if="evaluateTotalCount > 0" class="detail-section detail-section--evaluate" @click="toEvaluation">
         <text class="section-title" :style="{ marginBottom: 0 }">用户评价({{ evaluateTotalCount }})</text>
         <view class="evaluate-tip"><text>全部评价</text><uni-icons class="promotion-arrow" type="right" size="12"
             color="#999" />
@@ -259,22 +262,25 @@
     <!-- 促销活动弹窗 -->
     <dialog-promotion v-model:show="promoVisible" :promotionList="productDetail.promotionBasicInfoVos"
       :couponList="couponRespVos" />
+    <!-- 商品参数弹窗 -->
+    <dialog-params v-model:show="paramsVisible" :params="productDetail.extendProducts" />
   </view>
 </template>
 
 <script setup>
+import DialogParams from './components/dialog-params.vue'
+import DialogPromotion from './components/dialog-promotion.vue'
 import { computed, ref, watch } from 'vue'
-import { onLoad, onShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { useUserStore } from '@/store/user'
-import { useAddressStore } from '@/store/address'
-import { useDepotStore } from '@/store/depot'
 import { formatMoney } from '@/utils'
-import { navigate } from '@/utils/navigator'
-import { getNavInfo } from '@/utils/nav'
-import { getProductDetail, getRecommendProductDetail } from '@/api/product'
 import { getCouponsByProduct } from '@/api/coupon'
 import { getEvaluationByProduct } from '@/api/order'
-import DialogPromotion from './components/dialog-promotion.vue'
+import { getNavInfo } from '@/utils/nav'
+import { navigate } from '@/utils/navigator'
+import { onLoad, onShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
+import { useAddressStore } from '@/store/address'
+import { useDepotStore } from '@/store/depot'
+import { useUserStore } from '@/store/user'
+import { getProductDetail, getRecommendProductDetail } from '@/api/product'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
@@ -307,13 +313,12 @@ const addressInfo = computed(() => addressStore.chosenAddress || {})
 
 // ====== 弹窗状态 ======
 const promoVisible = ref(false)
-
+const paramsVisible = ref(false)
 
 
 /** 底部固定栏 padding-bottom: max(32rpx, 安全区底部), 统一用 px 计算 */
 const bottomBarPadding = computed(() => {
   const { safeBottomInset } = getNavInfo()
-  console.log(safeBottomInset)
   return Math.max(16, safeBottomInset / 2) + 'px'
 })
 
@@ -401,6 +406,9 @@ const toCart = () => {
 const toService = () => {
   const url = encodeURIComponent('https://kf.tcjk.com/index/index/chat?client=wxa')
   uni.navigateTo({ url: `/pages-sub/common/webview?url=${url}` })
+}
+const toEvaluation = () => {
+  uni.navigateTo({ url: `/pages-sub/product/evaluation?productCode=${productDetail.value.productCode}` })
 }
 
 // ====== 商品详情加载 ======
