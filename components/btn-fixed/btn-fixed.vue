@@ -69,11 +69,12 @@ const rootStyle = computed(() => {
     // float 悬浮: 整个容器往上浮, 用 bottom 定位
     s.bottom = props.bottomGap
   } else {
-    // bar 贴底: 保持 CSS 的 bottom:0, 底部间距 — 有 safe area 用 safe area, 没有固定 32rpx
-    const pb = props.safeArea
-      ? 'calc(env(safe-area-inset-bottom))'
+    // bar 贴底: padding-bottom = max(safe-area-inset-bottom, 32rpx)
+    // 统一取较大值, 避免不同机型 safe area 判定不一致导致的底部贴紧或间距过大问题
+    console.log(props.safeArea)
+    s.paddingBottom = props.safeArea
+      ? 'max(env(`safe-area-inset-bottom`), 32rpx)'
       : '32rpx'
-    s.paddingBottom = pb
   }
 
   return s

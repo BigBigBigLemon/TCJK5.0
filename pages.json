@@ -30,23 +30,17 @@
             "style": {
                 "navigationBarTitleText": "我的"
             }
+        },
+        {
+            "path": "pages-sub/common/webview",
+            "style": {
+                "navigationBarTitleText": "",
+                "navigationStyle": "default",
+                "renderer": "webview"
+            }
         }
     ],
     "subPackages": [
-        {
-            "root": "pages-sub/common",
-            "name": "common",
-            "pages": [
-                {
-                    "path": "webview",
-                    "style": {
-                        "navigationBarTitleText": "",
-                        "navigationStyle": "default",
-                        "renderer": "webview"
-                    }
-                }
-            ]
-        },
         {
             "root": "pages-sub/user",
             "name": "user",
@@ -288,6 +282,52 @@
                     "path": "evaluation",
                     "style": {
                         "navigationBarTitleText": "用户评价"
+                    }
+                }
+            ]
+        },
+        {
+            "root": "pages-sub/guestOrder",
+            "name": "guestOrder",
+            "pages": [
+                {
+                    "path": "list",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "客留订单",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "overview",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "客留明细",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "detail",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "客留详情",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "apply",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "申请提货",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "success",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "提货成功",
+                        "renderer": "skyline"
                     }
                 }
             ]

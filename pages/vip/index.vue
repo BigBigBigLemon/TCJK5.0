@@ -4,7 +4,7 @@
     :show-scrollbar="false">
 
     <!-- ========== 未登录空态 ========== -->
-    <view v-if="!userStore.isLogin" class="no-login flex-col-center">
+    <view v-if="!userStore.isLogin" class="no-login empty-center">
       <empty-data first-line="您还没有登录" second-line="请登录后查看会员" img-url="wxa4.0/noData.png" />
       <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
         @click="loginModalShow = true"></view>

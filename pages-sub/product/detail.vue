@@ -219,7 +219,7 @@
       <!-- ====== 推荐商品 (相似推荐 + 猜你喜欢) ====== -->
       <view v-if="recommendList.length">
         <view class="section-head">
-          <text class="section-title">相似推荐</text>
+          <text class="section-title pl-32">相似推荐</text>
         </view>
         <view class="goods-list goods-list--triple">
           <goods-card v-for="item in recommendList" :key="item.productCode" :item="item" :showTags="false"
@@ -228,7 +228,7 @@
       </view>
       <view v-if="likeList.length">
         <view class="section-head">
-          <text class="section-title">猜你喜欢</text>
+          <text class="section-title pl-32">猜你喜欢</text>
         </view>
         <view class="goods-list">
           <goods-card v-for="item in likeList" :key="item.productCode" :item="item" class="goods-item"
@@ -543,6 +543,9 @@ onShareTimeline(() => ({
   font-weight: 700;
   color: #111;
   margin-bottom: 22rpx;
+}
+.pl-32 {
+  padding-left: 32rpx;
 }
 
 /* ====== 商品主图 ====== */
@@ -1020,7 +1023,7 @@ onShareTimeline(() => ({
 /* ====== 商品详情长图 ====== */
 .detail-intro {
   background-color: #fff;
-  margin-top: 16rpx;
+  margin: 16rpx 0;
 }
 
 .intro-img {

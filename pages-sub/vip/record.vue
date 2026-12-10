@@ -31,7 +31,9 @@
         </view>
       </view>
     </view>
-    <empty-data v-else img-url="wxa4.0/noData4.png" first-line="暂无开通记录" />
+    <view class="empty-center" v-else>
+      <empty-data img-url="wxa4.0/noData4.png" first-line="暂无开通记录" />
+    </view>
     <!-- 底部提示 -->
     <view class="bottom-tip" v-if="recordList.length && recordList.length >= total">
       <text class="bottom-text"> - 已经到底了 - </text>

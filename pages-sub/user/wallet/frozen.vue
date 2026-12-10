@@ -5,7 +5,9 @@
         <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false"
             @scrolltolower="onScrollToLower">
 
-            <empty-data v-if="!groupedList.length" first-line="暂无冻结记录" />
+            <view v-if="!groupedList.length" class="empty-center">
+                <empty-data first-line="暂无冻结记录" />
+            </view>
 
             <template v-else>
                 <view class="group" v-for="group in groupedList" :key="group.title" list-item>

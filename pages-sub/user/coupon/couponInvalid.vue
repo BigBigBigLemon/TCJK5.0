@@ -36,7 +36,9 @@
           </view>
         </view>
       </view>
-      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无优惠劵" />
+      <view class="empty-center" v-else>
+        <empty-data img-url="wxa4.0/noData4.png" first-line="无优惠劵" />
+      </view>
     </view>
   </view>
 </template>

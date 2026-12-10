@@ -47,7 +47,9 @@
       </view>
     </view>
 
-    <empty-data v-if="!loading && !storeList.length" img-url="wxa4.0/noData3.png" first-line="暂无门店" />
+    <view class="empty-center">
+      <empty-data v-if="!loading && !storeList.length" img-url="wxa4.0/noData3.png" first-line="暂无门店" />
+    </view>
 
     <!-- 定位未开启提示 -->
     <view class="locationFiexd" @click="openSettings" v-if="!locationPermission">

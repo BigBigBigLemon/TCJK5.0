@@ -15,3 +15,11 @@ export const verifyConsumePassword = ({ passwordForPay, ...rest }) =>
     ...rest,
     passwordForPay: encryptPassword(passwordForPay),
   }, { showLoading: true })
+
+// ====== 啤酒卡 ======
+export const registerBeerCard = (data) => post('/beerCard/register', data, { showLoading: true })
+export const rechargeBeerCard = (data) => post('/beerCard/recharge', data, { showLoading: true })
+export const getBeerCardBalance = (data) => post('/beerCard/getBalance', data)
+export const getBeerCardFrozens = (data) => post('/beerCard/myFrozens', data)
+export const getBeerCardConsumeDetail = (data) => post('/beerCard/getConsumeDetail', data)
+export const sendBeerCardChangePwdSms = (data) => post('/beerCard/sendToMobileUpPwd', {}, { query: data })

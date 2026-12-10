@@ -339,7 +339,7 @@ onShow(() => {
     display: flex;
     align-items: center;
     border-bottom: 2rpx solid #ccc;
-    padding: 24rpx 0 16rpx;
+    padding: 12rpx 0 16rpx;
 }
 
 .input-row .symbol {

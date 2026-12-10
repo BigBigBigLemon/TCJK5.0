@@ -45,7 +45,9 @@
         </view>
         <view class="bottomText" list-item>- 已经到底了 -</view>
       </template>
-      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
+      <view class="empty-center" v-else>
+        <empty-data img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
+      </view>
     </scroll-view>
 
     <floatBtn />

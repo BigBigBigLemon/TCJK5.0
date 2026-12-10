@@ -1,8 +1,8 @@
 ﻿<template>
   <half-sheet :show="sheetShow" height="78vh" :z-index="1000" @update:show="handleSheetUpdate" @open="onOpen"
     @close="onClose">
-    <image class="headerBg" :src="`${imgPrefix}wxa4.0/login/loginBg.png`" mode="widthFix"></image>
-    <view class="login-view relative flex flex-col">
+    <view class="login-view relative flex flex-col"
+      :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/login/loginBg.png)` }">
       <!-- quick 块: logo + 快捷登录按钮 -->
       <view class="login-block login-block--quick flex flex-col"
         :class="{ 'login-block--show': currentView === 'quick' }">
@@ -80,11 +80,13 @@
           的全部条款, 接受后可开始使用我们的服务
         </text>
         <view class="agreement-popup-btns flex gap-md">
-          <view class="agreement-btn flex-1 flex-center radius-pill text-color-brand" @click="popupStatus = false">不同意</view>
+          <view class="agreement-btn flex-1 flex-center radius-pill text-color-brand" @click="popupStatus = false">不同意
+          </view>
           <button v-if="currentView === 'quick'"
             class="agreement-btn flex-1 flex-center radius-pill bg-brand text-color-inverse" open-type="getPhoneNumber"
             @getphonenumber="agreePopup($event)">同意</button>
-          <view v-else class="agreement-btn flex-1 flex-center radius-pill bg-brand text-color-inverse" @click="agreePopup()">同意
+          <view v-else class="agreement-btn flex-1 flex-center radius-pill bg-brand text-color-inverse"
+            @click="agreePopup()">同意
           </view>
         </view>
       </view>
@@ -276,21 +278,16 @@ const handleLoginSuccess = (data) => {
    dialog-login — 仅保留动画 / 状态类 / 固定尺寸 / 非 token 值 / 伪类
    ================================================================ */
 
-/* --- login-view --- */
 .login-view {
   position: relative;
   padding: 80rpx 56rpx 0;
   border-top-left-radius: 32rpx;
   border-top-right-radius: 32rpx;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-position: top center;
 }
 
-.headerBg {
-  position: absolute;
-  width: 100%;
-  border-radius: 32rpx 32rpx 0 0;
-}
-
-/* --- login-block: 双视图切换动画 (绝对定位 + transform + transition, 无法原子化) --- */
 .login-block {
   position: absolute;
   top: 0;

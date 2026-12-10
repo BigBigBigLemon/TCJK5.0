@@ -46,7 +46,9 @@
           </template>
         </view>
       </template>
-      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
+      <view class="empty-center" v-else>
+        <empty-data img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
+      </view>
 
       <view class="bottomText" list-item @click="toInvalid('self')">
         <text class="bottom-text-label">查看自营渠道无效优惠劵</text>
@@ -76,7 +78,9 @@
           <view class="list-item-btn" v-if="item.isBtn" @click.stop="jumpToSearch(item)">去使用</view>
         </view>
       </template>
-      <empty-data v-else img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
+      <view class="empty-center" v-else>
+        <empty-data img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
+      </view>
 
       <view class="bottomText" list-item @click="toInvalid('third')">
         <text class="bottom-text-label">查看三方渠道无效优惠劵</text>

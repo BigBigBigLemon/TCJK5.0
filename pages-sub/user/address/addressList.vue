@@ -1,8 +1,8 @@
-﻿<template>
+﻿﻿<template>
     <custom-navbar title="我的收货地址" />
     <view class="root">
         <!-- 空态 -->
-        <view v-if="!displayList.length" class="empty-wrap">
+        <view v-if="!displayList.length" class="empty-center">
             <empty-data img-url="wxa4.0/noData3.png" first-line="暂无收货地址" />
         </view>
 
@@ -103,14 +103,6 @@ onShow(async () => {
 .root {
     padding: 32rpx 32rpx 160rpx;
     background-color: #f5f5f5;
-}
-
-.empty-wrap {
-    min-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
 }
 
 .btn-add {

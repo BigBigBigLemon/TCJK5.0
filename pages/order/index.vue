@@ -6,7 +6,7 @@
     <!-- 第一块 root: 未登录 / 常买列表 -->
     <view class="root">
       <!-- 未登录 -->
-      <view v-if="!userStore.isLogin" class="no-login flex-col-center">
+      <view v-if="!userStore.isLogin" class="no-login empty-center">
         <empty-data first-line="您还没有登录" second-line="请登录后查看订单" :img-url="imgPrefix + 'wxa4.0/noData.png'" />
         <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
           @click="loginModalShow = true"></view>
@@ -94,7 +94,7 @@
       </view>
 
       <!-- 空状态 (仅在首次加载完成后才展示, 避免闪现) -->
-      <view class="noDatabox" v-if="currentLoaded && currentOrders.totalSize === 0">
+      <view class="empty-center" v-if="currentLoaded && currentOrders.totalSize === 0">
         <empty-data first-line="订单空空如也，快去选购吧" :img-url="'wxa4.0/noData.png'" />
       </view>
     </view>

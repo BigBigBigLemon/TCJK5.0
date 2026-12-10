@@ -20,13 +20,19 @@ const TABBAR_PATHS = new Set([
 let pendingNav = null // { path, tabbar }
 
 /**
+ * http(s) URL 内部 hash 拦截 → 命中则直接转本地小程序页
+ */
+const HTTP_HASH_REDIRECT = {
+  '#guestStay.html': '/pages-sub/guestOrder/list',
+}
+
+/**
  * 解析跳转路径, 返回 { path, tabbar }
- * 处理: hash 映射 / needLogin 参数剥离 / webview 自动包装
  */
 const resolveUrl = (rawUrl) => {
   if (!rawUrl) return null
 
-  // 1. hash 映射 → 本地小程序页面（优先, 命中后直接返回, 不再走 http→webview 包装）
+  // 1. 纯 hash 映射 → 本地小程序页面（优先, 命中后直接返回, 不再走 http→webview 包装）
   for (const [hash, path] of Object.entries(HASH_MAP)) {
     // 匹配 #memberAddr 或 #memberAddr.html
     if (rawUrl.includes('#' + hash) || rawUrl.includes('#' + hash + '.html')) {
@@ -37,8 +43,15 @@ const resolveUrl = (rawUrl) => {
   // 2. needLogin 参数剥离（它是跳转指令, 不是业务参数）
   const url = rawUrl.replace(/[?&]needLogin=true/, '')
 
-  // 3. 完整 http/https URL → 包成 webview
+  // 3. 完整 http/https URL
   if (/^https?:\/\//.test(url)) {
+    // 3a. http URL 内部 hash 命中本地映射 → 直接跳本地页, 不走 webview
+    for (const [hash, path] of Object.entries(HTTP_HASH_REDIRECT)) {
+      if (url.includes(hash)) {
+        return { path, tabbar: TABBAR_PATHS.has(path) }
+      }
+    }
+    // 3b. 普通 H5 → 包成 webview
     return {
       path: `/pages-sub/common/webview?url=${encodeURIComponent(url)}`,
       tabbar: false,

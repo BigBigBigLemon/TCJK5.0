@@ -138,6 +138,15 @@ page {
   overflow: auto;
 }
 
+/* empty-data 空态居中容器 (所有渲染器通用) */
+.empty-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 70%;
+}
+
 /* --------- 字号 --------- */
 .text-xs {
   font-size: var(--font-xs);

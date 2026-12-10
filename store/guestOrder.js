@@ -19,9 +19,9 @@ import { getAllAddressGuest } from '@/api/address'
 export const useGuestOrderStore = defineStore('guestOrder', () => {
   const guestProtocols = ref([])
   const isAgree = ref(false)
-  const guestOrderList = ref([])
-  const guestOrderDetail = ref({})
-  const guestOrderOverview = ref([])
+  const list = ref([])
+  const detail = ref({})
+  const overview = ref([])
   const depotRespVos = ref([])
   const productRespVos = ref([])
   const pickupInfo = ref({})
@@ -66,7 +66,7 @@ export const useGuestOrderStore = defineStore('guestOrder', () => {
 
   const fetchOverview = async (data) => {
     const res = await findGuestDetail(data)
-    guestOrderOverview.value = res?.content || res || []
+    overview.value = res?.content || res || []
     return res
   }
 
@@ -97,13 +97,13 @@ export const useGuestOrderStore = defineStore('guestOrder', () => {
 
   const fetchByCode = async (data) => {
     const res = await getGuestOrderByCode(data)
-    guestOrderDetail.value = res || {}
+    detail.value = res || {}
     return res
   }
 
   const fetchList = async (data) => {
     const res = await getGuestOrderList(data)
-    guestOrderList.value = res?.content || res || []
+    list.value = res?.content || res || []
     return res
   }
 
@@ -126,8 +126,8 @@ export const useGuestOrderStore = defineStore('guestOrder', () => {
   }
 
   return {
-    guestProtocols, isAgree, guestOrderList, guestOrderDetail,
-    guestOrderOverview, depotRespVos, productRespVos, pickupInfo,
+    guestProtocols, isAgree, list, detail,
+    overview, depotRespVos, productRespVos, pickupInfo,
     confirmResult, createResult, cancelResult, guestAddress,
     guestAddressList, inDeliveryArea, guestDepotInfo,
     fetchProtocol, agreeProtocol, confirmOrder, createOrder,

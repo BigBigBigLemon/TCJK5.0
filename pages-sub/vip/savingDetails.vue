@@ -149,7 +149,9 @@
           </view>
         </template>
 
-        <empty-data v-else img-url="wxa4.0/noData2.png" first-line="暂无省钱明细" />
+        <view class="empty-center" v-else>
+          <empty-data img-url="wxa4.0/noData2.png" first-line="暂无省钱明细" />
+        </view>
       </view>
 
       <!-- 底部 -->
