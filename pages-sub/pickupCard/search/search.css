@@ -1,0 +1,267 @@
+/* 搜索页面样式 */
+.root {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #FFF;
+  position: relative;
+}
+
+/* 搜索区域 */
+.searchbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+  background-color: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.searchbox .iptview {
+  flex: 1;
+  height: 68rpx;
+  background-color: #eee;
+  border-radius: 34rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 20rpx;
+}
+
+.searchbox input {
+  flex: 1;
+  height: 100%;
+  font-size: 28rpx;
+  color: #333;
+  background-color: transparent;
+}
+
+.searchbox text {
+  margin-left: 20rpx;
+  font-size: 28rpx;
+  color: #000;
+}
+
+/*------------------------------商品列表------------------------------*/
+.goodslist{
+  padding: 0 32rpx 184rpx;
+  margin-top: 32rpx;
+  background-color: #fff;
+}
+
+
+/*----------商品列表的儿子----------*/
+.goods-child{
+  display: flex;
+  gap: 16rpx;
+}
+.goods-child+.goods-child{margin-top: 48rpx}
+
+/*商品图片*/
+.goods-child>.goodsimg{
+  flex-shrink: 0;
+  width: 184rpx;
+  height: 184rpx;
+  border-radius: 12rpx;
+  background-color: #f6f6f6;
+}
+
+/*商品列表儿子的右边区域*/
+.goodschild-right{flex: 1;}
+.goodschild-right .name{/*商品名称*/
+  display: flex;
+  line-height: 36rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+.goodschild-right .tags{/*标签*/
+  display: flex;
+  margin-top: 9rpx;
+}
+.goodschild-right .tags text{
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 8rpx;
+  line-height: 30rpx;
+  font-size: 20rpx;
+  color: #999;
+}
+.goodschild-right .tags text:after{
+  content: '';
+  position: absolute;
+  right: 0;
+  width: 0;
+  height: 16rpx;
+  border-right: 1rpx solid #ccc;
+}
+.goodschild-right .tags text:first-child{padding-left: 0}
+.goodschild-right .tags text:last-child{padding-right: 0}
+.goodschild-right .tags text:last-child:after{display: none}
+.goodschild-right .tags text.iced{
+  font-weight: 500;
+  color: #241DC2;
+}
+.goodschild-right .tags text.iced:before{
+  content: '';
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 4rpx;
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/icon-iced.png") center;
+  background-size: 100%;
+}
+.goodschild-right .promotionTag{/*促销标签*/
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 9rpx;
+  gap: 8rpx 20rpx;
+}
+.goodschild-right .promotionTag text{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 104rpx;
+  height: 36rpx;
+  border-top: 1rpx solid #FF581B;
+  border-bottom: 1rpx solid #FF581B;
+  line-height: 36rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+  color: #FF581B;
+}
+.goodschild-right .promotionTag text:before,
+.goodschild-right .promotionTag text:after{
+  content: '';
+  position: absolute;
+  top: -1rpx;
+  width: 12rpx;
+  height: 36rpx;
+  background-position: center;
+  background-size: 100%;
+}
+.goodschild-right .promotionTag text:before{
+  left: -6rpx;
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/promotionTag-before.png")
+}
+.goodschild-right .promotionTag text:after{
+  right: -6rpx;
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/promotionTag-after.png")
+}
+.goodschild-right .pricebox{/*价格区域*/
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 40rpx;
+  margin-top: 24rpx;
+}
+.goodschild-right .pricebox>.price{
+  display: flex;
+  line-height: 32rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #241DC2;
+}
+.goodschild-right .pricebox>.price:before{
+  content: '¥';
+  position: relative;
+  top: 4rpx;
+  margin-right: 2rpx;
+  font-size: 20rpx;
+}
+.goodschild-right .pricebox>.original-price{
+  margin-left: 8rpx;
+  font-size: 20rpx;
+  color: #999;
+  text-decoration: line-through;
+}
+.goodschild-right .pricebox>.original-price:before{content: '¥';margin-right: 2rpx;}
+.goodschild-right .pricebox>.add-purchase{
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44rpx;
+  height: 40rpx;
+  font-size: 0;
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/add-purchase.png") center;
+  background-size: cover;
+}
+.goodschild-right .pricebox>.add-purchase text{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  height: 22rpx;
+  min-width: 22rpx;
+  padding: 0 7rpx;
+  font-size: 16rpx;
+  font-weight: 700;
+  color: #fff;
+  background-color: #FF581B;
+  border-radius: 50%;
+}
+.goodschild-right .discount{/*折扣*/
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+.goodschild-right .discount>.price{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: fit-content;
+  height: 40rpx;
+  padding-right: 12rpx;
+  margin-right: 16rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  border-radius: 40rpx;
+}
+.goodschild-right .discount>.price.plusFinalTPrice{color: #4B2600;background-color: #FFD293;}
+.goodschild-right .discount>.price.vipFinalTPrice{color: #FFD293;background-color: #373944;}
+.goodschild-right .discount>.price.svipFinalTPrice{color: #C4CFF6;background-color: #2A354F;}
+.goodschild-right .discount .price:before{
+  content: '';
+  top: 0;
+  height: 40rpx;
+  background-position: center;
+  background-size: cover;
+}
+.goodschild-right .discount>.price.plusFinalTPrice:before{
+  width: 86rpx;
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/price-plus.png")
+}
+.goodschild-right .discount>.price.vipFinalTPrice:before{
+  width: 70rpx;
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/price-vip.png")
+}
+.goodschild-right .discount>.price.svipFinalTPrice:before{
+  width: 86rpx;
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/price-svip.png")
+}
+.goodschild-right .discount>.cashbackPrice-label{
+  height: 28rpx;
+  margin-right: 4rpx;
+}
+.goodschild-right .discount>.cashback{
+  display: flex;
+  align-items: center;
+  font-size: 20rpx;
+}
+.goodschild-right .discount>.cashback:before{
+  content: '';
+  width: 16rpx;
+  height: 16rpx;
+  margin-right: 4rpx;
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/icon-cashback.png") center;
+  background-size: cover;
+}
+.goodschild-right .discount>.cashback text{
+  margin-left: 4rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+

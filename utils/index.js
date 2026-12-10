@@ -113,3 +113,53 @@ export const getFullDaysSince = (startDate) => {
   const ms = now.getTime() - base.getTime()
   return Math.max(0, Math.floor(ms / (86400000)))
 }
+
+/**
+ * 商品多档会员价格处理 (提货卡 / 外卖 商品列表共用)
+ * 直接修改 product 对象, 注入 showXxx 标记 + 金额兜底
+ *
+ * 后端 price 字段 (单位: 分):
+ *   normalFinalTPrice / plusFinalTPrice / vipFinalTPrice / svipFinalTPrice
+ *   normalFinalPrice (划线原价)
+ * 后端 show 标记 (布尔):
+ *   showMarketPrice / showPlusFinalTPrice / showVipFinalTPrice / showSvipFinalTPrice
+ *
+ * @param {object} product 商品对象 (会被直接修改)
+ * @param {string} vipType 用户会员类型 (from userStore.userInfo.type)
+ * @param {object} userInfo 用户信息 (memberSimpleInfoVo)
+ */
+export const formatProductPrice = (product, vipType, userInfo = {}) => {
+  if (!product) return product
+
+  const vip = vipType || 'NORMAL_MEMBER'
+  const isLogin = !!userInfo?.userId
+
+  // 1. 价格字段兜底: null/undefined → 0, 确保模板里不会渲染 undefined
+  ['normalFinalTPrice', 'plusFinalTPrice', 'vipFinalTPrice', 'svipFinalTPrice', 'normalFinalPrice']
+    .forEach((key) => {
+      const v = product[key]
+      product[key] = (v === null || v === undefined) ? 0 : Number(v)
+    })
+
+  // 2. 展示标记: 后端未返回时根据 vipType 兜底推断
+  // 当前用户身份对应的档位永远展示
+  const SHOW_MAP = {
+    PAID_MEMBER:  'showPlusFinalTPrice',
+    VIP_MEMBER:   'showVipFinalTPrice',
+    FRANCHISEE_MEMBER: 'showVipFinalTPrice',
+    SVIP_MEMBER:  'showSvipFinalTPrice',
+  }
+  // 未登录或普通会员: 默认展示 plus 档 (引导开通)
+  if (!isLogin || vip === 'NORMAL_MEMBER') {
+    if (product.showPlusFinalTPrice === undefined) {
+      product.showPlusFinalTPrice = !!product.plusFinalTPrice
+    }
+  }
+
+  // 3. 划线原价: 后端未返回时推断 (当前价 < 原价)
+  if (product.showMarketPrice === undefined) {
+    product.showMarketPrice = product.normalFinalPrice > product.normalFinalTPrice
+  }
+
+  return product
+}

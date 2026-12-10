@@ -1,0 +1,372 @@
+/*.uni-scroll-view::-webkit-scrollbar {*/
+/*!* 隐藏滚动条，但依旧具备可以滚动的功能 *!*/
+/*display: none*/
+/*}*/
+page{min-height: 100%;color: rgba(0,0,0,.8)}
+button:after {display: none}
+img {pointer-events: none}
+
+view,
+text,
+image {
+    line-height: 100%;
+    box-sizing: border-box
+}
+text{color: #111}
+input,
+textarea,
+button {box-sizing: border-box;}
+button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    color: #fff;
+    background-color: #241DC2
+}
+button[disabled]{
+    color: #fff!important;
+    background: var(--Grey200, #CCC)!important;
+}
+button[plain],
+button[plain]:focus,
+button[plain]:active{
+    border-color: #241DC2!important;
+    color: #241DC2!important;
+    background-color: #fff;
+}
+button[plain][disabled]{
+    color: rgba(189,4,2,.2)!important;
+    border-color: rgba(189,4,2,.2)!important;
+    background-color: rgba(255,255,255,1)!important;
+}
+button:focus,
+button:active,
+.button-hover {
+    color: #fff;
+    background-color: #1f19a0;
+}
+uni-button[disabled]:not([type]),
+uni-button[disabled][type=default] {
+    color: #fff;
+    background-color: #e6d9c0;
+}
+.flex {display: flex}
+
+
+/*------------------------------字体相关------------------------------*/
+.nf400{font-family: 'NumFont-400';}
+.nf500{font-family: 'NumFont-500';}
+.nf600{font-family: 'NumFont-600';}
+.nf700{font-family: 'NumFont-700';}
+/*https://www.giftofspeed.com/base64-encoder/这个网站可以把字体文件转为base64*/
+@font-face {  font-family: 'NumFont-400';  src: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/numFont/D-DIN-PRO-400-Regular.otf");  font-display: swap;  }
+@font-face {  font-family: 'NumFont-500';  src: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/numFont/D-DIN-PRO-500-Medium.otf");  font-display: swap;  }
+@font-face {  font-family: 'NumFont-600';  src: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/numFont/D-DIN-PRO-600-SemiBold.otf");  font-display: swap;  }
+@font-face {  font-family: 'NumFont-700';  src: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/numFont/D-DIN-PRO-700-Bold.otf");  font-display: swap;  }
+
+.homef95{font-family: 'homeFont-95W';}
+@font-face {  font-family: 'homeFont-95W';  src: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/homeFont/HYLingXinClassic95W.ttf");  font-display: swap;  }
+
+.bold {
+    font-weight: 700 !important;
+}
+/*------------------------------弹框公共样式------------------------------*/
+.common-popup {
+    background: #fff;
+}
+
+.common-popup .popup-title {
+    display: block;
+    height: 48rpx;
+    margin-bottom: 48rpx;
+    text-align: center;
+    font-size: 32rpx;
+    font-weight: 500;
+    line-height: 48rpx;
+}
+.common-popup .uni-popup__wrapper.center {
+    width: calc(100% - 128rpx);
+    padding: 56rpx 56rpx;
+    margin: 0 64rpx;
+    background-color: #fff!important;
+    border-radius: 12rpx;
+}
+.common-popup .uni-popup__wrapper.bottom {
+    width: 100%;
+    padding: 40rpx 0;
+    background-color: #fff!important;
+    border-radius: 32rpx 32rpx 0 0;
+    overflow: hidden;
+}
+.common-popup .uni-popup__wrapper .content>text {
+    display: block;
+    text-align: center;
+    line-height: 42rpx;
+    font-size: 28rpx;
+    color: #757575;
+}
+.common-popup .uni-popup__wrapper.center .btn-view{
+    display: flex;
+    margin: 64rpx auto 0;
+    gap: 22rpx;
+}
+.common-popup .uni-popup__wrapper.bottom .btn-view{
+    display: flex;
+    flex-direction: column;
+    padding: 0 64rpx;
+    margin: 64rpx auto 0;
+    gap: 22rpx;
+}
+.common-popup .uni-popup__wrapper .btn-view button{
+    flex: 1;
+    height: 88rpx;
+    font-size: 28rpx;
+    font-weight: 500;
+    border-radius: 88rpx;
+}
+.common-popup .uni-popup__wrapper.bottom>.close {
+    position: absolute;
+    top: 32rpx;
+    right: 12rpx;
+    padding: 10rpx;
+}
+.common-popup .uni-popup__wrapper.bottom>.close text{
+    font-size: 36rpx !important;
+    color: #111 !important;
+}
+.common-popup .uni-popup__wrapper.center>.close {
+    position: absolute;
+    top: 32rpx;
+    right: 12rpx;
+    padding: 10rpx;
+}
+.common-popup .uni-popup__wrapper.center>.close text{
+    font-size: 36rpx !important;
+    color: #111 !important;
+}
+
+
+
+/*------------------------------公共列表------------------------------*/
+.common-list {padding: 0 48rpx;}
+.common-list-child {
+    display: flex;
+    position: relative;
+    border-bottom: 1rpx solid rgba(53, 59, 80, .1);
+    padding: 32rpx 0;
+    align-items: center;
+}
+
+.common-list-child .label {
+    font-size: 28rpx;
+    flex-shrink: 0;
+}
+.common-list-child.required .label:before {
+    content: '*';
+    margin-right: 4rpx;
+    font-size: 28rpx;
+    font-weight: bold;
+    color: rgba(255, 0, 0, 0.80);
+}
+.common-list-child .value {
+    margin-left: auto;
+    font-size: 28rpx;
+}
+.common-list-child input{
+    flex: 1;
+    text-align: right;
+    font-size: 28rpx;
+}
+.common-list-child common-picker,
+.common-list-child uni-data-picker,
+.common-list-child file-picker{
+    flex: 1;
+    text-align: right;
+    font-size: 28rpx;
+}
+.common-list-child .link {
+    margin-left: 24rpx;
+    font-size: 28rpx;
+    color: #B48732;
+}
+.common-list-child .uni-icons.uniui-right {
+    margin-left: 8rpx;
+    font-size: 32rpx !important;
+    color: rgb(202, 202, 203) !important;
+}
+.common-list-child uni-picker {
+    flex: 1;
+    text-align: right;
+    font-size: 28rpx;
+}
+
+/* 公共标题 */
+.commonTitle{
+	text-align: center;
+}
+.commonTitle>h2{
+	font-size: 32rpx;
+	font-family: PingFangSC, PingFang SC;
+	font-weight: 600;
+	color: #BD0402;
+	line-height: 32rpx;
+}
+.commonTitle>text{
+	font-size: 20rpx;
+	font-family: PingFangSC, PingFang SC;
+	font-weight: 400;
+	color: rgba(0,0,0,0.4);
+	line-height: 28rpx;
+	margin-top: 8rpx;
+}
+/* 暂无数据 */
+.noData{
+	text-align: center;
+	margin-top: 40rpx;
+}
+.noData image{
+	width: 60%;
+}
+.noData text{
+	margin-top: 20rpx;
+	display: block;
+}
+/*------------------------------选择器------------------------------*/
+.uni-picker-container .uni-picker-action.uni-picker-action-confirm {color: #241DC2}
+
+
+
+/*------------------------------checkbox多选框------------------------------*/
+.common-checkbox{
+    width: 32rpx;
+    height: 32rpx;
+    background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox.png") center;
+    background-size: 100%;
+}
+.common-checkbox.checked{background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-checked.png");}
+.common-checkbox.disable{background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-disable.png");}
+
+
+
+/*------------------------------帮助图标------------------------------*/
+.common-help{
+    width: 24rpx;
+    height: 24rpx;
+    background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-help.png") center;
+    background-size: 100%;
+}
+.common-help.white{background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-help-white.png")}
+
+
+
+/*------------------------------上传图片的图标和内容------------------------------*/
+.common-uploadimgbox>>>.file-picker__box-content{
+    flex-direction: column;
+    background-color: #F5F5F5;
+    border-color: #F5F5F5!important;
+}
+.common-uploadimgbox>>>.file-picker__box-content>.is-add{display: none}
+.common-uploadimgbox>>>.file-picker__box-content:before{
+    content: '';
+    width: 40rpx;
+    height: 40rpx;
+    background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/upload-isadd.png") center;
+    background-size: 100%;
+}.common-uploadimgbox>>>.file-picker__box-content:after{
+    content: '上传图片';
+    margin-top: 16rpx;
+    font-size: 24rpx;
+    color: #999;
+    opacity: .6;
+}
+/* 深度作用到 uni-popup 组件内部，使全局弹窗样式在分包与组件内生效 */
+.common-popup>>>.uni-popup__wrapper.center{
+  width: calc(100% - 128rpx);
+  padding: 56rpx 56rpx;
+  margin: 0 64rpx;
+  background-color: #fff!important;
+  border-radius: 12rpx;
+}
+.common-popup>>>.uni-popup__wrapper.bottom{
+  width: 100%;
+  padding: 40rpx 0;
+  background-color: #fff!important;
+  border-radius: 32rpx 32rpx 0 0;
+  overflow: hidden;
+}
+.common-popup>>>.uni-popup__wrapper .content>text{
+  display: block;
+  text-align: center;
+  line-height: 42rpx;
+  font-size: 28rpx;
+  color: #757575;
+}
+.common-popup>>>.uni-popup__wrapper.center .btn-view{
+  display: flex;
+  margin: 64rpx auto 0;
+  gap: 22rpx;
+}
+.common-popup>>>.uni-popup__wrapper.bottom .btn-view{
+  display: flex;
+  flex-direction: column;
+  padding: 0 64rpx;
+  margin: 64rpx auto 0;
+  gap: 22rpx;
+}
+.common-popup>>>.uni-popup__wrapper .btn-view button{
+  flex: 1;
+  height: 88rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 88rpx;
+}
+.common-popup>>>.uni-popup__wrapper.bottom>.close{
+  position: absolute;
+  top: 32rpx;
+  right: 12rpx;
+  padding: 10rpx;
+}
+.common-popup>>>.uni-popup__wrapper.bottom>.close text{
+  font-size: 36rpx !important;
+  color: #111 !important;
+}
+.common-popup>>>.uni-popup__wrapper.center>.close{
+  position: absolute;
+  top: 32rpx;
+  right: 12rpx;
+  padding: 10rpx;
+}
+.common-popup>>>.uni-popup__wrapper.center>.close text{
+  font-size: 36rpx !important;
+  color: #111 !important;
+}
+
+
+
+/*------------------------------计数器------------------------------*/
+.uni-numbox{
+    height: 68rpx;
+    border: 2rpx solid #111;
+    border-radius: 68rpx;
+}
+.uni-numbox .uni-numbox__value{
+    width: 60rpx;
+    height: 100%;
+    margin: 0;
+    font-size: 30rpx;
+    font-weight: 700;
+    background-color: transparent!important;
+}
+.uni-numbox .uni-numbox-btns{
+    width: 80rpx;
+    height: 68rpx;
+    padding: 0;
+    margin-top: -2rpx;
+    background-color: transparent!important;
+}
+.uni-numbox .uni-numbox-btns .uni-numbox--text{
+    font-size: 38rpx;
+    font-weight: 700;
+}

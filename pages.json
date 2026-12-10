@@ -331,6 +331,76 @@
                     }
                 }
             ]
+        },
+        {
+            "root": "pages-sub/pickupCard",
+            "name": "pickupCard",
+            "pages": [
+                {
+                    "path": "index",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "商品提货卡",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "goodsDetail/index",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "商品详情",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "confirmOrder/index",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "确认订单",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "tradeSuccess/index",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "交易完成",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "search/search",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "搜索商品",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "pickupCardRecord/pickupCardList",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "商品提货卡记录",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "pickupCardRecord/pickupCardDetail",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "提货卡详情",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "pickupCardRecord/returnApply",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "退卡申请",
+                        "renderer": "skyline"
+                    }
+                }
+            ]
         }
     ],
     "tabBar": {
