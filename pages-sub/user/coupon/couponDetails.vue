@@ -131,7 +131,7 @@ const onReceive = async () => {
 /** 去使用 → 搜索页 */
 const jumpToUse = () => {
   uni.setStorageSync('couponSearch', details.value)
-  uni.navigateTo({ url: '/pages_takeout/search/index?from=waisong' })
+  uni.navigateTo({ url: '/pages-sub/search/index?from=waisong' })
 }
 
 // ===== 生命周期 =====

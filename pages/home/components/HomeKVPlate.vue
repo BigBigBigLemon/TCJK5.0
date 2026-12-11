@@ -121,14 +121,18 @@ const userStore = useUserStore()
 const addressStore = useAddressStore()
 const locateStore = useLocateStore()
 
-// ====== 滚动联动: 400px 阈值 ======
-const THRESHOLD_PX = 400
+// ====== 滚动联动: 300px 阈值后才进入渲染树 ======
+// 200px 之前 display:none 不参与渲染 → 不挡底下点击区域
+// 300px 之后 display:flex 入场, 300px 内 opacity 渐显到 1
+const SHOW_THRESHOLD = 200
+const FADE_RANGE = 300
 
-// .MainContents 的动态样式: scrollTop=0 时 display none, 滚动离开后 opacity 线性渐显
 const mainContentsStyle = computed(() => {
-  const t = props.scrollTop - 100
-  if (t <= 0) return { display: 'none', opacity: 0 }
-  const opacity = Math.min(t / THRESHOLD_PX, 1)
+  const t = props.scrollTop - SHOW_THRESHOLD
+  if (t <= 0) {
+    return { display: 'none' }
+  }
+  const opacity = Math.min(t / FADE_RANGE, 1)
   return { display: 'flex', opacity: opacity }
 })
 

@@ -60,7 +60,7 @@ const walletData = ref({})
 
 // 两个 action-item 配置化, v-for 渲染
 const actionList = [
-  { label: '查看附近门店', icon: '/static/images/other/icon-store.png', path: '/pages_takeout/store/list?from=daodian' },
+  { label: '查看附近门店', icon: '/static/images/other/icon-store.png', path: '/pages-sub/store/list?mode=browse' },
   { label: '修改密码', icon: '/static/images/other/icon-password.png', path: '/pages-sub/user/wallet/register' },
 ]
 

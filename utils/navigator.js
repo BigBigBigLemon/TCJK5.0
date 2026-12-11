@@ -25,6 +25,8 @@ let pendingNav = null // { path, tabbar }
 const HTTP_HASH_REDIRECT = {
   '#guestStay.html': '/pages-sub/guestOrder/list',
   '#pickupCardRecord.html': '/pages-sub/pickupCard/pickupCardRecord/pickupCardList',
+  '#moutaiCard.html': '/pages-sub/pickupCard/index?cardType=MOUTAI_CARD',
+  '#goodsCard.html': '/pages-sub/pickupCard/index?cardType=LUXURY_GOODS_CARD',
 }
 
 /**

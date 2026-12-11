@@ -1,6 +1,6 @@
 <template>
     <!-- 会员价胶囊 tag — 宽度按内容自适应, center 控制是否水平居中 -->
-    <view v-if="showTag" class="member-price-wrapper" :class="{ 'member-price-wrapper--center': props.center }">
+    <view v-if="showTag" :class="{ 'member-price-wrapper--center': props.center }">
         <view class="member-price" :class="memberCssClass">
             <image class="member-image" lazy-load :lazy-load-margin="0" :src="tagSrc" mode="heightFix" />
             <text class="member-price-text num-font">
@@ -64,13 +64,13 @@ const showTag = computed(() => {
     return false
 })
 
-/** tag 图片 — 按会员类型选 (旧项目 L45-56) */
+/** tag 图片 — 按会员类型选 */
 const tagSrc = computed(() => {
     const t = userVipType.value
-    if ((t === TYPE.VIP || t === TYPE.FRANCHISEE) && priceVip.value < priceNormal.value) {
+    if ((t === TYPE.VIP || t === TYPE.FRANCHISEE)) {
         return `${imgPrefix}wxa4.0/other/tag-vip.png`
     }
-    if (t === TYPE.SVIP && priceSvip.value < priceNormal.value) {
+    if (t === TYPE.SVIP && priceSvip.value !== priceNormal.value) {
         return `${imgPrefix}wxa4.0/other/tag-svip.png`
     }
     return `${imgPrefix}wxa4.0/other/tag-plus.png`
@@ -87,12 +87,10 @@ const finalPrice = computed(() => {
 </script>
 
 <style scoped>
-.member-price-wrapper {
-    margin-top: 8rpx;
-}
+/* .member-price-wrapper {
+} */
 
 .member-price-wrapper--center {
-    margin-top: 8rpx;
     text-align: center;
 }
 
@@ -109,9 +107,7 @@ const finalPrice = computed(() => {
 }
 
 .member-image {
-    width: 80rpx;
     height: 32rpx;
-    flex-shrink: 0;
 }
 
 .member-price-text {

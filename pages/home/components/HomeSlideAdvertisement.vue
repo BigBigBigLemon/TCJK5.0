@@ -15,8 +15,10 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { navigate } from '@/utils/navigator'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
+const emit = defineEmits(['open-login'])
 
 const advertisements = computed(() => props.data?.advertisements || [])
 const current = ref(0)
@@ -28,10 +30,11 @@ const height = computed(() => {
   return `${Math.floor(686 / ratio)}rpx`
 })
 
-// 同 MultiImageElastic, 先占位
+// 统一跳转入口 — 复用 navigator.js
 const handleJump = (ad) => {
-  if (!ad?.url) return
-  uni.showToast({ title: '跳转开发中: ' + (ad.moduleName || ad.actionType || ''), icon: 'none' })
+  const url = ad?.url || ad?.ActionVal
+  if (!url) return
+  if (!navigate(url)) emit('open-login')
 }
 </script>
 

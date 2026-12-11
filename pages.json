@@ -401,6 +401,36 @@
                     }
                 }
             ]
+        },
+        {
+            "root": "pages-sub/store",
+            "name": "store",
+            "pages": [
+                {
+                    "path": "list",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "选择门店",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "deliveryStore",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "选择门店",
+                        "renderer": "skyline"
+                    }
+                },
+                {
+                    "path": "detail",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "门店详情",
+                        "renderer": "skyline"
+                    }
+                }
+            ]
         }
     ],
     "tabBar": {

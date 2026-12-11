@@ -1,7 +1,6 @@
 ﻿<template>
-  <!-- Skyline: 不支持 page 级滚动, 必须用 scroll-view 实现 -->
-  <!-- HomeKVPlate 有自己的 fixed 顶栏, 不需要额外 custom-navbar -->
-  <scroll-view scroll-y class="home-page" :style="{ height: scrollViewHeight + 'px' }" @scroll="onHomeScroll" :show-scrollbar="false" >
+  <!-- 首页是 webview renderer, 用 page 自带滚动 + onPageScroll -->
+  <view class="container">
     <!-- ========== 首页模块区 ========== -->
     <template v-for="(item, i) in programs" :key="i">
       <!-- KV板 (需要滚动位置) -->
@@ -19,11 +18,11 @@
       <!-- 商品列表 -->
       <HomeList v-else-if="item.type === 'List'" :data="item" @open-login="loginModalShow = true" />
       <!-- 幻灯广告 -->
-      <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" />
+      <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" @open-login="loginModalShow = true" />
       <!-- 翻牌特效 -->
       <HomeFlipEffect v-else-if="item.type === 'FlipEffect'" :data="item" @open-login="loginModalShow = true" />
       <!-- 多图弹性 -->
-      <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item" />
+      <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item" @open-login="loginModalShow = true" />
     </template>
 
     <!-- 登录弹窗 -->
@@ -34,13 +33,12 @@
     <dialog-wallet v-model:show="walletShow" />
     <!-- 公共弹窗 -->
     <dialog-public />
-  </scroll-view>
+  </view>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { onLoad, onShow } from '@dcloudio/uni-app'
-import { getNavInfo } from '@/utils/nav'
+import { onLoad, onShow, onPageScroll } from '@dcloudio/uni-app'
 import { useHomepageStore } from '@/store/homepage'
 import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
@@ -61,12 +59,6 @@ const homepageStore = useHomepageStore()
 const addressStore = useAddressStore()
 const locateStore = useLocateStore()
 const depotStore = useDepotStore()
-const nav = getNavInfo()
-
-// ====== scroll-view 高度: windowHeight - tabbar(50px) - safe area bottom ======
-//   首页是 tabbar 页面, 原生 tabbar 覆盖在 windowHeight 底部, 内容被盖住一截
-const TABBAR_HEIGHT = 50
-const scrollViewHeight = nav.windowHeight - TABBAR_HEIGHT - (nav.safeAreaInsets.bottom || 0)
 
 const loginModalShow = ref(false)
 const vipCodeShow = ref(false)
@@ -85,17 +77,17 @@ watch(
   }
 )
 
-// ====== 滚动位置 (节流后传给子组件, 替代 onPageScroll) ======
+// ====== 滚动位置: onPageScroll 监听 WebView page 滚动 ======
 const pageScrollTop = ref(0)
 let scrollTimer = null
 
-const onHomeScroll = (e) => {
+onPageScroll((e) => {
   if (scrollTimer) return
   scrollTimer = setTimeout(() => {
-    pageScrollTop.value = e.detail.scrollTop
+    pageScrollTop.value = e.scrollTop
     scrollTimer = null
   }, 16)
-}
+})
 
 onLoad(async () => {
   homepageStore.fetchData()

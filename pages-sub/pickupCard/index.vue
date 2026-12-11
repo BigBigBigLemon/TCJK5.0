@@ -1,6 +1,6 @@
 <template>
   <view class="flex-root card-root">
-    <custom-navbar title="" :needPlaceholder="false" />
+    <custom-navbar title="" :bgColor="`transparent`" :needPlaceholder="false" />
     <scroll-view scroll-y type="list" class="page-scroll">
 
       <!-- 顶部 banner + 规则说明入口 -->

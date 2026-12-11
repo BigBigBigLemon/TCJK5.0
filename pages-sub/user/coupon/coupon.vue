@@ -204,7 +204,7 @@ const toGetCoupon = () => {
 /** 去使用 → 搜索页 */
 const jumpToSearch = (item) => {
   uni.setStorageSync('couponSearch', item)
-  uni.navigateTo({ url: '/pages_takeout/search/index?from=waisong' })
+  uni.navigateTo({ url: '/pages-sub/search/index?from=waisong' })
 }
 
 // ===== 生命周期 =====
