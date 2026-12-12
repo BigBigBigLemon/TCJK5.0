@@ -1,4 +1,4 @@
-﻿<template>
+﻿﻿<template>
     <custom-navbar :title="title" />
     <view class="root">
         <!-- 地图选点区 -->
@@ -54,11 +54,11 @@
             </view>
         </view>
 
-        <!-- 底部按钮 -->
-        <view class="footer">
-            <view class="btn-save" @click="handleSave">保存并使用地址</view>
-            <view v-if="mode === 'edit'" class="btn-del" @click="handleDelete">删除地址</view>
-        </view>
+        <!-- 删除按钮 (仅编辑模式, 悬浮左下角, 红色小号) -->
+        <view v-if="mode === 'edit'" class="footer-del" @click="handleDelete">删除地址</view>
+
+        <!-- 保存按钮 (btn-fixed bar 模式, 满宽贴底 + 自动 safe area) -->
+        <btn-fixed text="保存并使用地址" @click="handleSave" />
     </view>
 </template>
 
@@ -381,31 +381,22 @@ onUnload(() => uni.$off('selectAddress', handleMapPicked))
 }
 
 
-/* ===== 底部按钮 ===== */
-.footer {
+/* ===== 底部删除按钮 (仅编辑模式, 悬浮左下角) ===== */
+.footer-del {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
-    padding-bottom: 48rpx;
-    display: flex;
-    flex-direction: column;
-    gap: 20rpx;
-}
-
-.btn-save,
-.btn-del {
+    bottom: 140rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
-    position: relative;
-    height: 88rpx;
+    height: 80rpx;
     margin: 0 64rpx;
     font-size: 28rpx;
     font-weight: 500;
-    border-radius: 112rpx;
+    border-radius: 40rpx;
     color: #fff;
     background-color: #241DC2;
+    z-index: 99;
 }
 </style>

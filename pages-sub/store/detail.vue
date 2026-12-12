@@ -1,54 +1,78 @@
 <template>
   <view class="flex-root">
-    <custom-navbar :title="storeData.name || '门店详情'" />
+    <custom-navbar title="门店详情" />
+
+    <!-- 主滚动区 (webview renderer, 用 scroll-view 统一规范) -->
     <scroll-view scroll-y type="list" class="page-scroll">
 
-      <!-- 门店图片轮播 -->
-      <swiper v-if="images.length" class="store-swiper" circular @click="previewImages(currentImgIndex)">
-        <swiper-item v-for="(img, i) in images" :key="i" @click="previewImages(i)">
-          <image class="store-img" :src="img" mode="aspectFill" />
+      <!-- 图片轮播 -->
+      <swiper class="detail-swiper" circular autoplay indicator-dots indicator-color="rgba(255,255,255,0.5)"
+        indicator-active-color="#fff">
+        <swiper-item v-for="(item, index) in imageList" :key="index" @click="previewImage(index)">
+          <image class="swiper-img" :src="imgPrefix + item" mode="aspectFill" />
         </swiper-item>
       </swiper>
 
-      <!-- 标题 + 证照资质 -->
-      <view class="store-title-box px-md py-md bg-card">
-        <text class="store-title text-xl font-w900">{{ storeData.name }}</text>
-        <text v-if="storeData.managerQualificationImages?.length" class="aptitude text-sm text-color-secondary" @click="jumpToCertificate">证照资质</text>
-      </view>
-
-      <!-- 地址 + 营业时间 + 电话 + 导航 -->
-      <view class="store-address-box px-md py-md bg-card">
-        <text class="store-address text-color-primary">{{ storeData.address }}</text>
-        <view class="store-meta flex-between mt-sm">
-          <text class="text-sm text-color-tertiary">{{ storeData.beginBusiness }}-{{ storeData.endBusiness }}</text>
-          <image v-if="storeData.telPhone" class="icon-btn" src="/static/images/other/icon-tel.png" mode="aspectFill" @click="makePhone" />
+      <!-- 标题区 -->
+      <view class="titlebox">
+        <text class="title">{{ storeDetail.name }}</text>
+        <view v-if="storeDetail.managerQualificationImages?.length" class="aptitude" @click="jumpToCertificate">
+          <image class="aptitude-icon" :src="imgPrefix + 'wxa4.0/other/icon-aptitude.png'" mode="aspectFit" />
+          <text>证照资质</text>
         </view>
       </view>
 
-      <!-- 店长/门店照片 -->
-      <view v-if="managerImages.length" class="manager-wrap px-md py-md bg-card mt-sm">
-        <text class="text-sm text-color-secondary mb-sm">门店环境</text>
-        <view class="manager-images flex flex-wrap gap-sm">
-          <image
-            v-for="(img, i) in managerImages"
-            :key="i"
-            class="manager-img"
-            :src="img"
-            mode="widthFix"
-            @click="previewImages(images.length + i)"
-          />
+      <!-- 地址区 (带背景图) -->
+      <view class="address-box">
+        <image class="address-bg absolute inset-0 z-neg" :src="imgPrefix + 'wxa4.0/takeout/map-bgimg.png'"
+          mode="scaleToFill" />
+        <view class="address-content">
+          <text class="address">{{ storeDetail.address }}</text>
+          <view class="address-info">
+            <view class="flex items-center gap-xs">
+              <image class="info-icon" :src="imgPrefix + 'wxa4.0/other/icon-time.png'" mode="aspectFit" />
+              <text>{{ storeDetail.beginBusiness }}-{{ storeDetail.endBusiness }}</text>
+            </view>
+            <view class="flex items-center gap-xs" @click="makePhoneCall(storeDetail.telPhone)">
+              <image class="info-icon" :src="imgPrefix + 'wxa4.0/other/icon-tel.png'" mode="aspectFit" />
+              <text>{{ storeDetail.telPhone || '-' }}</text>
+            </view>
+          </view>
         </view>
+        <image class="address-nav" :src="imgPrefix + 'wxa4.0/other/Location3.png'" mode="scaleToFill"
+          @click="openMap" />
       </view>
 
+      <!-- 店长图片区 -->
+      <view v-if="managerImageList.length" class="manager-images">
+        <image v-for="(item, index) in managerImageList" :key="index" :src="imgPrefix + item" mode="widthFix"
+          class="manager-img" @click="previewManagerImage(index)" />
+      </view>
+
+      <!-- 底部占位, 联系区域 fixed 会遮挡 -->
+      <view style="height: 160rpx" />
     </scroll-view>
 
-    <!-- 底部操作栏: 拨打电话 + 微信联系 -->
-    <action-bar>
-      <view class="flex gap-md" style="width: 100%;">
-        <view class="action-btn flex-1" @click="makePhone">拨打电话</view>
-        <view class="action-btn action-btn--primary flex-1" @click="openMap">导航到店</view>
+    <!-- 底部联系栏 (fixed) -->
+    <view class="contact-bar">
+      <view class="contact-item" @click="makePhoneCall(storeDetail.telPhone)">
+        <image class="contact-icon" :src="imgPrefix + 'wxa4.0/other/icon-dianhua.png'" mode="aspectFit" />
+        <text class="contact-label contact-label--tel">拨打电话</text>
       </view>
-    </action-bar>
+      <view class="contact-divider" />
+      <view class="contact-item" @click="wxPopupShow = true">
+        <image class="contact-icon" :src="imgPrefix + 'wxa4.0/other/icon-weixin.png'" mode="aspectFit" />
+        <text class="contact-label contact-label--wx">微信联系</text>
+      </view>
+    </view>
+
+    <!-- 微信二维码弹框 (half-sheet 底部弹层, 全局自动注入) -->
+    <half-sheet v-model:show="wxPopupShow" title="添加微信" :max-height="'70vh'" :hide-tab-bar="false" :show-close="true">
+      <view class="wx-sheet-content flex-col-center">
+        <image class="wx-sheet-img" :src="imgPrefix + (storeDetail.managerWechatImage || 'wxaNew/tcjk_1.png')"
+          mode="aspectFit" />
+      </view>
+    </half-sheet>
   </view>
 </template>
 
@@ -56,135 +80,245 @@
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { bd09ToGcj02 } from '@/utils/coord'
+import { navigate, decodeRouteData } from '@/utils/navigator'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
-// ====== 路由参数 ======
-const storeData = ref({})
+// ====== 路由参数解析 ======
+const storeDetail = ref({})
 
-// ====== 派生: 图片列表 ======
-const images = computed(() => {
-  const list = storeData.value.imageRespVos || []
-  if (!list.length) return [`${imgPrefix}wxaNew/tcjk_1.png`]
-  return list.map((i) => `${imgPrefix}${i.image}`)
+onLoad((options) => {
+  // decodeRouteData 自动处理 encodeURIComponent + JSON.parse + 长 payload Storage fallback
+  storeDetail.value = decodeRouteData(options)
+  console.dir(storeDetail.value)
 })
 
-// ====== 派生: 店长/门店照片 ======
-const managerImages = computed(() => {
-  const list = storeData.value.managerImages || []
-  if (!list.length) return []
-  return list.map((i) => `${imgPrefix}${i}`)
+// ====== computed: 图片列表 (兜底默认图) ======
+const imageList = computed(() => {
+  const imgs = storeDetail.value.imageRespVos
+  if (!imgs?.length) return ['wxaNew/tcjk_1.png']
+  return imgs.map((i) => i.image || i)
 })
 
-// ====== 操作 ======
-const makePhone = () => {
-  if (!storeData.value.telPhone) return
-  uni.makePhoneCall({ phoneNumber: storeData.value.telPhone })
+const managerImageList = computed(() => {
+  const list = storeDetail.value.managerImages
+  if (!list?.length) return ['wxaNew/tcjk_1.png']
+  return list
+})
+
+// ====== 弹框状态 ======
+const wxPopupShow = ref(false)
+
+// ====== 交互方法 ======
+
+/** 📞 拨打电话 */
+const makePhoneCall = (phone) => {
+  if (!phone) return
+  uni.makePhoneCall({ phoneNumber: phone })
 }
 
+/** 📍 打开三方地图导航 (bd09 → gcj02 坐标转换) */
 const openMap = () => {
-  // depotLongitude/depotLatitude 是百度 BD09 坐标 → 转腾讯 GCJ02
-  const gcj = bd09ToGcj02(storeData.value.depotLongitude, storeData.value.depotLatitude)
-  uni.openLocation({
-    latitude: Number(gcj.lat),
-    longitude: Number(gcj.lng),
-    name: storeData.value.name,
-    address: storeData.value.address,
-  })
+  const { depotLatitude, depotLongitude, name, address } = storeDetail.value
+  if (!depotLatitude || !depotLongitude) return
+  const { lng, lat } = bd09ToGcj02(Number(depotLongitude), Number(depotLatitude))
+  uni.openLocation({ latitude: lat, longitude: lng, name, address })
 }
 
-const previewImages = (index) => {
-  const allImages = [...images.value, ...managerImages.value]
-  if (!allImages.length) return
-  uni.previewImage({ urls: allImages, current: index })
+/** 🖼️ 预览门店轮播图 */
+const previewImage = (current) => {
+  const urls = imageList.value.map((i) => imgPrefix + i)
+  uni.previewImage({ urls, current })
 }
 
+/** 🖼️ 预览店长图片 */
+const previewManagerImage = (current) => {
+  const urls = managerImageList.value.map((i) => imgPrefix + i)
+  uni.previewImage({ urls, current })
+}
+
+/** 📄 跳转到证照资质 (用 navigate() 让 LEGACY_PATH_REWRITE 自动映射老路径) */
 const jumpToCertificate = () => {
-  uni.setStorageSync('managerQualificationImages', storeData.value.managerQualificationImages)
-  uni.navigateTo({ url: '/pages-sub/common/webview?url=https://example.com/certificate' })
+  if (!storeDetail.value.managerQualificationImages?.length) return
+  uni.setStorageSync('managerQualificationImages', storeDetail.value.managerQualificationImages)
+  navigate('/pages_takeout/store/certificate')
 }
-
-// ====== 生命周期 ======
-onLoad((option) => {
-  if (option?.storeData) {
-    storeData.value = JSON.parse(decodeURIComponent(option.storeData))
-  }
-})
 </script>
 
 <style scoped>
-/* Skyline 滚动页面强制布局 */
+/* Skyline/WebView 通用 flex-root */
 .flex-root {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
+
 .page-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
 
-/* 轮播 */
-.store-swiper {
-  width: 100%;
-  height: 500rpx;
-}
-.store-img {
-  width: 100%;
-  height: 100%;
+/* ===== 轮播 ===== */
+.detail-swiper {
+  height: 456rpx;
 }
 
-/* 标题 */
-.store-title-box {
-  align-items: center;
+.swiper-img {
+  width: 100%;
+  height: 456rpx;
 }
-.store-title {
-  flex: 1;
-  font-size: 34rpx;
+
+/* ===== 标题区 ===== */
+.titlebox {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 48rpx;
+  margin-top: 40rpx;
+}
+
+.titlebox .title {
+  line-height: 54rpx;
+  font-size: 36rpx;
   font-weight: 700;
 }
+
 .aptitude {
-  font-size: 24rpx;
-  color: var(--color-text-secondary, #666);
-}
-
-/* 地址 */
-.store-address-box {
-  margin-top: 10rpx;
-}
-.store-address {
-  font-size: 28rpx;
-  color: var(--color-text-primary, #111);
-}
-.store-meta {
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
-}
-.icon-btn {
-  width: 48rpx;
-  height: 48rpx;
+  margin-left: 20rpx;
+  line-height: 54rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #757575;
 }
 
-/* 店长图片 */
-.manager-wrap {
-  margin-top: 10rpx;
+.aptitude-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 4rpx;
 }
-.manager-img {
-  width: 220rpx;
+
+/* ===== 地址区 ===== */
+.address-box {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding: 32rpx 164rpx 32rpx 32rpx;
+  margin: 24rpx 32rpx 38rpx;
   border-radius: 12rpx;
+  overflow: hidden;
 }
 
-/* 底部按钮 */
-.action-btn {
-  height: 88rpx;
-  line-height: 88rpx;
-  text-align: center;
-  border-radius: 44rpx;
-  background-color: rgba(0, 0, 0, 0.05);
-  font-size: 30rpx;
+.address-bg {
+  width: 100%;
+  height: 100%;
+  z-index: -1;
 }
-.action-btn--primary {
-  background-color: var(--brand-primary, #241DC2);
-  color: #fff;
+
+.address-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.address-box .address {
+  line-height: 40rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.address-info {
+  display: flex;
+  align-items: center;
+  margin-top: 18rpx;
+  gap: 32rpx;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.info-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 4rpx;
+}
+
+.address-nav {
+  position: absolute;
+  top: 0;
+  right: 24rpx;
+  bottom: 0;
+  width: 112rpx;
+  height: 112rpx;
+  margin: auto 0;
+}
+
+/* ===== 店长图片 ===== */
+.manager-images {
+  display: flex;
+  flex-direction: column;
+}
+
+.manager-img {
+  width: 100%;
+}
+
+/* ===== 底部联系栏 (fixed) ===== */
+.contact-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 104rpx;
+  background-color: #fff;
+  box-shadow: 0 -10rpx 40rpx 0 rgba(31, 40, 51, 0.05);
+  z-index: 50;
+}
+
+.contact-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx 0;
+  gap: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.contact-divider {
+  width: 2rpx;
+  height: 28rpx;
+  background-color: #999;
+}
+
+.contact-icon {
+  width: 56rpx;
+  height: 56rpx;
+}
+
+.contact-label--tel {
+  color: #1C1799;
+}
+
+.contact-label--wx {
+  color: #039902;
+}
+
+/* ===== 微信弹框 (half-sheet 插槽内容) ===== */
+.wx-sheet-content {
+  padding: 32rpx 48rpx 0;
+  gap: 24rpx;
+}
+
+.wx-sheet-img {
+  width: 510rpx;
+  height: 510rpx;
 }
 </style>

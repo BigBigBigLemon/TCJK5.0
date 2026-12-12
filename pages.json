@@ -411,23 +411,21 @@
                     "style": {
                         "navigationStyle": "custom",
                         "navigationBarTitleText": "选择门店",
-                        "renderer": "skyline"
+                        "renderer": "webview"
                     }
                 },
                 {
                     "path": "deliveryStore",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "选择门店",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "选择门店"
                     }
                 },
                 {
                     "path": "detail",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "门店详情",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "门店详情"
                     }
                 }
             ]
@@ -501,7 +499,8 @@
             "^ring-chart$": "@/pages-sub/vip/components/ring-chart.vue",
             "^member-price$": "@/components/member-price/member-price.vue",
             "^goods-item$": "@/components/goods-item/goods-item.vue",
-            "^goods-card$": "@/components/goods-card/goods-card.vue"
+            "^goods-card$": "@/components/goods-card/goods-card.vue",
+            "^store-card$": "@/pages-sub/store/components/store-card.vue"
         }
     },
     "uniIdRouter": {}

@@ -295,7 +295,6 @@ const onLoginSuccess = async () => {
 
 .tip {
     padding: var(--spacing-sm);
-    margin: 0 calc(var(--spacing-lg) * -1);
     background-color: #FFF2ED;
 }
 

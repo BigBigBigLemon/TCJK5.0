@@ -3,7 +3,7 @@
   <view class="home-kv-plate">
     <!-- 滚动联动渐显渐隐的 sticky 顶栏 -->
     <view class="MainContents fixed top-0 left-0 w-full z-100 bg-card shadow-md flex" :style="mainContentsStyle">
-      <view class="menuItem flex-col gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i">
+      <view class="menuItem flex-col gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i" @click="handleJump(item)">
         <image class="menuIcon" :src="item.Pic" mode="widthFix"
           :style="{ marginTop: menuButtonInfo.menuButtonTop + 'px' }"></image>
         <view class="name home-font text-color-primary">{{ item.firstTitle }}</view>

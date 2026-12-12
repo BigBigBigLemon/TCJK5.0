@@ -66,6 +66,37 @@ const walletShow = ref(false)
 
 const programs = computed(() => homepageStore.data?.programs || [])
 
+// ====== onShow 去重: 记录上次跑 onShow 时的关键状态, 没变就跳过 ======
+// 因为 onLoad 已经拉过一次首页, 非冷启动场景 (从其他页返回 / tab 切换) 不需要重复跑
+let lastRunSnapshot = null
+const shouldSkipOnShow = () => {
+  const chosen = addressStore.chosenAddress
+  const hasChosen = !!(chosen && Object.keys(chosen).length && chosen.loginLat && chosen.loginLon)
+  const currentLat = hasChosen ? chosen.loginLat : locateStore.bMapLocation.value?.lat
+  const currentLon = hasChosen ? chosen.loginLon : locateStore.bMapLocation.value?.lng
+  const currentDepotCode = depotStore.recommendDepot.depotCode
+  const currentAddrName = addressStore.chosenAddress?.addressName || ''
+
+  if (!lastRunSnapshot) return false  // 第一次跑, 不跳过
+
+  const s = lastRunSnapshot
+  const latSame = Math.abs((Number(currentLat) || 0) - (Number(s.lat) || 0)) < 0.0001
+  const lonSame = Math.abs((Number(currentLon) || 0) - (Number(s.lon) || 0)) < 0.0001
+  const depotSame = currentDepotCode === s.depotCode
+  const addrSame = currentAddrName === s.addrName
+
+  return latSame && lonSame && depotSame && addrSame
+}
+const markOnShowDone = () => {
+  const chosen = addressStore.chosenAddress
+  lastRunSnapshot = {
+    lat: chosen?.loginLat || locateStore.bMapLocation.value?.lat,
+    lon: chosen?.loginLon || locateStore.bMapLocation.value?.lng,
+    depotCode: depotStore.recommendDepot.depotCode,
+    addrName: addressStore.chosenAddress?.addressName || '',
+  }
+}
+
 // ====== depotCode 变更 → 统一收敛更新公参 depotCode + 刷新首页 ======
 watch(
   () => depotStore.recommendDepot.depotCode,
@@ -93,6 +124,9 @@ onLoad(async () => {
   homepageStore.fetchData()
 })
 onShow(async () => {
+  // ====== 状态没变化 → 跳过, 避免从 deliveryStore 等页返回时重复跑定位+查门店+查首页 ======
+  if (shouldSkipOnShow()) return
+
   // ====== 优先使用手动选择的地址 (从地址页 navigateBack 回来) ======
   const chosen = addressStore.chosenAddress
   if (chosen && Object.keys(chosen).length && chosen.loginLat && chosen.loginLon) {
@@ -104,6 +138,7 @@ onShow(async () => {
     if (depotStore.recommendDepot.depotCode === prevCode) {
       await homepageStore.fetchData()
     }
+    markOnShowDone()
     return
   }
 
@@ -123,6 +158,7 @@ onShow(async () => {
       }
     }
   }
+  markOnShowDone()
 })
 
 const onLoginSuccess = async () => {

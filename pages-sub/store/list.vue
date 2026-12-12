@@ -3,61 +3,32 @@
     <custom-navbar title="选择门店" />
     <scroll-view scroll-y type="list" class="page-scroll">
 
-      <!-- 搜索 + 地图切换 -->
-      <view class="list-header px-md py-md bg-card">
-        <input class="search-input" v-model="keyword" placeholder="搜索门店" confirm-type="search"
-          placeholder-class="text-color-tertiary" @confirm="fetchStoreList" />
-        <view class="map-toggle flex-start gap-xs mt-sm" @click="showMap = !showMap">
+      <!-- 搜索 + 地图切换 (同一行) -->
+      <view class="list-header flex-between px-md py-lg bg-card">
+        <view class="search-box flex-start gap-xs flex-1">
+          <uni-icons type="search" size="16" color="#111" />
+          <input class="search-input flex-1" v-model="keyword" placeholder="搜索门店" confirm-type="search"
+            placeholder-class="text-color-tertiary" @confirm="fetchStoreList" />
+        </view>
+        <view class="map-toggle flex-center flex-shrink-0" @click="showMap = !showMap">
           <text class="text-color-secondary text-sm">{{ showMap ? '收起地图' : '显示地图' }}</text>
-          <uni-icons :type="showMap ? 'up' : 'down'" size="12" color="#999" />
+          <uni-icons :type="showMap ? 'up' : 'down'" size="12" color="#666" />
         </view>
       </view>
 
-      <!-- 地图区域 -->
-      <view v-if="showMap" class="map-box">
-        <tencent-map
-          v-if="mapMarkers.length"
-          :latitude="userLat"
-          :longitude="userLng"
-          :scale="12"
-          :markers="mapMarkers"
-          coord-system="bd09"
-          show-location
-          @region-change="onRegionChange"
-        />
+      <!-- 地图区域 (过渡动画: height 0 ↔ 400rpx) -->
+      <view class="map-wrap" :class="{ 'map-wrap--visible': showMap }">
+        <tencent-map v-if="mapMarkers.length" class="map-content" :latitude="userLat" :longitude="userLng" :scale="12"
+          :markers="mapMarkers" coord-system="bd09" show-location @region-change="onRegionChange" />
       </view>
 
-      <!-- 内层 tab: 附近门店 / 常去常买 -->
-      <view class="inner-tab flex bg-card">
-        <view class="tab-item" :class="{ active: innerTab === 'near' }" @click="innerTab = 'near'">
-          <text>附近门店</text>
-        </view>
-        <view class="tab-item" :class="{ active: innerTab === 'buy' }" @click="innerTab = 'buy'">
-          <text>常去常买</text>
-        </view>
-      </view>
+      <!-- 内层 tab: 附近门店 / 常去常买 (custom-tabs 全局自动注入) -->
+      <custom-tabs :items="innerTabItems" :active="innerTab" :item-width="150" :item-height="86" :gap="40" :padding="32"
+        @update:active="innerTab = $event" />
 
       <!-- 门店列表 -->
       <view v-if="currentList.length" class="store-list">
-        <view v-for="item in currentList" :key="item.id" class="store-item flex" @click="handleStoreTap(item)">
-          <image class="store-img" :src="imgPrefix + (item.imageRespVos?.[0]?.image || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
-          <view class="store-info flex-1">
-            <view class="store-head flex-between">
-              <text class="store-name text-lg font-w900 text-color-primary">{{ item.name }}</text>
-              <text class="store-distance text-sm text-color-secondary">{{ formatDistance(item.distance) }}</text>
-            </view>
-            <text class="store-address text-sm text-color-tertiary text-ellipsis">{{ item.address }}</text>
-            <view class="store-bottom flex-between">
-              <text class="store-time text-xs text-color-tertiary">
-                {{ item.beginBusiness }}-{{ item.endBusiness }}
-              </text>
-              <view class="flex gap-md">
-                <uni-icons type="phone" size="16" color="#111" @click.stop="makePhone(item.telPhone)" />
-                <uni-icons type="location-filled" size="16" color="#111" @click.stop="openMap(item)" />
-              </view>
-            </view>
-          </view>
-        </view>
+        <store-card v-for="item in currentList" :key="item.id" :store="item" type="pickup" @click="handleStoreTap" />
       </view>
 
       <empty-data v-else first-line="暂无门店" />
@@ -71,6 +42,7 @@ import { ref, computed } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useAddressStore } from '@/store/address'
 import { useDepotStore } from '@/store/depot'
+import { navigateWithData } from '@/utils/navigator'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const addressStore = useAddressStore()
@@ -81,6 +53,10 @@ const mode = ref('browse')  // browse | select
 const keyword = ref('')
 const showMap = ref(true)
 const innerTab = ref('near')
+const innerTabItems = [
+  { key: 'near', label: '附近门店' },
+  { key: 'buy', label: '常去常买' },
+]
 
 // ====== 用户位置 ======
 const userLat = computed(() => addressStore.currentAddress?.loginLat || 37.788308)
@@ -122,36 +98,10 @@ const onRegionChange = () => {
   // region-change 时不自动刷新, 用户可手动搜索
 }
 
-// ====== 工具: 距离格式化 ======
-const formatDistance = (distance) => {
-  if (!distance || distance < 0) return ''
-  if (distance < 1000) return `${Math.round(distance)}m`
-  return `${(distance / 1000).toFixed(1)}km`
-}
-
-// ====== 工具: 拨打电话 ======
-const makePhone = (phone) => {
-  if (!phone) return
-  uni.makePhoneCall({ phoneNumber: phone })
-}
-
-// ====== 工具: 打开三方地图 ======
-const openMap = (store) => {
-  uni.openLocation({
-    latitude: Number(store.depotLatitude),
-    longitude: Number(store.depotLongitude),
-    name: store.name,
-    address: store.address,
-  })
-}
-
 // ====== 门店点击: 根据 mode 分流 ======
 const handleStoreTap = (store) => {
   if (mode.value === 'browse') {
-    // 浏览模式 → 跳详情页
-    uni.navigateTo({
-      url: `/pages-sub/store/detail?storeData=${encodeURIComponent(JSON.stringify(store))}`,
-    })
+    navigateWithData('/pages-sub/store/detail', store)
     return
   }
   // 选择模式 → 存缓存 + 返回
@@ -176,99 +126,60 @@ onShow(() => {
   flex-direction: column;
   height: 100%;
 }
+
 .page-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
 
-/* 搜索 + 地图切换 */
-.list-header {
-  background-color: var(--color-bg-card, #fff);
-}
-.search-input {
-  width: 100%;
-  height: 60rpx;
-  padding: 0 24rpx;
+/* 搜索 + 地图切换: 同一行 flex */
+.search-box {
+  height: 56rpx;
+  padding: 0 20rpx;
   border-radius: 30rpx;
-  background-color: rgba(0, 0, 0, 0.05);
-  font-size: 28rpx;
-  color: var(--color-text-primary, #111);
-}
-.map-toggle {
-  margin-top: 16rpx;
+  border: 1rpx solid #111;
 }
 
-/* 地图 */
-.map-box {
+.search-input {
+  height: 100%;
+  font-size: 26rpx;
+  color: var(--color-text-primary, #111);
+  background: transparent;
+}
+
+.map-toggle {
+  height: 60rpx;
+  padding: 0 20rpx;
+  border-radius: 30rpx;
+  gap: 8rpx;
+}
+
+/* 地图过渡动画 */
+.map-wrap {
   width: 100%;
+  height: 0;
+  overflow: hidden;
+  margin-top: 0;
+  transition: height 0.3s ease, margin-top 0.3s ease;
+}
+.map-wrap--visible {
   height: 400rpx;
   margin-top: 10rpx;
 }
 
-/* 内层 tab */
-.inner-tab {
-  height: 80rpx;
-  align-items: center;
-  background-color: var(--color-bg-card, #fff);
-  margin-top: 10rpx;
+.map-content {
+  width: 100%;
+  height: 100%;
 }
-.tab-item {
-  flex: 1;
-  justify-content: center;
-  text-align: center;
-}
-.tab-item text {
-  font-size: 30rpx;
-  color: var(--color-text-tertiary, #999);
-  position: relative;
-}
-.tab-item.active text {
-  color: var(--brand-primary, #241DC2);
-  font-weight: 600;
-}
+
+/* 内层 tab 由 custom-tabs 组件接管 */
 
 /* 门店列表 */
 .store-list {
-  background-color: var(--color-bg-card, #fff);
-  margin-top: 10rpx;
-}
-.store-item {
-  padding: 24rpx;
-  border-bottom: 1rpx solid rgba(0, 0, 0, 0.05);
-  gap: 20rpx;
-}
-.store-img {
-  width: 160rpx;
-  height: 120rpx;
-  border-radius: 12rpx;
-  flex-shrink: 0;
-}
-.store-info {
-  min-width: 0;
-}
-.store-head {
-  margin-bottom: 8rpx;
-}
-.store-name {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: var(--color-text-primary, #111);
-}
-.store-distance {
-  font-size: 24rpx;
-  color: var(--color-text-tertiary, #999);
-}
-.store-address {
-  font-size: 24rpx;
-  color: var(--color-text-tertiary, #999);
-  margin-bottom: 8rpx;
-}
-.store-bottom {
-  align-items: center;
-}
-.store-time {
-  font-size: 22rpx;
-  color: var(--color-text-tertiary, #999);
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding: 32rpx;
 }
 </style>

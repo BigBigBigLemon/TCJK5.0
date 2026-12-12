@@ -1,8 +1,11 @@
 ﻿<script setup>
 import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
+import { installLegacyPathRewrite } from '@/utils/navigator'
 
 onLaunch(() => {
   console.log('=== App Launch ===')
+  // 全局 monkey patch uni 跳转 API, 后端下发的老路径自动重写
+  installLegacyPathRewrite()
 })
 
 onShow(() => {
@@ -284,6 +287,9 @@ page {
 .gap-md {
   gap: var(--spacing-md);
 }
+.gap-xs {
+  gap: var(--spacing-xs);
+}
 
 /* --------- 背景 --------- */
 .bg-card {
@@ -451,21 +457,32 @@ page {
   z-index: 9999;
 }
 
-/* --------- 文本 --------- */
-.text-center {
-  text-align: center;
-}
+/* --------- 文本截断 --------- */
 
+/* 单行截断: 纯 CSS, Skyline/WebView 都有效 */
 .text-ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* 文本截断: Skyline/WebView 通用 */
-/* CSS 只负责 overflow:hidden, 多行截断靠 <text max-lines="2" overflow="ellipsis"> 组件属性 */
+/**
+ * 多行截断 (2行 / 3行)
+ *   <!-- ✅ Skyline + WebView 双兼容写法 -->
+ *   <text class="text-clamp-2" max-lines="2" overflow="ellipsis">...</text>
+ */
 .text-clamp-2 {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.text-clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
   overflow: hidden;
 }
 
