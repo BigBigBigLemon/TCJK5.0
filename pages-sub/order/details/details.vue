@@ -549,6 +549,7 @@ onPageScroll((e) => {
 
 .root {
   padding-bottom: 160rpx;
+  background-color: var(--color-bg);
 }
 
 .card {

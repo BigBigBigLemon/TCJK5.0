@@ -8,7 +8,7 @@
           <text class="store-name text-lg font-w900">{{ store.name }}</text>
           <text class="store-distance text-sm text-color-tertiary">{{ formatDistance(store.distance) }}</text>
         </view>
-        <text class="store-address text-sm text-color-tertiary text-clamp-2" max-lines="2" overflow="ellipsis">{{
+        <text class="store-address text-sm text-color-tertiary" max-lines="2" overflow="ellipsis">{{
           store.address }}</text>
         <!-- 共享底栏: 营业时间 + 📞 + 📍 -->
         <view class="store-bottom flex-between">
@@ -28,7 +28,7 @@
       <text class="status">{{ store.depotDurationStatus }}</text>
       <view class="progress">
         <text v-if="store.durationCount !== null">
-          <template v-if="store.durationCount">{{ store.durationCount}}单</template>配送中</text>
+          <template v-if="store.durationCount">{{ store.durationCount }}单</template>配送中</text>
       </view>
       <text class="deliver-time">
         预计

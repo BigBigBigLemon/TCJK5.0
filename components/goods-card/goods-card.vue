@@ -5,7 +5,7 @@
         lazy-load />
     </view>
     <view class="goods-card__info">
-      <text class="goods-card__name">{{ item.name }}</text>
+      <text class="goods-card__name" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
       <view v-if="showTags && (item.showIce || item.productPromotionTag?.length)" class="goods-card__tags">
         <text v-if="item.showIce" class="goods-card__iced">冰镇</text>
         <text v-for="(tag, i) in item.productPromotionTag" :key="i" class="goods-card__promo-tag">{{ tag }}</text>
@@ -93,11 +93,6 @@ const handleTap = () => emit('click', props.item)
   font-size: 24rpx;
   line-height: 36rpx;
   color: #111;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
 }
 
 .goods-card__tags {

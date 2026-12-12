@@ -6,8 +6,7 @@
     <scroll-view scroll-y type="list" class="page-scroll" :show-scrollbar="false">
       <!-- ====== 商品主图 ====== -->
       <view class="detail-gallery">
-        <swiper class="detail-swiper" :current="imgCurrent" :indicator-dots="(images.length + videoCount) > 1"
-          :autoplay="false" indicator-color="rgba(255,255,255,0.4)" indicator-active-color="#fff"
+        <swiper class="detail-swiper" :current="imgCurrent" :autoplay="false" indicator-color="rgba(255,255,255,0.4)"
           @change="onSwiperChange">
           <swiper-item class="detail-video-item" v-if="productVideo">
             <video id="detailVideo" class="swiper-video" :src="imgPrefix + productVideo" controls show-center-play-btn
@@ -544,6 +543,7 @@ onShareTimeline(() => ({
   color: #111;
   margin-bottom: 22rpx;
 }
+
 .pl-32 {
   padding-left: 32rpx;
 }

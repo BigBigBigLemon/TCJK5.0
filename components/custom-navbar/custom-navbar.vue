@@ -14,23 +14,23 @@
       </view>
 
       <!-- 右侧: 自定义区域 (正常 flex 布局, 宽 = 胶囊避让) -->
-      <view class="custom-navbar__side custom-navbar__side--right"
-        :style="{ width: nav.menuAvoidWidth + 'px' }">
+      <view class="custom-navbar__side custom-navbar__side--right" :style="{ width: nav.menuAvoidWidth + 'px' }">
         <slot name="right"></slot>
       </view>
 
-      <!-- ========== 中间: 搜索框 or 标题 (absolute 脱离 flex 流, 绝对屏幕正中) ========== -->
-      <!-- pointer-events: none 让点击穿透到下层左右按钮; 子元素独立开启 pointer-events -->
-      <view class="custom-navbar__center">
-        <view v-if="showSearch" class="custom-navbar__search pointer-events-auto w-full radius-pill bg-bg text-md text-color-tertiary box-border"
-          :style="{ height: nav.menuHeight + 'px', maxWidth: searchMaxWidth }" @tap="handleSearch">
-          <text class="custom-navbar__search-icon text-lg">⌕</text>
+      <!-- ========== 中间: 搜索框 or 标题 (flex:1 填充左右 side 之间) ==========
+           无返回按钮 + 搜索框 → 靠左 (flex-start), 有返回按钮时仍然居中
+           pointer-events: none 让点击穿透到下层左右按钮; 子元素独立开启 pointer-events -->
+      <view class="custom-navbar__center" @tap="handleSearch"
+        :class="{ 'custom-navbar__center--left': !showBack && showSearch }">
+        <view v-if="showSearch"
+          class="custom-navbar__search pointer-events-auto w-full radius-pill bg-bg text-md text-color-tertiary box-border"
+          :style="{ height: nav.menuHeight + 'px', maxWidth: searchMaxWidth }">
+          <uni-icons type="search" color="#111" size="18" />
           <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>
         </view>
-        <view v-else
-          class="custom-navbar__title pointer-events-auto text-md font-w500 overflow-hidden text-ellipsis"
-          :class="titleColor ? '' : 'text-color-primary'"
-          :style="titleColor ? { color: titleColor } : {}">
+        <view v-else class="custom-navbar__title pointer-events-auto text-md font-w500 overflow-hidden text-ellipsis"
+          :class="titleColor ? '' : 'text-color-primary'" :style="titleColor ? { color: titleColor } : {}">
           <slot>{{ title }}</slot>
         </view>
       </view>
@@ -56,8 +56,8 @@ const props = defineProps({
   searchPlaceholder: { type: String, default: '搜索' },
   // 搜索框最大宽度 (rpx, 避免过长时压到胶囊)
   searchMaxWidth: { type: String, default: '500rpx' },
-  /** 固定背景色, 一旦传入则跳过滚动动画, 直接用这个颜色 */
-  bgColor: { type: String, default: '#fff' },
+  /** 固定背景色, 一旦传入则跳过滚动动画, 直接用这个颜色; 空字符串表示启用动画 */
+  bgColor: { type: String, default: '' },
   // 滚动动画配置
   scrollAnimated: { type: Boolean, default: false },
   scrollBgColor: { type: String, default: '#ffffff' },
@@ -152,8 +152,14 @@ const handleSearch = () => {
   align-items: center;
   flex-shrink: 0;
 }
-.custom-navbar__side--left { justify-content: flex-start; }
-.custom-navbar__side--right { justify-content: flex-end; }
+
+.custom-navbar__side--left {
+  justify-content: flex-start;
+}
+
+.custom-navbar__side--right {
+  justify-content: flex-end;
+}
 
 .custom-navbar__back {
   border-radius: 50%;
@@ -161,19 +167,25 @@ const handleSearch = () => {
   margin-left: 20rpx;
 }
 
-/* ========== 中间层 (absolute 覆盖整行, 点击穿透, 内部居中) ========== */
+/* ========== 中间层 (flex:1 填充左右 side 之间, 居中显示) ========== */
 .custom-navbar__center {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
+  position: relative;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;       /* 让点击穿透到下层左右按钮 */
-  padding: 0 200rpx;         /* 给标题加左右安全区, 避免返回按钮/胶囊挡住 */
+  pointer-events: none;
+  /* 让点击穿透到下层左右按钮 */
+  padding: 0 20rpx;
+  /* 与左右 side 留一点间隙 */
   box-sizing: border-box;
+  min-width: 0;
+  /* flex 子元素防止溢出 */
+}
+
+/* 无返回按钮 + 搜索框 → 搜索框靠左 */
+.custom-navbar__center--left {
+  justify-content: flex-start;
 }
 
 /* ========== 标题 ========== */
@@ -184,13 +196,19 @@ const handleSearch = () => {
 
 /* ========== 搜索框 ========== */
 .custom-navbar__search {
-  padding: 0 20rpx;
   display: flex;
   align-items: center;
+  justify-content: left;
+  border: 1rpx solid #ccc;
+  font-size: 24rpx;
+  border-radius: 32rpx;
+  background-color: #ffffff99;
+  backdrop-filter: blur(4rpx);
+  position: absolute;
+  padding-left: 28rpx;
+  color: #666;
 }
-.custom-navbar__search-icon {
-  margin-right: 8rpx;
-}
+
 .custom-navbar__search-placeholder {
   flex: 1;
 }

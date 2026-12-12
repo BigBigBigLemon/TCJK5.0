@@ -1,15 +1,14 @@
 ﻿﻿<template>
   <!-- A. 自定义导航栏 (fixed, 透明 → 白色渐变, scroll-animated 驱动) -->
   <custom-navbar title="酒库" :show-back="false" show-search scroll-animated :scroll-top="navScrollTop"
-    :scroll-distance="bannerHeight - nav.navigationBarHeight" scroll-bg-color="#ffffff" search-placeholder="搜索酒品、活动..." />
+    :scroll-distance="bannerHeight - nav.navigationBarHeight" scroll-bg-color="#ffffff" search-placeholder="试试搜索 送礼推荐" />
 
   <!-- Skyline: type="custom" 开启 sticky-section / sticky-header 支持 -->
   <scroll-view type="custom" scroll-y class="wine-page" :scroll-into-view="outerScrollId" :scroll-into-view-offset="-94"
     scroll-with-animation :show-scrollbar="false" @scroll="onOuterScroll" :style="{ height: nav.windowHeight + 'px' }">
 
     <!-- B. 广告轮播图 (自然流, 在 sticky-section 之前) -->
-    <swiper class="banner" autoplay circular indicator-dots indicator-color="rgba(255,255,255,0.4)"
-      indicator-active-color="#fff">
+    <swiper class="banner" autoplay circular>
       <swiper-item v-for="b in banners" :key="b.id">
         <image class="banner-img" :src="b.img" mode="aspectFill" />
       </swiper-item>
