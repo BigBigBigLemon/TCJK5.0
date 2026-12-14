@@ -482,6 +482,7 @@
         "custom": {
             "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue",
             "^btn-fixed$": "@/components/btn-fixed/btn-fixed.vue",
+            "^btn-movable$": "@/components/btn-movable/btn-movable.vue",
             "^custom-radio$": "@/components/custom-radio/custom-radio.vue",
             "^custom-navbar$": "@/components/custom-navbar/custom-navbar.vue",
             "^custom-tabs$": "@/components/custom-tabs/custom-tabs.vue",

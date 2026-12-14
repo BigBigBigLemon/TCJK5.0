@@ -33,7 +33,12 @@
       </view>
     </view>
 
-    <floatBtn v-if="showFloatBtn" />
+    <!-- 可拖拽悬浮入口 -->
+    <btn-movable v-if="showFloatBtn"
+      path="/pages-sub/user/coupon/coupon"
+      img="wxa4.0/my/coupon.png"
+      text="优惠券"
+    />
   </view>
 </template>
 
@@ -41,7 +46,6 @@
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { toast } from '@/utils'
-import floatBtn from './components/floatBtn.vue'
 
 // ===== 路由参数 =====
 const showFloatBtn = ref(false)

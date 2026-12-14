@@ -146,10 +146,6 @@ onLoad((option) => {
 }
 
 /* 失效态: priceBox 子元素全部变白色 */
-.priceBox.loseefficacy {
-  background-color: rgba(17, 17, 17, 0.15);
-}
-
 .priceBox.loseefficacy .price {
   color: #fff;
 }

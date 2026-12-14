@@ -14,7 +14,8 @@
       <textarea class="textarea" maxlength="50" placeholder="请输入其他原因" v-model="otherReason" />
     </view>
 
-    <view class="btn-submit" @click="nextStep">下一步</view>
+    <btn-fixed mode="float" width="622rpx" height="88rpx" radius="44rpx" font-size="28rpx"
+      bottom-gap="calc(48rpx + env(safe-area-inset-bottom))" @click="nextStep">下一步</btn-fixed>
   </view>
 </template>
 
@@ -110,22 +111,5 @@ onLoad(() => {
   padding: 24rpx;
   font-size: 28rpx;
   box-sizing: border-box;
-}
-
-.btn-submit {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(48rpx + env(safe-area-inset-bottom));
-  width: 622rpx;
-  height: 88rpx;
-  margin: 0 auto;
-  background: #241DC2;
-  border-radius: 44rpx;
-  color: #fff;
-  font-size: 28rpx;
-  font-weight: 500;
-  text-align: center;
-  line-height: 88rpx;
 }
 </style>

@@ -13,9 +13,8 @@
       </view>
     </view>
 
-    <view class="btn-submit" :class="{ disabled: !canSubmit }" @click="submit">
-      确认注销
-    </view>
+    <btn-fixed mode="float" width="622rpx" height="88rpx" radius="44rpx" font-size="28rpx"
+      bottom-gap="calc(48rpx + env(safe-area-inset-bottom))" :disabled="!canSubmit" @click="submit">确认注销</btn-fixed>
   </view>
 </template>
 
@@ -161,26 +160,5 @@ onUnmounted(() => {
 
 .code-btn.disabled {
   color: #999;
-}
-
-.btn-submit {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(48rpx + env(safe-area-inset-bottom));
-  width: 622rpx;
-  height: 88rpx;
-  margin: 0 auto;
-  background: #241DC2;
-  border-radius: 44rpx;
-  color: #fff;
-  font-size: 28rpx;
-  font-weight: 500;
-  text-align: center;
-  line-height: 88rpx;
-}
-
-.btn-submit.disabled {
-  background: #ccc;
 }
 </style>

@@ -23,7 +23,8 @@
       </view>
     </view>
 
-    <view class="btn-submit flex-center" @click="nextClick">下一步</view>
+    <btn-fixed mode="float" width="622rpx" height="88rpx" radius="44rpx" font-size="28rpx"
+      bottom-gap="calc(48rpx + env(safe-area-inset-bottom))" @click="nextClick">下一步</btn-fixed>
   </view>
 </template>
 
@@ -132,19 +133,5 @@ onLoad((option) => {
 .agreement-link {
   color: #241DC2;
   font-size: 24rpx;
-}
-
-.btn-submit {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(48rpx + env(safe-area-inset-bottom));
-  width: 622rpx;
-  height: 88rpx;
-  margin: 0 auto;
-  background: #241DC2;
-  border-radius: 44rpx;
-  color: #fff;
-  font-size: 28rpx;
 }
 </style>

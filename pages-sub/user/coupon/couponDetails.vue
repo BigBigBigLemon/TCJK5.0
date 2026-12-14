@@ -48,7 +48,12 @@
     <!-- 去使用按钮 (悬浮居中 fixed) -->
     <btn-fixed v-if="canUse" @click="jumpToUse">去使用</btn-fixed>
 
-    <floatBtn v-if="showFloatBtn" />
+    <!-- 可拖拽悬浮入口 -->
+    <btn-movable v-if="showFloatBtn"
+      path="/pages-sub/user/coupon/coupon"
+      img="wxa4.0/my/coupon.png"
+      text="优惠券"
+    />
   </view>
 </template>
 

@@ -7,7 +7,7 @@
       :gap="40" :padding="32" @change="switchTab" />
 
     <!-- 券列表 (scroll-view flex:1, 自动占剩余空间) -->
-    <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 32, 16]">
+    <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 32, 16]" :show-scrollbar="false">
       <template v-if="activeList.length">
         <view class="listItem" v-for="item in activeList" :key="item.eventId" list-item @click="toDetail(item)">
           <view class="cardBox">
@@ -50,7 +50,11 @@
       </view>
     </scroll-view>
 
-    <floatBtn />
+    <btn-movable
+      path="/pages-sub/user/coupon/coupon"
+      img="wxa4.0/my/coupon.png"
+      text="优惠券"
+    />
   </view>
 </template>
 
