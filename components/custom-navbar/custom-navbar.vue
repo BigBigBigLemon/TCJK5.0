@@ -82,37 +82,25 @@ const currentScrollTop = computed(() =>
   props.scrollTop != null ? props.scrollTop : innerScrollTop.value
 )
 
-// 计算透明度 0~1
-const bgOpacity = computed(() => {
-  if (!props.scrollAnimated) return 1
-  const ratio = Math.min(currentScrollTop.value / props.scrollDistance, 1)
-  return Number(ratio.toFixed(3))
+// 背景色状态: 阈值切换, 只在跨过 scrollDistance 时切换一次
+// 避免每帧 computed 计算 + hexToRgba 开销
+const bgOpaque = computed(() => {
+  if (!props.scrollAnimated) return true
+  return currentScrollTop.value >= props.scrollDistance
 })
 
-// 背景色优先级: bgColor (固定) > scrollAnimated (hex+opacity) > scrollBgColor (默认)
+// 背景色优先级: bgColor (固定) > scrollAnimated (阈值切换) > scrollBgColor (默认)
 const navbarStyle = computed(() => {
   const base = {
-    height: nav.value.menuButtonBottom + 8 + 'px'
-  }
-  if (props.bgColor) {
-    base.backgroundColor = props.bgColor
-  } else if (props.scrollAnimated) {
-    base.backgroundColor = hexToRgba(props.scrollBgColor, bgOpacity.value)
-  } else {
-    base.backgroundColor = props.scrollBgColor
+    height: nav.value.menuButtonBottom + 8 + 'px',
+    backgroundColor: props.bgColor
+      ? props.bgColor
+      : props.scrollAnimated
+        ? (bgOpaque.value ? props.scrollBgColor : 'transparent')
+        : props.scrollBgColor,
   }
   return base
 })
-
-// hex → rgba
-const hexToRgba = (hex, opacity) => {
-  let h = hex.replace('#', '')
-  if (h.length === 3) h = h.split('').map(c => c + c).join('')
-  const r = parseInt(h.slice(0, 2), 16)
-  const g = parseInt(h.slice(2, 4), 16)
-  const b = parseInt(h.slice(4, 6), 16)
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`
-}
 
 /** 返回按钮: 优先 emit 让父组件自定义处理, 否则兜底 navigateBack */
 const handleBack = () => {
@@ -136,7 +124,7 @@ const handleSearch = () => {
   left: 0;
   right: 0;
   z-index: 999;
-  transition: background-color 0.08s linear;
+  transition: background-color 300ms ease-out;
 }
 
 /* ========== 导航栏内容行 (flex: 左右正常布局, 中间 absolute 脱离) ========== */
