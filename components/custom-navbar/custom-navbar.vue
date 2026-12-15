@@ -190,7 +190,7 @@ const handleSearch = () => {
   border: 1rpx solid #ccc;
   font-size: 24rpx;
   border-radius: 32rpx;
-  background-color: #ffffff99;
+  background-color: #ffffff66;
   backdrop-filter: blur(4rpx);
   position: absolute;
   padding-left: 28rpx;

@@ -7,18 +7,7 @@
     "transformPx": false,
     "mp-weixin": {
         "appid": "wxf8281ccbcb0dc5eb",
-        "renderer": "skyline",
-        "componentFramework": "glass-easel",
-        "glassEaselWebview": true,
         "lazyCodeLoading": "requiredComponents",
-        "rendererOptions": {
-            "skyline": {
-                "defaultDisplayBlock": true,
-                "defaultContentBox": true,
-                "tagNameStyleIsolation": "legacy",
-                "enableScrollViewAutoSize": true
-            }
-        },
         "requiredPrivateInfos": [
             "getLocation"
         ],

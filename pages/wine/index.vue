@@ -2,66 +2,64 @@
   <custom-navbar title="酒库" :show-back="false" show-search scroll-animated :scroll-top="navScrollTop"
     :scroll-distance="100" scroll-bg-color="#ffffff" search-placeholder="试试搜索 送礼推荐" />
 
-  <scroll-view type="custom" scroll-y class="wine-page" :scroll-into-view="outerScrollId" :scroll-into-view-offset="-94"
-    scroll-with-animation :show-scrollbar="false" @scroll="onOuterScroll" :style="{ height: nav.windowHeight + 'px' }">
-
-    <!-- B. banner -->
+  <!-- 外层 scroll-view 只负责滚 banner, section-c + D1/D2 用 CSS sticky 吸顶 -->
+  <scroll-view scroll-y :show-scrollbar="false" class="wine-page" @scroll="onOuterScroll">
+    <!-- A banner (可滚走) -->
     <swiper class="banner" autoplay circular>
       <swiper-item v-for="b in banners" :key="b.id">
         <image class="banner-img" :src="b.img" mode="aspectFill" />
       </swiper-item>
     </swiper>
 
-    <!-- C sticky + D body -->
-    <sticky-section>
-      <sticky-header :offset-top="nav.navigationBarHeight">
-        <view class="section-c">
-          <view class="delivery-bar">
-            <view class="addr">
-              <uni-icons type="location-filled" size="16" color="#241DC2" />
-              <text class="addr-text">山西国际大厦店</text>
-              <text class="addr-dist">距您 1.2km</text>
-              <uni-icons type="right" size="12" color="#999" />
-            </view>
-            <view class="mode-switch">
-              <view class="mode-item" :class="{ active: deliveryMode === 'pickup' }" @tap="deliveryMode = 'pickup'">自取
-              </view>
-              <view class="mode-item" :class="{ active: deliveryMode === 'delivery' }" @tap="deliveryMode = 'delivery'">
-                配送</view>
-            </view>
+    <!-- B sticky-container: section-c + D1/D2 整体吸顶, position: sticky top: 0 刚好贴在 custom-navbar 底部 -->
+    <view class="sticky-container">
+      <view class="section-c">
+        <view class="delivery-bar">
+          <view class="addr">
+            <uni-icons type="location-filled" size="16" color="#241DC2" />
+            <text class="addr-text">山西国际大厦店</text>
+            <text class="addr-dist">距您 1.2km</text>
+            <uni-icons type="right" size="12" color="#999" />
           </view>
-          <view class="top-cats">
-            <scroll-view scroll-x class="top-cats-scroll" :show-scrollbar="false">
-              <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat"
-                :class="{ active: activeTopIdx === i }" @tap="onTopCatTap(i)">
-                <text>{{ cat.name }}</text>
-                <view v-if="activeTopIdx === i" class="top-cat-bar" />
-              </view>
-            </scroll-view>
-            <view class="expand-btn" @tap="showAllCats = true">
-              <uni-icons type="bars" size="16" color="#333" />
+          <view class="mode-switch">
+            <view class="mode-item" :class="{ active: deliveryMode === 'pickup' }" @tap="deliveryMode = 'pickup'">自取
             </view>
+            <view class="mode-item" :class="{ active: deliveryMode === 'delivery' }"
+              @tap="deliveryMode = 'delivery'">
+              配送</view>
           </view>
         </view>
-      </sticky-header>
+        <view class="top-cats">
+          <scroll-view scroll-x class="top-cats-scroll" :show-scrollbar="false">
+            <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat"
+              :class="{ active: activeTopIdx === i }" @tap="onTopCatTap(i)">
+              <text>{{ cat.name }}</text>
+              <view v-if="activeTopIdx === i" class="top-cat-bar" />
+            </view>
+          </scroll-view>
+          <view class="expand-btn" @tap="showAllCats = true">
+            <uni-icons type="bars" size="16" color="#333" />
+          </view>
+        </view>
+      </view>
 
-      <!-- D body -->
+      <!-- section-body: flex column 内的 flex:1, 填满吸顶后 sticky-container 的剩余空间 -->
       <view class="section-body">
-        <view v-if="d1Stuck" class="side-cats-ph" :style="{ height: bodyHeight + 'px' }" />
-
-        <scroll-view scroll-y="true" type="list" :show-scrollbar="false" class="side-cats"
-          :class="{ 'side-cats--fixed': d1Stuck }"
-          :style="{ height: bodyHeight + 'px', ...(d1Stuck ? { top: stickyD1Top + 4 + 'px' } : {}) }"
-          :scroll-into-view="'side-' + activeSubIdx" scroll-with-animation @touchmove.stop.prevent>
+        <!-- D1: 左侧分类 (WebView 下独立 scroll-view, 无手势协商) -->
+        <scroll-view scroll-y :show-scrollbar="false" class="side-cats"
+          :scroll-into-view="'side-' + activeSubIdx" scroll-with-animation>
           <view v-for="(sub, i) in currentTopData.subCategories" :key="sub.id" :id="'side-' + i" class="side-cat"
             :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">
             {{ sub.name }}
           </view>
         </scroll-view>
 
-        <view class="product-list">
+        <!-- D2: 右侧商品列表, 独立 scroll-view, 与 D1 双向联动 -->
+        <scroll-view scroll-y :show-scrollbar="false" class="product-list"
+          :scroll-into-view="d2ScrollId" scroll-with-animation
+          @scroll="onProductScroll">
           <view v-for="(sub, gi) in currentTopData.subCategories" :key="sub.id" :id="'group-' + gi"
-            class="product-group" :style="{ scrollMarginTop: stickyD1Top + 'px' }">
+            class="product-group">
             <view class="group-title">{{ sub.name }}</view>
             <view v-for="p in sub.products" :key="p.id" class="product-card">
               <image class="product-img" :src="p.img" mode="aspectFill" />
@@ -76,9 +74,9 @@
             </view>
           </view>
           <view class="product-list-bottom" />
-        </view>
+        </scroll-view>
       </view>
-    </sticky-section>
+    </view>
   </scroll-view>
 
   <!-- E. 展开分类 -->
@@ -94,11 +92,10 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, getCurrentInstance, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted } from 'vue'
 import { getNavInfo } from '@/utils/nav'
 
 const nav = getNavInfo()
-const instance = getCurrentInstance()
 
 // ===== 数据 =====
 const IMG = 'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=300'
@@ -146,34 +143,35 @@ const activeSubIdx = ref(0)
 const deliveryMode = ref('delivery')
 const showAllCats = ref(false)
 const navScrollTop = ref(0)
-const d1Stuck = ref(false)
+const d2ScrollId = ref('')
+const d2ScrollTop = ref(0)
+let d2GroupYs = []
+let d2Animating = false
 
-// ===== 测量 & 计算 =====
-const sectionCHeight = ref(90)
-const bannerHeight = computed(() => nav.windowWidth * 500 / 750)
-const stickyD1Top = computed(() => nav.navigationBarHeight + sectionCHeight.value)
-const bodyHeight = computed(() => nav.windowHeight - stickyD1Top.value)
-const D1_STICK_THRESHOLD = computed(() => bannerHeight.value - nav.navigationBarHeight)
+// ===== 计算 =====
 const currentTopData = computed(() =>
   topCategoryData[topCategories[activeTopIdx.value]?.id] || { subCategories: [] }
 )
 
-// ===== 滚动联动 =====
-const outerScrollId = ref('')
-const groupScrollTops = ref([])
+// ===== 外层 scroll-view 滚动: 驱动 custom-navbar 背景色动画 =====
 const onOuterScroll = (e) => {
-  const st = e.detail.scrollTop
-  navScrollTop.value = st
-  d1Stuck.value = st >= D1_STICK_THRESHOLD.value
+  navScrollTop.value = e.detail.scrollTop
+}
 
-  if (!groupScrollTops.value.length) return
-  const threshold = stickyD1Top.value + 10
+// ===== D2 滚动 → 联动 D1 高亮 =====
+let _lastHighlightIdx = -1
+const onProductScroll = (e) => {
+  d2ScrollTop.value = e.detail.scrollTop
+  if (!d2GroupYs.length || d2Animating) return
   let idx = 0
-  for (let i = 0; i < groupScrollTops.value.length; i++) {
-    if (groupScrollTops.value[i] <= threshold) idx = i
+  for (let i = 0; i < d2GroupYs.length; i++) {
+    if (d2GroupYs[i] <= d2ScrollTop.value + 1) idx = i
     else break
   }
-  if (idx !== activeSubIdx.value) activeSubIdx.value = idx
+  if (idx !== _lastHighlightIdx) {
+    _lastHighlightIdx = idx
+    activeSubIdx.value = idx
+  }
 }
 
 // ===== 事件 =====
@@ -181,50 +179,72 @@ const onTopCatTap = (i) => {
   if (i === activeTopIdx.value) return
   activeTopIdx.value = i
   activeSubIdx.value = 0
-  outerScrollId.value = ''
-  nextTick(calcGroupTops)
+  _lastHighlightIdx = 0
+  d2ScrollTop.value = 0
+  d2ScrollId.value = ''
+  d2Animating = true
+  nextTick(() => {
+    d2ScrollId.value = 'group-0'
+    calcD2GroupYs()
+  })
+  setTimeout(() => { d2Animating = false }, 500)
 }
+
 const onSideCatTap = (i) => {
   activeSubIdx.value = i
-  outerScrollId.value = ''
-  nextTick(() => { outerScrollId.value = 'group-' + i })
+  _lastHighlightIdx = i
+  d2Animating = true
+  d2ScrollId.value = ''
+  nextTick(() => { d2ScrollId.value = 'group-' + i })
+  setTimeout(() => { d2Animating = false }, 500)
 }
-const calcGroupTops = () => {
-  uni.createSelectorQuery().in(instance)
-    .selectAll('.product-group').boundingClientRect()
-    .exec((res) => {
-      const groups = res[0]
-      groupScrollTops.value = groups?.length ? groups.map(r => r.top) : []
-    })
+
+// 测 D2 内各 group 相对 D2 内容顶部的 y
+// WebView 下所有 DOM 节点始终可用, 不需要滚顶或 .in()
+const calcD2GroupYs = () => {
+  nextTick(() => {
+    uni.createSelectorQuery()
+      .select('.product-list').boundingClientRect()
+      .selectAll('.product-group').boundingClientRect()
+      .exec((res) => {
+        const d2 = res[0]
+        const groups = res[1]
+        if (!d2 || !groups?.length) return
+        // group.top - d2.top = group 在 D2 视口中的位置 (两者都相对视口)
+        // 加上当前 D2 scrollTop 修正为 D2 内容坐标系
+        d2GroupYs = groups.map(g => Math.round(g.top - d2.top + d2ScrollTop.value))
+      })
+  })
 }
+
 const addCart = (p) => {
   uni.showToast({ title: `已加入 ${p.name}`, icon: 'none', duration: 800 })
 }
 
 // ===== 生命周期 =====
 onMounted(() => {
-  uni.createSelectorQuery().in(instance).select('.section-c').boundingClientRect((rect) => {
-    if (rect?.height) sectionCHeight.value = rect.height
-    setTimeout(() => calcGroupTops(), 100)
-  }).exec()
+  setTimeout(calcD2GroupYs, 300)
 })
 </script>
 
 <style scoped>
+/* wine-page 撑满 custom-navbar 下方到屏幕底部, scroll-view 用 height:100% 继承 */
 .wine-page {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
+  height: 100%;
   background: #f5f5f7;
   box-sizing: border-box;
 }
 
-/* B banner */
+/* B banner (可滚走, 500rpx 固定高) */
 .banner {
   width: 100%;
   height: 500rpx;
+  flex-shrink: 0;
 }
 
 .banner-img {
@@ -232,10 +252,22 @@ onMounted(() => {
   height: 100%;
 }
 
-/* C section-c sticky */
-.section-c {
+/* sticky-container: banner 滚走后吸顶到 scroll-view 顶部 (= custom-navbar 底部)
+   height 撑满 scroll-view 的可视区域, 这样 section-body 才能填满剩余空间 */
+.sticky-container {
+  position: sticky;
+  top: 0;
   z-index: 100;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* C section-c */
+.section-c {
   background: #fff;
+  flex-shrink: 0;
 }
 
 .delivery-bar {
@@ -342,28 +374,20 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-/* D section-body */
+/* section-body: sticky-container 的 flex:1, 填满 section-c 下方的剩余空间 */
 .section-body {
   display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
   background: #f5f5f7;
 }
 
-.side-cats-ph {
-  width: 180rpx;
-  flex-shrink: 0;
-}
-
+/* D1 side-cats */
 .side-cats {
   width: 180rpx;
   background: #fff;
   flex-shrink: 0;
-  z-index: 99;
-}
-
-.side-cats.side-cats--fixed {
-  position: fixed;
-  left: 0;
-  z-index: 99;
 }
 
 .side-cat {
@@ -384,7 +408,7 @@ onMounted(() => {
   font-size: 26rpx;
 }
 
-/* D2 product */
+/* D2 product-list */
 .product-list {
   flex: 1;
 }

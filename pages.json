@@ -3,8 +3,7 @@
         {
             "path": "pages/home/index",
             "style": {
-                "navigationBarTitleText": "首页",
-                "renderer": "webview"
+                "navigationBarTitleText": "首页"
             }
         },
         {
@@ -28,16 +27,14 @@
         {
             "path": "pages/my/index",
             "style": {
-                "navigationBarTitleText": "我的",
-                "renderer": "webview"
+                "navigationBarTitleText": "我的"
             }
         },
         {
             "path": "pages-sub/common/webview",
             "style": {
                 "navigationBarTitleText": "",
-                "navigationStyle": "default",
-                "renderer": "webview"
+                "navigationStyle": "default"
             }
         }
     ],
@@ -49,29 +46,25 @@
                 {
                     "path": "address/addressList",
                     "style": {
-                        "navigationBarTitleText": "我的收货地址",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "我的收货地址"
                     }
                 },
                 {
                     "path": "address/selectAddress",
                     "style": {
-                        "navigationBarTitleText": "选择收货地址",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "选择收货地址"
                     }
                 },
                 {
                     "path": "address/mapAddress",
                     "style": {
-                        "navigationBarTitleText": "选择收货地址",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "选择收货地址"
                     }
                 },
                 {
                     "path": "address/editAddress",
                     "style": {
-                        "navigationBarTitleText": "",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "编辑收货地址"
                     }
                 },
                 {
@@ -209,22 +202,19 @@
                 {
                     "path": "details/details",
                     "style": {
-                        "navigationBarTitleText": "订单详情",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "订单详情"
                     }
                 },
                 {
                     "path": "evaluate/index",
                     "style": {
-                        "navigationBarTitleText": "订单评价",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "订单评价"
                     }
                 },
                 {
                     "path": "return/return",
                     "style": {
-                        "navigationBarTitleText": "售后详情",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "售后详情"
                     }
                 }
             ]
@@ -236,29 +226,25 @@
                 {
                     "path": "equity",
                     "style": {
-                        "navigationBarTitleText": "会员权益",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "会员权益"
                     }
                 },
                 {
                     "path": "record",
                     "style": {
-                        "navigationBarTitleText": "会员记录",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "会员记录"
                     }
                 },
                 {
                     "path": "refund",
                     "style": {
-                        "navigationBarTitleText": "省钱退差",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "省钱退差"
                     }
                 },
                 {
                     "path": "savingDetails",
                     "style": {
-                        "navigationBarTitleText": "省钱明细",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "省钱明细"
                     }
                 }
             ]
@@ -295,40 +281,35 @@
                     "path": "list",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "客留订单",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "客留订单"
                     }
                 },
                 {
                     "path": "overview",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "客留明细",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "客留明细"
                     }
                 },
                 {
                     "path": "detail",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "客留详情",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "客留详情"
                     }
                 },
                 {
                     "path": "apply",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "申请提货",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "申请提货"
                     }
                 },
                 {
                     "path": "success",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "提货成功",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "提货成功"
                     }
                 }
             ]
@@ -341,64 +322,56 @@
                     "path": "index",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "商品提货卡",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "商品提货卡"
                     }
                 },
                 {
                     "path": "goodsDetail/index",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "商品详情",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "商品详情"
                     }
                 },
                 {
                     "path": "confirmOrder/index",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "确认订单",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "确认订单"
                     }
                 },
                 {
                     "path": "tradeSuccess/index",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "交易完成",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "交易完成"
                     }
                 },
                 {
                     "path": "search/search",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "搜索商品",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "搜索商品"
                     }
                 },
                 {
                     "path": "pickupCardRecord/pickupCardList",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "商品提货卡记录",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "商品提货卡记录"
                     }
                 },
                 {
                     "path": "pickupCardRecord/pickupCardDetail",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "提货卡详情",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "提货卡详情"
                     }
                 },
                 {
                     "path": "pickupCardRecord/returnApply",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "退卡申请",
-                        "renderer": "skyline"
+                        "navigationBarTitleText": "退卡申请"
                     }
                 }
             ]
@@ -411,8 +384,7 @@
                     "path": "list",
                     "style": {
                         "navigationStyle": "custom",
-                        "navigationBarTitleText": "选择门店",
-                        "renderer": "webview"
+                        "navigationBarTitleText": "选择门店"
                     }
                 },
                 {

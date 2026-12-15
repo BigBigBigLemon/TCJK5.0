@@ -26,11 +26,11 @@
       </view>
     </view>
 
-    <!-- Tabs sticky -->
-    <sticky-header v-if="userStore.isLogin">
+    <!-- Tabs sticky (WebView 兼容: 用 CSS position: sticky, 因为 scroll-view 顶部就是 custom-navbar 底部, 所以 top: 0) -->
+    <view class="tabs-sticky" v-if="userStore.isLogin">
       <custom-tabs v-model:active="tabsActive" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
         :show-shadow="true" @change="orderScrollTop = 0" />
-    </sticky-header>
+    </view>
 
     <!-- 订单列表 -->
     <view class="root" v-if="userStore.isLogin">
@@ -250,6 +250,14 @@ onUnmounted(() => { intervalMap.forEach(t => clearInterval(t)); intervalMap.clea
 </script>
 
 <style scoped>
+/* sticky tabs: CSS position: sticky, scroll-view 顶部=custom-navbar 底部, 所以 top: 0 */
+.tabs-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--color-bg);
+}
+
 .root {
   background-color: var(--color-bg);
   overflow: hidden;
