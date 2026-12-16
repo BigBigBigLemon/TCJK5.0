@@ -1077,7 +1077,6 @@ export default {
 .umi-barcode-wrap {
 	position: relative;
 	overflow: hidden;
-	width: 100% !important;
 }
 
 .umi-barcode {

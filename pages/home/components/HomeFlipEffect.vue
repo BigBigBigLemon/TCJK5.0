@@ -44,13 +44,15 @@
       <!-- ====== 翻转卡片层 (WebView 3D 翻转) ====== -->
       <view class="flip-card-overturn" @click="handleCardClick">
         <view class="flip-card-inner" :style="{ transform: isFront ? 'rotateY(0deg)' : 'rotateY(180deg)' }">
-          <view class="flip-card-face flip-card-front" @click.stop="flip">
+          <view class="flip-card-face flip-card-front">
             <image v-if="data.mainPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.mainPic"
               mode="aspectFill" />
+            <view class="flip-hint flip-hint--front" @click.stop="flip" />
           </view>
-          <view class="flip-card-face flip-card-back" @click.stop="flip">
+          <view class="flip-card-face flip-card-back">
             <image v-if="data.secPic" class="flip-card-img" lazy-load :lazy-load-margin="1" :src="data.secPic"
               mode="aspectFill" />
+            <view class="flip-hint flip-hint--back" @click.stop="flip" />
           </view>
         </view>
       </view>
@@ -112,9 +114,9 @@ const isBack = computed(() => !isFront.value)
 const flip = () => { isFront.value = !isFront.value }
 
 const handleCardClick = () => {
-  if (props.data?.productId) {
-    uni.showToast({ title: '跳转商品: ' + props.data.productId, icon: 'none' })
-  }
+  const code = props.data?.productId
+  if (!code) return
+  uni.navigateTo({ url: `/pages-sub/product/detail?productCode=${code}` })
 }
 </script>
 
@@ -185,6 +187,26 @@ const handleCardClick = () => {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* ====== 翻转小角标 (50rpx × 50rpx) ====== */
+.flip-hint {
+  position: absolute;
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flip-hint--front {
+  right: 0;
+  bottom: 0;
+}
+
+.flip-hint--back {
+  left: 0;
+  bottom: 0;
 }
 
 /* ====== flipCard 装饰层 ====== */

@@ -498,4 +498,9 @@ page {
 .pointer-events-none {
   pointer-events: none;
 }
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  color: transparent;
+}
 </style>

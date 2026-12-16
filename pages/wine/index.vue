@@ -1,85 +1,84 @@
 ﻿<template>
-  <custom-navbar title="酒库" :show-back="false" show-search scroll-animated :scroll-top="navScrollTop"
-    :scroll-distance="100" scroll-bg-color="#ffffff" search-placeholder="试试搜索 送礼推荐" />
+  <custom-navbar title="酒库" :show-back="false" show-search :bg-color="navbarBgColor" :needPlaceholder="false"
+    search-placeholder="试试搜索 送礼推荐" />
 
-  <!-- 外层 scroll-view 只负责滚 banner, section-c + D1/D2 用 CSS sticky 吸顶 -->
-  <scroll-view scroll-y :show-scrollbar="false" class="wine-page" @scroll="onOuterScroll">
-    <!-- A banner (可滚走) -->
-    <swiper class="banner" autoplay circular>
-      <swiper-item v-for="b in banners" :key="b.id">
-        <image class="banner-img" :src="b.img" mode="aspectFill" />
-      </swiper-item>
-    </swiper>
+  <swiper class="banner" autoplay circular>
+    <swiper-item v-for="(b, bi) in (appStore.initData?.topOrderPageAdvs)" :key="bi">
+      <image class="banner-img" :src="b.picUrl" mode="heightFix" />
+    </swiper-item>
+  </swiper>
 
-    <!-- B sticky-container: section-c + D1/D2 整体吸顶, position: sticky top: 0 刚好贴在 custom-navbar 底部 -->
-    <view class="sticky-container">
-      <view class="section-c">
-        <view class="delivery-bar">
-          <view class="addr">
-            <uni-icons type="location-filled" size="16" color="#241DC2" />
-            <text class="addr-text">山西国际大厦店</text>
-            <text class="addr-dist">距您 1.2km</text>
-            <uni-icons type="right" size="12" color="#999" />
-          </view>
-          <view class="mode-switch">
-            <view class="mode-item" :class="{ active: deliveryMode === 'pickup' }" @tap="deliveryMode = 'pickup'">自取
-            </view>
-            <view class="mode-item" :class="{ active: deliveryMode === 'delivery' }"
-              @tap="deliveryMode = 'delivery'">
-              配送</view>
-          </view>
-        </view>
-        <view class="top-cats">
-          <scroll-view scroll-x class="top-cats-scroll" :show-scrollbar="false">
-            <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat"
-              :class="{ active: activeTopIdx === i }" @tap="onTopCatTap(i)">
-              <text>{{ cat.name }}</text>
-              <view v-if="activeTopIdx === i" class="top-cat-bar" />
-            </view>
-          </scroll-view>
-          <view class="expand-btn" @tap="showAllCats = true">
-            <uni-icons type="bars" size="16" color="#333" />
-          </view>
-        </view>
-      </view>
-
-      <!-- section-body: flex column 内的 flex:1, 填满吸顶后 sticky-container 的剩余空间 -->
-      <view class="section-body">
-        <!-- D1: 左侧分类 (WebView 下独立 scroll-view, 无手势协商) -->
-        <scroll-view scroll-y :show-scrollbar="false" class="side-cats"
-          :scroll-into-view="'side-' + activeSubIdx" scroll-with-animation>
-          <view v-for="(sub, i) in currentTopData.subCategories" :key="sub.id" :id="'side-' + i" class="side-cat"
-            :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">
-            {{ sub.name }}
-          </view>
-        </scroll-view>
-
-        <!-- D2: 右侧商品列表, 独立 scroll-view, 与 D1 双向联动 -->
-        <scroll-view scroll-y :show-scrollbar="false" class="product-list"
-          :scroll-into-view="d2ScrollId" scroll-with-animation
-          @scroll="onProductScroll">
-          <view v-for="(sub, gi) in currentTopData.subCategories" :key="sub.id" :id="'group-' + gi"
-            class="product-group">
-            <view class="group-title">{{ sub.name }}</view>
-            <view v-for="p in sub.products" :key="p.id" class="product-card">
-              <image class="product-img" :src="p.img" mode="aspectFill" />
-              <view class="product-info">
-                <text class="product-name">{{ p.name }}</text>
-                <text class="product-desc">{{ p.desc }}</text>
-                <view class="product-bottom">
-                  <text class="product-price">¥{{ p.price }}</text>
-                  <view class="add-btn" @tap.stop="addCart(p)">+</view>
-                </view>
-              </view>
-            </view>
-          </view>
-          <view class="product-list-bottom" />
-        </scroll-view>
-      </view>
+  <view class="wine-sheet" :class="{ 'wine-sheet--animating': animating, 'wine-sheet--expanded': isSheetExpanded }"
+    :style="{ top: sheetTop + 'px' }" @touchstart="onSheetTouchStart" @touchmove="onSheetTouchMove"
+    @touchend="onSheetTouchEnd" @touchcancel="onSheetTouchEnd">
+    <view class="sheet-handle">
+      <view class="handle-bar" />
     </view>
-  </scroll-view>
+    <view class="section-c">
+      <view class="delivery-bar">
+        <view class="addr">
+          <!-- 上半: 位置 + 地址/门店名 + 箭头 -->
+          <view class="addr-top">
+            <uni-icons type="location" size="16" color="#111111" />
+            <template v-if="deliveryMode === 'delivery'">
+              <text class="addr-text">{{ displayAddress }}</text>
+            </template>
+            <template v-else>
+              <text class="addr-text">{{ currentDepot?.name || '选择门店' }}</text>
+            </template>
+            <uni-icons type="right" size="12" color="#000" />
+            <text v-if="deliveryMode === 'delivery'" class="addr-store">{{ currentDepot.shortName }}</text>
+          </view>
+          <!-- 下半: tag + 配送/自取信息 -->
+          <view class="addr-bottom">
+            <text class="addr-tag">{{ deliveryMode === 'delivery' ? '配送' : '自取' }}</text>
+            <text v-if="deliveryMode === 'delivery'" class="addr-info">
+              <text v-if="currentDepot?.durationCount">{{ currentDepot.durationCount }}单</text>配送中
+              <text v-if="currentDepot?.deliveriesTime"> · 预计{{ currentDepot.deliveriesTime }}</text>
+            </text>
+            <text v-else class="addr-info">{{ pickupAddress }}</text>
+          </view>
+        </view>
+        <view class="mode-switch" data-interactive>
+          <view class="mode-slider" :class="{ 'mode-slider-right': deliveryMode === 'delivery' }"></view>
+          <view class="mode-item" :class="{ active: deliveryMode === 'pickup' }" @tap="deliveryMode = 'pickup'">自取
+          </view>
+          <view class="mode-item" :class="{ active: deliveryMode === 'delivery' }" @tap="deliveryMode = 'delivery'">配送
+          </view>
+        </view>
+      </view>
+      <view class="top-cats">
+        <scroll-view scroll-x class="top-cats-scroll" :show-scrollbar="false" data-interactive>
+          <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat" :class="{ active: activeTopIdx === i }"
+            @tap="onTopCatTap(i)">
+            <image class="top-cat-img" :src="cat.logo" mode="aspectFit" />
+            <text class="top-cat-name">{{ cat.name }}</text>
+          </view>
+        </scroll-view>
+        <view class="expand-btn" @tap="showAllCats = true" data-interactive>
+          <text>展\n开</text>
+          <uni-icons type="down" size="14" color="#333" />
+        </view>
+      </view>
 
-  <!-- E. 展开分类 -->
+    </view>
+    <view class="section-body" data-interactive>
+      <scroll-view scroll-y :show-scrollbar="false" class="side-cats" :scroll-into-view="'side-' + activeSubIdx"
+        scroll-with-animation>
+        <view v-for="(brand, i) in productStore.productList" :key="brand.id" :id="'side-' + i" class="side-cat"
+          :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">{{ brand.name }}</view>
+      </scroll-view>
+      <scroll-view scroll-y :show-scrollbar="false" class="product-list"
+        :scroll-into-view="d2ScrollId" scroll-with-animation @scroll="onProductScroll">
+        <view v-for="(p, i) in productStore.productList" :key="p.id" :id="'group-' + i" class="product-group">
+          <view class="group-title">{{ p.name }}</view>
+          <goods-item v-for="item in (p.products || [])" :key="item.productId" :item="item" @add-cart="addCart" />
+        </view>
+        <view class="product-list-bottom" />
+      </scroll-view>
+    </view>
+  </view>
+
   <view v-if="showAllCats" class="cat-mask" @tap="showAllCats = false">
     <view class="cat-panel" @tap.stop>
       <view class="cat-panel-title">全部分类</view>
@@ -94,79 +93,108 @@
 <script setup>
 import { ref, computed, nextTick, onMounted } from 'vue'
 import { getNavInfo } from '@/utils/nav'
+import { useAddressStore } from '@/store/address'
+import { useAppStore } from '@/store/app'
+import { useDepotStore } from '@/store/depot'
+import { useLocateStore } from '@/store/locate'
+import { useProductStore } from '@/store/product'
 
+const addressStore = useAddressStore()
+const locateStore = useLocateStore()
+const depotStore = useDepotStore()
+const productStore = useProductStore()
+
+const appStore = useAppStore()
 const nav = getNavInfo()
 
-// ===== 数据 =====
-const IMG = 'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=300'
-const banners = [
-  { id: 1, img: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=750' },
-  { id: 2, img: 'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=750' },
-]
-const topCategories = [
-  { id: 'baijiu', name: '白酒' },
-  { id: 'hongjiu', name: '红酒' },
-  { id: 'yangjiu', name: '洋酒' },
-  { id: 'pijiu', name: '啤酒' },
-]
-const CATS = [
-  ['茅台', '五粮液', '汾酒', '泸州老窖', '洋河', '剑南春', '西凤酒', '古井贡', '董酒', '习酒'],
-  ['法国', '意大利', '西班牙', '智利', '澳大利亚', '美国', '阿根廷'],
-  ['威士忌', '伏特加', '金酒', '朗姆酒', '龙舌兰', '清酒', '梅酒'],
-  ['进口啤酒', '国产啤酒'],
-]
-const makeProducts = (prefix, count) =>
-  Array.from({ length: count }, (_, i) => ({
-    id: `${prefix}-${i}`,
-    name: `${prefix} 商品 ${i + 1}`,
-    desc: `${500 + i * 100}ml`,
-    price: 99 + i * 50,
-    img: IMG,
-  }))
-const topCategoryData = Object.fromEntries(
-  topCategories.map((cat, ci) => [
-    cat.id,
-    {
-      name: cat.name,
-      subCategories: CATS[ci].map((name, si) => ({
-        id: `${cat.id}-${si}`,
-        name,
-        products: makeProducts(`${cat.id}-${si}`, 2 + si % 3),
-      })),
-    },
-  ]),
-)
+// ===== 状态 (brandStock 接口返回后填充) =====
+const topCategories = ref([])
+const topCategoryData = ref({})
+
+// ===== 常量 =====
+const _r = (uni.getSystemInfoSync().windowWidth || 375) / 750
+const sheetTopMin = nav.navigationBarHeight
+const sheetTopMax = Math.round(490 * _r)
+const SHEET_RANGE = sheetTopMax - sheetTopMin
+const VEL_THRESHOLD = 0.3
+const DRAG_THRESHOLD = 5
 
 // ===== 状态 =====
+const sheetTop = ref(sheetTopMax)
+const animating = ref(false)
 const activeTopIdx = ref(0)
 const activeSubIdx = ref(0)
 const deliveryMode = ref('delivery')
 const showAllCats = ref(false)
-const navScrollTop = ref(0)
 const d2ScrollId = ref('')
-const d2ScrollTop = ref(0)
-let d2GroupYs = []
-let d2Animating = false
+let d2GroupYs = [], d2Animating = false, _lastHighlightIdx = -1
+const navbarBgColor = computed(() => {
+  const ratio = SHEET_RANGE > 0 ? 1 - (sheetTop.value - sheetTopMin) / SHEET_RANGE : 1
+  const alpha = Math.round(Math.max(0, Math.min(1, ratio)) * 255)
+  return `rgba(255,255,255,${alpha / 255})`
+})
+const isSheetExpanded = computed(() => Math.abs(sheetTop.value - sheetTopMin) < 1)
 
-// ===== 计算 =====
-const currentTopData = computed(() =>
-  topCategoryData[topCategories[activeTopIdx.value]?.id] || { subCategories: [] }
-)
+// ===== 门店信息 =====
+const currentDepot = computed(() => {
+  return deliveryMode.value === 'delivery'
+    ? (depotStore.chosenDeliveryDepot || depotStore.recommendDepot)
+    : (depotStore.chosenPickupDepot || depotStore.recommendDepot)
+})
+const pickupAddress = computed(() => {
+  const addr = currentDepot.value?.address || ''
+  if (!addr) return ''
+  const idx = addr.indexOf('市')
+  return idx > -1 ? addr.slice(idx + 1) : addr
+})
+const displayAddress = computed(() => {
+  const raw = addressStore.chosenAddress?.addressName
+  if (raw) return raw.split('&&')[0]
+  return locateStore.currentAddress || '未开启定位权限'
+})
 
-// ===== 外层 scroll-view 滚动: 驱动 custom-navbar 背景色动画 =====
-const onOuterScroll = (e) => {
-  navScrollTop.value = e.detail.scrollTop
+// ===== Sheet 拖拽 =====
+let _startY = 0, _startTop = 0, _startTime = 0, _dragging = false, _skipTouch = false
+const _isInteractive = (e) => (e.path || []).some(n => n.dataset && n.dataset.interactive !== undefined)
+
+const onSheetTouchStart = (e) => {
+  _skipTouch = _isInteractive(e)
+  if (_skipTouch) return
+  animating.value = false
+  _startY = e.touches[0].clientY
+  _startTop = sheetTop.value
+  _startTime = Date.now()
+  _dragging = false
 }
 
-// ===== D2 滚动 → 联动 D1 高亮 =====
-let _lastHighlightIdx = -1
+const onSheetTouchMove = (e) => {
+  if (_skipTouch) return
+  const dy = e.touches[0].clientY - _startY
+  if (Math.abs(dy) < DRAG_THRESHOLD) return
+  _dragging = true
+  sheetTop.value = Math.max(sheetTopMin, Math.min(sheetTopMax, _startTop + dy))
+}
+
+const onSheetTouchEnd = (e) => {
+  if (_skipTouch || !_dragging) return
+  animating.value = true
+  const dy = e.changedTouches[0].clientY - _startY
+  const velocity = dy / Math.max(1, Date.now() - _startTime)
+  const center = (sheetTopMin + sheetTopMax) / 2
+  const targetTop = velocity < -VEL_THRESHOLD ? sheetTopMin
+    : velocity > VEL_THRESHOLD ? sheetTopMax
+      : (sheetTop.value < center ? sheetTopMin : sheetTopMax)
+  sheetTop.value = targetTop
+  setTimeout(() => { animating.value = false }, 300)
+}
+
+// ===== D2→D1 联动 =====
 const onProductScroll = (e) => {
-  d2ScrollTop.value = e.detail.scrollTop
+  const top = e.detail.scrollTop
   if (!d2GroupYs.length || d2Animating) return
   let idx = 0
   for (let i = 0; i < d2GroupYs.length; i++) {
-    if (d2GroupYs[i] <= d2ScrollTop.value + 1) idx = i
-    else break
+    if (d2GroupYs[i] <= top + 1) idx = i; else break
   }
   if (idx !== _lastHighlightIdx) {
     _lastHighlightIdx = idx
@@ -174,100 +202,163 @@ const onProductScroll = (e) => {
   }
 }
 
+// ===== fetchProductList 参数构造 =====
+const _buildProductParams = (categoryId) => ({
+  keyword: '',
+  fields: [],
+  categoryId,
+  sort: 'DEFAULT_SORT',
+  page: 0,
+  pageSize: 10000,
+  depotProduct: false,
+  type: 1,
+  appChannel: 'WXA',
+  searchChannel: 'WXA',
+  stockChannel: 'NORMAL',
+  userFirstOrder: false,
+})
+
 // ===== 事件 =====
-const onTopCatTap = (i) => {
+const _resetD2Anim = () => { d2Animating = true; setTimeout(() => { d2Animating = false }, 500) }
+
+const onTopCatTap = async (i) => {
   if (i === activeTopIdx.value) return
-  activeTopIdx.value = i
-  activeSubIdx.value = 0
-  _lastHighlightIdx = 0
-  d2ScrollTop.value = 0
+  activeTopIdx.value = i; activeSubIdx.value = 0; _lastHighlightIdx = 0
   d2ScrollId.value = ''
-  d2Animating = true
-  nextTick(() => {
-    d2ScrollId.value = 'group-0'
-    calcD2GroupYs()
-  })
-  setTimeout(() => { d2Animating = false }, 500)
+  const catId = topCategories.value[i]?.id
+  if (catId) {
+    try { await productStore.fetchProductList(_buildProductParams(catId)) } catch (_) { }
+  }
+  _resetD2Anim()
+  nextTick(() => { d2ScrollId.value = 'group-0'; calcD2GroupYs() })
 }
 
 const onSideCatTap = (i) => {
-  activeSubIdx.value = i
-  _lastHighlightIdx = i
-  d2Animating = true
+  activeSubIdx.value = i; _lastHighlightIdx = i
   d2ScrollId.value = ''
+  _resetD2Anim()
   nextTick(() => { d2ScrollId.value = 'group-' + i })
-  setTimeout(() => { d2Animating = false }, 500)
 }
 
-// 测 D2 内各 group 相对 D2 内容顶部的 y
-// WebView 下所有 DOM 节点始终可用, 不需要滚顶或 .in()
 const calcD2GroupYs = () => {
   nextTick(() => {
     uni.createSelectorQuery()
       .select('.product-list').boundingClientRect()
       .selectAll('.product-group').boundingClientRect()
       .exec((res) => {
-        const d2 = res[0]
-        const groups = res[1]
+        const [d2, groups] = res
         if (!d2 || !groups?.length) return
-        // group.top - d2.top = group 在 D2 视口中的位置 (两者都相对视口)
-        // 加上当前 D2 scrollTop 修正为 D2 内容坐标系
-        d2GroupYs = groups.map(g => Math.round(g.top - d2.top + d2ScrollTop.value))
+        d2GroupYs = groups.map(g => Math.round(g.top - d2.top))
       })
   })
 }
 
-const addCart = (p) => {
-  uni.showToast({ title: `已加入 ${p.name}`, icon: 'none', duration: 800 })
+const addCart = (p) => uni.showToast({ title: `已加入 ${p.name}`, icon: 'none', duration: 800 })
+
+// ===== brandStock → topCategories + topCategoryData 映射 =====
+// 接口返回: [{ id, name, maxNumber, brands: [{ id, name, sub }] }]
+const _mapBrandStock = (list) => {
+  if (!Array.isArray(list) || !list.length) return { cats: [], data: {} }
+  const cats = list.map(c => ({ id: c.id, name: c.name, logo: c.logo }))
+  const data = Object.fromEntries(
+    list.map(c => [c.id, {
+      name: c.name,
+      logo: c.logo,
+      maxNumber: c.maxNumber,
+      subCategories: (c.brands || []).map(b => ({
+        id: b.id, name: b.name,
+        products: b.sub || [],
+      })),
+    }])
+  )
+  return { cats, data }
 }
 
-// ===== 生命周期 =====
-onMounted(() => {
+onMounted(async () => {
+  const { loginLat, loginLon } = addressStore.currentAddress || {}
+  const depotCode = depotStore.recommendDepot?.depotCode
+  try {
+    const res = await productStore.fetchBrandStock({ lat: loginLat, lon: loginLon, depotCode })
+    const { cats, data } = _mapBrandStock(res)
+    topCategories.value = cats
+    topCategoryData.value = data
+    // 拉第一类商品
+    const firstCatId = cats[0]?.id
+    if (firstCatId) {
+      try { await productStore.fetchProductList(_buildProductParams(firstCatId)) } catch (_) { }
+    }
+  } catch (_) { }
   setTimeout(calcD2GroupYs, 300)
 })
 </script>
 
 <style scoped>
-/* wine-page 撑满 custom-navbar 下方到屏幕底部, scroll-view 用 height:100% 继承 */
-.wine-page {
+.banner {
   position: fixed;
-  top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 100%;
-  background: #f5f5f7;
-  box-sizing: border-box;
-}
-
-/* B banner (可滚走, 500rpx 固定高) */
-.banner {
+  top: 0;
   width: 100%;
   height: 500rpx;
-  flex-shrink: 0;
+  z-index: 1;
 }
 
 .banner-img {
-  width: 100%;
   height: 100%;
 }
 
-/* sticky-container: banner 滚走后吸顶到 scroll-view 顶部 (= custom-navbar 底部)
-   height 撑满 scroll-view 的可视区域, 这样 section-body 才能填满剩余空间 */
-.sticky-container {
-  position: sticky;
-  top: 0;
-  z-index: 100;
+.wine-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  box-sizing: border-box;
+  background: #fff;
+  border-top-left-radius: 24rpx;
+  border-top-right-radius: 24rpx;
+  box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, .08);
+  transition-property: top, border-top-left-radius, border-top-right-radius;
+  transition-timing-function: cubic-bezier(.16, 1, .3, 1);
+  transition-duration: 0
 }
 
-/* C section-c */
-.section-c {
-  background: #fff;
+.wine-sheet--animating {
+  transition-duration: 300ms
+}
+
+.wine-sheet--expanded {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0
+}
+
+.wine-sheet--expanded .sheet-handle {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0
+}
+
+.sheet-handle {
   flex-shrink: 0;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-top-left-radius: 24rpx;
+  border-top-right-radius: 24rpx
+}
+
+.handle-bar {
+  width: 64rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #ddd
+}
+
+.section-c {
+  flex-shrink: 0;
+  background: #fff
 }
 
 .delivery-bar {
@@ -275,119 +366,202 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
 }
 
 .addr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  overflow: hidden
+}
+
+.addr-top {
   display: flex;
   align-items: center;
-  gap: 8rpx;
-  flex: 1;
-  overflow: hidden;
+  gap: 6rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #222;
+  white-space: nowrap;
+  overflow: hidden
 }
 
 .addr-text {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #222;
-  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  max-width: 260rpx
 }
 
-.addr-dist {
+.addr-store {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32rpx;
+  padding: 0 12rpx;
+  margin-left: 16rpx;
+  font-size: 20rpx;
+  background-color: #FFD01C;
+  border-radius: 24rpx 12rpx 2rpx 24rpx;
+}
+
+.addr-store:after {
+  content: '';
+  width: 16rpx;
+  height: 16rpx;
+  margin-left: 8rpx;
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/icon-switch.png") center;
+  background-size: cover;
+}
+
+.addr-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
   font-size: 22rpx;
-  color: #999;
-  margin-left: 4rpx;
+  color: #888;
   white-space: nowrap;
+  overflow: hidden
+}
+
+.addr-tag {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32rpx;
+  padding: 0 12rpx;
+  margin-right: 8rpx;
+  font-size: 20rpx;
+  color: #757575;
+  border-radius: 24rpx 24rpx 2rpx 24rpx;
+  background-color: #F5F5F5;
+}
+
+.addr-info {
+  overflow: hidden;
+  text-overflow: ellipsis
 }
 
 .mode-switch {
+  position: relative;
   display: flex;
-  background: #f5f5f7;
-  border-radius: 30rpx;
-  padding: 4rpx;
-  flex-shrink: 0;
+  border: 1rpx solid #ececec;
+  border-radius: 40rpx;
+  padding: 8rpx;
+  overflow: hidden;
 }
 
 .mode-item {
-  padding: 10rpx 24rpx;
-  font-size: 24rpx;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 94rpx;
+  height: 48rpx;
+  z-index: 2;
   color: #666;
-  border-radius: 26rpx;
-  transition: all 0.2s;
+  font-size: 26rpx;
+  transition: color 0.25s cubic-bezier(.16, 1, .3, 1), font-weight 0.25s cubic-bezier(.16, 1, .3, 1)
+}
+
+.mode-item:active {
+  opacity: 0.7
 }
 
 .mode-item.active {
-  background: #fff;
-  color: #241DC2;
-  font-weight: 500;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+  color: #111;
+  font-weight: 600
+}
+
+.mode-slider {
+  position: absolute;
+  top: 8rpx;
+  left: 8rpx;
+  width: 94rpx;
+  height: 48rpx;
+  background-color: #FFD01C;
+  border-radius: 32rpx;
+  transition: transform 0.32s cubic-bezier(.34, 1.28, .64, 1);
+  z-index: 1;
+  will-change: transform
+}
+
+.mode-slider-right {
+  transform: translateX(94rpx);
 }
 
 .top-cats {
   display: flex;
   align-items: center;
-  padding: 0 16rpx;
-  height: 88rpx;
+  height: 128rpx
 }
 
 .top-cats-scroll {
   flex: 1;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .top-cat {
-  display: inline-block;
-  padding: 0 24rpx;
-  height: 88rpx;
-  line-height: 88rpx;
-  font-size: 28rpx;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 94rpx;
+  margin: 0 22rpx;
+  transition: all 0.3s ease
+}
+
+.top-cat-name {
+  font-size: 26rpx;
   color: #666;
+  transition: color .3s, font-weight .3s;
+}
+
+.top-cat-img {
   position: relative;
-  transition: color 0.2s;
+  width: 80rpx;
+  height: 72rpx;
+  border-radius: 12rpx;
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/liquor-bgimg.png") center;
+  background-size: 100% 100%;
 }
 
-.top-cat.active {
-  color: #222;
+.top-cat.active .top-cat-img {
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/liquor-bgimg-active.png");
+}
+
+.top-cat.active .top-cat-name {
+  color: #241DC2;
   font-weight: 600;
-  font-size: 30rpx;
-}
-
-.top-cat-bar {
-  position: absolute;
-  bottom: 12rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 36rpx;
-  height: 6rpx;
-  background: #241DC2;
-  border-radius: 3rpx;
 }
 
 .expand-btn {
   width: 64rpx;
-  height: 64rpx;
+  height: 128rpx;
+  font-size: 22rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
   margin-left: 8rpx;
-  border-left: 1rpx solid #eee;
   flex-shrink: 0;
+  box-shadow: -8rpx 0 8rpx 0 rgba(0, 0, 0, 0.08);
 }
 
-/* section-body: sticky-container 的 flex:1, 填满 section-c 下方的剩余空间 */
 .section-body {
   display: flex;
   flex-direction: row;
   flex: 1;
   min-height: 0;
-  background: #f5f5f7;
 }
 
-/* D1 side-cats */
 .side-cats {
   width: 180rpx;
-  background: #fff;
-  flex-shrink: 0;
+  flex-shrink: 0
 }
 
 .side-cat {
@@ -397,7 +571,7 @@ onMounted(() => {
   text-align: center;
   position: relative;
   border-left: 6rpx solid transparent;
-  transition: all 0.2s;
+  transition: all .2s
 }
 
 .side-cat.active {
@@ -405,27 +579,34 @@ onMounted(() => {
   color: #241DC2;
   font-weight: 600;
   border-left-color: #241DC2;
-  font-size: 26rpx;
+  font-size: 26rpx
 }
 
-/* D2 product-list */
 .product-list {
   flex: 1;
+  min-width: 0;
+  width: 0;
+
 }
 
 .product-list-bottom {
-  height: 50rpx;
+  height: 50rpx
 }
 
 .product-group {
-  padding: 0 24rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .group-title {
+  position: sticky;
+  top: -1rpx;
+  z-index: 2;
   font-size: 26rpx;
   font-weight: 600;
   color: #222;
-  padding: 24rpx 0 16rpx;
+  background: #fefefe;
+  padding: 10rpx 24rpx;
 }
 
 .product-card {
@@ -440,7 +621,7 @@ onMounted(() => {
   height: 160rpx;
   border-radius: 12rpx;
   flex-shrink: 0;
-  background: #eee;
+  background: #eee
 }
 
 .product-info {
@@ -448,7 +629,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
+  overflow: hidden
 }
 
 .product-name {
@@ -457,25 +638,25 @@ onMounted(() => {
   color: #222;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis
 }
 
 .product-desc {
   font-size: 22rpx;
   color: #999;
-  margin-top: 4rpx;
+  margin-top: 4rpx
 }
 
 .product-bottom {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: space-between
 }
 
 .product-price {
   font-size: 32rpx;
   color: #e4393c;
-  font-weight: 600;
+  font-weight: 600
 }
 
 .add-btn {
@@ -487,18 +668,17 @@ onMounted(() => {
   font-size: 32rpx;
   line-height: 40rpx;
   text-align: center;
-  font-weight: 300;
+  font-weight: 300
 }
 
-/* E cat expand popup */
 .cat-mask {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
-  z-index: 999;
+  background: rgba(0, 0, 0, .4);
+  z-index: 999
 }
 
 .cat-panel {
@@ -509,35 +689,35 @@ onMounted(() => {
   height: 100%;
   background: #fff;
   padding: 40rpx 32rpx;
-  box-sizing: border-box;
+  box-sizing: border-box
 }
 
 .cat-panel-title {
   font-size: 32rpx;
   font-weight: 600;
   color: #222;
-  margin-bottom: 32rpx;
+  margin-bottom: 32rpx
 }
 
 .cat-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 20rpx;
+  gap: 20rpx
 }
 
 .cat-grid-item {
-  width: calc((100% - 40rpx) / 3);
+  width: calc((100% - 40rpx)/3);
   height: 80rpx;
   line-height: 80rpx;
   text-align: center;
   background: #f5f5f7;
   border-radius: 12rpx;
   font-size: 26rpx;
-  color: #666;
+  color: #666
 }
 
 .cat-grid-item.active {
   background: #241DC2;
-  color: #fff;
+  color: #fff
 }
 </style>

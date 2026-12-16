@@ -314,7 +314,7 @@ const handleAddCart = (item) => {
 // ====== 初始化 ======
 onLoad(() => {
   appStore.fetchInit()
-  appStore.fetchInitByLocation()
+  // appStore.fetchInitByLocation()
   loadHistory()
 })
 </script>

@@ -23,7 +23,7 @@
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
                 <image v-if="item.Advcon?.[0]?.Pic" class="cg-channel__adv-img" :src="item.Advcon[0].Pic"
-                  mode="widthFix" lazy-load />
+                  mode="widthFix" lazy-load @load="measureHeights" />
               </view>
             </template>
           </view>
@@ -34,7 +34,7 @@
               <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
                 @click="goAdv(item)">
                 <image v-if="item.Advcon?.[0]?.Pic" class="cg-channel__adv-img" :src="item.Advcon[0].Pic"
-                  mode="widthFix" lazy-load />
+                  mode="widthFix" lazy-load @load="measureHeights" />
               </view>
             </template>
           </view>
@@ -45,7 +45,8 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch, nextTick, onMounted } from 'vue'
+import { getCurrentInstance } from 'vue'
 import { getNavInfo } from '@/utils/nav'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
@@ -53,33 +54,25 @@ const props = defineProps({ data: { type: Object, default: () => ({}) } })
 const tabs = computed(() => props.data?.Contents || [])
 const currentTab = ref(0)
 
-// ====== rpx → px 换算 (swiper height 必须是 px) ======
-const { windowWidth } = getNavInfo()
-const rpxToPx = (rpx) => rpx * windowWidth / 750
+// ====== 瀑布流分矮列 ======
+// 卡片估算高度只用于"分到哪一列", 不影响最终 swiper 高度 (最终靠 DOM 测量)
+const EST_H_RPX = 400   // goods-card 典型高度 (仅供分列参考)
+const CARD_GAP_RPX = 16
 
-// ====== 瀑布流尺寸常量 (与 goods-card variant="grid" 对应) ======
-const EST_ITEM_H_RPX = 420   // goods-card: img 218 + info ~160 + padding-bottom 16 + tags/price/member/discount 可选 ≈ 420
-const EST_ADV_H_RPX = 300   // 广告卡估算高
-const CARD_GAP_RPX = 16     // 列内卡片间距 (gap: 16rpx)
-const HEIGHT_BUFFER_RPX = 40
-
-/** 瀑布流分矮列 + 返回总高度 */
 const splitMasonry = (items = []) => {
   const left = [], right = []
   let hL = 0, hR = 0
   for (const item of items) {
-    const h = item.Type === 'advs' ? EST_ADV_H_RPX : EST_ITEM_H_RPX
+    const h = item.Type === 'advs' ? 300 : EST_H_RPX
     if (hL <= hR) { left.push(item); hL += h }
     else { right.push(item); hR += h }
   }
   // gap 补正: n 张卡片有 (n-1) 个 gap, 空列不计
   const hLgap = left.length ? hL + (left.length - 1) * CARD_GAP_RPX : 0
   const hRgap = right.length ? hR + (right.length - 1) * CARD_GAP_RPX : 0
-  // + HEIGHT_BUFFER_RPX 兜底估算误差 (mode=widthFix 动态图高、边框、小数等)
-  return { left, right, height: Math.max(hLgap, hRgap) + HEIGHT_BUFFER_RPX }
+  return { left, right, height: Math.max(hLgap, hRgap) }
 }
 
-/** 所有 tab 的瀑布流结果 map (idx → { left, right, height }) */
 const masonryMap = computed(() => {
   const map = {}
   tabs.value.forEach((tab, idx) => {
@@ -88,22 +81,70 @@ const masonryMap = computed(() => {
   return map
 })
 
+// ====== 真实 DOM 测量 swiper 高度 ======
+const instance = getCurrentInstance()
+const measuredHeights = ref({})  // tabIndex → height in px
+let debounceTimer = null
+
+const doMeasure = () => {
+  if (!tabs.value.length) return
+  const query = uni.createSelectorQuery().in(instance.proxy)
+  tabs.value.forEach((_, idx) => {
+    query.select(`#cg-channel-${idx}`).boundingClientRect()
+  })
+  query.exec((res) => {
+    const heights = {}
+    res.forEach((rect, idx) => {
+      if (rect?.height) heights[idx] = Math.round(rect.height)
+    })
+    measuredHeights.value = heights
+  })
+}
+
+/** 100ms debounce — 短时间内多次触发 (多图同时 load / 切 tab) 合并成一次 */
+const measureHeights = () => {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    nextTick(doMeasure)
+  }, 100)
+}
+
+// 数据变化时 (新 tab / 新 item) 立即测 + 两次兜底重试
+watch(tabs, () => {
+  doMeasure()
+  setTimeout(doMeasure, 300)
+  setTimeout(doMeasure, 800)
+}, { deep: true })
+onMounted(() => {
+  doMeasure()
+  setTimeout(doMeasure, 300)
+  setTimeout(doMeasure, 800)
+})
+
+// ====== tab 切换 → 触发重测 (新 tab 的 lazy-load 图片此时才开始加载) ======
 const switchTab = (i) => {
   currentTab.value = i
+  measureHeights()
 }
 
 const onSwiperChange = (e) => {
   currentTab.value = e.detail.current
+  measureHeights()
 }
 
 /**
- * swiper 高度 — 公式计算, 零测量零异步
- *   两列瀑布流: 取左右列累计高度较大者, 加卡片间 gap 补正
- *   复用 splitMasonry 内部的 EST_* 常量, 避免两处不同步
+ * swiper 高度 — 真实 DOM 测量, 零估算误差
+ * goods-card 高度受会员状态、可选标签 (tags/member/discount) 影响,
+ * 公式估算 (原 EST_ITEM_H_RPX=420) 与实际偏差可达 300+ px,
+ * 改用 createSelectorQuery 渲染后测量
  */
+const { windowWidth } = getNavInfo()
+const rpxToPx = (rpx) => rpx * windowWidth / 750
+const BOTTOM_PADDING_RPX = 100
+
 const swiperHeight = computed(() => {
-  const heightRpx = masonryMap.value[currentTab.value]?.height || 0
-  return Math.round(rpxToPx(heightRpx))
+  const h = measuredHeights.value[currentTab.value] || 0
+  return h + Math.round(rpxToPx(BOTTOM_PADDING_RPX))
 })
 
 const goDetail = (item) => {

@@ -1,8 +1,7 @@
 <template>
   <view class="goods-card" @click="handleTap">
     <view class="goods-card__img-box" :class="{ 'goods-card__img-box--fixed': fixedImgHeight }">
-      <image class="goods-card__img" :src="imgPrefix + (item.logo || FALLBACK_IMG)" mode="aspectFill"
-        lazy-load />
+      <image class="goods-card__img" :src="imgPrefix + (item.logo || FALLBACK_IMG)" mode="aspectFill" lazy-load />
     </view>
     <view class="goods-card__info">
       <text class="goods-card__name" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
@@ -57,8 +56,7 @@ const handleTap = () => emit('click', props.item)
   border-radius: 10rpx;
   overflow: hidden;
   border: 1rpx solid rgba(0, 0, 0, 0.06);
-  padding-bottom: 16rpx;
-  min-height: 400rpx;
+  min-height: 420rpx;
 }
 
 .goods-card__img-box {
@@ -116,10 +114,11 @@ const handleTap = () => emit('click', props.item)
 }
 
 .goods-card__promo-tag {
-  font-size: 20rpx;
+  font-size: 18rpx;
   color: #fff;
-  background-color: #FF581B;
-  padding: 0 12rpx;
+  background-image: url('/static/images/other/tab-bg.png');
+  background-size: 100% 100%;
+  padding: 2rpx 12rpx;
   height: 32rpx;
   line-height: 32rpx;
   border-radius: 4rpx;

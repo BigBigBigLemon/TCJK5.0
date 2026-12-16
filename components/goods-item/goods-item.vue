@@ -44,7 +44,7 @@ const props = defineProps({
   item: { type: Object, required: true },
 })
 
-const emit = defineEmits(['click', 'add-cart'])
+const emit = defineEmits(['add-cart'])
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
@@ -54,7 +54,11 @@ const promoTags = computed(() => {
   return arr.slice(0, 3)
 })
 
-const onClick = () => emit('click', props.item.productCode)
+const onClick = () => {
+  const code = props.item.productCode
+  if (!code) return
+  uni.navigateTo({ url: `/pages-sub/product/detail?productCode=${code}` })
+}
 const onAddCart = () => emit('add-cart', props.item)
 </script>
 
@@ -63,7 +67,8 @@ const onAddCart = () => emit('add-cart', props.item)
   position: relative;
   display: flex;
   gap: 20rpx;
-  padding: 24rpx 0;
+  padding: 24rpx;
+  box-sizing: border-box;
 }
 
 .goods-item:not(:first-child) {
@@ -166,7 +171,7 @@ const onAddCart = () => emit('add-cart', props.item)
 .goods-item-price-row {
   display: flex;
   align-items: baseline;
-  margin-top: 16rpx;
+  margin: 16rpx 0;
 }
 
 .goods-item-price {
@@ -191,7 +196,7 @@ const onAddCart = () => emit('add-cart', props.item)
 
 .goods-item-add {
   position: absolute;
-  right: 0;
+  right: 32rpx;
   bottom: 34rpx;
   width: 44rpx;
   height: 40rpx;
