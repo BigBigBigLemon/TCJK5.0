@@ -71,7 +71,8 @@ const onSwiperChange = (e) => {
 }
 
 const onGoodsTap = (item) => {
-  uni.showToast({ title: '跳转: ' + (item?.name || ''), icon: 'none' })
+  if (!item?.productCode) return
+  uni.navigateTo({ url: `/pages-sub/product/detail?productCode=${item.productCode}` })
 }
 </script>
 

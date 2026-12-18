@@ -149,7 +149,7 @@ const swiperHeight = computed(() => {
 
 const goDetail = (item) => {
   if (!item?.productCode) return
-  uni.showToast({ title: '跳转: ' + item.productCode, icon: 'none' })
+  uni.navigateTo({ url: `/pages-sub/product/detail?productCode=${item.productCode}` })
 }
 
 const goAdv = () => {
