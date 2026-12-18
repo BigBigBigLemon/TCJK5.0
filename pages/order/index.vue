@@ -1,85 +1,88 @@
 <template>
   <custom-navbar title="订单" :showBack="false" />
-  <scroll-view scroll-y type="custom" class="order-page" :show-scrollbar="false"
+  <scroll-view scroll-y class="order-page" :show-scrollbar="false"
     :style="{ height: scrollAreaHeight + 'px' }" :scroll-top="orderScrollTop" :refresher-enabled="true"
     :refresher-triggered="refreshing" @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower">
-    <!-- 第一块: 未登录 / 常买 -->
-    <view class="root">
-      <view v-if="!userStore.isLogin" class="no-login empty-center">
-        <empty-data first-line="您还没有登录" second-line="请登录后查看订单" :img-url="imgPrefix + 'wxa4.0/noData.png'" />
-        <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
-          @click="loginModalShow = true" />
-        <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+    <!-- scroll-view 内必须有且只有一个根 view, 否则 position: sticky 超过 scroll-view 高度后失效 -->
+    <view class="order-body">
+      <!-- 第一块: 未登录 / 常买 -->
+      <view class="root">
+        <view v-if="!userStore.isLogin" class="no-login empty-center">
+          <empty-data first-line="您还没有登录" second-line="请登录后查看订单" :img-url="imgPrefix + 'wxa4.0/noData.png'" />
+          <view class="btn-login" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/other/toLogin.png)` }"
+            @click="loginModalShow = true" />
+          <dialog-login v-model:show="loginModalShow" @login-success="onLoginSuccess" />
+        </view>
+
+        <view v-if="userStore.isLogin && likeList.length" class="like flex-col animate-fade-down animate-delay-1">
+          <image class="like-bg" :src="imgPrefix + 'wxa4.0/order/like-bgimg.png'" mode="aspectFill" />
+          <image class="text-changmai" :src="imgPrefix + 'wxa4.0/other/text-changmai.png'" mode="aspectFill" />
+          <scroll-view class="like-list" :scroll-x="true" enable-flex :show-scrollbar="false">
+            <view class="like-list-item" v-for="item in likeList" :key="item.productCode">
+              <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
+                mode="aspectFill" />
+              <text class="name text-ellipsis font-w700">{{ item.name }}</text>
+              <text class="num text-ellipsis text-color-tertiary">{{ item.saleCountTip }}</text>
+            </view>
+          </scroll-view>
+        </view>
       </view>
 
-      <view v-if="userStore.isLogin && likeList.length" class="like flex-col animate-fade-down animate-delay-1">
-        <image class="like-bg" :src="imgPrefix + 'wxa4.0/order/like-bgimg.png'" mode="aspectFill" />
-        <image class="text-changmai" :src="imgPrefix + 'wxa4.0/other/text-changmai.png'" mode="aspectFill" />
-        <scroll-view class="like-list" :scroll-x="true" enable-flex :show-scrollbar="false">
-          <view class="like-list-item" v-for="item in likeList" :key="item.productCode">
-            <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
-              mode="aspectFill" />
-            <text class="name text-ellipsis font-w700">{{ item.name }}</text>
-            <text class="num text-ellipsis text-color-tertiary">{{ item.saleCountTip }}</text>
-          </view>
-        </scroll-view>
+      <!-- Tabs sticky (WebView 兼容: 用 CSS position: sticky, 因为 scroll-view 顶部就是 custom-navbar 底部, 所以 top: 0) -->
+      <view class="tabs-sticky" v-if="userStore.isLogin">
+        <custom-tabs v-model:active="tabsActive" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
+          :show-shadow="true" @change="orderScrollTop = 0" />
       </view>
-    </view>
 
-    <!-- Tabs sticky (WebView 兼容: 用 CSS position: sticky, 因为 scroll-view 顶部就是 custom-navbar 底部, 所以 top: 0) -->
-    <view class="tabs-sticky" v-if="userStore.isLogin">
-      <custom-tabs v-model:active="tabsActive" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
-        :show-shadow="true" @change="orderScrollTop = 0" />
-    </view>
-
-    <!-- 订单列表 -->
-    <view class="root" v-if="userStore.isLogin">
-      <view class="orderlist" v-if="currentLoaded && currentOrders.content.length">
-        <view v-for="item in currentOrders.content" :key="item.orderCode" class="order-child"
-          @click="jumpToDetail(item)">
-          <view class="header">
-            <text class="font-w900 text-md">{{ item.returnCode ? '退单编号' : '订单编号' }}：{{ item.returnCode || item.orderCode
-              }}</text>
-            <text class="status" :class="{ 'text-color-accent': item.nowState === 'WAIT_PAY' }">
-              <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>{{ item.nowStateStr }}
-            </text>
-          </view>
-          <view class="dianpu">
-            <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
-            <text class="text-color-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
-          </view>
-          <view class="order-child-count">
-            <view class="imgbox">
-              <image v-for="(o, idx) in (item.orderItems || []).slice(0, 3)" :key="o.productId || idx" lazy-load
-                :src="imgPrefix + (o.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
+      <!-- 订单列表 -->
+      <view class="root" v-if="userStore.isLogin">
+        <view class="orderlist" v-if="currentLoaded && currentOrders.content.length">
+          <view v-for="item in currentOrders.content" :key="item.orderCode" class="order-child"
+            @click="jumpToDetail(item)">
+            <view class="header">
+              <text class="font-w900 text-md">{{ item.returnCode ? '退单编号' : '订单编号' }}：{{ item.returnCode || item.orderCode
+                }}</text>
+              <text class="status" :class="{ 'text-color-accent': item.nowState === 'WAIT_PAY' }">
+                <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>{{ item.nowStateStr }}
+              </text>
             </view>
-            <view class="pricebox">
-              <text class="num-font text-color-primary">{{ formatMoney(item.payableAmount) }}</text>
-              <text class="text-color-tertiary text-sm">共{{ item.quantity }}件</text>
+            <view class="dianpu">
+              <text class="delivery-tag text-sm">{{ item.deliveryTypeLabel }}</text>
+              <text class="text-color-tertiary text-sm">同城酒库 {{ item.shortName }} 为您服务</text>
             </view>
-          </view>
-          <view class="footer" @click.stop>
-            <view v-if="item.moreDisplayedButtons?.length" class="morebox">
-              <view v-if="item.showMoreBtn" class="mask" @click.stop="item.showMoreBtn = false" />
-              <button class="btn-more text-color-brand" @click.stop="item.showMoreBtn = !item.showMoreBtn">更多</button>
-              <view v-if="item.showMoreBtn" class="btnlist">
-                <text v-for="b in item.moreDisplayedButtons" :key="b.action" class="text-color-brand"
-                  @click.stop="btnClick(item, b.action)">{{ b.title }}</text>
+            <view class="order-child-count">
+              <view class="imgbox">
+                <image v-for="(o, idx) in (item.orderItems || []).slice(0, 3)" :key="o.productId || idx" lazy-load
+                  :src="imgPrefix + (o.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
+              </view>
+              <view class="pricebox">
+                <text class="num-font text-color-primary">{{ formatMoney(item.payableAmount) }}</text>
+                <text class="text-color-tertiary text-sm">共{{ item.quantity }}件</text>
               </view>
             </view>
-            <text v-if="item.afterSalesStatus" class="after-sale-state text-color-accent">{{ item.afterSalesStatus
-              }}</text>
-            <view class="btnbox">
-              <button v-for="b in item.displayedButtons" :key="b.action"
-                :class="['btn', isPrimary(b.action) ? 'btn-primary' : 'btn-plain']"
-                @click.stop="btnClick(item, b.action)">{{
-                b.title }}</button>
+            <view class="footer" @click.stop>
+              <view v-if="item.moreDisplayedButtons?.length" class="morebox">
+                <view v-if="item.showMoreBtn" class="mask" @click.stop="item.showMoreBtn = false" />
+                <button class="btn-more text-color-brand" @click.stop="item.showMoreBtn = !item.showMoreBtn">更多</button>
+                <view v-if="item.showMoreBtn" class="btnlist">
+                  <text v-for="b in item.moreDisplayedButtons" :key="b.action" class="text-color-brand"
+                    @click.stop="btnClick(item, b.action)">{{ b.title }}</text>
+                </view>
+              </view>
+              <text v-if="item.afterSalesStatus" class="after-sale-state text-color-accent">{{ item.afterSalesStatus
+                }}</text>
+              <view class="btnbox">
+                <button v-for="b in item.displayedButtons" :key="b.action"
+                  :class="['btn', isPrimary(b.action) ? 'btn-primary' : 'btn-plain']"
+                  @click.stop="btnClick(item, b.action)">{{
+                  b.title }}</button>
+              </view>
             </view>
           </view>
         </view>
-      </view>
-      <view class="empty-center" v-if="currentLoaded && currentOrders.totalSize === 0">
-        <empty-data first-line="订单空空如也，快去选购吧" :img-url="'wxa4.0/noData.png'" />
+        <view class="empty-center" v-if="currentLoaded && currentOrders.totalSize === 0">
+          <empty-data first-line="订单空空如也，快去选购吧" :img-url="'wxa4.0/noData.png'" />
+        </view>
       </view>
     </view>
   </scroll-view>

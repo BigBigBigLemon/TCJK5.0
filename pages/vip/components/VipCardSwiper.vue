@@ -5,7 +5,7 @@
       <swiper-item v-for="(item, idx) in equityListWithBg" :key="idx">
         <view class="card-swiper-item" :class="{ 'card-swiper-item-active': idx === current }">
           <image class="card-bg-img" :src="item.itemBg" mode="aspectFill" />
-          <view class="tag flex-start" :style="{ color: item.tagInfo.textColor, background: item.tagInfo.bg }">
+          <view class="tag" :style="{ color: item.tagInfo.textColor, background: item.tagInfo.bg }">
             <image v-if="item.tagInfo.showLock && item.tagInfo.lockIcon" class="lock-icon"
               :src="`${imgPrefix}${item.tagInfo.lockIcon}`" mode="widthFix"></image>
             <text class="text">{{ item.tagInfo.label }}</text>
@@ -13,11 +13,14 @@
           <image class="vip-logo" :src="item.logoSrc" mode="heightFix" />
           <!-- 省钱描述 -->
           <view class="saving-desc" v-if="item.discountTitleVo">
-            <view class="text-sm text-color-secondary">已为您省下</view>
+            <view class="flex-start text-sm text-color-tertiary">
+              <image class="coin" :src="coinSrc" mode="aspectFill" />
+              <text>已为您省下</text>
+            </view>
             <view class="discount-row" :style="{ color: item.bottomThemeColor }">
               <text class="discount-symbol font-w700">¥</text>
               <text class="discount-amount font-w900 num-font">{{ item.discountTitleVo.discountMoney }}</text>
-              <view class="discount-btn font-w700" @click="onDiscountDetail(item)">查看每单节省明细</view>
+              <view class="discount-btn font-w700" :style="{ borderColor: item.bottomThemeColor }" @click="onDiscountDetail(item)">查看每单节省明细</view>
             </view>
           </view>
         </view>
@@ -66,11 +69,11 @@ const onDiscountDetail = (item) => {
 }
 
 const VIP_CARD_CONFIG = {
-  [TYPE.NORMAL]: { outerBg: 'wxa4.0/vip/vipBg.png', itemBg: 'wxa4.0/vip/vip.png', bottomColor: '#241DC2', bottomTextColor: '#fff', bottomThemeColor: '#265EF9', logo: 'wxa4.0/other/tclog.png' },
-  [TYPE.PAID]: { outerBg: 'wxa4.0/vip/plusBg.png', itemBg: 'wxa4.0/vip/vipPlus.png', bottomColor: '#FFD01C', bottomTextColor: '#000', bottomThemeColor: '#241DC2', logo: 'wxa4.0/other/pluslog.png' },
-  [TYPE.VIP]: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', bottomColor: '#333', bottomTextColor: '#FFD293', bottomThemeColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
-  [TYPE.FRANCHISEE]: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', bottomColor: '#333', bottomTextColor: '#FFD293', bottomThemeColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
-  [TYPE.SVIP]: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/ssvip.png', bottomColor: '#020C1D', bottomTextColor: '#C4CFF6', bottomThemeColor: '#C4CFF6', logo: 'wxa4.0/other/sviplog.png' },
+  [TYPE.NORMAL]: { outerBg: 'wxa4.0/vip/vipBg.png', itemBg: 'wxa4.0/vip/vip.png', coin: 'wxa4.0/other/coin.png', bottomColor: '#241DC2', bottomTextColor: '#fff', bottomThemeColor: '#265EF9', logo: 'wxa4.0/other/tclog.png' },
+  [TYPE.PAID]: { outerBg: 'wxa4.0/vip/plusBg.png', itemBg: 'wxa4.0/vip/vipPlus.png', coin: 'wxa4.0/other/coin.png', bottomColor: '#FFD01C', bottomTextColor: '#000', bottomThemeColor: '#241DC2', logo: 'wxa4.0/other/pluslog.png' },
+  [TYPE.VIP]: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', coin: 'wxa4.0/other/vip_coin.png', bottomColor: '#333', bottomTextColor: '#FFD293', bottomThemeColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
+  [TYPE.FRANCHISEE]: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/svip.png', coin: 'wxa4.0/other/vip_coin.png', bottomColor: '#333', bottomTextColor: '#FFD293', bottomThemeColor: '#FFD293', logo: 'wxa4.0/other/viplog.png' },
+  [TYPE.SVIP]: { outerBg: 'wxa4.0/vip/svipBg.png', itemBg: 'wxa4.0/vip/ssvip.png', coin: 'wxa4.0/other/svip_coin.png', bottomColor: '#020C1D', bottomTextColor: '#C4CFF6', bottomThemeColor: '#C4CFF6', logo: 'wxa4.0/other/sviplog.png' },
 }
 const DEFAULT_CARD = VIP_CARD_CONFIG[TYPE.NORMAL]
 const getCardConfig = (type) => VIP_CARD_CONFIG[type] || DEFAULT_CARD
@@ -88,6 +91,10 @@ const getTagStyle = (type) => TAG_STYLE_CONFIG[type] || DEFAULT_TAG
 const cardBg = computed(() => {
   const cfg = getCardConfig(props.equityList[props.current]?.type)
   return `${imgPrefix}${cfg.outerBg}`
+})
+const coinSrc = computed(() => {
+  const cfg = getCardConfig(props.equityList[props.current]?.type)
+  return `${imgPrefix}${cfg.coin}`
 })
 // 当前等级判断（tag 标签和底部 CTA 文字共用）
 const isCurrentLevel = (item) =>
@@ -175,7 +182,7 @@ const onSwiperChange = (e) => { emit('update:current', e.detail.current) }
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: -1;
 }
 
 /* 卡片前景层 —— tag / logo 默认 z-index:auto 已高于背景, 加显式 isolation 确保 */
@@ -191,7 +198,8 @@ const onSwiperChange = (e) => { emit('update:current', e.detail.current) }
 }
 
 .tag {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   padding: 4rpx 16rpx;
   border-radius: 4rpx 16rpx 4rpx 16rpx;
@@ -245,6 +253,11 @@ const onSwiperChange = (e) => { emit('update:current', e.detail.current) }
   margin-top: 52rpx;
   font-size: 26rpx;
 }
+.coin {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: 8rpx;
+}
 
 /* Skyline: text 组件不支持 margin/padding 盒模型, 用 view 容器 + flex gap */
 .discount-row {
@@ -267,7 +280,7 @@ const onSwiperChange = (e) => { emit('update:current', e.detail.current) }
   border-radius: 32rpx 32rpx 6rpx 32rpx;
   padding: 8rpx 16rpx;
   font-size: 22rpx;
-  color: #241DC2;
+  /* color: #241DC2; */
   margin-left: auto;
 }
 </style>

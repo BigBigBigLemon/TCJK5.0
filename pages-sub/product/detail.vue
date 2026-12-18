@@ -259,16 +259,21 @@
     </view>
 
     <!-- 促销活动弹窗 -->
-    <dialog-promotion v-model:show="promoVisible" :promotionList="productDetail.promotionBasicInfoVos"
+    <DialogPromotion v-model:show="promoVisible" :promotionList="productDetail.promotionBasicInfoVos"
       :couponList="couponRespVos" />
     <!-- 商品参数弹窗 -->
-    <dialog-params v-model:show="paramsVisible" :params="productDetail.extendProducts" />
+    <DialogParams v-model:show="paramsVisible" :params="productDetail.extendProducts" />
+    <!-- SKU 弹窗 -->
+    <DialogSku v-model:show="skuVisible" :sku-detail="productDetail" :common-params="commonParams"
+      :btn-add-shop-text="skuIsBuyNow ? '立即购买' : '加入购物车'" :is-buy-now="skuIsBuyNow"
+      buy-now-url="/pages-sub/takeout/confirmOrder/index" />
   </view>
 </template>
 
 <script setup>
 import DialogParams from './components/dialog-params.vue'
 import DialogPromotion from './components/dialog-promotion.vue'
+import DialogSku from '@/components/dialog-sku/dialog-sku.vue'
 import { computed, ref, watch } from 'vue'
 import { formatMoney } from '@/utils'
 import { getCouponsByProduct } from '@/api/coupon'
@@ -313,6 +318,8 @@ const addressInfo = computed(() => addressStore.chosenAddress || {})
 // ====== 弹窗状态 ======
 const promoVisible = ref(false)
 const paramsVisible = ref(false)
+const skuVisible = ref(false)
+const skuIsBuyNow = ref(false)
 
 
 /** 底部固定栏 padding-bottom: max(32rpx, 安全区底部), 统一用 px 计算 */
@@ -479,11 +486,13 @@ const ensureLogin = () => {
 
 const handleAddToCart = () => {
   if (!ensureLogin() || !canBuy.value) return
-  uni.showToast({ title: 'SKU 弹框待实现', icon: 'none' })
+  skuIsBuyNow.value = false
+  skuVisible.value = true
 }
 const handleBuyNow = () => {
   if (!ensureLogin() || !canBuy.value) return
-  uni.showToast({ title: 'SKU 弹框待实现', icon: 'none' })
+  skuIsBuyNow.value = true
+  skuVisible.value = true
 }
 
 // ====== 生命周期 ======

@@ -474,6 +474,7 @@
             "^member-price$": "@/components/member-price/member-price.vue",
             "^goods-item$": "@/components/goods-item/goods-item.vue",
             "^goods-card$": "@/components/goods-card/goods-card.vue",
+            "^dialog-sku$": "@/components/dialog-sku/dialog-sku.vue",
             "^store-card$": "@/pages-sub/store/components/store-card.vue"
         }
     },
