@@ -67,6 +67,7 @@
         scroll-with-animation>
         <view v-for="(brand, i) in productStore.productList" :key="brand.id" :id="'side-' + i" class="side-cat"
           :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">{{ brand.name }}</view>
+        <view class="side-cats-bottom"></view>
       </scroll-view>
       <scroll-view scroll-y :show-scrollbar="false" class="product-list" :scroll-into-view="d2ScrollId"
         scroll-with-animation @scroll="onProductScroll">
@@ -93,8 +94,8 @@
   <dialog-cart :delivery-mode="deliveryMode" :common-params="cartCommonParams"
     @checkout="() => navigate.to('/pages_takeout/confirmOrder/index')" @open-sku="openSku" />
 
-  <!-- SKU 规格弹层 -->
-  <dialog-sku v-if="skuVisible" v-model:show="skuVisible" :sku-detail="currentItem" :common-params="cartCommonParams" />
+  <!-- SKU 规格弹层 (常驻, 保留上次规格选择状态) -->
+  <dialog-sku v-model:show="skuVisible" :sku-detail="currentItem" :common-params="cartCommonParams" />
 </template>
 
 <script setup>
@@ -625,15 +626,18 @@ onMounted(async () => {
   font-size: 26rpx
 }
 
+.side-cats-bottom {
+  height: 180rpx;
+}
+
 .product-list {
   flex: 1;
   min-width: 0;
   width: 0;
-
 }
 
 .product-list-bottom {
-  height: 50rpx
+  height: 180rpx;
 }
 
 .product-group {

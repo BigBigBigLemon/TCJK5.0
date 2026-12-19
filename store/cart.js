@@ -8,21 +8,20 @@ export const useCartStore = defineStore('cart', () => {
   const bundles = computed(() => cartInfo.value?.bundles || [])
   const normalBundle = computed(() => bundles.value.find(b => b.idx === 0))
   const invalidBundle = computed(() => bundles.value.find(b => b.idx === 2))
+  const notMatchBundle = computed(() => bundles.value.find(b => b.idx === 3))
   const normalItems = computed(() => normalBundle.value?.items || [])
   const invalidItems = computed(() => invalidBundle.value?.items || [])
+  const notMatchItems = computed(() => notMatchBundle.value?.items || [])
 
-  const cartNum = computed(() => {
-    let count = 0
-    normalItems.value.forEach(item => { if (item.selected) count += item.amount || 0 })
-    return count
-  })
-
-  const cartTotalPrice = computed(() => cartInfo.value?.totalPrice || 0)
+  /** 已选中商品的数量 (按 item 计数, 不按 amount) */
+  const cartNum = computed(() =>
+    normalItems.value.reduce((n, it) => n + (it.selected ? it.amount : 0), 0)
+  )
 
   /** 变更类接口工厂: 返回 { normal } 包裹结构, 统一解包写入 cartInfo */
   const wrapCartAction = (apiFn) => async (data, opts = {}) => {
     const res = await apiFn(data, opts)
-    cartInfo.value = res?.normal || res
+    cartInfo.value = res.normal || {}
     return res
   }
 
@@ -33,7 +32,7 @@ export const useCartStore = defineStore('cart', () => {
    */
   const fetchCartInfo = async (params = {}, opts = {}) => {
     const data = await getCartInfo(params, opts)
-    cartInfo.value = data || {}
+    cartInfo.value = data.normal || {}
     return data
   }
 
@@ -52,10 +51,11 @@ export const useCartStore = defineStore('cart', () => {
     bundles,
     normalBundle,
     invalidBundle,
+    notMatchBundle,
     normalItems,
     invalidItems,
+    notMatchItems,
     cartNum,
-    cartTotalPrice,
     fetchCartInfo,
     addItem,
     changeItem,

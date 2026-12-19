@@ -1,150 +1,140 @@
 <template>
   <!-- 结算栏 -->
-  <view class="shop-cart-bar" v-if="showSettle">
+  <view class="shop-cart-bar">
     <view class="jiesuan">
       <!-- 购物车图标 + 角标 -->
-      <view class="shopping-cart" @click="openCart">
-        <text v-if="cartStore.cartNum > 0">{{ cartStore.cartNum }}</text>
+      <view class="shopping-cart" @click="toggleCart">
+        <text class="num-icon">{{ cartNum }}</text>
       </view>
 
       <!-- 价格 + 配送费 -->
       <view class="price-count">
-        <text class="totalprice" v-if="cartStore.cartInfo.totalPrice !== undefined">
-          {{ formatMoney(cartStore.cartInfo.totalPrice) }}
+        <text class="totalprice num-font">
+          <text class="yen">￥</text>{{ formatMoney(normalBundle?.totalPrice || 0) }}
         </text>
         <view class="describe" v-if="deliveryMode !== 'pickup'">
-          <text class="deliveryFeeTip" v-if="cartStore.cartInfo.deliveryFeeTip">
-            {{ cartStore.cartInfo.deliveryFeeTip }}
+          <text class="deliveryFeeTip" v-if="normalItems.deliveryFeeTip">
+            {{ normalItems.deliveryFeeTip }}
           </text>
           <text>{{ deliveryFeeText }}</text>
         </view>
       </view>
 
       <!-- 去结算 / 起送提示 -->
-      <view class="btn-settlement" @click="settlement" :class="{ disabled: btnDisabled }">
-        <!-- <template v-if="tipText && deliveryMode === 'delivery'">{{ tipText }}</template>
-        <template v-else-if="cartStore.cartInfo.totalPrice === 0">去结算</template> -->
-        <template >去结算</template>
-      </view>
+      <view class="btn-settlement" @click="settlement" :class="{ disabled: btnDisabled }">去结算</view>
     </view>
+  </view>
 
-    <!-- 购物车弹层 -->
-    <half-sheet v-model:show="sheetVisible" :show-close="showClose" mask-closable>
-      <view class="cart-root">
-        <!-- 弹层头部 -->
-        <view class="cart-head">
-          <view class="head-left">
-            <text>购物车</text>
-            <text v-if="deliveryTimeDesc" class="delivery-desc">{{ deliveryTimeDesc }}</text>
-          </view>
-          <text v-if="cartList.length" class="clear-btn" @click="clearCart">清除购物车</text>
+  <!-- 购物车弹层 (同级, 不在 shop-cart-bar 内, 避免被 fixed 祖先约束) -->
+  <half-sheet v-model:show="sheetVisible" :showClose="false" mask-closable>
+    <view class="cart-root">
+      <!-- 弹层头部 -->
+      <view class="cart-head">
+        <view class="head-left">
+          <text>购物车</text>
+          <text v-if="deliveryTimeDesc" class="delivery-desc">{{ deliveryTimeDesc }}</text>
         </view>
+        <text v-if="cartList.length" class="clear-btn" @click="clearCart">清除购物车</text>
+      </view>
 
-        <!-- 内容区 -->
-        <scroll-view scroll-y class="cart-scroll">
-          <!-- 有数据 -->
-          <template v-if="cartList.length || invalidList.length">
-            <!-- 正常商品 -->
-            <uni-swipe-action class="product-list" v-if="cartList.length">
-              <uni-swipe-action-item v-for="item in cartList" :key="item.productCode" class="product-child">
-                <view class="product-content">
-                  <view class="checkbox" :class="{ selected: item.selected }"
-                    @click="selectProduct(item)"></view>
+      <!-- 内容区 -->
+      <scroll-view scroll-y class="cart-scroll">
+        <!-- 有数据 -->
+        <template v-if="cartList.length || invalidList.length">
+          <!-- 正常商品 -->
+          <uni-swipe-action class="product-list" v-if="cartList.length">
+            <uni-swipe-action-item v-for="item in cartList" :key="item.productCode" class="product-child">
+              <view class="product-content">
+                <view class="checkbox" :class="{ selected: item.selected }" @click="selectProduct(item)"></view>
 
+                <view class="imgbox">
+                  <image class="goods-img" :src="imgPrefix + item.logo" mode="aspectFill" />
+                  <text v-if="item.stockDesc">{{ item.stockDesc }}</text>
+                </view>
+
+                <view class="product-right">
+                  <text class="goods-name">{{ item.name }}</text>
+                  <view class="sku-info" @click="openSku(item)">
+                    <template v-if="item.showIce">
+                      <text v-if="item.iceQuantity === 0">全常温</text>
+                      <template v-else-if="item.iceQuantity < item.amount">
+                        <text>冰镇*{{ item.iceQuantity }}</text>
+                        <text>常温*{{ item.amount - item.iceQuantity }}</text>
+                      </template>
+                      <text v-else>冰镇*{{ item.amount }}</text>
+                    </template>
+                    <text>1{{ item.unitName }}</text>
+                  </view>
+                  <view class="price-box">
+                    <image v-if="memberIconSrc" class="price-label" :src="memberIconSrc" mode="heightFix" />
+                    <text class="price nun-font"><text class="yen">￥</text>{{ formatMoney(item.finalPrice) }}</text>
+                    <view class="sku-stepper">
+                      <view class="stepper-btn" :class="{ disabled: item.amount <= 0 }"
+                        @click="item.amount > 0 && changeAmount(item, item.amount - 1)">
+                        −
+                      </view>
+                      <text class="stepper-num">{{ item.amount }}</text>
+                      <view class="stepper-btn" @click="changeAmount(item, item.amount + 1)">
+                        +
+                      </view>
+                    </view>
+                  </view>
+                  <view v-if="item.showMarketPrice" class="original-price">
+                    ￥{{ formatMoney(item.normalFinalPrice) }}
+                  </view>
+                </view>
+              </view>
+              <template #right>
+                <text class="btn-del" @click="delProduct(item.productCode)"></text>
+              </template>
+            </uni-swipe-action-item>
+          </uni-swipe-action>
+
+          <!-- 失效商品 -->
+          <view v-if="invalidList.length" class="invalid-section">
+            <view class="invalid-header">
+              <text class="title">失效商品</text>
+              <text class="clear-btn" @click="clearCart('GROUP_INVALIDATE')">清除购物车</text>
+            </view>
+            <uni-swipe-action class="product-list">
+              <uni-swipe-action-item v-for="item in invalidList" :key="item.productCode" class="product-child">
+                <view class="product-content disabled">
+                  <view class="checkbox disable"></view>
                   <view class="imgbox">
                     <image class="goods-img" :src="imgPrefix + item.logo" mode="aspectFill" />
-                    <text v-if="item.stockDesc">{{ item.stockDesc }}</text>
+                    <text v-if="item.message">{{ item.message }}</text>
                   </view>
-
                   <view class="product-right">
                     <text class="goods-name">{{ item.name }}</text>
-                    <view class="sku-info" @click="openSku(item)">
-                      <template v-if="item.showIce">
-                        <text v-if="item.iceQuantity === 0">全常温</text>
-                        <template v-else-if="item.iceQuantity < item.amount">
-                          <text>冰镇*{{ item.iceQuantity }}</text>
-                          <text>常温*{{ item.amount - item.iceQuantity }}</text>
-                        </template>
-                        <text v-else>冰镇*{{ item.amount }}</text>
+                    <view class="sku-info">
+                      <template v-if="item.amount === item.iceQuantity">
+                        <text class="iced">冰镇</text>
+                      </template>
+                      <template v-else>
+                        <text>冰镇*{{ item.iceQuantity }}</text>
+                        <text>常温*{{ item.amount - item.iceQuantity }}</text>
                       </template>
                       <text>1{{ item.unitName }}</text>
                     </view>
                     <view class="price-box">
-                      <image v-if="vipType === 'plus'" class="price-label"
-                        :src="`${imgPrefix}wxa4.0/other/plusIcon2.png`" mode="heightFix" />
-                      <image v-if="userStore.userInfo.type === 'FRANCHISEE_MEMBER'" class="price-label"
-                        :src="`${imgPrefix}wxa4.0/other/vipIcon.png`" mode="heightFix" />
-                      <image v-if="vipType === 'svip'" class="price-label"
-                        :src="`${imgPrefix}wxa4.0/other/svipIcon-black.png`" mode="heightFix" />
                       <text class="price">{{ formatMoney(item.finalPrice) }}</text>
-                    </view>
-                    <text v-if="item.showMarketPrice" class="original-price">
-                      ￥{{ formatMoney(item.normalFinalPrice) }}
-                    </text>
-                  </view>
-
-                  <view class="sku-stepper">
-                    <view class="stepper-btn" :class="{ disabled: item.amount <= 0 }"
-                      @click="item.amount > 0 && changeAmount(item, item.amount - 1)">
-                      −
-                    </view>
-                    <text class="stepper-num">{{ item.amount }}</text>
-                    <view class="stepper-btn" @click="changeAmount(item, item.amount + 1)">
-                      +
                     </view>
                   </view>
                 </view>
                 <template #right>
-                  <text class="btn-del" @click="delProduct(item.productCode)"></text>
+                  <text class="btn-del" @click="delProduct(item.productCode, true)"></text>
                 </template>
               </uni-swipe-action-item>
             </uni-swipe-action>
+          </view>
+        </template>
 
-            <!-- 失效商品 -->
-            <view v-if="invalidList.length" class="invalid-section">
-              <view class="invalid-header">
-                <text class="title">失效商品</text>
-                <text class="clear-btn" @click="clearCart('GROUP_INVALIDATE')">清除购物车</text>
-              </view>
-              <uni-swipe-action class="product-list">
-                <uni-swipe-action-item v-for="item in invalidList" :key="item.productCode" class="product-child">
-                  <view class="product-content disabled">
-                    <view class="checkbox disable"></view>
-                    <view class="imgbox">
-                      <image class="goods-img" :src="imgPrefix + item.logo" mode="aspectFill" />
-                      <text v-if="item.message">{{ item.message }}</text>
-                    </view>
-                    <view class="product-right">
-                      <text class="goods-name">{{ item.name }}</text>
-                      <view class="sku-info">
-                        <template v-if="item.amount === item.iceQuantity">
-                          <text class="iced">冰镇</text>
-                        </template>
-                        <template v-else>
-                          <text>冰镇*{{ item.iceQuantity }}</text>
-                          <text>常温*{{ item.amount - item.iceQuantity }}</text>
-                        </template>
-                        <text>1{{ item.unitName }}</text>
-                      </view>
-                      <view class="price-box">
-                        <text class="price">{{ formatMoney(item.finalPrice) }}</text>
-                      </view>
-                    </view>
-                  </view>
-                  <template #right>
-                    <text class="btn-del" @click="delProduct(item.productCode, true)"></text>
-                  </template>
-                </uni-swipe-action-item>
-              </uni-swipe-action>
-            </view>
-          </template>
-
-          <!-- 空状态 -->
-          <noData v-else :imgUrl="`${imgPrefix}wxa4.0/noData2.png`" textData="您的购物车内还没有商品" />
-        </scroll-view>
-      </view>
-    </half-sheet>
-  </view>
+        <!-- 空状态 -->
+        <empty-data v-else first-line="您的购物车还没有商品" :img-url="imgPrefix + 'wxa4.0/noData.png'" />
+      </scroll-view>
+    </view>
+    <view class="cart-bottom" />
+  </half-sheet>
 </template>
 
 <script setup>
@@ -153,19 +143,26 @@ import { formatMoney, toast } from '@/utils'
 import { setCommonParams } from '@/utils/request'
 import { useCartStore } from '@/store/cart'
 import { useUserStore } from '@/store/user'
+import emptyData from '@/components/empty-data/empty-data.vue'
 
 const cartStore = useCartStore()
 const userStore = useUserStore()
+
+const normalBundle = computed(() => cartStore.normalBundle) // 正常商品信息
+const invalidBundle = computed(() => cartStore.invalidBundle) // 失效商品信息
+const nomatchBundle = computed(() => cartStore.notMatchBundle) // 未匹配商品信息
+const normalItems = computed(() => cartStore.normalItems) // 正常商品列表
+const invalidItems = computed(() => cartStore.invalidItems) // 失效商品列表
+const nomatchItems = computed(() => cartStore.notMatchItems) // 正常商品列表 + 失效商品列表 + 未匹配商品列表
+const cartNum = computed(() => cartStore.cartNum) // 已选中商品的数量 (按 item 计数, 不按 amount)
+
+
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const props = defineProps({
   deliveryMode: { type: String, default: 'delivery' },  // delivery / pickup
   cartModel: { type: String, default: 'MALL' },   // MALL / PICKUP_CARD 等
   commonParams: { type: Object, default: () => ({}) },
-  storeData: { type: Object, default: () => ({}) },
-  showSettle: { type: Boolean, default: true },
-  showYhq: { type: Boolean, default: false },
-  showClose: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['checkout', 'change', 'openSku'])
@@ -177,8 +174,17 @@ const sheetVisible = ref(false)
 const cartList = computed(() => cartStore.normalItems.map(item => formatPriceItem(item)))
 const invalidList = computed(() => cartStore.invalidItems.map(item => formatPriceItem(item)))
 const vipType = computed(() => userStore.userInfo?.type || 'NORMAL_MEMBER')
+
+/** 根据会员类型映射 icon — 非会员返回空 */
+const memberIconSrc = computed(() => {
+  const t = vipType.value
+  const p = `${imgPrefix}wxa4.0/other/`
+  if (t === 'PAID_MEMBER') return `${p}plusIcon2.png`
+  if (t === 'FRANCHISEE_MEMBER' || t === 'VIP_MEMBER') return `${p}vipIcon.png`
+  if (t === 'SVIP_MEMBER') return `${p}svipIcon-black.png`
+  return ''
+})
 const deliveryTimeDesc = computed(() => cartStore.bundles[0]?.deliveryTimeDesc || '')
-const tipText = computed(() => cartStore.bundles[0]?.tip || '')
 const deliveryFeeText = computed(() => {
   const fee = cartStore.cartInfo.deliveryFee
   if (fee === 0) return '免配送费'
@@ -186,8 +192,7 @@ const deliveryFeeText = computed(() => {
   return `配送费¥${formatMoney(fee)}`
 })
 const btnDisabled = computed(() => {
-  if (!cartStore.cartInfo.totalPrice) return true
-  if (props.deliveryMode === 'delivery' && tipText.value) return true
+  if (cartNum.value === 0) return true
   return false
 })
 
@@ -212,13 +217,16 @@ onMounted(() => {
 })
 
 // ====== 方法 ======
-const openCart = () => {
-  sheetVisible.value = true
+const toggleCart = () => {
+  sheetVisible.value = !sheetVisible.value
+}
+const openSku = (item) => {
+  sheetVisible.value = false
+  emit('openSku', item)
 }
 
 const settlement = () => {
-  if (!cartStore.cartInfo.totalPrice) { toast('请选择商品'); return }
-  if (props.deliveryMode === 'delivery' && tipText.value?.includes('起送')) { toast(tipText.value); return }
+  if (btnDisabled.value) { toast('请选择商品'); return }
   emit('checkout')
 }
 
@@ -300,25 +308,21 @@ const clearCart = async (group = 'GROUP_DEPOT') => {
     emit('change')
   } catch (_) { /* Toast 已弹 */ }
 }
-
-const openSku = (item) => {
-  sheetVisible.value = false
-  emit('openSku', item)
-}
 </script>
 
 <style scoped>
 /* ====== 结算栏 (position:fixed bottom) ====== */
 .shop-cart-bar {
   position: fixed;
-  bottom: 20rpx;
+  bottom: 38rpx;
   left: 0;
   right: 0;
-  z-index: 12;
+  z-index: 101;
   width: 100%;
   height: 120rpx;
   padding: 0 24rpx;
   box-sizing: border-box;
+  transition: bottom 0.6s ease-in-out;
 }
 
 .jiesuan {
@@ -340,10 +344,11 @@ const openSku = (item) => {
   background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/settleAccounts-shopping-cart.png") center;
   background-size: cover;
 }
-.shopping-cart text {
+
+.shopping-cart .num-icon {
   position: absolute;
   top: -8rpx;
-  right: -8rpx;
+  right: -13rpx;
   min-width: 30rpx;
   height: 30rpx;
   padding: 0 4rpx;
@@ -362,6 +367,7 @@ const openSku = (item) => {
   min-width: 0;
   margin-left: 18rpx;
 }
+
 .price-count .totalprice {
   display: block;
   line-height: 40rpx;
@@ -369,6 +375,11 @@ const openSku = (item) => {
   font-weight: 600;
   color: #241DC2;
 }
+
+.yen {
+  font-size: 24rpx;
+}
+
 .price-count .describe {
   display: flex;
   align-items: center;
@@ -378,11 +389,13 @@ const openSku = (item) => {
   font-size: 20rpx;
   color: #666;
 }
+
 .price-count .deliveryFeeTip {
   position: relative;
   padding-right: 10rpx;
   margin-right: 4rpx;
 }
+
 .price-count .deliveryFeeTip::after {
   content: '';
   position: absolute;
@@ -406,6 +419,7 @@ const openSku = (item) => {
   border: none;
   border-radius: 56rpx 56rpx 12rpx 56rpx;
 }
+
 .btn-settlement.disabled {
   font-size: 28rpx;
   font-weight: 700;
@@ -420,6 +434,10 @@ const openSku = (item) => {
   max-height: 75vh;
 }
 
+.cart-bottom {
+  height: 140rpx;
+}
+
 /* 弹层头部 */
 .cart-head {
   display: flex;
@@ -428,21 +446,26 @@ const openSku = (item) => {
   height: 88rpx;
   padding: 0 32rpx;
 }
+
 .head-left {
   display: flex;
   align-items: center;
   gap: 8rpx;
 }
+
 .head-left text:first-child {
   font-size: 32rpx;
   font-weight: 500;
   line-height: 48rpx;
 }
+
 .delivery-desc {
   font-size: 24rpx;
   font-weight: 500;
-  color: #241DC2;
+  color: #999;
+  padding-left: 12rpx;
 }
+
 .clear-btn {
   font-size: 24rpx;
   font-weight: 500;
@@ -452,14 +475,14 @@ const openSku = (item) => {
 /* 内容滚动区 */
 .cart-scroll {
   max-height: 750rpx;
-  padding: 0 32rpx 32rpx;
-  box-sizing: border-box;
+  padding: 12rpx 32rpx;
 }
 
 /* 商品列表 */
-.product-list .product-child + .product-child {
+.product-list .product-child+.product-child {
   margin-top: 32rpx;
 }
+
 .product-content {
   display: flex;
   align-items: flex-start;
@@ -475,9 +498,11 @@ const openSku = (item) => {
   margin-right: 16rpx;
   background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox.png") center / 100%;
 }
+
 .checkbox.selected {
   background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-checked.png");
 }
+
 .checkbox.disable {
   background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-disable.png");
 }
@@ -492,10 +517,12 @@ const openSku = (item) => {
   border-radius: 8rpx;
   overflow: hidden;
 }
+
 .goods-img {
   width: 100%;
   height: 100%;
 }
+
 .imgbox text {
   position: absolute;
   left: 0;
@@ -515,12 +542,14 @@ const openSku = (item) => {
   min-width: 0;
   margin-left: 16rpx;
 }
+
 .goods-name {
   display: block;
   line-height: 36rpx;
   font-size: 24rpx;
   font-weight: 500;
 }
+
 .sku-info {
   display: flex;
   align-items: center;
@@ -529,38 +558,45 @@ const openSku = (item) => {
   font-size: 24rpx;
   color: #999;
 }
+
 .sku-info .iced {
   font-weight: 500;
   color: #241DC2;
 }
+
 .price-box {
   display: flex;
   align-items: center;
   gap: 4rpx;
   margin-top: 16rpx;
 }
+
 .price-label {
   height: 32rpx;
 }
+
 .price {
   font-size: 32rpx;
   font-weight: 600;
   color: #241DC2;
 }
+
 .original-price {
-  display: block;
+  display: flex;
+  align-items: center;
   margin-top: 4rpx;
   font-size: 20rpx;
   color: #999;
   text-decoration: line-through;
 }
 
-/* stepper (手写, 避免 uni-number-box 样式穿透) */
+/* stepper */
 .sku-stepper {
   display: flex;
   align-items: center;
-  margin-left: 12rpx;
+  margin-left: auto;
 }
+
 .stepper-btn {
   width: 52rpx;
   height: 52rpx;
@@ -573,15 +609,19 @@ const openSku = (item) => {
   color: #111;
   line-height: 1;
 }
+
 .stepper-btn:first-child {
   border-radius: 8rpx 0 0 8rpx;
 }
+
 .stepper-btn:last-child {
   border-radius: 0 8rpx 8rpx 0;
 }
+
 .stepper-btn.disabled {
   opacity: 0.3;
 }
+
 .stepper-num {
   width: 72rpx;
   height: 52rpx;
@@ -606,6 +646,7 @@ const openSku = (item) => {
   border-radius: 0 12rpx 12rpx 0;
   font-size: 0;
 }
+
 .btn-del::after {
   content: '';
   width: 32rpx;
@@ -619,19 +660,23 @@ const openSku = (item) => {
   padding-top: 24rpx;
   border-top: 1rpx solid #f5f5f5;
 }
+
 .invalid-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24rpx;
 }
+
 .invalid-header .title {
   font-size: 24rpx;
   font-weight: 500;
 }
+
 .product-content.disabled .goods-img {
   opacity: 0.5;
 }
+
 .product-content.disabled .product-right {
   opacity: 0.5;
 }

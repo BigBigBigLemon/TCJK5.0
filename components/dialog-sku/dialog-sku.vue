@@ -1,5 +1,5 @@
 <template>
-  <half-sheet v-model:show="sheetVisible" :show-close="false" mask-closable>
+  <half-sheet v-model:show="sheetVisible" :show-close="false" mask-closable :z-index="300">
     <view class="sku-root">
       <!-- 商品头部 -->
       <view class="sku-head">
@@ -9,7 +9,7 @@
           <view class="sku-head-price">
             <text class="price-main">￥{{ formatMoney(detail.normalFinalTPrice || 0) }}</text>
             <text v-if="detail.showMarketPrice" class="price-line">￥{{ formatMoney(detail.normalFinalPrice || 0)
-              }}</text>
+            }}</text>
             <text v-if="detail.showSvipFinalTPrice" class="price-chip">VIP</text>
           </view>
         </view>
@@ -189,38 +189,42 @@ watch(quantity, (v) => {
   }
 })
 
-watch(() => props.skuDetail, (val) => {
-  if (val && Object.keys(val).length) {
-    detail.value = val
-    quantity.value = 1
-    const stockTotal = (val.quantity || 0) + (val.shareStockQuantity || 0) + (val.wineCellarQuantity || 0)
-    const buyCap = val.buyLimit || val.maxBuy || 999
-    maxQuantity.value = Math.min(buyCap, stockTotal || 999)
-    // 默认选中第一个品类
-    if (props.skuClassify?.length) {
-      currentClassify.value = props.skuClassify[0].id || props.skuClassify[0].classifyId || props.skuClassify[0].name
-    }
-    // 默认选中单瓶规格
-    selectedSpec.value = mainSpecs.value[0]?.label || ''
-    // 温度初始化
-    if (val.showIce) {
-      iceMode.value = 'all'
-      iceQuantity.value = 1
-    }
+/** 根据 skuDetail 重置所有规格状态 —— 每次打开 / item 变化都调 */
+const resetFromDetail = (val) => {
+  if (!val || !Object.keys(val).length) return
+  detail.value = val
+  quantity.value = 1
+  const stockTotal = (val.quantity || 0) + (val.shareStockQuantity || 0) + (val.wineCellarQuantity || 0)
+  const buyCap = val.buyLimit || val.maxBuy || 999
+  maxQuantity.value = Math.min(buyCap, stockTotal || 999)
+  if (props.skuClassify?.length) {
+    currentClassify.value = props.skuClassify[0].id || props.skuClassify[0].classifyId || props.skuClassify[0].name
   }
-}, { immediate: true })
+  selectedSpec.value = mainSpecs.value[0]?.label || ''
+  if (val.showIce) {
+    iceMode.value = 'all'
+    iceQuantity.value = 1
+  }
+}
+
+// item 变化 → 重置
+watch(() => props.skuDetail, resetFromDetail, { immediate: true })
+
+// 每次打开 → 重置 (同一个商品连续点两次也能重置)
+watch(() => props.show, (val) => {
+  if (val) resetFromDetail(props.skuDetail)
+})
 
 /** 组装 cart/addShopCartItem 入参 */
 const buildCartPayload = () => ({
-  productCode: detail.value.productCode,
-  amount: quantity.value,
-  isCombo: detail.value.isCombo || false,
-  singlePackage: (detail.value.packageNumber && selectedSpec.value?.includes('×'))
-    ? detail.value.packageNumber
-    : 0,
-  isShowIce: iceMode.value === 'all' ? 1 : iceMode.value === 'none' ? 0 : 2,
-  iceQuantity: detail.value.showIce ? iceQuantity.value : 0,
-  depotCode: detail.value.depotCode || props.commonParams.depotCode,
+  depotProduct: false,//固定传false
+  cartModel: 'MALL',//固定传MALL。购物车类别,MALL 商城(常用),PRE_SELL:预售
+  channel: 'WXA',//APP 或 WXA
+  productCode: detail.value.productCode,//商品code
+  quantity: quantity.value,//购买数量
+  scale: 'SINGLE',//商品规格枚举SINGLE（单瓶）PACKAGE（整箱），目前都按单瓶走，如果用户选择了整箱（如：1瓶*24），也是按照传SINGLE给接口，数量quantity传24
+  iceQuantity: detail.value.showIce ? iceQuantity.value : 0,//冰镇数量
+  fastMode: true//固定传true
 })
 
 const onAddToCart = async () => {

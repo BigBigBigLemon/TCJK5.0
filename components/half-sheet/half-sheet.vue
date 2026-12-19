@@ -6,7 +6,7 @@
     3. pointer-events 初始透传, --show 态才开启
   -->
   <view v-if="shouldRender" class="half-sheet" :class="{ 'half-sheet--show': animating }"
-    @touchmove.stop.prevent>
+    :style="{ zIndex: zIndex }" @touchmove.stop.prevent>
 
     <!-- 蒙层 -->
     <view v-if="maskClosable" class="half-sheet__mask" :class="{ 'half-sheet__mask--show': animating }"
@@ -14,7 +14,7 @@
 
     <!-- 面板: fixed bottom:0 贴屏幕底部 -->
     <view class="half-sheet__panel" :class="{ 'half-sheet__panel--show': animating }"
-      :style="{ transitionDuration: duration + 'ms', maxHeight: maxHeight || undefined }">
+      :style="{ transitionDuration: duration + 'ms', maxHeight: maxHeight || undefined, zIndex: zIndex + 1 }">
 
       <!-- 关闭按钮 (通用交互, 内置到组件) -->
       <view v-if="showClose" class="half-sheet__close" @click="emit('update:show', false)">
@@ -47,6 +47,7 @@ const props = defineProps({
   duration: { type: Number, default: 300 },
   showClose: { type: Boolean, default: true },
   maxHeight: { type: String, default: '' },
+  zIndex: { type: Number, default: 99 },
 })
 
 const emit = defineEmits(['update:show', 'open', 'close'])
@@ -70,8 +71,6 @@ const _isTabBarPage = () => {
   } catch (_) { return false }
 }
 
-let _isFirstRun = true
-
 watch(() => props.show, (val) => {
   if (val) {
     shouldRender.value = true
@@ -89,7 +88,7 @@ watch(() => props.show, (val) => {
     animating.value = false
     emit('close')
 
-    if (!_isFirstRun && props.hideTabBar && _isTabBarPage()) {
+    if (props.hideTabBar && _isTabBarPage()) {
       uni.showTabBar({ animation: true })
     }
 
@@ -97,7 +96,6 @@ watch(() => props.show, (val) => {
       shouldRender.value = false
     }, props.duration + 80)
   }
-  _isFirstRun = false
 }, { immediate: true })
 
 const onMaskTap = () => props.maskClosable && emit('update:show', false)
@@ -113,7 +111,6 @@ onBackPress(() => {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   pointer-events: none;
-  z-index: 999;
 }
 .half-sheet--show {
   pointer-events: auto;
@@ -143,7 +140,6 @@ onBackPress(() => {
   transition: transform cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
-  z-index: 1000;
 }
 .half-sheet__panel--show {
   transform: translateY(0);
@@ -152,7 +148,7 @@ onBackPress(() => {
 /* ---------- 关闭按钮 ---------- */
 .half-sheet__close {
   position: absolute;
-  top: 24rpx;
+  top: 14rpx;
   right: 24rpx;
   width: 60rpx;
   height: 60rpx;
