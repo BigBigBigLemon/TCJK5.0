@@ -363,12 +363,12 @@ const handleCardClick = () => {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  transform: rotate(-10deg);
+  transform: rotate(-22deg);
   z-index: 10;
 }
 
 .flip-wave {
-  width: 400%;
+  width: 1800rpx;
   height: 480rpx;
   position: absolute;
   left: 0;

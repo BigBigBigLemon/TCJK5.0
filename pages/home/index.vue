@@ -171,7 +171,5 @@ const onLoginSuccess = async () => {
 </script>
 
 <style scoped>
-.container {
-  background-color: #f5f5f5;
-}
+
 </style>

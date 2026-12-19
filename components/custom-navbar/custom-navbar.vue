@@ -1,5 +1,5 @@
 ﻿﻿<template>
-  <view class="custom-navbar fixed box-border" :style="navbarStyle">
+  <view class="custom-navbar fixed" :style="navbarStyle">
     <!-- 顶部占位: 状态栏高度 -->
     <view :style="{ height: nav.menuButtonTop + 'px' }"></view>
 
@@ -24,7 +24,7 @@
       <view class="custom-navbar__center" @tap="handleSearch"
         :class="{ 'custom-navbar__center--left': !showBack && showSearch }">
         <view v-if="showSearch"
-          class="custom-navbar__search pointer-events-auto w-full radius-pill bg-bg text-md text-color-tertiary box-border"
+          class="custom-navbar__search pointer-events-auto w-full radius-pill bg-bg text-md text-color-tertiary"
           :style="{ height: nav.menuHeight + 'px', maxWidth: searchMaxWidth }">
           <uni-icons type="search" color="#111" size="18" />
           <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>

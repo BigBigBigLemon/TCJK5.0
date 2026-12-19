@@ -26,7 +26,7 @@
     </view>
 
     <!-- 搜索栏 -->
-    <view class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border"
+    <view class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60"
       @click="handleSearchClick">
       <uni-icons type="search" color="#111" size="18" />
       <text class="searchText text-base text-color-tertiary">试试搜索 送礼推荐</text>

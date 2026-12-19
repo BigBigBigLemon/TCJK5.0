@@ -7,7 +7,7 @@
       <text class="goods-card__name" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
       <view v-if="showTags && (item.showIce || item.productPromotionTag?.length)" class="goods-card__tags">
         <text v-if="item.showIce" class="goods-card__iced">冰镇</text>
-        <text v-for="(tag, i) in item.productPromotionTag" :key="i" class="goods-card__promo-tag">{{ tag }}</text>
+        <text v-for="(tag, i) in item.productPromotionTag.slice(0, 3)" :key="i" class="goods-card__promo-tag">{{ tag }}</text>
       </view>
       <view class="goods-card__price-row">
         <text class="goods-card__price"><text class="yen">￥</text><text class="num-font">{{
@@ -63,7 +63,7 @@ const handleTap = () => emit('click', props.item)
   position: relative;
   width: 100%;
   padding-top: 100%;
-  background-color: #f5f5f5;
+  background-color: #fff;
 }
 
 .goods-card__img-box--fixed {

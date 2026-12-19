@@ -2,7 +2,7 @@
   <!-- List (Ranking): 热销排行榜 -->
   <view class="rankingList w-full">
     <!-- tab 横向滚动 (sticky, 灰色条) -->
-    <scroll-view scroll-x class="scroll-view_H w-full box-border z-50" scroll-with-animation :show-scrollbar="false">
+    <scroll-view scroll-x class="scroll-view_H w-full z-50" scroll-with-animation :show-scrollbar="false">
       <view class="tabs-scroll-box flex gap-12rpx pb-12rpx">
         <view v-for="(tab, i) in tabs" :key="i"
           class="tabs-scroll-item inline-block text-center font-w700 transition-colors"
@@ -17,7 +17,7 @@
     <swiper class="rankingSwiper" :current="currentTab" circular :autoplay="false" next-margin="88rpx"
       @change="onSwiperChange">
       <swiper-item v-for="(tab, ti) in tabs" :key="ti">
-        <view class="ranking-swiper-cont box-border bg-card inline-block vertical-top">
+        <view class="ranking-swiper-cont bg-card inline-block vertical-top">
           <view class="ranking-itemTop flex  relative"
             :style="{ backgroundImage: `url('${tab.backgroundImg}')`, backgroundSize: '100% 100%' }">
             <image v-if="tab.tabLogo" class="ranking-itemTop-img flex-shrink-0" :src="imgPrefix + tab.tabLogo"
@@ -26,8 +26,8 @@
           </view>
 
           <!-- 商品列表 -->
-          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList box-border" :show-scrollbar="false">
-            <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item mb-36rpx"
+          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList" :show-scrollbar="false">
+            <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item"
               @click="onGoodsTap(listItem)">
               <view class="ranking-item-imgBox flex-shrink-0">
                 <image class="ranking-item-img" :src="imgPrefix + listItem.logo" mode="aspectFill" lazy-load />
@@ -152,6 +152,7 @@ const onGoodsTap = (item) => {
 
 .ranking-item {
   display: flex;
+  margin-bottom: 36rpx;
   gap: 24rpx;
 }
 

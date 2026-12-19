@@ -19,7 +19,7 @@
         <view
           v-for="(btn, index) in resolvedButtons"
           :key="index"
-          class="dialog-btn flex-1 text-center bg-white box-border"
+          class="dialog-btn flex-1 text-center bg-white"
           :class="{
             'dialog-btn--plain': btn.plain,
             'dialog-btn--solid': !btn.plain,

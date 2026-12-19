@@ -1,6 +1,6 @@
 <template>
   <half-sheet :show="sheetShow" :title="title" @update:show="handleClose">
-    <view class="vip-popup__body box-border"
+    <view class="vip-popup__body"
       :class="{ 'vip-popup-body--vip': theme === 'vip' || theme === 'svip', 'vip-popup-body--svip': theme === 'svip' }">
       <!-- 推荐人输入框 -->
       <view class="recommender">

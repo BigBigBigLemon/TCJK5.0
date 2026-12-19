@@ -20,22 +20,26 @@
           <view class="cg-channel__col flex-1 flex-col">
             <template v-for="(item, idx) in masonryMap[ci]?.left" :key="'l' + idx">
               <goods-card v-if="item.Type === 'goods'" :item="item" :fixed-img-height="false" @click="goDetail" />
-              <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
-                @click="goAdv(item)">
-                <image v-if="item.Advcon?.[0]?.Pic" class="cg-channel__adv-img" :src="item.Advcon[0].Pic"
-                  mode="widthFix" lazy-load @load="measureHeights" />
-              </view>
+              <swiper v-else-if="item.Type === 'advs'" class="cg-channel__adv-swiper"
+                :circular="item.Advcon?.length > 1" @change="measureHeights">
+                <swiper-item v-for="(adv, ai) in item.Advcon" :key="ai" class="cg-channel__adv-item"
+                  @click="goAdv(item)">
+                  <image class="cg-channel__adv-img" :src="adv.Pic" mode="aspectFill" lazy-load />
+                </swiper-item>
+              </swiper>
             </template>
           </view>
           <!-- 右列 -->
           <view class="cg-channel__col flex-1 flex-col">
             <template v-for="(item, idx) in masonryMap[ci]?.right" :key="'r' + idx">
               <goods-card v-if="item.Type === 'goods'" :item="item" :fixed-img-height="false" @click="goDetail" />
-              <view v-else-if="item.Type === 'advs'" class="cg-channel__card cg-channel__card--adv"
-                @click="goAdv(item)">
-                <image v-if="item.Advcon?.[0]?.Pic" class="cg-channel__adv-img" :src="item.Advcon[0].Pic"
-                  mode="widthFix" lazy-load @load="measureHeights" />
-              </view>
+              <swiper v-else-if="item.Type === 'advs'" class="cg-channel__adv-swiper"
+                :circular="item.Advcon?.length > 1" @change="measureHeights">
+                <swiper-item v-for="(adv, ai) in item.Advcon" :key="ai" class="cg-channel__adv-item"
+                  @click="goAdv(item)">
+                  <image class="cg-channel__adv-img" :src="adv.Pic" mode="aspectFill" lazy-load />
+                </swiper-item>
+              </swiper>
             </template>
           </view>
         </view>
@@ -47,7 +51,6 @@
 <script setup>
 import { computed, ref, watch, nextTick, onMounted } from 'vue'
 import { getCurrentInstance } from 'vue'
-import { getNavInfo } from '@/utils/nav'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
 
@@ -56,18 +59,19 @@ const currentTab = ref(0)
 
 // ====== 瀑布流分矮列 ======
 // 卡片估算高度只用于"分到哪一列", 不影响最终 swiper 高度 (最终靠 DOM 测量)
+// 广告 swiper 列宽 335rpx, 宽高比 83:112 → 高 452rpx, 取整 450
 const EST_H_RPX = 400   // goods-card 典型高度 (仅供分列参考)
+const ADV_H_RPX = 450   // 广告 swiper 估算高度
 const CARD_GAP_RPX = 16
 
 const splitMasonry = (items = []) => {
   const left = [], right = []
-  let hL = 0, hR = 0
-  for (const item of items) {
-    const h = item.Type === 'advs' ? 300 : EST_H_RPX
-    if (hL <= hR) { left.push(item); hL += h }
-    else { right.push(item); hR += h }
+  for (let i = 0; i < items.length; i++) {
+    ;(i % 2 === 0 ? left : right).push(items[i])
   }
   // gap 补正: n 张卡片有 (n-1) 个 gap, 空列不计
+  const hL = left.reduce((s, it) => s + (it.Type === 'advs' ? ADV_H_RPX : EST_H_RPX), 0)
+  const hR = right.reduce((s, it) => s + (it.Type === 'advs' ? ADV_H_RPX : EST_H_RPX), 0)
   const hLgap = left.length ? hL + (left.length - 1) * CARD_GAP_RPX : 0
   const hRgap = right.length ? hR + (right.length - 1) * CARD_GAP_RPX : 0
   return { left, right, height: Math.max(hLgap, hRgap) }
@@ -134,17 +138,15 @@ const onSwiperChange = (e) => {
 
 /**
  * swiper 高度 — 真实 DOM 测量, 零估算误差
- * goods-card 高度受会员状态、可选标签 (tags/member/discount) 影响,
- * 公式估算 (原 EST_ITEM_H_RPX=420) 与实际偏差可达 300+ px,
+ * goods-card 高度受会员状态、可选标签影响, 公式估算偏差可达 300+ px
  * 改用 createSelectorQuery 渲染后测量
+ * 注意: measuredHeights 是 px (createSelectorQuery 返回), 底部 padding 也用 px 保持单位一致
  */
-const { windowWidth } = getNavInfo()
-const rpxToPx = (rpx) => rpx * windowWidth / 750
-const BOTTOM_PADDING_RPX = 100
+const BOTTOM_PADDING_PX = 24  // ≈ 100rpx on 375px 屏宽
 
 const swiperHeight = computed(() => {
   const h = measuredHeights.value[currentTab.value] || 0
-  return h + Math.round(rpxToPx(BOTTOM_PADDING_RPX))
+  return h + BOTTOM_PADDING_PX
 })
 
 const goDetail = (item) => {
@@ -164,6 +166,7 @@ const goAdv = () => {
 
 .cg-channel__tabs {
   white-space: nowrap;
+  margin-bottom: 24rpx;
 }
 
 .cg-channel__tab {
@@ -220,8 +223,24 @@ const goAdv = () => {
 
 /* --- 商品卡样式已迁移到 goods-card 组件 --- */
 
+/* --- 广告 swiper: 列宽 335rpx (固定), 宽高比 83:112 → 高 452rpx
+ * rpx 单位自带等比缩放, CSS 直接写死覆盖 swiper 原生默认 150px 高度 */
+.cg-channel__adv-swiper {
+  width: 100%;
+  height: 452rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.cg-channel__adv-item {
+  width: 100%;
+  height: 100%;
+}
+
 .cg-channel__adv-img {
   width: 100%;
+  height: 100%;
   border-radius: 16rpx;
   background: #f5f5f5;
 }
