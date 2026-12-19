@@ -41,6 +41,13 @@ onHide(() => {
    UniApp 小程序全局样式规范
    ============================================ */
 
+/* ===== 0. 全局 box-sizing (border-box 基线) =====
+   注: 微信小程序不支持 * 通配符, 枚举常用标签 */
+page, view, text, image, button, scroll-view, swiper, swiper-item,
+input, textarea, form, icon {
+  box-sizing: border-box;
+}
+
 /* ===== 1. 设计 Token（CSS 变量）=====
 ------------------------------------------------ */
 page {
