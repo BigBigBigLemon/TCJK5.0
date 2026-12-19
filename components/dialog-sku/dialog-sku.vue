@@ -109,7 +109,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { formatMoney, toast } from '@/utils'
-import { useCartStore } from '@/store'
+import { useCartStore } from '@/store/cart'
 
 const cartStore = useCartStore()
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX

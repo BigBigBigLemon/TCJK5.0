@@ -475,6 +475,7 @@
             "^goods-item$": "@/components/goods-item/goods-item.vue",
             "^goods-card$": "@/components/goods-card/goods-card.vue",
             "^dialog-sku$": "@/components/dialog-sku/dialog-sku.vue",
+            "^dialog-cart$": "@/components/dialog-cart/dialog-cart.vue",
             "^store-card$": "@/pages-sub/store/components/store-card.vue"
         }
     },

@@ -27,7 +27,7 @@
               <text class="addr-text">{{ currentDepot?.name || '选择门店' }}</text>
             </template>
             <uni-icons type="right" size="12" color="#000" />
-            <text v-if="deliveryMode === 'delivery'" class="addr-store">{{ currentDepot.shortName }}</text>
+            <text v-if="deliveryMode === 'delivery'" class="addr-store">{{ currentDepot.shortName || '??' }}</text>
           </view>
           <!-- 下半: tag + 配送/自取信息 -->
           <view class="addr-bottom">
@@ -68,11 +68,11 @@
         <view v-for="(brand, i) in productStore.productList" :key="brand.id" :id="'side-' + i" class="side-cat"
           :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">{{ brand.name }}</view>
       </scroll-view>
-      <scroll-view scroll-y :show-scrollbar="false" class="product-list"
-        :scroll-into-view="d2ScrollId" scroll-with-animation @scroll="onProductScroll">
+      <scroll-view scroll-y :show-scrollbar="false" class="product-list" :scroll-into-view="d2ScrollId"
+        scroll-with-animation @scroll="onProductScroll">
         <view v-for="(p, i) in productStore.productList" :key="p.id" :id="'group-' + i" class="product-group">
           <view class="group-title">{{ p.name }}</view>
-          <goods-item v-for="item in (p.products || [])" :key="item.productId" :item="item" @add-cart="addCart" />
+          <goods-item v-for="item in (p.products || [])" :key="item.productId" :item="item" @add-cart="openSku" />
         </view>
         <view class="product-list-bottom" />
       </scroll-view>
@@ -88,21 +88,33 @@
       </view>
     </view>
   </view>
+
+  <!-- 购物车结算栏 -->
+  <dialog-cart :delivery-mode="deliveryMode" :common-params="cartCommonParams"
+    @checkout="() => navigate.to('/pages_takeout/confirmOrder/index')" @open-sku="openSku" />
+
+  <!-- SKU 规格弹层 -->
+  <dialog-sku v-if="skuVisible" v-model:show="skuVisible" :sku-detail="currentItem" :common-params="cartCommonParams" />
 </template>
 
 <script setup>
 import { ref, computed, nextTick, onMounted } from 'vue'
 import { getNavInfo } from '@/utils/nav'
+import { navigate } from '@/utils'
 import { useAddressStore } from '@/store/address'
 import { useAppStore } from '@/store/app'
 import { useDepotStore } from '@/store/depot'
 import { useLocateStore } from '@/store/locate'
 import { useProductStore } from '@/store/product'
+import { useUserStore } from '@/store/user'
+import { useCartStore } from '@/store/cart'
 
 const addressStore = useAddressStore()
 const locateStore = useLocateStore()
 const depotStore = useDepotStore()
 const productStore = useProductStore()
+const userStore = useUserStore()
+const cartStore = useCartStore()
 
 const appStore = useAppStore()
 const nav = getNavInfo()
@@ -136,10 +148,23 @@ const navbarBgColor = computed(() => {
 const isSheetExpanded = computed(() => Math.abs(sheetTop.value - sheetTopMin) < 1)
 
 // ===== 门店信息 =====
+/** 判断对象是否为空 (无 key) — 空对象 `{}` 是 truthy, `||` 不会 fallback */
+const isEmptyObj = (o) => !o || typeof o !== 'object' || !Object.keys(o).length
+
 const currentDepot = computed(() => {
-  return deliveryMode.value === 'delivery'
-    ? (depotStore.chosenDeliveryDepot || depotStore.recommendDepot)
-    : (depotStore.chosenPickupDepot || depotStore.recommendDepot)
+  const isDelivery = deliveryMode.value === 'delivery'
+  const { chosenDeliveryDepot, chosenPickupDepot, recommendDepot } = depotStore
+  const first = isDelivery ? chosenDeliveryDepot : chosenPickupDepot
+  console.log('depotStore', depotStore)
+  if (!isEmptyObj(first)) {
+    console.log('first', first)
+    return first
+  }
+  if (!isEmptyObj(recommendDepot)) {
+    console.log('recommendDepot', recommendDepot)
+    return recommendDepot
+  }
+  return null
 })
 const pickupAddress = computed(() => {
   const addr = currentDepot.value?.address || ''
@@ -152,6 +177,16 @@ const displayAddress = computed(() => {
   if (raw) return raw.split('&&')[0]
   return locateStore.currentAddress || '未开启定位权限'
 })
+const cartCommonParams = computed(() => ({
+  depotCode: currentDepot.value?.depotCode || '',
+  memberId: userStore.memberId || '',
+  cartModel: 'MALL',
+  channel: 'WXA',
+}))
+
+// ===== SKU 弹层状态 =====
+const skuVisible = ref(false)
+const currentItem = ref(null)
 
 // ===== Sheet 拖拽 =====
 let _startY = 0, _startTop = 0, _startTime = 0, _dragging = false, _skipTouch = false
@@ -253,7 +288,10 @@ const calcD2GroupYs = () => {
   })
 }
 
-const addCart = (p) => uni.showToast({ title: `已加入 ${p.name}`, icon: 'none', duration: 800 })
+const openSku = (item) => {
+  currentItem.value = item
+  skuVisible.value = true
+}
 
 // ===== brandStock → topCategories + topCategoryData 映射 =====
 // 接口返回: [{ id, name, maxNumber, brands: [{ id, name, sub }] }]
@@ -289,6 +327,11 @@ onMounted(async () => {
     }
   } catch (_) { }
   setTimeout(calcD2GroupYs, 300)
+
+  // 已登录 → 拉购物车
+  if (userStore.isLogin) {
+    try { await cartStore.fetchCartInfo({}, { commonParams: cartCommonParams.value }) } catch (_) { }
+  }
 })
 </script>
 

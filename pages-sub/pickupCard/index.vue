@@ -75,7 +75,13 @@
       </view>
     </scroll-view>
 
-    <!-- TODO: 购物车悬浮入口 + 结算栏 (DialogShopCart / SettleAccounts 待补) -->
+    <!-- 购物车结算栏 -->
+    <dialog-cart
+      delivery-mode="pickup"
+      cart-model="PICKUP_CARD"
+      :common-params="commonParams"
+      @checkout="() => navigate.to('/pages-sub/pickupCard/confirmOrder/index')"
+    />
 
     <!-- 规则说明弹窗 -->
     <dialog-public :show="showRule" title="商品提货卡规则说明" @close="showRule = false">

@@ -3,14 +3,15 @@
   <view class="home-kv-plate">
     <!-- 滚动联动渐显渐隐的 sticky 顶栏 -->
     <view class="MainContents fixed top-0 left-0 w-full z-100 bg-card shadow-md flex" :style="mainContentsStyle">
-      <view class="menuItem flex-col gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i" @click="handleJump(item)">
+      <view class="menuItem flex-col gap-menuItem py-2" v-for="(item, i) in mainContents" :key="i"
+        @click="handleJump(item)">
         <image class="menuIcon" :src="item.Pic" mode="widthFix"
           :style="{ marginTop: menuButtonInfo.menuButtonTop + 'px' }"></image>
         <view class="name home-font text-color-primary">{{ item.firstTitle }}</view>
       </view>
     </view>
     <!-- 背景 banner - 绝对定位铺满整块 -->
-    <image v-if="bannerUrl" class="home-kv-plate__banner absolute top-0 left-0 w-full z-neg" :src="bannerUrl"
+    <image v-if="bannerUrl" class="home-kv-plate__banner absolute top-0 left-0 w-full" :src="bannerUrl"
       mode="scaleToFill" />
 
     <!-- 地址栏 -->
@@ -25,8 +26,8 @@
     </view>
 
     <!-- 搜索栏 -->
-    <view
-      class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border" @click="handleSearchClick">
+    <view class="searchBox flex flex-start height-60rpx px-20rpx mb-20rpx gap-8rpx radius-pill bg-white-60 box-border"
+      @click="handleSearchClick">
       <uni-icons type="search" color="#111" size="18" />
       <text class="searchText text-base text-color-tertiary">试试搜索 送礼推荐</text>
     </view>
@@ -70,8 +71,9 @@
             <view v-for="(item, i) in page" :key="i"
               class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
               <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
-              <text class="home-kv-plate__second-title text-xs text-color-secondary text-center text-ellipsis maxw-110rpx">{{
-                item.firstTitle }}</text>
+              <text
+                class="home-kv-plate__second-title text-xs text-color-secondary text-center text-ellipsis maxw-110rpx">{{
+                  item.firstTitle }}</text>
             </view>
           </view>
         </swiper-item>
@@ -80,8 +82,9 @@
         <view v-for="(item, i) in secondContents" :key="i"
           class="home-kv-plate__second-item flex-col-center gap-xs py-sm w-20pct" @click="handleJump(item)">
           <image class="home-kv-plate__second-img radius-sm" :src="item.Pic" mode="scaleToFill" />
-          <text class="home-kv-plate__second-title text-xs text-color-secondary text-center text-ellipsis maxw-110rpx">{{
-            item.firstTitle }}</text>
+          <text
+            class="home-kv-plate__second-title text-xs text-color-secondary text-center text-ellipsis maxw-110rpx">{{
+              item.firstTitle }}</text>
         </view>
       </view>
     </view>
@@ -202,6 +205,26 @@ const handleJump = (item) => {
   padding-right: 30rpx;
 }
 
+/* --- 背景 banner: z-index:0, 内容层用 z-index:1 浮在上面 --- */
+.home-kv-plate__banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  z-index: 0;
+}
+
+/* 内容层提升到 banner 之上 */
+.home-kv-plate > .header,
+.home-kv-plate > .searchBox,
+.home-kv-plate > .section,
+.home-kv-plate > .home-kv-plate__second-box,
+.home-kv-plate > .menu {
+  position: relative;
+  z-index: 1;
+}
+
 /* --- Sticky 顶栏: gap:90rpx 非 token, transition 非原子化 --- */
 .MainContents {
   flex-direction: row;
@@ -226,11 +249,6 @@ const handleJump = (item) => {
 }
 
 /* --- 组件独有尺寸 / 间距 / 颜色 --- */
-.home-kv-plate__banner {
-  height: 50%;
-  z-index: -1;
-}
-
 .header {
   margin-left: 20rpx;
   margin-bottom: 20rpx;
@@ -251,12 +269,15 @@ const handleJump = (item) => {
   border-radius: 50rpx;
   background: rgba(255, 255, 255, 0.6);
 }
+
 .searchText {
   line-height: 62rpx;
 }
+
 .section {
   margin: 0 24rpx;
 }
+
 .user-card-login {
   height: 80rpx;
 }

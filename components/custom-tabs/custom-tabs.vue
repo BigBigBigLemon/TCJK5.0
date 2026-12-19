@@ -1,13 +1,15 @@
 ﻿<template>
   <scroll-view v-if="scrollX" scroll-x class="custom-tabs-wrapper custom-tabs-wrapper--scroll"
-    :class="{ 'shadow-md': showShadow }" :style="{ height: itemHeight + 'rpx' }" :show-scrollbar="false">
+    :class="{ 'shadow-md': showShadow }" :style="{ height: itemHeight + 'rpx', backgroundColor: bgColor }"
+    :show-scrollbar="false">
     <view class="custom-tabs custom-tabs--scroll" :style="tabsStyle">
       <text v-for="tab in items" :key="tab.key" class="custom-tabs-item" :class="{ active: currentActive === tab.key }"
         :style="itemStyle" @click="handleClick(tab.key)">{{ tab.label }}</text>
       <view class="custom-tabs-indicator" :style="indicatorStyle" />
     </view>
   </scroll-view>
-  <view v-else class="custom-tabs-wrapper" :class="{ 'shadow-md': showShadow }">
+  <view v-else class="custom-tabs-wrapper" :class="{ 'shadow-md': showShadow }"
+    :style="{ backgroundColor: bgColor }">
     <view class="custom-tabs" :style="tabsStyle">
       <text v-for="tab in items" :key="tab.key" class="custom-tabs-item" :class="{ active: currentActive === tab.key }"
         :style="itemStyle" @click="handleClick(tab.key)">{{ tab.label }}</text>
@@ -38,6 +40,8 @@ const props = defineProps({
   showShadow: { type: Boolean, default: false },
   /** 是否启用横向滚动 (分类数量不定时设为 true) */
   scrollX: { type: Boolean, default: false },
+  /** tabs 容器背景色 (transparent 表示透明) */
+  bgColor: { type: String, default: '#f5f5f5' },
 })
 
 const emit = defineEmits(['update:modelValue', 'update:active', 'change'])
@@ -84,7 +88,6 @@ const handleClick = (key) => {
 
 <style scoped>
 .custom-tabs-wrapper {
-  background-color: #fff;
   z-index: 100;
 }
 

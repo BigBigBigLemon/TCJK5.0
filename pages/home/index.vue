@@ -4,7 +4,8 @@
     <!-- ========== 首页模块区 ========== -->
     <template v-for="(item, i) in programs" :key="i">
       <!-- KV板 (需要滚动位置) -->
-      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop" @open-login="loginModalShow = true" @open-vip-code="vipCodeShow = true" @open-wallet="walletShow = true" />
+      <HomeKVPlate v-if="item.type === 'KVPlate'" :data="item" :scroll-top="pageScrollTop"
+        @open-login="loginModalShow = true" @open-vip-code="vipCodeShow = true" @open-wallet="walletShow = true" />
       <!-- 标题栏 -->
       <HomeTitleBar v-else-if="item.type === 'TitleBar'" :data="item" />
       <!-- 公告条 -->
@@ -18,11 +19,13 @@
       <!-- 商品列表 -->
       <HomeList v-else-if="item.type === 'List'" :data="item" @open-login="loginModalShow = true" />
       <!-- 幻灯广告 -->
-      <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item" @open-login="loginModalShow = true" />
+      <HomeSlideAdvertisement v-else-if="item.type === 'SlideAdvertisement'" :data="item"
+        @open-login="loginModalShow = true" />
       <!-- 翻牌特效 -->
       <HomeFlipEffect v-else-if="item.type === 'FlipEffect'" :data="item" @open-login="loginModalShow = true" />
       <!-- 多图弹性 -->
-      <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item" @open-login="loginModalShow = true" />
+      <HomeMultiImageElastic v-else-if="item.type === 'MultiImageElastic'" :data="item"
+        @open-login="loginModalShow = true" />
     </template>
 
     <!-- 登录弹窗 -->
@@ -167,4 +170,8 @@ const onLoginSuccess = async () => {
 }
 </script>
 
-<style src="./home.css" scoped></style>
+<style scoped>
+.container {
+  background-color: #f5f5f5;
+}
+</style>

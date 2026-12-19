@@ -38,7 +38,13 @@
       </view>
     </scroll-view>
 
-    <!-- TODO: DialogShopCart / DialogSku / SettleAccounts 待补 -->
+    <!-- 购物车结算栏 -->
+    <dialog-cart
+      delivery-mode="pickup"
+      cart-model="PICKUP_CARD"
+      :common-params="searchCommonParams"
+      @checkout="() => navigate.to('/pages-sub/pickupCard/confirmOrder/index')"
+    />
   </view>
 </template>
 
@@ -47,7 +53,7 @@ import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { searchPickupPage } from '@/api/pickup'
-import { formatMoney, formatProductPrice } from '@/utils'
+import { formatMoney, formatProductPrice, navigate } from '@/utils'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
@@ -59,6 +65,12 @@ const page = ref(1)
 const pageSize = 20
 const hasMore = ref(true)
 const loading = ref(false)
+
+const searchCommonParams = {
+  cartModel: 'PICKUP_CARD',
+  channel: 'WXA',
+  memberId: userStore.memberId,
+}
 
 const doSearch = async () => {
   if (!keyword.value.trim()) return

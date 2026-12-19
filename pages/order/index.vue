@@ -2,7 +2,8 @@
   <custom-navbar title="订单" :showBack="false" />
   <scroll-view scroll-y class="order-page" :show-scrollbar="false"
     :style="{ height: scrollAreaHeight + 'px' }" :scroll-top="orderScrollTop" :refresher-enabled="true"
-    :refresher-triggered="refreshing" @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower">
+    :refresher-triggered="refreshing" @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower"
+    @scroll="onScroll">
     <!-- scroll-view 内必须有且只有一个根 view, 否则 position: sticky 超过 scroll-view 高度后失效 -->
     <view class="order-body">
       <!-- 第一块: 未登录 / 常买 -->
@@ -29,9 +30,9 @@
       </view>
 
       <!-- Tabs sticky (WebView 兼容: 用 CSS position: sticky, 因为 scroll-view 顶部就是 custom-navbar 底部, 所以 top: 0) -->
-      <view class="tabs-sticky" v-if="userStore.isLogin">
+      <view class="tabs-sticky" :class="{ stuck: tabsStuck }" v-if="userStore.isLogin">
         <custom-tabs v-model:active="tabsActive" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
-          :show-shadow="true" @change="orderScrollTop = 0" />
+          :show-shadow="tabsStuck" :bg-color="tabsStuck ? '#fff' : '#f5f5f5'" @change="orderScrollTop = 0" />
       </view>
 
       <!-- 订单列表 -->
@@ -89,7 +90,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed, onUnmounted, onMounted, nextTick } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { getOrderList, getOrderByCode, confirmReceipt, cancelOrder as apiCancelOrder, deleteOrder, getPaymentType } from '@/api/order'
@@ -109,6 +110,30 @@ const orderScrollTop = ref(0)
 const refreshing = ref(false)
 const likeList = ref([])
 const intervalMap = new Map()
+
+// ===== tabs 吸顶检测 =====
+const tabsStuck = ref(false)
+let tabsStickyTop = 0
+
+const onScroll = (e) => {
+  tabsStuck.value = e.detail.scrollTop >= tabsStickyTop
+}
+
+/** 测量 tabs-sticky 在 scroll-view 内的真实 offsetTop */
+const measureTabsTop = () => {
+  const q = uni.createSelectorQuery()
+  q.select('.order-body').boundingClientRect()
+  q.select('.tabs-sticky').boundingClientRect()
+  q.exec((res) => {
+    if (res[0] && res[1]) {
+      tabsStickyTop = Math.max(0, res[1].top - res[0].top)
+      // 数据可能已更新, 重新判定一次
+      if (tabsStickyTop > 0 && orderScrollTop.value < tabsStickyTop) {
+        tabsStuck.value = false
+      }
+    }
+  })
+}
 
 const orders = {
   ALL: ref({ content: [], totalPage: 0, totalSize: 0, loaded: false }),
@@ -247,8 +272,22 @@ const onOrderScrollLower = () => {
 }
 
 // ===== 生命周期 =====
-const onLoginSuccess = async () => { uni.showTabBar({ animation: true }); await refreshData() }
-onShow(() => { if (userStore.isLogin) refreshData() })
+const onLoginSuccess = async () => { uni.showTabBar({ animation: true }); await refreshData(); nextTick(measureTabsTop) }
+
+onShow(async () => {
+  if (userStore.isLogin) {
+    await refreshData()
+    // 数据加载完, DOM 渲染后再测量 offsetTop
+    nextTick(measureTabsTop)
+  }
+})
+
+onMounted(() => {
+  if (!userStore.isLogin) return
+  // 立即测一次 (常买列表可能还没数据, 作为保底)
+  measureTabsTop()
+})
+
 onUnmounted(() => { intervalMap.forEach(t => clearInterval(t)); intervalMap.clear() })
 </script>
 
@@ -258,8 +297,13 @@ onUnmounted(() => { intervalMap.forEach(t => clearInterval(t)); intervalMap.clea
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: var(--color-bg);
+  background-color: transparent;
+  transition: background-color 0.2s ease;
 }
+
+/* .tabs-sticky.stuck {
+  background-color: var(--color-bg);
+} */
 
 .root {
   background-color: var(--color-bg);

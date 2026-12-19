@@ -1,13 +1,30 @@
 import { post } from '@/utils/request'
 
 // ====== 购物车 ======
-export const addCartItem = (data) => post('/cart/addShopCartItem', data, { showLoading: true })
-export const changeCartItem = (data) => post('/cart/changeShopCartItem', data)
-export const deleteCartItems = (data) => post('/cart/deleteItems', data, { showLoading: true })
-export const getCartInfo = (data) => post('/cart/getShopCartInfo', data)
-export const selectAllCart = (data) => post('/cart/selectAll', data)
-export const setSelectedItem = (data) => post('/cart/selectedItem', data)
-export const switchCartScale = (data) => post('/cart/switchScale', data)
+// 注: opts 透传给 request, 可传 { commonParams, showLoading } 等
+const cartDefault = { depotProduct: false, fastMode: true, cartModel: 'MALL', channel: 'WXA' }
 
-// ====== 扫码复购 (原 scan.js) ======
-export const buyAgain = (data) => post('/scan/buyAgain', data, { showLoading: true })
+export const getCartInfo = (params = {}, opts = {}) =>
+  post('/cart/getShopCartInfo', { ...cartDefault, ...params }, opts)
+
+export const addCartItem = (data, opts = {}) =>
+  post('/cart/addShopCartItem', data, { showLoading: true, ...opts })
+
+export const changeCartItem = (data, opts = {}) =>
+  post('/cart/changeShopCartItem', data, opts)
+
+export const deleteCartItems = (data, opts = {}) =>
+  post('/cart/deleteItems', data, { showLoading: true, ...opts })
+
+export const selectAllCart = (data, opts = {}) =>
+  post('/cart/selectAll', data, opts)
+
+export const setSelectedItem = (data, opts = {}) =>
+  post('/cart/selectedItem', data, opts)
+
+export const switchCartScale = (data, opts = {}) =>
+  post('/cart/switchScale', data, opts)
+
+// ====== 扫码复购 ======
+export const buyAgain = (data, opts = {}) =>
+  post('/scan/buyAgain', data, { showLoading: true, ...opts })

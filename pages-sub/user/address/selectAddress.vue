@@ -93,7 +93,7 @@
         </view>
 
         <!-- 搜索结果（覆盖式） -->
-        <view class="searchAddressList bg-card" v-if="keyword.trim()">
+        <view class="searchAddressList bg-card" :style="{ top: searchListTop }" v-if="keyword.trim()">
             <view class="searchAddressList-child flex-between" v-for="(item, i) in searchResults" :key="i"
                 @click="handleSelectAddress(item, 'search')">
                 <view class="left">
@@ -119,6 +119,7 @@ import { useAddressStore } from '@/store/address'
 import { useLocateStore } from '@/store/locate'
 import { suggest } from '@/utils/bmap'
 import { debounce } from '@/utils/index'
+import { getNavInfo } from '@/utils/nav'
 
 const userStore = useUserStore()
 const addressStore = useAddressStore()
@@ -137,6 +138,12 @@ const locateAddress = ref({})
 const visibleAddressList = computed(() => {
     const list = addressStore.addressList
     return openMoreAddress.value ? list : list.slice(0, 3)
+})
+
+/** 搜索结果层 top = 导航栏高度 + 搜索栏 96rpx */
+const searchListTop = computed(() => {
+    const { navigationBarHeightRpx } = getNavInfo()
+    return navigationBarHeightRpx + 96 + 'rpx'
 })
 
 // ===== 工具 =====
@@ -418,7 +425,6 @@ const onLoginSuccess = async () => {
 .searchAddressList {
     position: fixed;
     z-index: 10;
-    top: 96rpx;
     left: 0;
     right: 0;
     bottom: 0;

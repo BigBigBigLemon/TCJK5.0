@@ -17,9 +17,14 @@ export const getNavInfo = () => {
   const menuButtonHeight = menuButtonInfo.height
   const navigationBarHeight = menuButtonBottom + 8
 
+  // px → rpx 换算: 750rpx = windowWidth(px), 1px = 750/windowWidth rpx
+  const toRpx = (px) => Math.round(px * 750 / windowWidth)
+
   cached = {
     statusBarHeight,
+    statusBarHeightRpx: toRpx(statusBarHeight),
     navigationBarHeight,
+    navigationBarHeightRpx: toRpx(navigationBarHeight),
     menuButtonTop,
     menuButtonBottom,
     menuButtonLeft,
@@ -29,6 +34,9 @@ export const getNavInfo = () => {
     windowHeight,
     safeAreaInsets,
     safeBottomInset,
+    safeBottomInsetRpx: toRpx(safeBottomInset),
+    /** px → rpx 转换工具函数 */
+    toRpx,
     scrollHeight(extraTop = 0, extraBottom = 50) {
       return windowHeight - navigationBarHeight - extraTop - extraBottom
     },
