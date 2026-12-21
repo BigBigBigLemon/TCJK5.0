@@ -1,7 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="选择门店" />
-    <scroll-view scroll-y type="list" class="page-scroll">
+    <view class="page-scroll">
 
       <!-- 收货地址 -->
       <view class="address-box">
@@ -43,7 +42,7 @@
 
       <empty-data v-else first-line="暂无可用门店" />
 
-    </scroll-view>
+    </view>
   </view>
 </template>
 

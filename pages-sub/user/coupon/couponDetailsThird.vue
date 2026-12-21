@@ -1,5 +1,4 @@
-<template>
-  <custom-navbar title="优惠券详情" />
+﻿<template>
   <view class="root">
     <view class="topText">请在有效期内持本券到门店领取</view>
     <view class="content">

@@ -2,8 +2,7 @@
   <!-- ClassGoods: 精选推荐, 3 列 flex-wrap 网格 + tab 切换 -->
   <view class="class-goods" v-if="tabs.length">
     <!-- tab 横滑 -->
-    <scroll-view scroll-x class="cg-tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab"
-      :show-scrollbar="false">
+    <scroll-view scroll-x class="cg-tabs" scroll-with-animation :scroll-into-view="'nav' + currentTab">
       <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i" class="cg-tab text-center font-w500 transition-colors"
         :class="{ active: currentTab === i }" @tap="switchTab(i)">
         {{ tab.firstTitle }}

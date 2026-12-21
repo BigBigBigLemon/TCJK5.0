@@ -1,6 +1,5 @@
-<template>
+﻿<template>
   <view class="container">
-    <custom-navbar title="会员开通记录" />
     <!-- 会员记录列表 -->
     <view class="record-list" v-if="recordList.length">
       <view class="record-item"

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="goods-card" @click="handleTap">
     <view class="goods-card__img-box" :class="{ 'goods-card__img-box--fixed': fixedImgHeight }">
       <image class="goods-card__img" :src="imgPrefix + (item.logo || FALLBACK_IMG)" mode="aspectFill" lazy-load />

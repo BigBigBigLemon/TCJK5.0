@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="card">
     <image class="card-outer-bg" :src="cardBg" mode="aspectFill" />
     <swiper class="card-swiper" :current="current" previous-margin="76rpx" next-margin="76rpx" @change="onSwiperChange">

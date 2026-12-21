@@ -1,7 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="商品提货卡记录" />
-    <scroll-view scroll-y type="list" class="page-scroll" @scrolltolower="onLoadMore">
+    <scroll-view scroll-y class="page-scroll" @scrolltolower="onLoadMore">
 
       <!-- 订单列表 -->
       <view v-if="orderList.length" class="order-list">

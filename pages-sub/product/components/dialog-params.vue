@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <half-sheet :show="show" @update:show="emit('update:show', $event)" title="产品参数">
     <view class="dp-list">
       <view v-for="(item, i) in params" :key="i" class="dp-item">

@@ -1,9 +1,8 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="门店详情" />
 
     <!-- 主滚动区 (webview renderer, 用 scroll-view 统一规范) -->
-    <scroll-view scroll-y type="list" class="page-scroll">
+    <view class="page-scroll">
 
       <!-- 图片轮播 -->
       <swiper class="detail-swiper" circular autoplay indicator-dots indicator-color="rgba(255,255,255,0.5)"
@@ -51,7 +50,7 @@
 
       <!-- 底部占位, 联系区域 fixed 会遮挡 -->
       <view style="height: 160rpx" />
-    </scroll-view>
+    </view>
 
     <!-- 底部联系栏 (fixed) -->
     <view class="contact-bar">

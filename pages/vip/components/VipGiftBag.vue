@@ -3,7 +3,7 @@
     <!-- 开卡礼 -->
     <view class="welcome-gift-container" v-if="showWelcomeGift">
       <image class="welcome-gift-image" :src="welcomeGiftBanner" mode="widthFix"></image>
-      <scroll-view class="welcome-gift-scroll" scroll-x :show-scrollbar="false">
+      <scroll-view class="welcome-gift-scroll" scroll-x>
         <image class="welcome-gift-item" v-for="item in welcomeGiftList" :key="item.couponId" :src="item.pic"
           mode="heightFix" />
       </scroll-view>

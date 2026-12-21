@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <half-sheet :show="sheetShow" :title="title" @update:show="handleClose">
     <view class="vip-popup__body"
       :class="{ 'vip-popup-body--vip': theme === 'vip' || theme === 'svip', 'vip-popup-body--svip': theme === 'svip' }">
@@ -12,7 +12,7 @@
       <!-- 开卡礼选择 -->
       <view v-if="couponList.length" class="gift">
         <view class="gift-label">请选择开卡礼</view>
-        <scroll-view scroll-x class="gift-scroll" :show-scrollbar="false">
+        <scroll-view scroll-x class="gift-scroll">
           <view class="gift-row">
             <view v-for="item in couponList" :key="item.couponId" class="gift-item"
               :class="{ 'gift-item--active': selectedGift === item.couponId, 'gift-item--disabled': !item.couponStatus }"

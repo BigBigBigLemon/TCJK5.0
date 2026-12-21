@@ -13,18 +13,12 @@
         </view>
       </view>
 
-      <!-- 右侧: 自定义区域 (正常 flex 布局, 宽 = 胶囊避让) -->
-      <view class="custom-navbar__side custom-navbar__side--right" :style="{ width: nav.menuAvoidWidth + 'px' }">
-        <slot name="right"></slot>
-      </view>
-
       <!-- ========== 中间: 搜索框 or 标题 (flex:1 填充左右 side 之间) ==========
            无返回按钮 + 搜索框 → 靠左 (flex-start), 有返回按钮时仍然居中
            pointer-events: none 让点击穿透到下层左右按钮; 子元素独立开启 pointer-events -->
-      <view class="custom-navbar__center" @tap="handleSearch"
-        :class="{ 'custom-navbar__center--left': !showBack && showSearch }">
-        <view v-if="showSearch"
-          class="custom-navbar__search pointer-events-auto w-full radius-pill bg-bg text-md text-color-tertiary"
+      <view class="custom-navbar__center" :class="{ 'custom-navbar__center--left': !showBack && showSearch }">
+        <view v-if="showSearch" @click="uni.navigateTo({ url: '/pages-sub/product/search' })"
+          class="custom-navbar__search w-full radius-pill bg-bg text-md text-color-tertiary"
           :style="{ height: nav.menuHeight + 'px', maxWidth: searchMaxWidth }">
           <uni-icons type="search" color="#111" size="18" />
           <text class="custom-navbar__search-placeholder">{{ searchPlaceholder }}</text>
@@ -33,6 +27,11 @@
           :class="titleColor ? '' : 'text-color-primary'" :style="titleColor ? { color: titleColor } : {}">
           <slot>{{ title }}</slot>
         </view>
+      </view>
+
+      <!-- 右侧: 自定义区域 (正常 flex 布局, 宽 = 胶囊避让) -->
+      <view class="custom-navbar__side custom-navbar__side--right" :style="{ width: nav.menuAvoidWidth + 'px' }">
+        <slot name="right"></slot>
       </view>
     </view>
   </view>
@@ -162,13 +161,9 @@ const handleSearch = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
-  /* 让点击穿透到下层左右按钮 */
   padding: 0 20rpx;
-  /* 与左右 side 留一点间隙 */
   box-sizing: border-box;
   min-width: 0;
-  /* flex 子元素防止溢出 */
 }
 
 /* 无返回按钮 + 搜索框 → 搜索框靠左 */

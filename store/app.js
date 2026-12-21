@@ -26,11 +26,9 @@ export const useAppStore = defineStore('app', () => {
   }
 
   const fetchInit = async (data) => {
+    if (hotKeywords.value) return { appConfig: { hotKeywords: hotKeywords.value } }
     const result = await getAppInit(data)
-    initData.value = result
     hotKeywords.value = result?.appConfig?.hotKeywords || ''
-    categories.value = result?.categories || []
-    setInitData(result)
     return result
   }
 

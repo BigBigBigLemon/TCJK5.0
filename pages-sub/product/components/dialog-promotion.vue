@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<half-sheet :show="show" @update:show="emit('update:show', $event)" title="优惠" max-height="70vh">
 		<view class="dp-body flex-col">
 			<!-- ====== 促销活动 ====== -->

@@ -1,5 +1,4 @@
 ﻿<template>
-    <custom-navbar title="选择收货地址" />
   <view class="root">
         <!-- 顶部: 城市选择 + 搜索框 (sticky) -->
         <view class="pagetop-box">
@@ -110,7 +109,6 @@ const fetchReverseGeocode = async (lat, lng) => {
 
 // ===== 地图拖拽: 结束后取中心点 → 同步 marker + 逆解析 =====
 const onRegionChange = (e) => {
-    console.log('regionchange', e)
     if (e.phase !== 'end') return
     if (e.causedBy === 'update') return // 程序性移动(marker 同步导致), 避免自触发循环
     mapRef.value?.getCenter((center) => {

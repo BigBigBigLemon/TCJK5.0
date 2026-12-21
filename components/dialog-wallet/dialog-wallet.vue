@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <half-sheet v-model:show="visible" title="电子钱包信息" hide-tab-bar :z-index="999">
     <!-- 提示信息 -->
     <view class="tips">温馨提示：线上不开放充值，请到线下门店充值</view>
@@ -12,7 +12,7 @@
         </view>
         <view class="wallet-card__detail" @click="navigate('/pages-sub/user/wallet/details')">
           <text>查看明细</text>
-          <image :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
+          <image class="arrow-img" :src="`${imgPrefix}wxa4.0/other/right1.png`" mode="widthFix" />
         </view>
       </view>
       <view class="wallet-card__nums">
@@ -140,7 +140,7 @@ watch(visible, (v) => emit('update:show', v))
   font-size: 24rpx;
 }
 
-.wallet-card__detail image {
+.wallet-card__detail .arrow-img {
   width: 32rpx;
 }
 

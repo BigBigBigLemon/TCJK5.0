@@ -1,6 +1,6 @@
 ﻿<template>
   <custom-navbar title="酒库" :show-back="false" show-search :bg-color="navbarBgColor" :needPlaceholder="false"
-    search-placeholder="试试搜索 送礼推荐" />
+    search-placeholder="试试搜索 送礼推荐"  />
 
   <swiper class="banner" autoplay circular>
     <swiper-item v-for="(b, bi) in (appStore.initData?.topOrderPageAdvs)" :key="bi">
@@ -16,7 +16,7 @@
     </view>
     <view class="section-c">
       <view class="delivery-bar">
-        <view class="addr">
+        <view class="addr" @click="onAddressTap">
           <!-- 上半: 位置 + 地址/门店名 + 箭头 -->
           <view class="addr-top">
             <uni-icons type="location" size="16" color="#111111" />
@@ -27,14 +27,14 @@
               <text class="addr-text">{{ currentDepot?.name || '选择门店' }}</text>
             </template>
             <uni-icons type="right" size="12" color="#000" />
-            <text v-if="deliveryMode === 'delivery'" class="addr-store">{{ currentDepot.shortName || '??' }}</text>
+            <text v-if="deliveryMode === 'delivery'" class="addr-store">{{ currentDepot?.shortName || '001' }}</text>
           </view>
           <!-- 下半: tag + 配送/自取信息 -->
           <view class="addr-bottom">
             <text class="addr-tag">{{ deliveryMode === 'delivery' ? '配送' : '自取' }}</text>
             <text v-if="deliveryMode === 'delivery'" class="addr-info">
-              <text v-if="currentDepot?.durationCount">{{ currentDepot.durationCount }}单</text>配送中
-              <text v-if="currentDepot?.deliveriesTime"> · 预计{{ currentDepot.deliveriesTime }}</text>
+              <text class="addr-count">{{ currentDepot.durationCount }}单&nbsp;</text>配送中
+              <text v-if="currentDepot?.deliveriesTime">&nbsp;预计{{ currentDepot.deliveriesTime }}</text>
             </text>
             <text v-else class="addr-info">{{ pickupAddress }}</text>
           </view>
@@ -48,7 +48,7 @@
         </view>
       </view>
       <view class="top-cats">
-        <scroll-view scroll-x class="top-cats-scroll" :show-scrollbar="false" data-interactive>
+        <scroll-view scroll-x class="top-cats-scroll" data-interactive>
           <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat" :class="{ active: activeTopIdx === i }"
             @tap="onTopCatTap(i)">
             <image class="top-cat-img" :src="cat.logo" mode="aspectFit" />
@@ -63,13 +63,13 @@
 
     </view>
     <view class="section-body" data-interactive>
-      <scroll-view scroll-y :show-scrollbar="false" class="side-cats" :scroll-into-view="'side-' + activeSubIdx"
+      <scroll-view scroll-y class="side-cats" :scroll-into-view="'side-' + activeSubIdx"
         scroll-with-animation>
         <view v-for="(brand, i) in productStore.productList" :key="brand.id" :id="'side-' + i" class="side-cat"
           :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">{{ brand.name }}</view>
         <view class="side-cats-bottom"></view>
       </scroll-view>
-      <scroll-view scroll-y :show-scrollbar="false" class="product-list" :scroll-into-view="d2ScrollId"
+      <scroll-view scroll-y class="product-list" :scroll-into-view="d2ScrollId"
         scroll-with-animation @scroll="onProductScroll">
         <view v-for="(p, i) in productStore.productList" :key="p.id" :id="'group-' + i" class="product-group">
           <view class="group-title">{{ p.name }}</view>
@@ -99,7 +99,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { getNavInfo } from '@/utils/nav'
 import { navigate } from '@/utils'
 import { useAddressStore } from '@/store/address'
@@ -156,13 +156,10 @@ const currentDepot = computed(() => {
   const isDelivery = deliveryMode.value === 'delivery'
   const { chosenDeliveryDepot, chosenPickupDepot, recommendDepot } = depotStore
   const first = isDelivery ? chosenDeliveryDepot : chosenPickupDepot
-  console.log('depotStore', depotStore)
   if (!isEmptyObj(first)) {
-    console.log('first', first)
     return first
   }
   if (!isEmptyObj(recommendDepot)) {
-    console.log('recommendDepot', recommendDepot)
     return recommendDepot
   }
   return null
@@ -289,6 +286,15 @@ const calcD2GroupYs = () => {
   })
 }
 
+const onAddressTap = () => {
+  if (deliveryMode.value === 'delivery') {
+    // 跳转变更收货地址信息
+    uni.navigateTo({ url: '/pages-sub/user/address/selectAddress' })
+  } else if (deliveryMode.value === 'pickup') {
+    // 跳转变更自提门店信息
+    uni.navigateTo({ url: '/pages-sub/store/list?mode=select' })
+  }
+}
 const openSku = (item) => {
   currentItem.value = item
   skuVisible.value = true
@@ -313,26 +319,38 @@ const _mapBrandStock = (list) => {
   return { cats, data }
 }
 
-onMounted(async () => {
+/** 页面数据初始化 — 品牌库存 + 首类商品 + init 接口 + 购物车 */
+const _loadPageData = async () => {
   const { loginLat, loginLon } = addressStore.currentAddress || {}
-  const depotCode = depotStore.recommendDepot?.depotCode
+  const depotCode = currentDepot.value?.depotCode
   try {
-    const res = await productStore.fetchBrandStock({ lat: loginLat, lon: loginLon, depotCode })
-    const { cats, data } = _mapBrandStock(res)
-    topCategories.value = cats
-    topCategoryData.value = data
-    // 拉第一类商品
-    const firstCatId = cats[0]?.id
-    if (firstCatId) {
-      try { await productStore.fetchProductList(_buildProductParams(firstCatId)) } catch (_) { }
+    const [brandRes] = await Promise.allSettled([
+      productStore.fetchBrandStock({ lat: loginLat, lon: loginLon, depotCode }),
+      appStore.fetchInitByLocation(),
+    ])
+    if (brandRes.status === 'fulfilled') {
+      const { cats, data } = _mapBrandStock(brandRes.value)
+      topCategories.value = cats
+      topCategoryData.value = data
+      activeTopIdx.value = 0; activeSubIdx.value = 0; _lastHighlightIdx = 0
+      const firstCatId = cats[0]?.id
+      if (firstCatId) {
+        try { await productStore.fetchProductList(_buildProductParams(firstCatId)) } catch (_) { }
+      }
     }
   } catch (_) { }
   setTimeout(calcD2GroupYs, 300)
 
-  // 已登录 → 拉购物车
   if (userStore.isLogin) {
     try { await cartStore.fetchCartInfo({}, { commonParams: cartCommonParams.value }) } catch (_) { }
   }
+}
+
+onMounted(_loadPageData)
+
+/** 门店变更 → 重新拉取品牌库存、init 接口、购物车 */
+watch(() => currentDepot.value?.depotCode, (code, oldCode) => {
+  if (code && code !== oldCode) _loadPageData()
 })
 </script>
 
@@ -478,7 +496,7 @@ onMounted(async () => {
   justify-content: center;
   height: 32rpx;
   padding: 0 12rpx;
-  margin-right: 8rpx;
+  margin-right: 4rpx;
   font-size: 20rpx;
   color: #757575;
   border-radius: 24rpx 24rpx 2rpx 24rpx;
@@ -488,6 +506,11 @@ onMounted(async () => {
 .addr-info {
   overflow: hidden;
   text-overflow: ellipsis
+}
+
+.addr-count {
+  color: #241DC2;
+  padding-right: 4rpx;
 }
 
 .mode-switch {
@@ -560,8 +583,9 @@ onMounted(async () => {
 }
 
 .top-cat-name {
-  font-size: 26rpx;
+  font-size: 22rpx;
   color: #666;
+  margin-top: 8rpx;
   transition: color .3s, font-weight .3s;
 }
 
@@ -579,8 +603,10 @@ onMounted(async () => {
 }
 
 .top-cat.active .top-cat-name {
-  color: #241DC2;
-  font-weight: 600;
+  color: #fff;
+  background-color: #241DC2;
+  padding: 3rpx 18rpx;
+  border-radius: 24rpx 24rpx 2rpx 24rpx;
 }
 
 .expand-btn {
@@ -604,26 +630,27 @@ onMounted(async () => {
 }
 
 .side-cats {
-  width: 180rpx;
+  width: 150rpx;
   flex-shrink: 0
 }
 
 .side-cat {
-  padding: 28rpx 16rpx;
-  font-size: 24rpx;
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 22rpx;
   color: #666;
   text-align: center;
   position: relative;
-  border-left: 6rpx solid transparent;
   transition: all .2s
 }
 
 .side-cat.active {
-  background: #f5f5f7;
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/sidebar-active.png");
+  background-size: 146rpx 120rpx;
+  background-position: left center;
+  background-repeat: no-repeat;
   color: #241DC2;
   font-weight: 600;
-  border-left-color: #241DC2;
-  font-size: 26rpx
 }
 
 .side-cats-bottom {

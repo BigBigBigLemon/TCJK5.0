@@ -1,8 +1,5 @@
-<template>
+﻿<template>
 	<view class="flex-root">
-		<!-- 自定义导航栏 (从 redirectTo 进入, 无返回意义) -->
-		<custom-navbar title="提货成功" :showBack="false" />
-
 		<!-- 成功页主体 (flex:1 撑满剩余空间, 不需要滚动) -->
 		<view class="ps-content">
 			<image class="ps-icon" :src="imgPrefix + 'wxa4.0/other/pickup-success.png'" mode="aspectFit" />

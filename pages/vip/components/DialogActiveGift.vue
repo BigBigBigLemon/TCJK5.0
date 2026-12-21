@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <half-sheet v-model:show="visible" title="活跃礼(洗车券)">
         <!-- 加载中 -->
         <view v-if="loading" class="loading-box">

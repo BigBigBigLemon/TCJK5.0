@@ -1,47 +1,12 @@
-<template>
+﻿<template>
 	<page-meta :page-style="'overflow:' + (showProtocol ? 'hidden' : 'visible')" />
 	<view class="flex-root">
-		<!-- 自定义导航栏 (fixed + placeholder 在 flex 流中) -->
-		<custom-navbar title="客留订单" />
-
 		<!-- tabs 切换 (flex 流中固定高度区, 不滚动) -->
-		<scroll-view class="go-tabs" scroll-x :show-scrollbar="false">
+		<scroll-view class="go-tabs" scroll-x>
 			<view v-for="item in orderType" :key="item.type"
 				:class="{ 'go-tab--active': tabsActive === item.type }" class="go-tab"
 				@click="changeTab(item.type)">
 				{{ item.name }}
-			</view>
-		</scroll-view>
-
-		<!-- 可滚动主体区域 -->
-		<scroll-view scroll-y type="list" class="page-scroll">
-			<!-- 客留列表 -->
-			<view v-if="store.list.length" class="go-list">
-				<view v-for="item in store.list" :key="item.guestOrderCode" class="go-card"
-					@click="goDetail(item.guestOrderCode)">
-					<view class="go-top">
-						<view class="go-name">{{ item.depotName }}</view>
-						<view :class="{ 'go-state--warn': item.state === 'WAIT_CONFIRM' }" class="go-state">
-							{{ item.stateStr }}
-						</view>
-					</view>
-					<view class="go-code">客留单号: {{ item.guestOrderCode }}</view>
-					<view class="go-images">
-						<image v-for="(img, i) in item.guestOrderItems" :key="i"
-							class="go-img" :src="img.logo ? imgPrefix + img.logo : goFallbackImg" mode="aspectFill" />
-						<view class="go-remaining">剩余{{ getRemaining(item.guestOrderItems) }}件</view>
-					</view>
-					<view v-if="item.buttons?.length" class="go-actions">
-						<view v-for="btn in item.buttons" :key="btn.action"
-							:class="{ 'go-btn--primary': btn.action === 'confirm' }" class="go-btn"
-							@click.stop="handleAction(btn.action, item.guestOrderCode)">
-							{{ btn.title }}
-						</view>
-					</view>
-				</view>
-			</view>
-			<view class="empty-center" v-else>
-				<empty-data img-url="wxa4.0/noData3.png" text="暂无客留订单" />
 			</view>
 		</scroll-view>
 

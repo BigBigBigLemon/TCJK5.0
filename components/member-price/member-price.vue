@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <!-- 会员价胶囊 tag — 宽度按内容自适应, center 控制是否水平居中 -->
     <view v-if="showTag" :class="{ 'member-price-wrapper--center': props.center }">
         <view class="member-price" :class="memberCssClass">

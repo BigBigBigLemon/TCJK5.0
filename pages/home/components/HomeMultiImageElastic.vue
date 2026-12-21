@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- MultiImageElastic: 弹性多图 banner, 通常 1-2 张图并排 -->
   <view class="home-elastic flex overflow-hidden" >
     <image v-for="(ad, i) in advertisements" :key="i" class="home-elastic__img flex-1 h-full" :src="ad.logo" mode="widthFix"

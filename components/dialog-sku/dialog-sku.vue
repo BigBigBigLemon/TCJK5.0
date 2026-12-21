@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <half-sheet v-model:show="sheetVisible" :show-close="false" mask-closable :z-index="300">
     <view class="sku-root">
       <!-- 商品头部 -->
@@ -26,7 +26,7 @@
 
           <!-- 品类 tab -->
           <scroll-view v-if="skuClassify && skuClassify.length" scroll-x class="sku-classify" scroll-with-animation
-            :scroll-into-view="'cid-' + currentClassify" :show-scrollbar="false">
+            :scroll-into-view="'cid-' + currentClassify">
             <view v-for="c in skuClassify" :key="c.id || c.classifyId || c.name"
               :id="'cid-' + (c.id || c.classifyId || c.name)" class="sku-classify-item"
               :class="{ active: currentClassify === (c.id || c.classifyId || c.name) }" @click="onClassifyTap(c)">

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="btn-fixed" :class="modifierClass" :style="rootStyle">
     <button class="btn-fixed-btn" :class="{ disabled }" :style="btnStyle" :disabled="disabled" @click="handleClick">
       <slot>{{ text }}</slot>
@@ -70,8 +70,8 @@ const rootStyle = computed(() => {
     s.bottom = props.bottomGap
   } else {
     s.paddingBottom = props.safeArea
-      ? 'max(env(`safe-area-inset-bottom`), 32rpx)'
-      : '32rpx'
+      ? 'max(env(`safe-area-inset-bottom`), 26px)'
+      : '44rpx'
   }
 
   return s
@@ -96,7 +96,7 @@ const handleClick = (e) => {
   left: 0;
   width: 100%;
   box-sizing: border-box;
-  padding: 24rpx 32rpx;
+  padding: 24rpx 24rpx 36rpx;
 }
 
 .btn-fixed--fixed {

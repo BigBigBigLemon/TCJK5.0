@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- TodayPush: 今日主推, 背景图 + tab swiper + 商品大图 swiper (双 swiper 联动) -->
   <view class="home-today-push" v-if="items.length">
     <!-- 背景图 -->

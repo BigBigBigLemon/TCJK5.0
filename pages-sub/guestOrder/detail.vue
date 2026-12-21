@@ -1,10 +1,7 @@
-<template>
+﻿<template>
 	<view class="flex-root">
-		<!-- 自定义导航栏 -->
-		<custom-navbar title="客留详情" />
-
 		<!-- 可滚动主体区域 -->
-		<scroll-view scroll-y type="list" class="page-scroll">
+		<view class="page-scroll">
 			<view class="gd-content">
 				<!-- 客留状态 -->
 				<view class="gd-state">
@@ -120,7 +117,7 @@
 					</view>
 				</view>
 			</view>
-		</scroll-view>
+		</view>
 
 		<!-- 底部按钮 (fixed 相对视口, Skyline 下 flex-root 不是 fixed 祖先) -->
 		<view v-if="store.detail.buttons?.length" class="gd-footer">

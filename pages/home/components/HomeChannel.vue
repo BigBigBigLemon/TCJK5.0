@@ -3,7 +3,7 @@
   <view class="cg-channel" v-if="tabs.length">
     <!-- tab 横滑 -->
     <scroll-view scroll-x class="cg-channel__tabs w-full box-border" scroll-with-animation
-      :scroll-into-view="'nav' + currentTab" :show-scrollbar="false">
+      :scroll-into-view="'nav' + currentTab">
       <view v-for="(tab, i) in tabs" :key="i" :id="'nav' + i"
         class="cg-channel__tab text-center font-w500 transition-colors" :class="{ active: currentTab === i }"
         @tap="switchTab(i)">

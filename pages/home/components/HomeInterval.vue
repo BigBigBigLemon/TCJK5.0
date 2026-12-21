@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="home-interval w-full" :style="{ height: height }"></view>
 </template>
 

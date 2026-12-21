@@ -1,5 +1,4 @@
 ﻿<template>
-  <custom-navbar title="注销账号" />
   <view class="root">
     <view class="top-box flex-start ">
       <image class="top-icon" :src="`${imgPrefix}wxa4.0/other/gth.png`" mode="widthFix" />

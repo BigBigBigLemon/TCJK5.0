@@ -1,7 +1,6 @@
 ﻿<template>
     <view class="flex-root">
-        <custom-navbar title="啤酒卡详情" />
-        <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false"
+        <scroll-view scroll-y class="page-scroll"
             @scrolltolower="onScrollToLower">
             <view v-if="!groupedList.length" class="empty-center">
                 <empty-data first-line="暂无明细记录" />

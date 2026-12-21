@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="bottom-btn" :class="{ 'bottom-btn--show': visible, 'bottom-btn--inline': inline, 'bottom-btn--plus': isPlusBtn }"
     @click="handleClick">
     <!-- 定位权限已开启 -->

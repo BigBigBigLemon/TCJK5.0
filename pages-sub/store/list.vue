@@ -1,8 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="选择门店" />
-    <scroll-view scroll-y type="list" class="page-scroll">
-
+    <view class="page-scroll">
       <!-- 搜索 + 地图切换 (同一行) -->
       <view class="list-header flex-between px-md py-lg bg-card">
         <view class="search-box flex-start gap-xs flex-1">
@@ -33,7 +31,7 @@
 
       <empty-data v-else first-line="暂无门店" />
 
-    </scroll-view>
+    </view>
   </view>
 </template>
 

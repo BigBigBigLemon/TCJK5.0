@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!--
     Skyline 兼容要点:
     1. 根元素 fixed inset-0 + 背景色 —— hideTabBar 后 tabBar 位置不漏黑
@@ -25,7 +25,7 @@
         <text class="half-sheet__title font-w500">{{ title }}</text>
       </view>
 
-      <scroll-view scroll-y type="list" class="half-sheet__body">
+      <scroll-view scroll-y class="half-sheet__body">
         <slot />
       </scroll-view>
 

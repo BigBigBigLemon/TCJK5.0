@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view v-if="visible" class="dialog-mask fixed inset-0 flex-center z-max" @tap="handleMask">
     <view class="dialog-box bg-white radius-xl">
       <!-- 右上角关闭按钮 -->

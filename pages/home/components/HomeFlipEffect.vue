@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- FlipEffect: 每天认识一款酒, 按 templateType 渲染不同装饰动画, 共用 3D 翻转卡片 -->
   <view class="flip-module">
     <view class="flip-title">{{ data.name }}</view>

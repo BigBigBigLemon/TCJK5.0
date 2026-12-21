@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- SlideAdvertisement: swiper 多图滑动 banner -->
   <view class="home-slide relative">
     <swiper class="home-slide__swiper w-full radius-md overflow-hidden" :style="{ height: height }" autoplay interval="3000" circular

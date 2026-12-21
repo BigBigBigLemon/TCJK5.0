@@ -1,8 +1,5 @@
-<template>
+﻿<template>
 	<view class="flex-root">
-		<!-- 自定义导航栏 -->
-		<custom-navbar title="客留明细" />
-
 		<!-- 筛选栏 (flex 流中固定高度区, 不滚动) -->
 		<view class="ov-filter">
 			<view :class="{ 'ov-filter--active': filter.depotCode }" class="ov-filter-item" @click="openFilter('depot')">
@@ -16,7 +13,7 @@
 		</view>
 
 		<!-- 可滚动主体区域 -->
-		<scroll-view scroll-y type="list" class="page-scroll">
+		<view class="page-scroll">
 			<!-- 明细列表 -->
 			<view v-if="store.overview.length" class="ov-list">
 				<view v-for="item in store.overview" :key="item.orderCode" class="ov-card">
@@ -40,7 +37,7 @@
 			<view class="empty-center" v-else>
 				<empty-data text="暂无明细记录" />
 			</view>
-		</scroll-view>
+		</view>
 	</view>
 
 	<!-- 筛选弹窗 -->

@@ -1,6 +1,5 @@
-<template>
+﻿<template>
   <view class="root">
-    <custom-navbar title="退差申请" />
     <view class="top-cont">
       <view class="user">
         <image :src="userInfo?.avt2 || ''" mode="aspectFill" />

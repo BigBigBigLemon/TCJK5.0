@@ -1,8 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="退卡申请" />
-    <scroll-view scroll-y type="list" class="page-scroll">
-
+    <view class="page-scroll">
       <!-- 退卡流程说明 -->
       <view class="process-card">
         <text class="process-title">退卡流程须知</text>
@@ -55,7 +53,7 @@
           <text class="amount-value">¥{{ formatMoney(detail.payableAmount) }}</text>
         </view>
       </view>
-    </scroll-view>
+    </view>
 
     <!-- 底部提交栏 -->
     <view class="submit-bar">

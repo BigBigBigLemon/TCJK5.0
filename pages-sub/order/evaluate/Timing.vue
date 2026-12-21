@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<half-sheet v-model:show="visible" title="选择校准时间" :mask-closable="true" :show-close="true">
 		<view class="timing-panel">
 			<!-- 左: 当前时间 (固定) -->

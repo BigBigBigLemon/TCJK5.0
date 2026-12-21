@@ -1,9 +1,8 @@
-<template>
+﻿<template>
   <!-- Detail: 普通商品详情页 -->
   <view class="flex-root">
-    <custom-navbar title="" :bgColor="`transparent`" :needPlaceholder="false" />
 
-    <scroll-view scroll-y type="list" class="page-scroll" :show-scrollbar="false">
+    <view class="page-scroll">
       <!-- ====== 商品主图 ====== -->
       <view class="detail-gallery">
         <swiper class="detail-swiper" :current="imgCurrent" :autoplay="false" indicator-color="rgba(255,255,255,0.4)"
@@ -186,7 +185,7 @@
           <view class="section-head">
             <text class="section-title">推荐场景</text>
           </view>
-          <scroll-view scroll-x enable-flex class="scene-list" :show-scrollbar="false">
+          <scroll-view scroll-x enable-flex class="scene-list">
             <view v-for="(item, i) in productDetail.sceneRecommendation" :key="'scene-' + i" class="scene-item">
               <image class="scene-img" lazy-load :src="imgPrefix + item.logo" mode="aspectFill" />
               <text class="scene-name">{{ item.name }}</text>
@@ -237,7 +236,7 @@
 
       <!-- 底部占位 (给固定加购栏留空间) -->
       <view class="bottom-placeholder" />
-    </scroll-view>
+    </view>
 
     <!-- ====== 固定加购栏 ====== -->
     <view class="bottom-bar" :style="{ paddingBottom: bottomBarPadding }">

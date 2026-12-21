@@ -1,6 +1,5 @@
-<template>
+﻿<template>
   <view class="root">
-    <custom-navbar title="权益详情" />
     <view class="list">
       <view class="list-item" v-for="item in rightsActData.svr" :key="item.sort" @click="cardItemClick(item)">
         <view class="title-box">

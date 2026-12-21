@@ -2,7 +2,7 @@
   <!-- List (Ranking): 热销排行榜 -->
   <view class="rankingList w-full">
     <!-- tab 横向滚动 (sticky, 灰色条) -->
-    <scroll-view scroll-x class="scroll-view_H w-full z-50" scroll-with-animation :show-scrollbar="false">
+    <scroll-view scroll-x class="scroll-view_H w-full z-50" scroll-with-animation>
       <view class="tabs-scroll-box flex gap-12rpx pb-12rpx">
         <view v-for="(tab, i) in tabs" :key="i"
           class="tabs-scroll-item inline-block text-center font-w700 transition-colors"
@@ -26,7 +26,7 @@
           </view>
 
           <!-- 商品列表 -->
-          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList" :show-scrollbar="false">
+          <scroll-view v-if="tab.Items?.length" scroll-y class="ranking-swiperList">
             <view v-for="(listItem, listIndex) in tab.Items" :key="listIndex" class="ranking-item"
               @click="onGoodsTap(listItem)">
               <view class="ranking-item-imgBox flex-shrink-0">

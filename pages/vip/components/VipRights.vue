@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="rights">
     <!-- 标题栏 -->
     <view class="title-box flex-between" @click="goEquity">

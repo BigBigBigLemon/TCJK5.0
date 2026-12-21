@@ -1,7 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="交易完成" />
-    <scroll-view scroll-y type="list" class="page-scroll">
+    <view class="page-scroll">
       <view class="success-section flex-col-center">
         <image class="success-icon"
           :src="`${imgPrefix}wxa4.0/takeout/paysuccess/paysuccess-normal.png`" />
@@ -21,7 +20,7 @@
           <view class="btn-primary" @click="goToHome">回到首页</view>
         </view>
       </view>
-    </scroll-view>
+    </view>
   </view>
 </template>
 

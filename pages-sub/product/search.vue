@@ -1,8 +1,6 @@
-<template>
+﻿<template>
   <!-- Search: 商品搜索页 -->
   <view class="flex-root">
-    <custom-navbar title="搜索" :show-back="true" />
-
     <!-- 搜索栏 -->
     <view class="search-bar">
       <view class="search-input-box">
@@ -37,7 +35,7 @@
       </view>
     </view>
 
-    <scroll-view scroll-y type="list" class="page-scroll" :show-scrollbar="false">
+    <view class="page-scroll">
       <!-- 输入时: 实时建议词 (最高优先级, 盖过搜索历史和搜索结果) -->
       <view v-if="showSuggest && keyword" class="suggest-list">
         <text v-for="(item, i) in suggestList" :key="i" class="suggest-item" @click="doSearch(item)">{{ item
@@ -86,7 +84,7 @@
           <text v-else-if="isEnd" class="list-footer-text">- 已经到底了 -</text>
         </view>
       </template>
-    </scroll-view>
+    </view>
   </view>
 </template>
 

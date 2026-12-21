@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="goods-item" @click="onClick">
     <view class="goods-item-img-box flex-shrink-0">
       <image class="goods-item-img" lazy-load :lazy-load-margin="1"

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <half-sheet class="vipcode-dialog" v-model:show="visible" title="会员码" :height="'auto'" :hide-tab-bar="true" :z-index="999">
         <!-- 内容卡片 —— 主题 CSS 变量注入, 子节点消费 -->
         <view class="vipcode-content" :style="vipThemeVars">
@@ -13,7 +13,7 @@
             <view class="vipcode-qr-wrap">
                 <view v-if="qrLoading" class="vipcode-qr-placeholder">加载中...</view>
                 <umi-barcode v-else-if="codeData" class="qr-barcode flex-shrink-0" :value="codeData"
-                    :foreground="themeColor" :width="440" :height="440" :margin="0" />
+                    :foreground="themeColor" :width="380" :height="380" :margin="0" />
                 <view v-else class="vipcode-qr-placeholder">获取失败</view>
             </view>
             <view class="vipcode-countdown">
@@ -313,7 +313,6 @@ onBeforeUnmount(stopTimer)
 
     position: relative;
     margin: 0 30rpx;
-    height: 790rpx;
     border-radius: 20rpx;
     overflow: hidden;
     background: var(--vip-bg);
@@ -339,14 +338,14 @@ onBeforeUnmount(stopTimer)
 
 .vipcode-info-border {
     height: 4rpx;
-    margin: 20rpx 40rpx 0;
+    margin: 10rpx 40rpx 0;
     background-color: var(--vip-border);
 }
 
 /* ===== 二维码 ===== */
 .vipcode-qr-wrap {
     width: 100%;
-    height: 410rpx;
+    height: 340rpx;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -386,7 +385,7 @@ onBeforeUnmount(stopTimer)
 .vipcode-equity {
     display: flex;
     justify-content: space-around;
-    padding: 20rpx 0 32rpx;
+    padding: 20rpx 0;
 }
 
 .vipcode-equity-item {
@@ -413,14 +412,14 @@ onBeforeUnmount(stopTimer)
     display: block;
     width: calc(100% - 60rpx);
     height: 240rpx;
-    margin: 24rpx 30rpx 0 30rpx;
+    margin: 16rpx 30rpx 0 30rpx;
 }
 
 /* ===== 底部 CTA ===== */
 .vipcode-cta {
     width: 690rpx;
     height: 120rpx;
-    margin: 24rpx 30rpx 0 30rpx;
+    margin: 16rpx 30rpx 0 30rpx;
     display: flex;
     align-items: center;
     justify-content: center;

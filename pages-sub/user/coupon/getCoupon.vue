@@ -1,13 +1,11 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="领券中心" />
-
     <!-- 横向分类 tabs (scroll-x 模式) -->
     <custom-tabs v-model:active="activeKey" :items="categoryItems" :scroll-x="true" :item-width="150" :item-height="86"
       :gap="40" :padding="32" @change="switchTab" />
 
     <!-- 券列表 (scroll-view flex:1, 自动占剩余空间) -->
-    <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 32, 16]" :show-scrollbar="false">
+    <view class="page-content">
       <template v-if="activeList.length">
         <view class="listItem" v-for="item in activeList" :key="item.eventId" list-item @click="toDetail(item)">
           <view class="cardBox">
@@ -48,7 +46,7 @@
       <view class="empty-center" v-else>
         <empty-data img-url="wxa4.0/noData4.png" first-line="无可用优惠劵" />
       </view>
-    </scroll-view>
+    </view>
 
     <btn-movable
       path="/pages-sub/user/coupon/coupon"
@@ -185,6 +183,9 @@ onShow(() => {
 </script>
 
 <style scoped>
+.page-content {
+  padding: 32rpx 32rpx 160rpx;
+}
 .listItem {
   background: #fff;
   border-radius: 12rpx;

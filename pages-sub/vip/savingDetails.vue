@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root" :class="memberType">
     <custom-navbar title="每单节省明细" :backIconColor="'#fff'" :titleColor="'#fff'" :bgColor="navbarBgColor" />
     <!-- 个人信息 -->

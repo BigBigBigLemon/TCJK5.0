@@ -1,7 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="提货卡详情" />
-    <scroll-view scroll-y type="list" class="page-scroll" v-if="detail.pickupCardOrderCode">
+    <view v-if="detail.pickupCardOrderCode" class="page-scroll">
 
       <!-- 订单状态 -->
       <view class="status-card">
@@ -51,7 +50,7 @@
           <text class="amount-value">¥{{ formatMoney(detail.payableAmount) }}</text>
         </view>
       </view>
-    </scroll-view>
+    </view>
 
     <view v-else-if="!loading" class="empty-center">
       <empty-data first-line="订单不存在" />
@@ -216,6 +215,7 @@ onLoad((options) => {
   font-size: 26rpx;
   color: #111;
   display: block;
+  line-clamp: 1;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;

@@ -1,6 +1,5 @@
-<template>
-  <custom-navbar title="订单" :showBack="false" />
-  <scroll-view scroll-y class="order-page" :show-scrollbar="false"
+﻿<template>
+  <scroll-view scroll-y class="order-page"
     :style="{ height: scrollAreaHeight + 'px' }" :scroll-top="orderScrollTop" :refresher-enabled="true"
     :refresher-triggered="refreshing" @refresherrefresh="onOrderRefresh" @scrolltolower="onOrderScrollLower"
     @scroll="onScroll">
@@ -18,7 +17,7 @@
         <view v-if="userStore.isLogin && likeList.length" class="like flex-col animate-fade-down animate-delay-1">
           <image class="like-bg" :src="imgPrefix + 'wxa4.0/order/like-bgimg.png'" mode="aspectFill" />
           <image class="text-changmai" :src="imgPrefix + 'wxa4.0/other/text-changmai.png'" mode="aspectFill" />
-          <scroll-view class="like-list" :scroll-x="true" enable-flex :show-scrollbar="false">
+          <scroll-view class="like-list" :scroll-x="true" enable-flex>
             <view class="like-list-item" v-for="item in likeList" :key="item.productCode">
               <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
                 mode="aspectFill" />

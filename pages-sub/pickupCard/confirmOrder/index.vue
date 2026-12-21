@@ -1,7 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar title="确认订单" />
-    <scroll-view scroll-y type="list" class="page-scroll">
+    <view class="page-scroll">
 
       <!-- 门店信息 + 自取时间 -->
       <view class="store-box">
@@ -85,7 +84,7 @@
       <view v-if="loading && !firstSettlementData.storeOrder" class="empty-center">
         <text>加载中...</text>
       </view>
-    </scroll-view>
+    </view>
 
     <!-- 底部支付栏 -->
     <view class="pay-bar">
@@ -327,6 +326,7 @@ onLoad((options) => {
   color: #111;
   display: -webkit-box;
   -webkit-box-orient: vertical;
+  line-clamp: 1;
   -webkit-line-clamp: 1;
   overflow: hidden;
 }

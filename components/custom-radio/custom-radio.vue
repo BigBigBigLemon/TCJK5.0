@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="custom-radio">
     <image
       class="custom-radio__img"

@@ -1,5 +1,4 @@
 ﻿﻿<template>
-    <custom-navbar title="我的收货地址" />
     <view class="root">
         <!-- 空态 -->
         <view v-if="!displayList.length" class="empty-center">

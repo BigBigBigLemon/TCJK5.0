@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <view class="no-data">
         <image class="no-data-img" :src="resolvedImg" mode="widthFix"></image>
         <view class="no-data-text">{{ firstLine }}</view>

@@ -1,7 +1,6 @@
-<template>
+﻿<template>
     <view class="flex-root">
-        <custom-navbar title="电子钱包" />
-        <scroll-view scroll-y class="page-scroll" :padding="[16, 16, 72, 16]" :show-scrollbar="false">
+        <view class="page-content">
             <!-- 余额卡片 -->
             <view class="balance-card" :style="{ backgroundImage: `url(${imgPrefix}wxa4.0/my/walletBg.png)` }">
                 <view class="balance-top">
@@ -98,7 +97,7 @@
             <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
             <!-- 弹窗: 冻结规则 -->
             <freeze-rule-modal v-model:show="freezeTipPopup" :frozen-rule="walletData.frozenRule" />
-        </scroll-view>
+        </view>
     </view>
 </template>
 
@@ -275,11 +274,12 @@ onShow(() => {
 </script>
 
 <style scoped>
+.page-content {
+    padding: 32rpx 32rpx 180rpx;
+}
 
 /* ===== 余额卡片 ===== */
 .balance-card {
-    width: auto;
-    height: 264rpx;
     background-size: 100% 100%;
     border-radius: 16rpx;
     padding: 32rpx;
@@ -287,6 +287,7 @@ onShow(() => {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 40rpx;
 }
 
 .balance-top {

@@ -3,19 +3,22 @@
         {
             "path": "pages/home/index",
             "style": {
-                "navigationBarTitleText": "首页"
+                "navigationBarTitleText": "首页",
+                "navigationStyle": "custom"
             }
         },
         {
             "path": "pages/wine/index",
             "style": {
-                "navigationBarTitleText": "酒库"
+                "navigationBarTitleText": "酒库",
+                "navigationStyle": "custom"
             }
         },
         {
             "path": "pages/vip/index",
             "style": {
-                "navigationBarTitleText": "会员"
+                "navigationBarTitleText": "会员",
+                "navigationStyle": "custom"
             }
         },
         {
@@ -27,7 +30,8 @@
         {
             "path": "pages/my/index",
             "style": {
-                "navigationBarTitleText": "我的"
+                "navigationBarTitleText": "我的",
+                "navigationStyle": "custom"
             }
         },
         {
@@ -64,7 +68,8 @@
                 {
                     "path": "address/editAddress",
                     "style": {
-                        "navigationBarTitleText": "编辑收货地址"
+                        "navigationBarTitleText": "编辑收货地址",
+                        "navigationStyle": "custom"
                     }
                 },
                 {
@@ -214,7 +219,8 @@
                 {
                     "path": "return/return",
                     "style": {
-                        "navigationBarTitleText": "售后详情"
+                        "navigationBarTitleText": "售后详情",
+                        "navigationStyle": "custom"
                     }
                 }
             ]
@@ -446,8 +452,7 @@
         "navigationBarTextStyle": "black",
         "navigationBarTitleText": "同城酒库",
         "navigationBarBackgroundColor": "#FFFFFF",
-        "backgroundColor": "#F8F8F8",
-        "navigationStyle": "custom"
+        "backgroundColor": "#F8F8F8"
     },
     "easycom": {
         "autoscan": false,

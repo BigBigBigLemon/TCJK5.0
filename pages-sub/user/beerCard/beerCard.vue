@@ -1,7 +1,6 @@
-<template>
+﻿<template>
     <view class="flex-root">
-        <custom-navbar title="啤酒卡" />
-        <scroll-view scroll-y class="page-scroll" :padding="[16, 16, 72, 16]" :show-scrollbar="false">
+        <view class="page-content">
             <!-- 余额卡片 -->
             <view class="balance-card">
                 <view class="balance-top">
@@ -107,7 +106,7 @@
                     </view>
                 </view>
             </view>
-        </scroll-view>
+        </view>
     </view>
 </template>
 
@@ -198,7 +197,6 @@ const payChange = () => {
         return
     }
     if (price.value >= 10000) {
-        console.log(3)
         kycPopup.value = true
         return
     }
@@ -262,6 +260,10 @@ onShow(() => {
 </script>
 
 <style scoped>
+.page-content {
+    padding: 32rpx;
+}
+
 /* ===== 余额卡片 ===== */
 .balance-card {
     background: linear-gradient(58deg, #FFD01C 0.01%, #FFB31C 100%);
@@ -270,7 +272,7 @@ onShow(() => {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 264rpx;
+    gap: 40rpx;
 }
 
 .balance-top {

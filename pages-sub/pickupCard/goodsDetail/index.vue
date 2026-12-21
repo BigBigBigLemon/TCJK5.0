@@ -1,8 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <custom-navbar :title="productDetail.name || '商品详情'" />
-    <scroll-view scroll-y type="list" class="page-scroll">
-
+    <view class="page-scroll">
       <!-- 主图 Swiper -->
       <view class="swiper-wrap">
         <swiper class="goods-swiper" @change="onSwiperChange">
@@ -68,7 +66,7 @@
       <view v-else-if="!loading" class="empty-center">
         <empty-data first-line="商品不存在或已下架" />
       </view>
-    </scroll-view>
+    </view>
 
     <!-- 底部操作栏 (TODO: 等 DialogSku + cart store 购物车逻辑补全后接入) -->
     <view class="bottom-bar">

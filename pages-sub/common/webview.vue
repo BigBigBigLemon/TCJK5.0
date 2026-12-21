@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <web-view :src="src"></web-view>
 </template>
 
@@ -15,7 +15,6 @@ const src = ref('')
 //   agreement — 协议文件名/路径, 自动拼 AGREEMENT_BASE
 //   url       — 完整 H5 URL, 直接使用
 onLoad((options) => {
-  console.log(options.url)
   if (options?.url) {
     src.value = decodeURIComponent(options.url)
   } else if (options?.agreement) {

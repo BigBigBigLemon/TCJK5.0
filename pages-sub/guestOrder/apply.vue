@@ -1,10 +1,7 @@
-<template>
+﻿<template>
 	<view class="flex-root">
-		<!-- 自定义导航栏 -->
-		<custom-navbar title="申请提货" />
-
 		<!-- 可滚动主体区域 -->
-		<scroll-view scroll-y type="list" class="page-scroll">
+		<view class="page-scroll">
 			<view class="pa-content">
 				<!-- 配送方式切换 -->
 				<view class="pa-tabs">
@@ -73,7 +70,7 @@
 					<input class="pa-remark__input" v-model="remark" maxlength="20" placeholder="添加备注" />
 				</view>
 			</view>
-		</scroll-view>
+		</view>
 
 		<!-- 底部按钮 (fixed 相对视口, Skyline 下 flex-root 不是 fixed 祖先) -->
 		<view class="pa-footer">

@@ -1,7 +1,6 @@
 ﻿<template>
   <scroll-view v-if="scrollX" scroll-x class="custom-tabs-wrapper custom-tabs-wrapper--scroll"
-    :class="{ 'shadow-md': showShadow }" :style="{ height: itemHeight + 'rpx', backgroundColor: bgColor }"
-    :show-scrollbar="false">
+    :class="{ 'shadow-md': showShadow }" :style="{ height: itemHeight + 'rpx', backgroundColor: bgColor }">
     <view class="custom-tabs custom-tabs--scroll" :style="tabsStyle">
       <text v-for="tab in items" :key="tab.key" class="custom-tabs-item" :class="{ active: currentActive === tab.key }"
         :style="itemStyle" @click="handleClick(tab.key)">{{ tab.label }}</text>

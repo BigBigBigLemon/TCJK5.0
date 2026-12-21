@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="root">
     <custom-navbar :title="isDetailScene ? '售后详情' : '售后申请'" />
 
@@ -290,7 +290,6 @@ const auditTip = computed(() =>
     : '',
 )
 const returnTypeText = computed(() => {
-  console.log(orderInfo.value.returnType)
   const t = orderInfo.value.returnType
   if (t === 'REFUND_AND_SALES_RETURN') return '退货并退款'
   if (t === 'REFUND_AND_NO_RETURN') return '仅退款不退货'
@@ -387,8 +386,6 @@ const submitExpress = async () => {
 // ================================================================
 onLoad(async (option) => {
   orderCode.value = option.orderCode || ''
-  // scene 不传时, 根据数据实际情况自动判断: 先查 detail 接口
-  console.log(option.scene)
   if (option.scene === 'apply') {
     scene.value = 'apply'
     await fetchApply()

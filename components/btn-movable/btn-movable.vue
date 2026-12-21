@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="btn-movable"
     :style="wrapperStyle"
     @touchstart="onTouchStart"

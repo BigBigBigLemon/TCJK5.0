@@ -1,5 +1,4 @@
 ﻿<template>
-    <custom-navbar title="选择收货地址" />
   <view class="root bg-bg hide-scrollbar">
         <!-- 顶部: 城市选择 + 搜索框 (sticky) -->
         <view class="pagetop-box">
@@ -116,6 +115,7 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { useAddressStore } from '@/store/address'
+import { useDepotStore } from '@/store/depot'
 import { useLocateStore } from '@/store/locate'
 import { suggest } from '@/utils/bmap'
 import { debounce } from '@/utils/index'
@@ -123,6 +123,7 @@ import { getNavInfo } from '@/utils/nav'
 
 const userStore = useUserStore()
 const addressStore = useAddressStore()
+const depotStore = useDepotStore()
 const locateStore = useLocateStore()
 
 const loginModalShow = ref(false)
@@ -226,12 +227,23 @@ const handleLocateSelect = () => {
     handleSelectAddress(locateAddress.value, 'location')
 }
 
-// ===== 选中地址 → 查门店 → 返回 =====
+// ===== 选中地址 → 查门店 → 更新缓存 → 返回 =====
 const handleSelectAddress = async (address, type) => {
     const chosen = NORMALIZERS[type]?.(address)
     if (!chosen) return
 
     addressStore.setChosenAddress(chosen)
+
+    // 用新地址坐标查推荐门店, 同步重置配送门店缓存
+    try {
+        await depotStore.fetchDepotList({
+            lat: chosen.loginLat,
+            lon: chosen.loginLon,
+        }, true)
+        // fetchDepotList 已自动把首个结果写入 recommendDepot, 同步为当前配送门店
+        depotStore.setChosenDelivery(depotStore.recommendDepot)
+    } catch (_) { }
+
     uni.navigateBack()
 }
 

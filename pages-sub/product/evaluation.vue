@@ -1,6 +1,5 @@
-<template>
+﻿<template>
 	<view class="flex-root">
-		<custom-navbar title="用户评价" />
 		<view class="tabs">
 			<view v-for="tab in tabList" :key="tab.key" :class="{ 'tab-btn--active': evaluationLevel === tab.key }"
 				class="tab-btn" @click="changeTabs(tab.key)">
@@ -8,7 +7,7 @@
 			</view>
 		</view>
 
-		<scroll-view scroll-y type="list" class="page-scroll" @scrolltolower="loadMore" @refresherrefresh="onRefresh"
+		<scroll-view scroll-y class="page-scroll" @scrolltolower="loadMore" @refresherrefresh="onRefresh"
 			refresher-enabled :refresher-triggered="refreshing">
 			<view class="ev-list">
 				<view v-for="(item, idx) in evaluateList" :key="item.id ?? idx" class="ev-card" list-item>

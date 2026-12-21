@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view :class="themeKey" :style="themeVars">
     <!-- 顶部 -->
     <view class="pagetop" :style="{ backgroundImage: pagetopBg }">

@@ -1,6 +1,5 @@
-<template>
+﻿<template>
   <view class="root">
-    <custom-navbar title="订单详情" />
     <!-- ========== 订单状态 ========== -->
     <order-state :order-detail="orderDetail" :sticky-top="navigationBarHeight" :is-stuck="stickyActive"
       @get-detail="getDetail" />

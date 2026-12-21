@@ -1,7 +1,6 @@
-<template>
+﻿<template>
   <view class="flex-root card-root">
-    <custom-navbar title="" :bgColor="`transparent`" :needPlaceholder="false" />
-    <scroll-view scroll-y type="list" class="page-scroll">
+    <view class="page-scroll">
 
       <!-- 顶部 banner + 规则说明入口 -->
       <view class="banner-wrap">
@@ -73,7 +72,7 @@
       <view class="bottom-logo">
         <image :src="`${imgPrefix}wxa4.0/pickupCard/bottom-logo-blue.png`" mode="aspectFit" />
       </view>
-    </scroll-view>
+    </view>
 
     <!-- 购物车结算栏 -->
     <dialog-cart

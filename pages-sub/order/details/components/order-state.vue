@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!--
     订单状态卡片 — WebView CSS position: sticky 吸顶
     top 值由父组件传入 (custom-navbar 高度), 确保粘在导航栏正下方不被遮挡

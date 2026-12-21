@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="ring-chart">
     <canvas
       canvas-id="ringChart"

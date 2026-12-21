@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- 结算栏 -->
   <view class="shop-cart-bar">
     <view class="jiesuan">
@@ -31,7 +31,7 @@
       <!-- 弹层头部 -->
       <view class="cart-head">
         <view class="head-left">
-          <text>购物车</text>
+          <text class="title">购物车</text>
           <text v-if="deliveryTimeDesc" class="delivery-desc">{{ deliveryTimeDesc }}</text>
         </view>
         <text v-if="cartList.length" class="clear-btn" @click="clearCart">清除购物车</text>
@@ -102,7 +102,7 @@
                   <view class="checkbox disable"></view>
                   <view class="imgbox">
                     <image class="goods-img" :src="imgPrefix + item.logo" mode="aspectFill" />
-                    <text v-if="item.message">{{ item.message }}</text>
+                    <text class="invalid-msg" v-if="item.message">{{ item.message }}</text>
                   </view>
                   <view class="product-right">
                     <text class="goods-name">{{ item.name }}</text>
@@ -314,7 +314,7 @@ const clearCart = async (group = 'GROUP_DEPOT') => {
 /* ====== 结算栏 (position:fixed bottom) ====== */
 .shop-cart-bar {
   position: fixed;
-  bottom: 38rpx;
+  bottom: 16rpx;
   left: 0;
   right: 0;
   z-index: 101;
@@ -453,7 +453,7 @@ const clearCart = async (group = 'GROUP_DEPOT') => {
   gap: 8rpx;
 }
 
-.head-left text:first-child {
+.head-left .title {
   font-size: 32rpx;
   font-weight: 500;
   line-height: 48rpx;
@@ -523,7 +523,7 @@ const clearCart = async (group = 'GROUP_DEPOT') => {
   height: 100%;
 }
 
-.imgbox text {
+.imgbox .invalid-msg {
   position: absolute;
   left: 0;
   right: 0;

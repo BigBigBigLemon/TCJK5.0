@@ -1,5 +1,4 @@
-<template>
-  <custom-navbar title="失效优惠券" />
+﻿<template>
   <view class="root">
     <custom-tabs v-model:active="activeKey" :items="tabs" :item-width="150" :item-height="86" :gap="40" :padding="32"
       @change="switchTab" />

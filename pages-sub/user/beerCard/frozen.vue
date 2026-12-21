@@ -1,8 +1,7 @@
 ﻿<template>
     <view class="flex-root">
-        <custom-navbar title="啤酒卡转账" />
         <view class="tips" list-item>明细最多展示近六个月的，如需查看更长时间的记录联系客服</view>
-        <scroll-view scroll-y type="list" class="page-scroll" :padding="[16, 16, 16, 16]" :show-scrollbar="false"
+        <scroll-view scroll-y class="page-scroll"
             @scrolltolower="onScrollToLower">
 
             <view v-if="!groupedList.length" class="empty-center">

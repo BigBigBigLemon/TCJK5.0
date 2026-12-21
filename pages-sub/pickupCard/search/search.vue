@@ -1,19 +1,16 @@
-<template>
+﻿<template>
   <view class="flex-root">
-    <!-- 顶部搜索栏 (用自定义 navbar 替代, 搜索框放 flex 流里) -->
-    <custom-navbar title="搜索商品" />
     <view class="search-bar">
       <input class="search-input" v-model="keyword" placeholder="试试搜索" confirm-type="search" @confirm="doSearch" />
       <text v-if="keyword" class="search-cancel" @click="clearKeyword">搜索</text>
       <text v-else class="search-cancel" @click="goBack">取消</text>
     </view>
 
-    <scroll-view scroll-y type="list" class="page-scroll" @scrolltolower="onLoadMore">
+    <scroll-view scroll-y class="page-scroll" @scrolltolower="onLoadMore">
       <view v-if="productList.length" class="goods-list">
-        <view class="goods-item" v-for="product in productList" :key="product.productCode"
-          @click="goToDetail(product)" list-item>
-          <image class="goods-img"
-            :src="imgPrefix + (product.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
+        <view class="goods-item" v-for="product in productList" :key="product.productCode" @click="goToDetail(product)"
+          list-item>
+          <image class="goods-img" :src="imgPrefix + (product.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill" />
           <view class="goods-info">
             <text class="goods-name">{{ product.name }}</text>
             <view class="promotion-tag" v-if="product.productPromotionTag?.length">
@@ -21,11 +18,13 @@
             </view>
             <view class="price-row">
               <text class="price-main">¥{{ formatMoney(product.normalFinalTPrice) }}</text>
-              <text class="price-origin" v-if="product.showMarketPrice">¥{{ formatMoney(product.normalFinalPrice) }}</text>
+              <text class="price-origin" v-if="product.showMarketPrice">¥{{ formatMoney(product.normalFinalPrice)
+                }}</text>
               <text class="price-plus" v-if="product.showPlusFinalTPrice || !userStore.isLogin">
                 Plus ¥{{ formatMoney(product.plusFinalTPrice) }}
               </text>
-              <text class="price-vip" v-if="product.showVipFinalTPrice">VIP ¥{{ formatMoney(product.vipFinalTPrice) }}</text>
+              <text class="price-vip" v-if="product.showVipFinalTPrice">VIP ¥{{ formatMoney(product.vipFinalTPrice)
+                }}</text>
             </view>
           </view>
         </view>
@@ -39,12 +38,8 @@
     </scroll-view>
 
     <!-- 购物车结算栏 -->
-    <dialog-cart
-      delivery-mode="pickup"
-      cart-model="PICKUP_CARD"
-      :common-params="searchCommonParams"
-      @checkout="() => navigate.to('/pages-sub/pickupCard/confirmOrder/index')"
-    />
+    <dialog-cart delivery-mode="pickup" cart-model="PICKUP_CARD" :common-params="searchCommonParams"
+      @checkout="() => navigate.to('/pages-sub/pickupCard/confirmOrder/index')" />
   </view>
 </template>
 
@@ -180,6 +175,7 @@ onLoad((options) => {
   color: #111;
   display: -webkit-box;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
@@ -219,8 +215,15 @@ onLoad((options) => {
   text-decoration: line-through;
 }
 
-.price-plus { color: #241DC2; font-size: 22rpx; }
-.price-vip { color: #ffd01c; font-size: 22rpx; }
+.price-plus {
+  color: #241DC2;
+  font-size: 22rpx;
+}
+
+.price-vip {
+  color: #ffd01c;
+  font-size: 22rpx;
+}
 
 .list-footer {
   text-align: center;

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
 	<view class="umi-barcode-wrap" :style="boxStyle">
 		<!-- #ifdef MP-WEIXIN || MP-ALIPAY || MP-TOUTIAO -->
 		<canvas type="2d" class="umi-barcode" :id="canvasId" :style="mpCanvasStyle" @ready="onCanvasReady"></canvas>

@@ -1,5 +1,4 @@
 ﻿<template>
-    <custom-navbar title="修改手机号" />
     <view class="phone-page">
         <view class="list-card">
             <!-- 当前手机 / 新手机 -->

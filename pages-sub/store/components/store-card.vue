@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <view class="store-card-root" @click="emit('click', store)">
     <!-- 上半部分: 图片 + 信息 (flex row) -->
     <view class="store-main flex">
