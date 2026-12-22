@@ -53,7 +53,7 @@ const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const promoTags = computed(() => {
   const arr = props.item.productPromotionTag
   if (!Array.isArray(arr)) return []
-  return arr.slice(0, 3)
+  return arr.slice(0, 2)
 })
 
 const onClick = () => {

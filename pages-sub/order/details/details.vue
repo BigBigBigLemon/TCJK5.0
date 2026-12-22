@@ -1,7 +1,7 @@
 ﻿<template>
   <view class="root">
     <!-- ========== 订单状态 ========== -->
-    <order-state :order-detail="orderDetail" :sticky-top="navigationBarHeight" :is-stuck="stickyActive"
+    <order-state :order-detail="orderDetail" :is-stuck="stickyActive"
       @get-detail="getDetail" />
 
     <!-- 骑手位置地图 (配送中 + 有坐标时显示) -->
@@ -256,7 +256,6 @@ import { getProductDetail } from '@/api/product'
 import { formatMoney, timestampToDate, copyContent, toast } from '@/utils'
 import OrderState from './components/order-state.vue'
 import UmiBarcode from '@/uni_modules/umi-barcode/components/umi-barcode/umi-barcode.vue'
-import { getNavInfo } from '@/utils/nav'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 
@@ -269,9 +268,6 @@ const operateIconMap = {
 }
 const getOperateIcon = (action) => imgPrefix + (operateIconMap[action] || '')
 const userStore = useUserStore()
-
-// custom-navbar 高度 (sticky top 偏移, 让状态卡粘在导航栏正下方)
-const navigationBarHeight = getNavInfo().navigationBarHeight
 
 // ========== 状态 ==========
 const orderCode = ref('')

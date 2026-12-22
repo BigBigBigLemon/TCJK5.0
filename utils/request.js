@@ -88,7 +88,8 @@ const requestInterceptor = (options) => {
   const queryParams = { ...(customQuery || {}), ...finalCommonParams }
 
   if (method === 'GET' || method === 'DELETE') {
-    options.url = appendQuery(options.url, { ...requestData, ...queryParams })
+    // 请求数据优先于公参 (请求级参数 > 全局默认值)
+    options.url = appendQuery(options.url, { ...queryParams, ...requestData })
     options.data = {}
   } else {
     options.url = appendQuery(options.url, queryParams)

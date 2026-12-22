@@ -1,8 +1,8 @@
 ﻿<template>
   <!-- List (Ranking): 热销排行榜 -->
-  <view class="rankingList w-full">
+  <view class="rankingList">
     <!-- tab 横向滚动 (sticky, 灰色条) -->
-    <scroll-view scroll-x class="scroll-view_H w-full z-50" scroll-with-animation>
+    <scroll-view scroll-x class="scroll-view_H z-50" scroll-with-animation>
       <view class="tabs-scroll-box flex gap-12rpx pb-12rpx">
         <view v-for="(tab, i) in tabs" :key="i"
           class="tabs-scroll-item inline-block text-center font-w700 transition-colors"
@@ -14,7 +14,7 @@
     </scroll-view>
 
     <!-- swiper -->
-    <swiper class="rankingSwiper" :current="currentTab" circular :autoplay="false" next-margin="88rpx"
+    <swiper class="rankingSwiper" :current="currentTab" circular :autoplay="false" next-margin="68rpx"
       @change="onSwiperChange">
       <swiper-item v-for="(tab, ti) in tabs" :key="ti">
         <view class="ranking-swiper-cont bg-card inline-block vertical-top">
@@ -120,14 +120,17 @@ const onGoodsTap = (item) => {
   z-index: -1;
 }
 
-/* --- swiper --- */
+/* --- swiper ---
+   卡片间隔实现: swiper-item 宽度/位移由原生 swiper 接管, 在它上面设 margin 无效
+   item 可视宽 = swiper 宽 (750 − 容器 margin 48) − next-margin 88 = 614rpx
+   卡片宽 = 614 − 14(间隔) = 600rpx, 想调间隔就改卡片宽度 */
 .rankingSwiper {
   height: 930rpx;
 }
 
 /* --- 卡片容器: 四角不对称圆角 + 内联属性 --- */
 .ranking-swiper-cont {
-  width: 625rpx;
+  width: 600rpx;
   border-radius: 10rpx 60rpx 10rpx 10rpx;
   overflow: hidden;
   background: #fff;

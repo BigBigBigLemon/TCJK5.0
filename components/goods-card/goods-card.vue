@@ -7,7 +7,7 @@
       <text class="goods-card__name" max-lines="2" overflow="ellipsis">{{ item.name }}</text>
       <view v-if="showTags && (item.showIce || item.productPromotionTag?.length)" class="goods-card__tags">
         <text v-if="item.showIce" class="goods-card__iced">冰镇</text>
-        <text v-for="(tag, i) in item.productPromotionTag.slice(0, 3)" :key="i" class="goods-card__promo-tag">{{ tag
+        <text v-for="(tag, i) in item.productPromotionTag.slice(0, 2)" :key="i" class="goods-card__promo-tag">{{ tag
           }}</text>
       </view>
       <view class="goods-card__price-row">

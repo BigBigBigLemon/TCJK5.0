@@ -347,6 +347,7 @@ const _mapBrandStock = (list) => {
 const _loadPageData = async () => {
   const { loginLat, loginLon } = addressStore.currentAddress || {}
   const depotCode = currentDepot.value?.depotCode
+  console.log('当前depotCode', depotCode)
   try {
     const [brandRes] = await Promise.allSettled([
       productStore.fetchBrandStock({ lat: loginLat, lon: loginLon, depotCode }),

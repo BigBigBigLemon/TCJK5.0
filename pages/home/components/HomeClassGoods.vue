@@ -25,23 +25,9 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { getNavInfo } from '@/utils/nav'
+import { computed, ref, nextTick, onMounted, getCurrentInstance, watch } from 'vue'
 
 const props = defineProps({ data: { type: Object, default: () => ({}) } })
-
-// ====== 网格尺寸常量 (与 goods-card variant="grid" 对应) ======
-const GRID_COLS = 3
-const ITEM_IMG_H_RPX = 218        // goods-card__img-box 固定高
-const ITEM_INFO_H_RPX = 210       // goods-card__info + tags + price + member-price + discount (可选)
-const ITEM_MB_RPX = 20            // item 底部间距
-const GRID_PT_RPX = 20            // grid 顶部 padding
-const ITEM_PADDING_BOTTOM_RPX = 16 // goods-card--grid 自带 padding-bottom
-const ITEM_TOTAL_H_RPX = ITEM_IMG_H_RPX + ITEM_INFO_H_RPX + ITEM_MB_RPX + ITEM_PADDING_BOTTOM_RPX
-
-// ====== rpx → px 换算 (swiper height 必须是 px) ======
-const { windowWidth } = getNavInfo()
-const rpxToPx = (rpx) => rpx * windowWidth / 750
 
 const tabs = computed(() => props.data?.contents || [])
 const currentTab = ref(0)
@@ -56,16 +42,41 @@ const onSwiperChange = (e) => {
   currentTab.value = e.detail.current
 }
 
-/**
- * swiper 高度 
- *   总高 = grid paddingTop + 行数 × 单行高度
- */
-const swiperHeight = computed(() => {
-  const count = tabs.value[currentTab.value]?.Items?.length || 0
-  const rows = Math.ceil(count / GRID_COLS)                         // 0 商品 → 0 行
-  const totalRpx = rows ? GRID_PT_RPX + rows * ITEM_TOTAL_H_RPX : 0  // 空态 0 高度, 下面显示"暂无数据"
-  return Math.round(rpxToPx(totalRpx))
+// ====== 真实 DOM 测量 swiper 高度 ======
+// goods-card 高度受会员价、优惠标签影响, 公式估算有偏差, 改为渲染后逐 tab 测量
+const instance = getCurrentInstance()
+const measuredHeights = ref({})   // tabIndex → height (px)
+
+const doMeasure = () => {
+  if (!tabs.value.length) return
+  const query = uni.createSelectorQuery().in(instance.proxy)
+  tabs.value.forEach((_, idx) => query.select('#cg-content-' + idx).boundingClientRect())
+  query.exec((res) => {
+    const heights = {}
+    res.forEach((rect, idx) => {
+      if (rect?.height) heights[idx] = Math.round(rect.height)
+    })
+    measuredHeights.value = heights
+  })
+}
+
+// 数据变化 (含图片/字体晚到) 时测一次 + 两次兜底重试
+watch(tabs, () => {
+  nextTick(doMeasure)
+  setTimeout(doMeasure, 300)
+  setTimeout(doMeasure, 800)
+}, { deep: true })
+
+onMounted(() => {
+  doMeasure()
+  setTimeout(doMeasure, 300)
+  setTimeout(doMeasure, 800)
 })
+
+/** 当前 tab 的测量高度, 空 tab 高度为 0 (下方显示"暂无数据") */
+const swiperHeight = computed(() =>
+  hasItems.value ? (measuredHeights.value[currentTab.value] || 0) : 0
+)
 
 const goDetail = (item) => {
   if (!item?.productCode) return
@@ -122,17 +133,12 @@ const goDetail = (item) => {
 /* ====== grid ====== */
 .cg-grid {
   padding-top: 20rpx;
+  gap: 12rpx;
 }
 
 /* ====== 商品卡片网格容器 (goods-card 组件负责卡片内部) ====== */
 .cg-item {
-  width: calc((100% - 25rpx) / 3);
-  margin-bottom: 12rpx;
-  margin-right: 12rpx;
-}
-
-.cg-item:nth-child(3n) {
-  margin-right: 0;
+  width: calc((100% - 24rpx) / 3);
 }
 
 .cg-empty {

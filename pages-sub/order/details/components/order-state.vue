@@ -1,10 +1,10 @@
 ﻿<template>
   <!--
     订单状态卡片 — WebView CSS position: sticky 吸顶
-    top 值由父组件传入 (custom-navbar 高度), 确保粘在导航栏正下方不被遮挡
+    无自定义导航栏, page 滚动视口起点即系统导航栏底部, top: 0 就是吸顶位置
     吸顶后的样式过渡由父组件通过 :class="{ 'is-stuck' }" 动态触发
   -->
-  <view class="order-state" :class="{ 'is-stuck': isStuck }" :style="{ top: stickyTop + 'px' }">
+  <view class="order-state" :class="{ 'is-stuck': isStuck }">
     <image class="state-icon-bg" :src="iconUrl" mode="aspectFit" />
     <text class="title">{{ orderDetail.nowStateStr }}</text>
     <!-- 非待支付状态显示门店短名 -->
@@ -25,8 +25,6 @@ import { ref, watch, onUnmounted, computed } from 'vue'
 const props = defineProps({
   /** 订单详情对象 */
   orderDetail: { type: Object, default: () => ({}) },
-  /** sticky 吸顶的 top 偏移 (px), 通常是 custom-navbar 高度 */
-  stickyTop: { type: Number, default: 0 },
   /** 是否已进入吸顶状态 (父组件 onPageScroll 检测后传入) */
   isStuck: { type: Boolean, default: false },
 })
@@ -96,13 +94,12 @@ onUnmounted(stopCountdown)
 
 <style scoped>
 /* ===============================================
- * 订单状态卡片 — WebView CSS position: sticky 吸顶
- * position: sticky + top (内联 style, 由父组件传入 nav.navigationBarHeight)
  * transition 样式平滑过渡, .is-stuck 由父组件通过 :class 动态触发
  * =============================================== */
 
 .order-state {
   position: sticky;
+  top: 0;
   z-index: 10;
 
   display: flex;

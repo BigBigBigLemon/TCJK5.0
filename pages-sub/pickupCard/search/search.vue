@@ -14,7 +14,7 @@
           <view class="goods-info">
             <text class="goods-name">{{ product.name }}</text>
             <view class="promotion-tag" v-if="product.productPromotionTag?.length">
-              <text v-for="(tag, idx) in product.productPromotionTag.slice(0, 3)" :key="idx">{{ tag }}</text>
+              <text v-for="(tag, idx) in product.productPromotionTag.slice(0, 2)" :key="idx">{{ tag }}</text>
             </view>
             <view class="price-row">
               <text class="price-main">¥{{ formatMoney(product.normalFinalTPrice) }}</text>
