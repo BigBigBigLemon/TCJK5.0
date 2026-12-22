@@ -10,7 +10,8 @@
     <view class="goods-item-info flex-1">
       <text class="goods-item-title">{{ item.name }}</text>
       <view class="goods-item-tag-row">
-        <text v-if="item.showIce" class="goods-item-ice-tag">冰镇</text>
+        <image v-if="item.showIce" class="goods-item-ice-tag" :src="imgPrefix + 'wxa4.0/other/iced.png'"
+          mode="scaleToFill" />
         <text v-if="item.subTitle" class="goods-item-sub">{{ item.subTitle }}</text>
       </view>
       <view v-if="promoTags.length" class="goods-item-promo-row">
@@ -26,13 +27,14 @@
         <text class="goods-item-price num-font">
           <text class="goods-item-price-yuan">￥</text><text>{{ formatMoney(item.normalFinalTPrice) }}</text>
         </text>
-        <text v-if="item.showMarketPrice" class="goods-item-original">￥{{ formatMoney(item.normalFinalPrice) }}</text>
+        <text v-if="item.showMarketPrice ?? (item.normalFinalPrice > item.normalFinalTPrice)"
+          class="goods-item-original">￥{{ formatMoney(item.normalFinalPrice) }}</text>
       </view>
       <member-price :item="item" />
+      <!-- 加购按钮: 右下角绝对定位, 阻止冒泡 -->
+      <image class="goods-item-add" :src="imgPrefix + 'wxa4.0/takeout/add-purchase.png'" mode="aspectFit"
+        @click.stop="onAddCart" />
     </view>
-    <!-- 加购按钮: 右下角绝对定位, 阻止冒泡 -->
-    <image class="goods-item-add" :src="imgPrefix + 'wxa4.0/takeout/add-purchase.png'" mode="aspectFit"
-      @click.stop="onAddCart" />
   </view>
 </template>
 
@@ -102,8 +104,6 @@ const onAddCart = () => emit('add-cart', props.item)
 
 .goods-item-info {
   flex: 1;
-  min-width: 0;
-  margin-right: 56rpx;
 }
 
 .goods-item-title {
@@ -120,30 +120,29 @@ const onAddCart = () => emit('add-cart', props.item)
 
 .goods-item-tag-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8rpx;
   margin-top: 8rpx;
 }
 
 .goods-item-ice-tag {
-  padding: 2rpx 12rpx;
-  font-size: 22rpx;
-  font-weight: 500;
-  color: #241DC2;
-  background-color: #E6F3FF;
-  border-radius: 4rpx;
+  width: 82rpx;
+  height: 32rpx;
 }
 
 .goods-item-sub {
   font-size: 22rpx;
   color: #999;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .goods-item-promo-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8rpx;
-  margin-top: 4rpx;
+  margin-top: 8rpx;
 }
 
 .goods-item-promo-tag {

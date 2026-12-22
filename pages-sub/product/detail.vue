@@ -138,7 +138,8 @@
       </view>
 
       <!-- ====== 赏酒攻略 / 食物搭配 / 醒酒时间 / 推荐场景 / 品酒师笔记 ====== -->
-      <view class="detail-section">
+      <view class="detail-section"
+        v-if="productDetail.wineAppreciationGuideImages?.length || productDetail.foodPairing?.length || productDetail.soberingTime || productDetail.recommendScenarios?.length || productDetail.wineMaster?.length || productDetail.wineMaster?.length">
         <template v-if="productDetail.wineAppreciationGuideImages?.length">
           <swiper class="guide-swiper">
             <swiper-item v-for="(img, i) in productDetail.wineAppreciationGuideImages" :key="'guide-' + i">

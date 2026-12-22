@@ -18,7 +18,7 @@
           <image class="like-bg" :src="imgPrefix + 'wxa4.0/order/like-bgimg.png'" mode="aspectFill" />
           <image class="text-changmai" :src="imgPrefix + 'wxa4.0/other/text-changmai.png'" mode="aspectFill" />
           <scroll-view class="like-list" :scroll-x="true" enable-flex>
-            <view class="like-list-item" v-for="item in likeList" :key="item.productCode">
+            <view class="like-list-item" v-for="item in likeList" :key="item.productCode" @click="jumpToProductDetail(item)">
               <image class="radius-sm" lazy-load :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')"
                 mode="aspectFill" />
               <text class="name text-ellipsis font-w700">{{ item.name }}</text>
@@ -38,7 +38,7 @@
       <view class="root" v-if="userStore.isLogin">
         <view class="orderlist" v-if="currentLoaded && currentOrders.content.length">
           <view v-for="item in currentOrders.content" :key="item.orderCode" class="order-child"
-            @click="jumpToDetail(item)">
+            @click="jumpToOrderDetail(item)">
             <view class="header">
               <text class="font-w900 text-md">{{ item.returnCode ? '退单编号' : '订单编号' }}：{{ item.returnCode || item.orderCode
                 }}</text>
@@ -207,8 +207,9 @@ const startCountdown = (item) => {
 }
 
 // ===== 事件 =====
-const jumpToDetail = (item) => uni.navigateTo({ url: `/pages-sub/order/details/details?orderCode=${item.orderCode}` })
+const jumpToOrderDetail = (item) => uni.navigateTo({ url: `/pages-sub/order/details/details?orderCode=${item.orderCode}` })
 const jumpToEvaluate = (item) => uni.navigateTo({ url: `/pages-sub/order/evaluate/index?orderCode=${item.orderCode}` })
+const jumpToProductDetail = (item) => uni.navigateTo({ url: `/pages-sub/product/detail?productCode=${item.productCode}` })
 
 const btnClick = (item, action) => {
   item.showMoreBtn = false

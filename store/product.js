@@ -14,7 +14,7 @@ export const useProductStore = defineStore('product', () => {
   const categoryId = ref(null)
 
   const fetchProductList = async (data) => {
-    const res = await searchProductByCategory(data)
+    const res = await searchProductByCategory(data, { showLoading: true })
     const list = (res || []).map(item => {
       item.brandsFilter = (item.brands || []).flatMap(brand => {
         const subs = brand.sub?.length ? brand.sub : [brand]

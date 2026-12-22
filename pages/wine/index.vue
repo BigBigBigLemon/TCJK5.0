@@ -1,6 +1,6 @@
 ﻿<template>
   <custom-navbar title="酒库" :show-back="false" show-search :bg-color="navbarBgColor" :needPlaceholder="false"
-    search-placeholder="试试搜索 送礼推荐"  />
+    search-placeholder="试试搜索 送礼推荐" />
 
   <swiper class="banner" autoplay circular>
     <swiper-item v-for="(b, bi) in (appStore.initData?.topOrderPageAdvs)" :key="bi">
@@ -48,9 +48,10 @@
         </view>
       </view>
       <view class="top-cats">
-        <scroll-view scroll-x class="top-cats-scroll" data-interactive>
-          <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat" :class="{ active: activeTopIdx === i }"
-            @tap="onTopCatTap(i)">
+        <scroll-view scroll-x class="top-cats-scroll" :scroll-left="topScrollLeft" data-interactive
+          scroll-with-animation>
+          <view v-for="(cat, i) in topCategories" :key="cat.id" class="top-cat" :id="'top-' + i"
+            :class="{ active: activeTopIdx === i }" @tap="onTopCatTap(i)">
             <image class="top-cat-img" :src="cat.logo" mode="aspectFit" />
             <text class="top-cat-name">{{ cat.name }}</text>
           </view>
@@ -63,14 +64,13 @@
 
     </view>
     <view class="section-body" data-interactive>
-      <scroll-view scroll-y class="side-cats" :scroll-into-view="'side-' + activeSubIdx"
-        scroll-with-animation>
+      <scroll-view scroll-y class="side-cats" :scroll-into-view="'side-' + activeSubIdx" scroll-with-animation>
         <view v-for="(brand, i) in productStore.productList" :key="brand.id" :id="'side-' + i" class="side-cat"
           :class="{ active: activeSubIdx === i }" @tap="onSideCatTap(i)">{{ brand.name }}</view>
         <view class="side-cats-bottom"></view>
       </scroll-view>
-      <scroll-view scroll-y class="product-list" :scroll-into-view="d2ScrollId"
-        scroll-with-animation @scroll="onProductScroll">
+      <scroll-view scroll-y class="product-list" :scroll-into-view="d2ScrollId" scroll-with-animation
+        @scroll="onProductScroll">
         <view v-for="(p, i) in productStore.productList" :key="p.id" :id="'group-' + i" class="product-group">
           <view class="group-title">{{ p.name }}</view>
           <goods-item v-for="item in (p.products || [])" :key="item.productId" :item="item" @add-cart="openSku" />
@@ -80,19 +80,25 @@
     </view>
   </view>
 
-  <view v-if="showAllCats" class="cat-mask" @tap="showAllCats = false">
-    <view class="cat-panel" @tap.stop>
-      <view class="cat-panel-title">全部分类</view>
-      <view class="cat-grid">
-        <view v-for="(cat, i) in topCategories" :key="cat.id" class="cat-grid-item"
-          :class="{ active: activeTopIdx === i }" @tap="(onTopCatTap(i), showAllCats = false)">{{ cat.name }}</view>
+  <view v-if="showAllCats" class="cat-mask" @tap="showAllCats = false" />
+  <view v-if="showAllCats" class="cat-panel" :style="{ top: panelTop + 'px' }" @tap.stop>
+    <view class="cat-panel-title">全部分类</view>
+    <view class="cat-grid">
+      <view v-for="(cat, i) in topCategories" :key="cat.id" class="cat-grid-item"
+        :class="{ active: activeTopIdx === i }" @tap="(onTopCatTap(i), showAllCats = false)">
+        <image class="cat-grid-img" :src="cat.logo" mode="aspectFit" />
+        <text class="cat-grid-name">{{ cat.name }}</text>
       </view>
+    </view>
+    <view class="cat-btn" @tap="showAllCats = false">
+      <text>点击收起</text>
+      <uni-icons type="up" size="14" color="#333" />
     </view>
   </view>
 
   <!-- 购物车结算栏 -->
   <dialog-cart :delivery-mode="deliveryMode" :common-params="cartCommonParams"
-    @checkout="() => navigate.to('/pages_takeout/confirmOrder/index')" @open-sku="openSku" />
+    @checkout="uni.navigateTo({ url: '/pages_takeout/confirmOrder/index' })" @open-sku="openSku" />
 
   <!-- SKU 规格弹层 (常驻, 保留上次规格选择状态) -->
   <dialog-sku v-model:show="skuVisible" :sku-detail="currentItem" :common-params="cartCommonParams" />
@@ -104,11 +110,11 @@ import { getNavInfo } from '@/utils/nav'
 import { navigate } from '@/utils'
 import { useAddressStore } from '@/store/address'
 import { useAppStore } from '@/store/app'
+import { useCartStore } from '@/store/cart'
 import { useDepotStore } from '@/store/depot'
 import { useLocateStore } from '@/store/locate'
 import { useProductStore } from '@/store/product'
 import { useUserStore } from '@/store/user'
-import { useCartStore } from '@/store/cart'
 
 const addressStore = useAddressStore()
 const locateStore = useLocateStore()
@@ -139,6 +145,8 @@ const activeTopIdx = ref(0)
 const activeSubIdx = ref(0)
 const deliveryMode = ref('delivery')
 const showAllCats = ref(false)
+const panelTop = ref(0)
+const topScrollLeft = ref(0)
 const d2ScrollId = ref('')
 let d2GroupYs = [], d2Animating = false, _lastHighlightIdx = -1
 const navbarBgColor = computed(() => {
@@ -193,6 +201,7 @@ const _isInteractive = (e) => (e.path || []).some(n => n.dataset && n.dataset.in
 const onSheetTouchStart = (e) => {
   _skipTouch = _isInteractive(e)
   if (_skipTouch) return
+  showAllCats.value = false  // 拖拽 sheet 时关闭分类面板
   animating.value = false
   _startY = e.touches[0].clientY
   _startTop = sheetTop.value
@@ -264,6 +273,21 @@ const onTopCatTap = async (i) => {
   }
   _resetD2Anim()
   nextTick(() => { d2ScrollId.value = 'group-0'; calcD2GroupYs() })
+}
+
+/** 让 top-cats-scroll 选中项居中显示 */
+const scrollTopCatToCenter = (idx) => {
+  nextTick(() => {
+    uni.createSelectorQuery()
+      .select('.top-cats-scroll').boundingClientRect()
+      .select('#top-' + idx).boundingClientRect()
+      .exec((res) => {
+        const [container, target] = res
+        if (!container || !target) return
+        const center = target.left + target.width / 2 - container.width / 2
+        topScrollLeft.value = Math.max(0, Math.round(center))
+      })
+  })
 }
 
 const onSideCatTap = (i) => {
@@ -351,6 +375,23 @@ onMounted(_loadPageData)
 /** 门店变更 → 重新拉取品牌库存、init 接口、购物车 */
 watch(() => currentDepot.value?.depotCode, (code, oldCode) => {
   if (code && code !== oldCode) _loadPageData()
+})
+
+/** 打开分类面板时, 计算 top-cats 在视口中的位置 (wine-sheet 可能处于展开/收起任一状态) */
+watch(showAllCats, (v) => {
+  if (!v) return
+  nextTick(() => {
+    uni.createSelectorQuery()
+      .select('.top-cats').boundingClientRect()
+      .exec((res) => {
+        if (res[0]) panelTop.value = Math.round(res[0].top)
+      })
+  })
+})
+
+/** top-cats 选中项变化时自动居中 */
+watch(activeTopIdx, (i) => {
+  if (i >= 0) scrollTopCatToCenter(i)
 })
 </script>
 
@@ -577,8 +618,8 @@ watch(() => currentDepot.value?.depotCode, (code, oldCode) => {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  width: 94rpx;
-  margin: 0 22rpx;
+  width: 100rpx;
+  margin: 8rpx 22rpx;
   transition: all 0.3s ease
 }
 
@@ -587,6 +628,16 @@ watch(() => currentDepot.value?.depotCode, (code, oldCode) => {
   color: #666;
   margin-top: 8rpx;
   transition: color .3s, font-weight .3s;
+}
+
+.cat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 22rpx;
+  gap: 14rpx;
+  padding: 8rpx 0;
 }
 
 .top-cat-img {
@@ -751,47 +802,65 @@ watch(() => currentDepot.value?.depotCode, (code, oldCode) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, .4);
-  z-index: 999
+  background: transparent;
+  z-index: 99
 }
 
 .cat-panel {
-  position: absolute;
-  top: 0;
+  position: fixed;
+  left: 0;
   right: 0;
-  width: 520rpx;
-  height: 100%;
+  width: 100%;
   background: #fff;
-  padding: 40rpx 32rpx;
-  box-sizing: border-box
+  padding: 24rpx 24rpx 12rpx;
+  box-sizing: border-box;
+  z-index: 100;
+  border-radius: 0 0 16rpx 16rpx;
+  box-shadow: 0 8rpx 16rpx rgba(0, 0, 0, .08)
 }
 
 .cat-panel-title {
-  font-size: 32rpx;
+  font-size: 26rpx;
   font-weight: 600;
   color: #222;
-  margin-bottom: 32rpx
+  margin-bottom: 12rpx
 }
 
 .cat-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 20rpx
+  row-gap: 16rpx;
+  column-gap: 10rpx
 }
 
 .cat-grid-item {
-  width: calc((100% - 40rpx)/3);
-  height: 80rpx;
-  line-height: 80rpx;
-  text-align: center;
-  background: #f5f5f7;
+  width: calc((100% - 40rpx) / 5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx
+}
+
+.cat-grid-img {
+  width: 80rpx;
+  height: 72rpx;
   border-radius: 12rpx;
-  font-size: 26rpx;
+  background: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/liquor-bgimg.png") center;
+  background-size: 100% 100%;
+  flex-shrink: 0
+}
+
+.cat-grid-item.active .cat-grid-img {
+  background-image: url("https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/liquor-bgimg-active.png")
+}
+
+.cat-grid-name {
+  font-size: 22rpx;
   color: #666
 }
 
-.cat-grid-item.active {
-  background: #241DC2;
-  color: #fff
+.cat-grid-item.active .cat-grid-name {
+  color: #241DC2;
+  font-weight: 600
 }
 </style>
