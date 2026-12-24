@@ -46,7 +46,7 @@ import { useSettlementStore, useMemberStore, useLocateStore } from '@/store'
 
 /** PLUS 会员开通弹层 (按钮与卡片复用旧会员弹窗视觉) */
 const props = defineProps({ show: { type: Boolean, default: false } })
-const emit = defineEmits(['update:show', 'success'])
+const emit = defineEmits(['update:show'])
 
 const settlementStore = useSettlementStore()
 const memberStore = useMemberStore()
@@ -85,7 +85,6 @@ const handleConfirm = async () => {
   })
   toast('会员开通成功')
   visible.value = false
-  emit('success')
 }
 </script>
 

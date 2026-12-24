@@ -1,27 +1,25 @@
 <template>
-  <view v-if="!hidden" class="toptab">
-    <view class="tab-container" :class="from === 'waisong' ? 'tab-container--waisong' : 'tab-container--ziqu'">
-      <view class="tab-bg" :class="from === 'waisong' ? 'tab-bg--waisong' : 'tab-bg--ziqu'"></view>
-      <view class="tab-item" :class="{ 'tab-item--active': from === 'waisong' }" @click="emit('change', 'waisong')">
-        <text class="tab-label">{{ waisongName }}</text>
-        <view v-if="from === 'waisong'" class="tab-mark tab-mark--left"></view>
+  <view v-if="!store.isReOrder && !store.isPickupCard" class="toptab">
+    <view class="tab-container">
+      <view class="tab-bg" :class="store.isPickup ? 'tab-bg--pickup' : 'tab-bg--delivery'"></view>
+      <view class="tab-item" :class="{ 'tab-item--active': !store.isPickup }" @click="store.switchDeliveryTypeAction(DELIVER_TYPE.STORE)">
+        <text class="tab-label">{{ store.deliveryTabLabel }}</text>
+        <view v-if="!store.isPickup" class="tab-mark tab-mark--left"></view>
       </view>
-      <view class="tab-item" :class="{ 'tab-item--active': from === 'ziqu' }" @click="emit('change', 'ziqu')">
+      <view class="tab-item" :class="{ 'tab-item--active': store.isPickup }" @click="store.switchDeliveryTypeAction(DELIVER_TYPE.USER)">
         <text class="tab-label">门店自取</text>
-        <view v-if="from === 'ziqu'" class="tab-mark tab-mark--right"></view>
+        <view v-if="store.isPickup" class="tab-mark tab-mark--right"></view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
-/** 配送方式切换 Tab (复用旧项目 confirmOrder.css .toptab 视觉; 重新下单时隐藏) */
-defineProps({
-  from: { type: String, default: 'waisong' },
-  waisongName: { type: String, default: '配送上门' },
-  hidden: { type: Boolean, default: false },
-})
-const emit = defineEmits(['change'])
+import { useSettlementStore } from '@/store'
+import { DELIVER_TYPE } from '../helpers'
+
+/** 配送方式切换 Tab (复用旧项目 confirmOrder.css .toptab 视觉; 重新下单/提货卡不展示) */
+const store = useSettlementStore()
 </script>
 
 <style scoped>
@@ -47,10 +45,10 @@ const emit = defineEmits(['change'])
   transition: transform 0.3s ease;
   z-index: 1;
 }
-.tab-bg--waisong {
+.tab-bg--delivery {
   transform: translateX(-30%);
 }
-.tab-bg--ziqu {
+.tab-bg--pickup {
   transform: translateX(54%);
 }
 .tab-item {

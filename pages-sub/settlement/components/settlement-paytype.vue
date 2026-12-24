@@ -1,8 +1,8 @@
 <template>
   <!-- 慢必赔提示语 (旧 .mbp-tips) -->
-  <view class="mbp-tips" v-if="slowInfo">
+  <view class="mbp-tips" v-if="store.settlementData?.slowWillCompensate?.info">
     <text class="mbp-tips-label">慢必赔</text>
-    <text class="mbp-tips-text">{{ slowInfo }}</text>
+    <text class="mbp-tips-text">{{ store.settlementData.slowWillCompensate.info }}</text>
   </view>
 
   <!-- 卡包支付 (旧 .card-pay) -->
@@ -10,40 +10,39 @@
     <text class="card-pay-label">卡包支付</text>
 
     <!-- 电子钱包 -->
-    <view class="pay-type" @click="emit('changePayType', 'WALLET')">
+    <view class="pay-type" @click="store.changePayTypeAction('WALLET')">
       <view class="pay-type-left">
         <image class="card-pay-img" :src="imgPrefix + 'wxa4.0/other/electron-wallet.png'" mode="aspectFill"></image>
         <view class="card-type-info">
           <text class="card-type">电子钱包</text>
           <view class="surplus">
             <text class="amount" :class="walletBalance > 0 ? 'st-ff581b' : 'st-placeholder'">¥{{ formatMoney(walletBalance) }}</text>
-            <text class="surplus-action" v-if="!hasTurnedOnWallet" @click.stop="emit('openWalletRegister')">点击开通</text>
-            <text class="surplus-action" v-else-if="hasTurnedOnWallet && walletBalance < payableTotalAmount" @click.stop="emit('openWalletRecharge')">点击充值</text>
+            <text class="surplus-action" v-if="!hasTurnedOnWallet" @click.stop="navigate('/pages-sub/user/wallet/register')">点击开通</text>
+            <text class="surplus-action" v-else-if="walletBalance < payableTotalAmount" @click.stop="navigate('/pages-sub/user/wallet/wallet')">点击充值</text>
           </view>
         </view>
       </view>
       <view class="pay-type-right">
         <view class="pay-type-tips">
-          <text class="pay-tip" v-if="vipType === 'vip' && discountTitle">{{ discountTitle }}</text>
+          <text class="pay-tip" v-if="store.vipType === 'vip' && discountTitle">{{ discountTitle }}</text>
           <text class="pay-tip" v-if="walletBalance > 0 && walletBalance < payableTotalAmount">余额不足，可组合支付</text>
         </view>
-        <view
-          class="st-checkbox"
-          :class="payType === 'WALLET' ? 'st-checkbox--checked' : (hasTurnedOnWallet ? '' : 'st-checkbox--disabled')"
-        ></view>
+        <view class="st-checkbox"
+          :class="store.payType === 'WALLET' ? 'st-checkbox--checked' : (hasTurnedOnWallet ? '' : 'st-checkbox--disabled')"></view>
       </view>
     </view>
 
     <!-- 啤酒卡 -->
-    <view class="pay-type" @click="emit('changePayType', 'BEER_CARD')">
+    <view class="pay-type" @click="store.changePayTypeAction('BEER_CARD')">
       <view class="pay-type-left">
         <image class="card-pay-img" :src="imgPrefix + 'wxa4.0/other/beer-card.png'" mode="aspectFill"></image>
         <view class="card-type-info">
           <text class="card-type">啤酒卡</text>
           <view class="surplus">
             <text class="amount" :class="beerStatus === 'Y' ? 'st-ff581b' : 'st-placeholder'">¥{{ formatMoney(beerBalance) }}</text>
-            <text class="surplus-action" v-if="beerStatus === 'N'" @click.stop="emit('openBeerCardRegister')">点击开通</text>
-            <text class="surplus-action" v-if="beerStatus === 'I'" @click.stop="emit('openBeerCardRecharge')">点击充值</text>
+            <text class="surplus-action" v-if="beerStatus === 'N' || beerStatus === 'I'" @click.stop="navigate('/pages-sub/user/beerCard/beerCard')">
+              {{ beerStatus === 'N' ? '点击开通' : '点击充值' }}
+            </text>
           </view>
         </view>
       </view>
@@ -54,10 +53,8 @@
           <text class="pay-tip" v-if="beerStatus === 'U'">只有全部商品是啤酒时才可用</text>
           <text class="pay-tip" v-if="beerStatus === 'N'">啤酒卡未开通</text>
         </view>
-        <view
-          class="st-checkbox"
-          :class="payType === 'BEER_CARD' ? 'st-checkbox--checked' : (beerStatus === 'Y' ? '' : 'st-checkbox--disabled')"
-        ></view>
+        <view class="st-checkbox"
+          :class="store.payType === 'BEER_CARD' ? 'st-checkbox--checked' : (beerStatus === 'Y' ? '' : 'st-checkbox--disabled')"></view>
       </view>
     </view>
   </view>
@@ -67,13 +64,8 @@
     <view class="commonlist-child">
       <text class="list-label">备注</text>
       <view class="rightbox">
-        <input
-          class="right-input"
-          :value="userRemark"
-          placeholder="添加备注"
-          placeholder-style="color:#ccc"
-          @input="emit('update:userRemark', $event.detail.value)"
-        />
+        <input class="right-input" :value="store.form.userRemark" placeholder="添加备注" placeholder-style="color:#ccc"
+          @input="store.form.userRemark = $event.detail.value" />
       </view>
     </view>
   </view>
@@ -82,7 +74,7 @@
   <view class="commonlist">
     <view class="commonlist-child" @click="handleInvoice">
       <text class="list-label">发票</text>
-      <view class="rightbox" :class="{ 'rightbox--arrow': invoiceFlag }">
+      <view class="rightbox">
         <text class="invoice-title">{{ invoiceText }}</text>
         <view v-if="invoiceFlag" class="st-arrow-right"></view>
       </view>
@@ -92,37 +84,25 @@
 
 <script setup>
 import { computed } from 'vue'
-import { formatMoney } from '@/utils'
+import { useSettlementStore, useUserStore } from '@/store'
+import { formatMoney, navigate } from '@/utils'
 
-/** 卡包支付、慢必赔提示、备注与发票 (复用旧项目 confirmOrder.css) */
-const props = defineProps({
-  payType: { type: String, default: 'WECHAT' },
-  beercardBalance: { type: Object, default: () => ({}) },
-  hasTurnedOnWallet: { type: Boolean, default: false },
-  walletBalance: { type: Number, default: 0 },
-  payableTotalAmount: { type: Number, default: 0 },
-  invoiceFlag: { type: Boolean, default: false },
-  orderInvoiceInfoStr: { type: String, default: '' },
-  slowInfo: { type: String, default: '' },
-  userRemark: { type: String, default: '' },
-  discountTitle: { type: String, default: '' },
-  vipType: { type: String, default: 'normal' },
-  imgPrefix: { type: String, default: '' },
-})
-const emit = defineEmits([
-  'changePayType', 'openWalletRegister', 'openWalletRecharge',
-  'openBeerCardRegister', 'openBeerCardRecharge', 'openInvoice',
-  'update:userRemark',
-])
-
-const beerStatus = computed(() => props.beercardBalance?.status || '')
-const beerBalance = computed(() => props.beercardBalance?.balance || 0)
-const invoiceText = computed(() =>
-  props.orderInvoiceInfoStr || '该门店不可在线上开票，请联系门店'
-)
+/** 卡包支付、慢必赔提示、备注与发票 */
+const store = useSettlementStore()
+const userStore = useUserStore()
+const emit = defineEmits(['openInvoice'])
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
+const hasTurnedOnWallet = computed(() => !!userStore.userInfo?.hasTurnedOnWallet)
+const payableTotalAmount = computed(() => store.settlementData?.payableTotalAmount || 0)
+const walletBalance = computed(() => store.settlementData?.balanceRespVo?.balance || userStore.userInfo?.walletBalance || 0)
+const discountTitle = computed(() => store.settlementData?.discountTitleJson?.discountTitle || '')
+const beerStatus = computed(() => store.beercardBalance?.status || '')
+const beerBalance = computed(() => store.beercardBalance?.balance || 0)
+const invoiceFlag = computed(() => !!store.settlementData?.invoiceFlag)
+const invoiceText = computed(() => store.settlementData?.orderInvoiceInfoStr || '该门店不可在线上开票，请联系门店')
 
 const handleInvoice = () => {
-  if (props.invoiceFlag) emit('openInvoice')
+  if (invoiceFlag.value) emit('openInvoice')
 }
 </script>
 
@@ -148,7 +128,6 @@ const handleInvoice = () => {
 .card-pay {
   position: relative;
   display: flex;
-  align-items: left;
   flex-direction: column;
   padding: 32rpx;
   margin-top: 32rpx;

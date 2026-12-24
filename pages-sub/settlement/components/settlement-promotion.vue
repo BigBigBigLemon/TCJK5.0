@@ -3,9 +3,9 @@
   <view class="commonlist">
     <view class="commonlist-child">
       <text class="list-label">促销活动</text>
-      <view class="rightbox" @click="emit('openActivity')">
-        <text class="st-ff581b" v-if="optionalPromotions.length">{{ promotionText }}</text>
-        <text class="st-placeholder" v-else>暂无可用</text>
+      <view class="rightbox" @click="emit('open', 'activity')">
+        <text class="list-value st-ff581b" v-if="optionalPromotions.length">{{ promotionText }}</text>
+        <text class="list-value st-placeholder" v-else>暂无可用</text>
         <view class="st-arrow-right"></view>
       </view>
     </view>
@@ -17,12 +17,12 @@
       <view class="flex-row">
         <text class="list-label">{{ storePromotion.promotionType === 'RAISE_PRICE_REDEMPTION' ? '选择换购' : '选择赠品' }}</text>
         <view class="rightbox" @click="handleStoreGiftClick">
-          <text>{{ storeGiftText }}</text>
+          <text class="list-value">{{ storeGiftText }}</text>
           <view class="st-arrow-right"></view>
         </view>
       </view>
       <view class="giftlist" v-if="showGiftPreview">
-        <view class="gift-item" v-for="(gift, index) in giftPreviewList" :key="gift.productCode || index">
+        <view class="gift-item" v-for="(gift, index) in storeGiftList" :key="gift.productCode || index">
           <image class="gift-img" :src="imgPrefix + (gift.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill"></image>
           <text class="gift-qty">X{{ gift.quantity }}</text>
         </view>
@@ -31,10 +31,10 @@
 
     <view class="commonlist-child">
       <text class="list-label">优惠券</text>
-      <view class="rightbox" @click="emit('openCoupon')">
-        <text class="st-ff581b" v-if="hasCoupon"> - ¥{{ formatMoney(discountCouponMoneyTotal) }}</text>
-        <text class="st-ff581b" v-else-if="coupons.length">{{ couponCount }}张可用</text>
-        <text class="st-placeholder" v-else>暂无可用</text>
+      <view class="rightbox" @click="emit('open', 'coupon')">
+        <text class="list-value st-ff581b" v-if="hasCoupon"> - ¥{{ formatMoney(discountCouponMoneyTotal) }}</text>
+        <text class="list-value st-ff581b" v-else-if="coupons.length">{{ couponCount }}张可用</text>
+        <text class="list-value st-placeholder" v-else>暂无可用</text>
         <view class="st-arrow-right"></view>
       </view>
     </view>
@@ -47,8 +47,8 @@
           :value="form.mallStoreOrder?.franchiser?.invt || ''"
           placeholder="选填：如有邀请码请填写"
           placeholder-style="color:#ccc"
-          @input="emit('update:invt', $event.detail.value)"
-          @blur="emit('blurInvt')"
+          @input="form.mallStoreOrder.franchiser.invt = $event.detail.value"
+          @blur="store.changeInvtAction()"
         />
       </view>
     </view>
@@ -58,11 +58,11 @@
   <view class="commonlist">
     <view class="commonlist-child">
       <text class="list-label">订单活动</text>
-      <view class="rightbox" @click="emit('openOrderActivity')">
-        <text class="st-ff581b" v-if="orderPromotionGifts.length">
+      <view class="rightbox" @click="emit('open', 'orderActivity')">
+        <text class="list-value st-ff581b" v-if="orderPromotionGifts.length">
           {{ orderPromotionText || `${usableCount(orderPromotionGifts)}个可用` }}
         </text>
-        <text class="st-placeholder" v-else>暂无可用</text>
+        <text class="list-value st-placeholder" v-else>暂无可用</text>
         <view class="st-arrow-right"></view>
       </view>
     </view>
@@ -71,7 +71,7 @@
       <view class="flex-row">
         <text class="list-label">选择赠品</text>
         <view class="rightbox" @click="handleOrderGiftClick">
-          <text>{{ orderGiftText }}</text>
+          <text class="list-value">{{ orderGiftText }}</text>
           <view class="st-arrow-right"></view>
         </view>
       </view>
@@ -88,7 +88,7 @@
   <view class="jifen commonlist-child" v-if="integralInfo">
     <text class="list-label">积分<view class="st-help"></view></text>
     <view class="rightbox rightbox--plain">
-      <text class="integral-info" v-if="integralInfo.info">{{ integralInfo.info }}</text>
+      <text class="list-value integral-info" v-if="integralInfo.info">{{ integralInfo.info }}</text>
       <view
         class="st-checkbox integral-checkbox"
         :class="integralInfo.enable ? (integralChecked ? 'st-checkbox--checked' : '') : 'st-checkbox--disabled'"
@@ -100,102 +100,74 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useSettlementStore } from '@/store'
 import { formatMoney } from '@/utils'
 import { usableCount } from '../helpers'
 
 /** 营销与优惠体系 (复用旧项目 confirmOrder.css .commonlist / .jifen) */
-const props = defineProps({
-  settlementData: { type: Object, default: () => ({}) },
-  form: { type: Object, default: () => ({}) },
-  imgPrefix: { type: String, default: '' },
-})
-const emit = defineEmits([
-  'openActivity', 'openOrderActivity', 'openGifts', 'openRaisePrice',
-  'openOrderGifts', 'openCouponGifts', 'openCoupon', 'toggleIntegral',
-  'update:invt', 'blurInvt',
-])
-
-const storeOrder = computed(() => props.settlementData?.storeOrder || {})
-const storePromotion = computed(() => storeOrder.value?.promotion || {})
-const optionalPromotions = computed(() => storeOrder.value?.optionalPromotions || [])
-const coupons = computed(() => storeOrder.value?.coupons || [])
-const orderPromotionGifts = computed(() => props.settlementData?.orderPromotionGifts || [])
-const orderPromotion = computed(() => props.settlementData?.orderPromotion || {})
-const integralInfo = computed(() => props.settlementData?.integralConsumePromotionInfo || null)
+const store = useSettlementStore()
+const emit = defineEmits(['open'])
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
+const settlementData = computed(() => store.settlementData || {})
+const form = computed(() => store.form)
+const storeOrder = computed(() => settlementData.value.storeOrder || {})
+const storePromotion = computed(() => storeOrder.value.promotion || {})
+const optionalPromotions = computed(() => storeOrder.value.optionalPromotions || [])
+const coupons = computed(() => storeOrder.value.coupons || [])
+const orderPromotionGifts = computed(() => settlementData.value.orderPromotionGifts || [])
+const orderPromotion = computed(() => settlementData.value.orderPromotion || {})
+const integralInfo = computed(() => settlementData.value.integralConsumePromotionInfo || null)
 
 const promotionText = computed(() =>
-  storePromotion.value?.name ||
+  storePromotion.value.name ||
   (optionalPromotions.value.length ? `${usableCount(optionalPromotions.value)}个可用` : '')
 )
-const hasStorePromotion = computed(() =>
-  !!storePromotion.value?.name && String(storePromotion.value?.id) !== '-1'
-)
-const storeGiftList = computed(() =>
-  storePromotion.value?.promotionType === 'RAISE_PRICE_REDEMPTION'
-    ? (props.form?.mallStoreOrder?.raisePriceProducts || [])
-    : (props.form?.mallStoreOrder?.selectedComplimentaryGifts || [])
+const hasStorePromotion = computed(() => !!storePromotion.value.name && String(storePromotion.value.id) !== '-1')
+const isRaisePrice = computed(() => storePromotion.value.promotionType === 'RAISE_PRICE_REDEMPTION')
+const storeGiftList = computed(() => isRaisePrice.value
+  ? (form.value.mallStoreOrder.raisePriceProducts || [])
+  : (form.value.mallStoreOrder.selectedComplimentaryGifts || [])
 )
 const showGiftPreview = computed(() =>
-  storeGiftList.value.length > 0 &&
-  !['COUPON', 'MEMBER_POINT'].includes(storePromotion.value?.giftType)
+  storeGiftList.value.length > 0 && !['COUPON', 'MEMBER_POINT'].includes(storePromotion.value.giftType)
 )
-const giftPreviewList = computed(() =>
-  storePromotion.value?.promotionType === 'RAISE_PRICE_REDEMPTION'
-    ? (props.form?.mallStoreOrder?.raisePriceProducts || [])
-    : (props.form?.mallStoreOrder?.selectedComplimentaryGifts || [])
-)
-
 const storeGiftText = computed(() => {
   const gifts = storeGiftList.value
   if (!gifts.length) return '暂无赠品'
-  if (storePromotion.value?.promotionType === 'PURCHASE_GIFT' && storePromotion.value?.giftType === 'COUPON') {
+  if (storePromotion.value.promotionType === 'PURCHASE_GIFT' && storePromotion.value.giftType === 'COUPON') {
     return '赠送券礼包，点击后详见优惠券'
   }
-  if (storePromotion.value?.promotionType === 'PURCHASE_GIFT' && storePromotion.value?.giftType === 'MEMBER_POINT') {
+  if (storePromotion.value.promotionType === 'PURCHASE_GIFT' && storePromotion.value.giftType === 'MEMBER_POINT') {
     return `+${gifts[0]?.giftIntegral || 0}积分`
   }
   return gifts[0]?.productName || gifts[0]?.giftName || '请选择'
 })
 
-const hasCoupon = computed(() => !!storeOrder.value?.coupon?.couponId)
+const hasCoupon = computed(() => !!storeOrder.value.coupon?.couponId)
 const couponCount = computed(() => usableCount(coupons.value, 'couponId'))
-const discountCouponMoneyTotal = computed(() => props.settlementData?.discountCouponMoneyTotal || 0)
-
-const hasOrderPromotion = computed(() =>
-  !!orderPromotion.value?.name && String(orderPromotion.value?.id) !== '-1'
-)
-const orderPromotionText = computed(() => orderPromotion.value?.name || '')
-const orderGiftList = computed(() => props.settlementData?.orderSelectedComplimentaryGifts || [])
+const discountCouponMoneyTotal = computed(() => settlementData.value.discountCouponMoneyTotal || 0)
+const hasOrderPromotion = computed(() => !!orderPromotion.value.name && String(orderPromotion.value.id) !== '-1')
+const orderPromotionText = computed(() => orderPromotion.value.name || '')
+const orderGiftList = computed(() => settlementData.value.orderSelectedComplimentaryGifts || [])
 const orderGiftText = computed(() => {
-  if (orderPromotion.value?.giftType === 'COUPON') return '赠送券礼包，点击后详见优惠券'
   const gifts = orderGiftList.value
-  if (orderPromotion.value?.giftType === 'PRODUCT' && gifts.length) {
-    return gifts[0]?.giftName || '请选择'
-  }
-  if (orderPromotion.value?.giftType === 'MEMBER_POINT' && gifts.length) {
-    return `+${gifts[0]?.giftIntegral || 0}积分`
-  }
+  if (orderPromotion.value.giftType === 'COUPON') return '赠送券礼包，点击后详见优惠券'
+  if (orderPromotion.value.giftType === 'PRODUCT' && gifts.length) return gifts[0]?.giftName || '请选择'
+  if (orderPromotion.value.giftType === 'MEMBER_POINT' && gifts.length) return `+${gifts[0]?.giftIntegral || 0}积分`
   return '暂无可用'
 })
-const integralChecked = computed(() => !!props.form?.selectIntegralConsume)
+const integralChecked = computed(() => !!form.value.selectIntegralConsume)
 
 const handleStoreGiftClick = () => {
-  if (storePromotion.value?.promotionType === 'PURCHASE_GIFT' && storePromotion.value?.giftType === 'COUPON') {
-    emit('openCouponGifts')
-  } else if (storePromotion.value?.promotionType === 'RAISE_PRICE_REDEMPTION') {
-    emit('openRaisePrice')
+  if (storePromotion.value.promotionType === 'PURCHASE_GIFT' && storePromotion.value.giftType === 'COUPON') {
+    emit('open', 'couponGifts')
   } else {
-    emit('openGifts')
+    emit('open', isRaisePrice.value ? 'raisePrice' : 'storeGifts')
   }
 }
-
-const handleOrderGiftClick = () => {
-  if (orderPromotion.value?.giftType === 'COUPON') emit('openCouponGifts')
-  else emit('openOrderGifts')
-}
-
+const handleOrderGiftClick = () => emit('open', orderPromotion.value.giftType === 'COUPON' ? 'couponGifts' : 'orderGifts')
 const handleIntegral = () => {
-  if (integralInfo.value?.enable) emit('toggleIntegral', !integralChecked.value)
+  if (integralInfo.value?.enable) store.changeIntegralAction(!integralChecked.value)
 }
 </script>
 
@@ -241,7 +213,7 @@ const handleIntegral = () => {
 .rightbox--plain {
   justify-content: flex-end;
 }
-.rightbox text,
+.list-value,
 .invite-input {
   flex: 1;
   line-height: 68rpx;
@@ -282,7 +254,7 @@ const handleIntegral = () => {
   overflow: hidden;
 }
 .integral-info {
-  flex: none !important;
+  flex: none;
   margin-right: 8rpx;
 }
 .integral-checkbox {

@@ -1,9 +1,9 @@
 <template>
   <view class="paybox">
     <view class="paybox-leftbox" @click="emit('showDiscount')">
-      <text class="paybox-total">合计：<text class="paybox-amount"><text class="paybox-yen">￥</text>{{ formatMoney(payableTotalAmount) }}</text></text>
+      <text class="paybox-total">合计：<text class="paybox-amount"><text class="paybox-yen">￥</text>{{ formatMoney(store.settlementData?.payableTotalAmount || 0) }}</text></text>
       <view class="cost-detail">
-        <text class="cost-detail-text">共优惠：<text class="cost-detail-discount">¥{{ formatMoney(discountMoneyTotal) }}</text></text>
+        <text class="cost-detail-text">共优惠：<text class="cost-detail-discount">¥{{ formatMoney(store.settlementData?.discountMoneyTotal || 0) }}</text></text>
         <view class="lookdetail">
           <text>查看明细</text>
           <uni-icons type="up" size="12" color="#241DC2"></uni-icons>
@@ -15,15 +15,13 @@
 </template>
 
 <script setup>
+import { useSettlementStore } from '@/store'
 import { formatMoney } from '@/utils'
 
 /** 底部结算栏 (复用旧项目 .paybox + immediately-pay.png; Skyline flex 子项) */
-defineProps({
-  payableTotalAmount: { type: Number, default: 0 },
-  discountMoneyTotal: { type: Number, default: 0 },
-  paying: { type: Boolean, default: false },
-})
+defineProps({ paying: { type: Boolean, default: false } })
 const emit = defineEmits(['showDiscount', 'pay'])
+const store = useSettlementStore()
 </script>
 
 <style scoped>

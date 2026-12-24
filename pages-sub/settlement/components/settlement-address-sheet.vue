@@ -10,9 +10,9 @@
         class="addr-child"
         v-for="item in addressList"
         :key="item.id"
-        @click="handleSelect(item)"
+        @click="selectAddress(item)"
       >
-        <view class="st-checkbox st-checkbox--large addr-check" :class="item.id === currentId ? 'st-checkbox--checked' : ''"></view>
+        <view class="st-checkbox st-checkbox--large addr-check" :class="item.id === store.getAddressInfo?.id ? 'st-checkbox--checked' : ''"></view>
         <view class="addr-info">
           <view class="addr-head">
             <text class="addr-tag" v-if="item.labelName">{{ item.labelName }}</text>
@@ -34,19 +34,16 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { useAddressStore, useLocateStore } from '@/store'
+import { useAddressStore, useLocateStore, useSettlementStore } from '@/store'
 import { navigate } from '@/utils'
 import { formatAddressFull } from '../helpers'
 
 /** 收货地址选择弹层 (复用旧 selectAddress.vue 视觉) */
-const props = defineProps({
-  show: { type: Boolean, default: false },
-  currentId: { type: [Number, String], default: '' },
-})
-const emit = defineEmits(['update:show', 'select'])
+const props = defineProps({ show: { type: Boolean, default: false } })
+const emit = defineEmits(['update:show'])
 const addressStore = useAddressStore()
 const locateStore = useLocateStore()
-
+const store = useSettlementStore()
 const visible = computed({
   get: () => props.show,
   set: (val) => emit('update:show', val),
@@ -57,34 +54,26 @@ watch(() => props.show, async (val) => {
   if (val) addressList.value = await addressStore.fetchAddressList()
 })
 
-const handleSelect = (item) => {
-  emit('select', {
-    ...item,
-    loginLat: item.loginLat,
-    loginLon: item.loginLon,
-  })
+const selectAddress = (address) => {
+  store.changeAddressAction(address)
   visible.value = false
 }
-
 const handleEdit = (item) => {
   navigate(`/pages-sub/user/address/editAddress?addressDetail=${encodeURIComponent(JSON.stringify(item))}`)
 }
-
 const handleAdd = () => {
   visible.value = false
   navigate('/pages-sub/user/address/editAddress')
 }
-
 const handleLocate = () => {
   const bm = locateStore.bMapLocation || {}
-  emit('select', {
+  selectAddress({
     addressName: locateStore.currentAddress || '',
     detailAddress: '',
     loginLat: bm.lat,
     loginLon: bm.lng,
     systemDefault: false,
   })
-  visible.value = false
 }
 </script>
 

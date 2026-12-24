@@ -91,11 +91,8 @@ import { ref, computed, watch } from 'vue'
 import { useSettlementStore } from '@/store'
 
 /** 发票表单: 复用旧 DialogInvoice 视觉; 前端不校验, 由后端统一校验 (TODO-2) */
-const props = defineProps({
-  show: { type: Boolean, default: false },
-  orderInvoiceInfo: { type: Object, default: () => ({}) },
-})
-const emit = defineEmits(['update:show', 'confirm'])
+const props = defineProps({ show: { type: Boolean, default: false } })
+const emit = defineEmits(['update:show'])
 const settlementStore = useSettlementStore()
 
 const visible = computed({
@@ -123,7 +120,7 @@ watch(() => props.show, async (val) => {
       cardCode: '',
       receivePhone: '',
       email: '',
-      ...(props.orderInvoiceInfo || {}),
+      ...(settlementStore.settlementData?.orderInvoiceInfo || {}),
     }
     expandMore.value = String(form.value.invoiceType) === '0'
     showTitlePicker.value = false
@@ -154,7 +151,7 @@ const pickTitle = (title) => {
 }
 
 const handleConfirm = () => {
-  emit('confirm', { ...form.value })
+  settlementStore.confirmInvoiceAction({ ...form.value })
   visible.value = false
 }
 </script>

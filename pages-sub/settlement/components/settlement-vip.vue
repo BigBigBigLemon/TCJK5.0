@@ -35,28 +35,20 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useSettlementStore } from '@/store'
 
 /** 会员开通引导与优先配送 (复用旧项目 confirmOrder.css .quanyi / .memberTypeDeliveryVo) */
-const props = defineProps({
-  vipType: { type: String, default: 'normal' },
-  from: { type: String, default: 'waisong' },
-  memberTypeDeliveryVo: { type: Object, default: () => ({}) },
-})
-const emit = defineEmits(['openVip', 'togglePriority'])
-
-const showPromo = computed(() =>
-  props.vipType === 'normal' && !!props.memberTypeDeliveryVo?.priorityDeliveryTitle
-)
-const showPriority = computed(() =>
-  props.vipType !== 'normal' && props.from === 'waisong' && !!props.memberTypeDeliveryVo
-)
-const promoTitle = computed(() => props.memberTypeDeliveryVo?.priorityDeliveryTitle || '')
-const checked = computed(() =>
-  props.vipType === 'plus' ? !!props.memberTypeDeliveryVo.priorityDeliveryFlag : true
-)
+const store = useSettlementStore()
+const emit = defineEmits(['openVip'])
+const vipType = computed(() => store.vipType)
+const memberTypeDeliveryVo = computed(() => store.storeOrder?.memberTypeDeliveryVo || {})
+const showPromo = computed(() => vipType.value === 'normal' && !!memberTypeDeliveryVo.value.priorityDeliveryTitle)
+const showPriority = computed(() => vipType.value !== 'normal' && !store.isPickup)
+const promoTitle = computed(() => memberTypeDeliveryVo.value.priorityDeliveryTitle || '')
+const checked = computed(() => vipType.value === 'plus' ? !!memberTypeDeliveryVo.value.priorityDeliveryFlag : true)
 
 const handleToggle = () => {
-  if (props.vipType === 'plus') emit('togglePriority', !checked.value)
+  if (vipType.value === 'plus') store.changePriorityDeliveryAction(!checked.value)
 }
 </script>
 

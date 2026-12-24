@@ -2,13 +2,8 @@
  * 全部为扁平单类选择器，符合 Skyline 仅认类选择器的约束
  */
 
-.st-ff581b,
-.st-price-accent {
+.st-ff581b {
   color: #ff581b;
-}
-
-.st-brand {
-  color: #241dc2;
 }
 
 .st-placeholder {
@@ -38,9 +33,6 @@
   width: 40rpx;
   height: 40rpx;
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white.png');
-}
-.st-checkbox--quanyi-checked {
-  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white-checked.png');
 }
 .st-checkbox--vip-checked {
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white-checked.png');
@@ -132,16 +124,6 @@
   margin-top: 64rpx;
   gap: 22rpx;
 }
-.st-btn-view--row {
-  flex-direction: row;
-}
-.st-btn-col {
-  display: flex;
-  flex-direction: column;
-  padding: 0 64rpx;
-  margin-top: 64rpx;
-  gap: 22rpx;
-}
 .st-btn {
   flex: 1;
   height: 88rpx;
@@ -182,22 +164,11 @@
   color: #241dc2;
   background-color: #eff4fe;
 }
-.st-max-buy-tip-num {
-  color: #ff581b;
-  font-weight: 700;
-}
 
 /* 通用弹窗滚动列表 */
 .st-dialog-scroll {
   max-height: 650rpx;
   padding: 0 32rpx;
-}
-
-/* 常用卡片 */
-.st-card {
-  background-color: #fff;
-  border-radius: 12rpx;
-  margin-top: 32rpx;
 }
 
 /* 优惠券金额块 (DialogCoupon / DialogCouponGifts) */
@@ -239,21 +210,6 @@
 }
 
 /* 商品选择弹窗共用 (DialogGifts / DialogJiaGouGoods / DialogTeHuiJiaJiaGou) */
-.st-product-checkbox {
-  flex-shrink: 0;
-  width: 48rpx;
-  height: 48rpx;
-  margin-top: 68rpx;
-  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox.png');
-  background-position: center;
-  background-size: 100%;
-}
-.st-product-checkbox--checked {
-  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-checked.png');
-}
-.st-product-checkbox--disabled {
-  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-disable.png');
-}
 .st-product-imgbox {
   flex-shrink: 0;
   position: relative;

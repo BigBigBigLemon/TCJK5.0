@@ -5,22 +5,18 @@
     </view>
     <text class="st-popup-title">{{ title }}</text>
 
-    <!-- 促销活动 / 订单活动 (旧 DialogActivity) -->
-    <scroll-view scroll-y type="list" class="activity-scroll" v-if="mode === 'activity'">
-      <view
-        class="activity-child"
-        v-for="item in list"
-        :key="item.id || item.couponId"
-        @click="handleSelect(item)"
-      >
-        <text class="activity-name">{{ item.name }}</text>
+    <!-- 促销活动 / 订单活动 / 三方物流 -->
+    <scroll-view scroll-y type="list" class="activity-scroll" v-if="mode !== 'coupon'">
+      <view class="activity-child" v-for="item in list" :key="idOf(item)" @click="handleSelect(item)">
+        <text class="activity-name">{{ item.expressName || item.name }}</text>
+        <text class="express-price" v-if="mode === 'express'"><text class="express-yen">￥</text>{{ formatMoney(item.amount) }}</text>
         <view class="st-checkbox st-checkbox--large" :class="isSelected(item) ? 'st-checkbox--checked' : ''"></view>
       </view>
-      <empty-data v-if="!list.length" first-line="暂无可用活动" />
+      <empty-data v-if="!list.length" :first-line="mode === 'express' ? '暂无物流选项' : '暂无可用活动'" />
     </scroll-view>
 
     <!-- 优惠券 (旧 DialogCoupon) -->
-    <scroll-view scroll-y type="list" class="coupon-scroll" v-else-if="mode === 'coupon' && list.length">
+    <scroll-view scroll-y type="list" class="coupon-scroll" v-else-if="list.length">
       <view
         class="coupon-child"
         v-for="item in list"
@@ -49,21 +45,6 @@
     </scroll-view>
     <empty-data v-else-if="mode === 'coupon'" first-line="暂无优惠券" />
 
-    <!-- 三方物流快递 (旧 DialogDelivery) -->
-    <scroll-view scroll-y type="list" class="activity-scroll" v-else>
-      <view
-        class="activity-child"
-        v-for="item in list"
-        :key="item.expressCode"
-        @click="handleSelect(item)"
-      >
-        <text class="activity-name">{{ item.expressName }}</text>
-        <text class="express-price"><text class="express-yen">￥</text>{{ formatMoney(item.amount) }}</text>
-        <view class="st-checkbox st-checkbox--large" :class="isSelected(item) ? 'st-checkbox--checked' : ''"></view>
-      </view>
-      <empty-data v-if="!list.length" first-line="暂无物流选项" />
-    </scroll-view>
-
     <view class="st-btn-view">
       <view class="st-btn" @click="handleConfirm">{{ list.length ? '确定' : '关闭' }}</view>
     </view>
@@ -90,19 +71,16 @@ const visible = computed({
 })
 const selected = ref({})
 
-const idOf = (item) => {
-  if (props.mode === 'coupon') return item?.couponId
-  if (props.mode === 'express') return item?.expressCode
-  return item?.id
+const ID_KEYS = { coupon: 'couponId', express: 'expressCode' }
+const COUPON_TITLES = { FACE_VALUE: '面值券', DISCOUNT: '折扣券', MONEY_OFF: '满减券', GIFT: '礼品券' }
+const idOf = (item) => item?.[ID_KEYS[props.mode] || 'id']
+const isSelected = (item) => {
+  const selectedId = idOf(selected.value)
+  return selectedId !== undefined && idOf(item) === selectedId
 }
-
-const isSelected = (item) => idOf(item) !== undefined && idOf(item) === idOf(selected.value)
-
-const couponTitle = (item) => {
-  if (String(item.couponId) === '-1') return '不使用优惠券'
-  const dict = { FACE_VALUE: '面值券', DISCOUNT: '折扣券', MONEY_OFF: '满减券', GIFT: '礼品券' }
-  return `${dict[item.promotionTypeCode] || '优惠券'} | ${item.couponName}`
-}
+const couponTitle = (item) => String(item.couponId) === '-1'
+  ? '不使用优惠券'
+  : `${COUPON_TITLES[item.promotionTypeCode] || '优惠券'} | ${item.couponName}`
 
 watch(() => props.show, (val) => {
   if (val) selected.value = props.value || {}

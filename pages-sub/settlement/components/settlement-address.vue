@@ -1,51 +1,50 @@
 <template>
-  <view class="userbox" :class="{ 'userbox--readonly': isReOrder }">
+  <view class="userbox" :class="{ 'userbox--readonly': store.isReOrder }">
     <view class="userbox-icon"></view>
 
     <!-- 自取: 门店 + 会员信息 -->
-    <template v-if="from === 'ziqu' && !isReOrder">
-      <view class="userbox-top" v-if="!locationPermission" @click="emit('openSettings')">
+    <template v-if="store.isPickup && !store.isReOrder">
+      <view class="userbox-top" v-if="!store.locationPermission" @click="emit('openSettings')">
         <text class="userbox-address">请开启定位信息</text>
         <view class="st-arrow-right5"></view>
       </view>
-      <view class="userbox-top" v-else @click="emit('selectStore')">
-        <text class="userbox-address">{{ storeName }}</text>
+      <view class="userbox-top" v-else @click="navigate('/pages-sub/store/list?mode=select')">
+        <text class="userbox-address">{{ store.storeData?.name }}</text>
         <view class="st-arrow-right5"></view>
       </view>
-      <text class="userbox-bottom" v-if="!noChoosedDepot">{{ nickName }}&nbsp;{{ mobile }}</text>
+      <text class="userbox-bottom" v-if="!store.noChoosedDepot">{{ userStore.userInfo?.nickName }}&nbsp;{{ userStore.userInfo?.mobile }}</text>
     </template>
 
     <!-- 外送: 选择地址 / 展示地址 / 重新下单只读 -->
     <template v-else>
-      <view class="userbox-top" :class="{ 'userbox-top--readonly': isReOrder }" @click="handleSelectAddress">
-        <template v-if="(noChoosedAddress || !displayAddress) && !isReOrder">
+      <view class="userbox-top" @click="handleSelectAddress">
+        <template v-if="(store.noChoosedAddress || !displayAddress) && !store.isReOrder">
           <text class="userbox-address">请选择配送地址</text>
           <view class="st-arrow-right5"></view>
         </template>
         <template v-else>
-          <text v-if="labelName" class="userbox-label">{{ labelName }}</text>
+          <text v-if="store.getAddressInfo?.labelName" class="userbox-label">{{ store.getAddressInfo.labelName }}</text>
           <text class="userbox-address">{{ displayAddress }}</text>
-          <view v-if="!isReOrder" class="st-arrow-right5"></view>
+          <view v-if="!store.isReOrder" class="st-arrow-right5"></view>
         </template>
       </view>
-      <text class="userbox-bottom" v-if="(!noChoosedAddress && !isReOrder) || isReOrder">
-        {{ consigneeName }}&nbsp;{{ consigneeMobile }}
+      <text class="userbox-bottom" v-if="!store.noChoosedAddress || store.isReOrder">
+        {{ store.consigneeName }}&nbsp;{{ store.consigneeMobile }}
       </text>
     </template>
 
     <!-- 详细地址 (地图/定位地址需补充门牌号) -->
-    <view class="detailaddress" v-if="from === 'waisong' && !hasAddressId && !isReOrder">
+    <view class="detailaddress" v-if="!store.isPickup && !store.getAddressInfo?.id && !store.isReOrder">
       <text class="detailaddress-label">详细地址</text>
       <view class="detailaddress-content">
         <input
           class="detailaddress-input"
-          :value="detailAddress"
-          :placeholder-style="`color:${inputFocus ? 'red' : '#ccc'}`"
-          :focus="inputFocus"
+          v-model="store.form.address"
+          :placeholder-style="`color:${store.inputFocus ? 'red' : '#ccc'}`"
+          :focus="store.inputFocus"
           placeholder="请输入详细地址"
-          @input="emit('update:detailAddress', $event.detail.value)"
-          @focus="emit('focus')"
-          @blur="emit('blur')"
+          @focus="store.inputFocus = true"
+          @blur="store.inputFocus = false"
         />
       </view>
     </view>
@@ -54,32 +53,18 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useSettlementStore, useUserStore } from '@/store'
+import { navigate } from '@/utils'
 import { formatAddressFull } from '../helpers'
 
 /** 地址与门店信息展示区 (复用旧项目 confirmOrder.css .userbox / .detailaddress) */
-const props = defineProps({
-  from: { type: String, default: 'waisong' },
-  isReOrder: { type: Boolean, default: false },
-  noChoosedAddress: { type: Boolean, default: true },
-  noChoosedDepot: { type: Boolean, default: true },
-  locationPermission: { type: Boolean, default: false },
-  addressName: { type: String, default: '' },
-  labelName: { type: String, default: '' },
-  consigneeName: { type: String, default: '' },
-  consigneeMobile: { type: String, default: '' },
-  nickName: { type: String, default: '' },
-  mobile: { type: String, default: '' },
-  storeName: { type: String, default: '' },
-  detailAddress: { type: String, default: '' },
-  hasAddressId: { type: Boolean, default: false },
-  inputFocus: { type: Boolean, default: false },
-})
-const emit = defineEmits(['selectAddress', 'openSettings', 'selectStore', 'update:detailAddress', 'focus', 'blur'])
-
-const displayAddress = computed(() => formatAddressFull(props.addressName))
+const store = useSettlementStore()
+const userStore = useUserStore()
+const emit = defineEmits(['selectAddress', 'openSettings'])
+const displayAddress = computed(() => formatAddressFull(store.getAddressInfo?.addressName))
 
 const handleSelectAddress = () => {
-  if (!props.isReOrder) emit('selectAddress')
+  if (!store.isReOrder) emit('selectAddress')
 }
 </script>
 
@@ -108,9 +93,6 @@ const handleSelectAddress = () => {
   display: flex;
   align-items: center;
   height: 54rpx;
-}
-.userbox-top--readonly {
-  opacity: 1;
 }
 .userbox-label {
   display: flex;

@@ -1,10 +1,24 @@
-import { VIP_DICT, formatMoney } from '@/utils'
+import { VIP_DICT } from '@/utils'
 
 export const DEFAULT_LAT = 37.788308
 export const DEFAULT_LON = 112.56496
 export const ADDRESS_SEP = '&&'
 export const NO_USE_ID = -1
+
+/** 配送方式 (与接口 deliverType 枚举一致) */
+export const DELIVER_TYPE = {
+  USER: 'USER_TRANSPORT',   // 门店自提
+  STORE: 'STORE_TRANSPORT', // 门店配送
+  THIRD: 'THRID_TRANSPORT', // 三方物流
+}
+
+/** 结算场景 (同一页面复用的不同业务入口) */
+export const SCENE = {
+  MALL: 'mall',             // 商城 / 外卖结算
+  PICKUP_CARD: 'pickupCard', // 提货卡结算
+}
 export const WEEK_DAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+const pad2 = (n) => String(n).padStart(2, '0')
 
 /** 空对象判断 */
 export const isEmptyObject = (val) => !val || typeof val !== 'object' || Object.keys(val).length === 0
@@ -19,13 +33,6 @@ export const getAddressDetailPart = (address) => {
   return idx === -1 ? str : str.slice(idx + ADDRESS_SEP.length)
 }
 
-/** 取 && 前段: 省市区街道社区 */
-export const getAddressRegionPart = (address) => {
-  const str = String(address || '')
-  const idx = str.indexOf(ADDRESS_SEP)
-  return idx === -1 ? str : str.slice(0, idx)
-}
-
 /** 会员类型枚举 → 简写 (normal / plus / vip / svip) */
 export const getVipType = (memberType) => VIP_DICT[memberType]?.short || 'normal'
 
@@ -36,14 +43,13 @@ export const formatIceText = (item) => {
   const ice = Number(item.iceQuantity) || 0
   if (ice === 0) return '全常温'
   if (ice >= total) return '全冰镇'
-  return `冰镇*${ice} 常温*${total - ice}`
+  return `冰镇*${ice} | 常温*${total - ice}`
 }
 
 /** 秒数 → HH:MM:SS */
 export const formatCountdown = (seconds) => {
   const s = Math.max(0, Math.floor(Number(seconds) || 0))
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`
+  return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`
 }
 
 /** 营业时间 HH:mm → 当天分钟数 */
@@ -55,7 +61,7 @@ const parseMinutes = (time) => {
 /** 分钟数 → HH:mm (支持跨天取模) */
 const formatMinutes = (minutes) => {
   const m = ((minutes % 1440) + 1440) % 1440
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`
 }
 
 const ceilHalfHour = (min) => Math.ceil(min / 30) * 30
@@ -127,9 +133,8 @@ export const buildDeliveryTimeList = (depotRespVo, noImmediately = false) => {
 
   const beginDate = new Date(begin)
   const endDate = new Date(end)
-  const pad = (n) => String(n).padStart(2, '0')
-  const startTime = `${pad(beginDate.getHours())}:${pad(beginDate.getMinutes())}`
-  const endTime = `${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`
+  const startTime = `${pad2(beginDate.getHours())}:${pad2(beginDate.getMinutes())}`
+  const endTime = `${pad2(endDate.getHours())}:${pad2(endDate.getMinutes())}`
   const nowDate = new Date()
   const now = nowDate.getHours() * 60 + nowDate.getMinutes()
 
@@ -161,8 +166,8 @@ export const buildDeliveryTimeList = (depotRespVo, noImmediately = false) => {
       }
     })
     result.push({
-      id: `${year}-${pad(month)}-${pad(day)}`,
-      label: `${weekday}(${pad(month)}-${pad(day)})`,
+      id: `${year}-${pad2(month)}-${pad2(day)}`,
+      label: `${weekday}(${pad2(month)}-${pad2(day)})`,
       year,
       month,
       day,
@@ -183,7 +188,6 @@ export const buildFetchTimeList = (depotRespVo) => {
   const cross = beginDate.getHours() * 60 + beginDate.getMinutes() > endDate.getHours() * 60 + endDate.getMinutes()
   const hour = cross ? 23 : endDate.getHours()
   const minute = cross ? 59 : endDate.getMinutes()
-  const pad = (n) => String(n).padStart(2, '0')
   const now = new Date()
   const list = []
 
@@ -195,14 +199,14 @@ export const buildFetchTimeList = (depotRespVo) => {
     const weekday = i === 0 ? '今天' : i === 1 ? '明天' : WEEK_DAYS[d.getDay()]
     const timeId = String(new Date(year, month - 1, day, hour, minute).getTime())
     list.push({
-      id: `${year}-${pad(month)}-${pad(day)}`,
-      label: `${weekday}(${pad(month)}-${pad(day)})`,
+      id: `${year}-${pad2(month)}-${pad2(day)}`,
+      label: `${weekday}(${pad2(month)}-${pad2(day)})`,
       weekday,
       month,
       day,
       times: [{
         id: timeId,
-        displayText: `${pad(hour)}:${pad(minute)} (${month}月${day}日) ${pad(hour)}:${pad(minute)}前`,
+        displayText: `${pad2(hour)}:${pad2(minute)} (${month}月${day}日) ${pad2(hour)}:${pad2(minute)}前`,
         isAppointment: true,
         weekday,
         month,
@@ -220,21 +224,9 @@ export const formatBusinessHours = (depotRespVo) => {
   if (!begin || !end) return ''
   const b = new Date(begin)
   const e = new Date(end)
-  const pad = (n) => String(n).padStart(2, '0')
   const cross = b.getHours() * 60 + b.getMinutes() > e.getHours() * 60 + e.getMinutes()
-  return `门店营业时间为 ${pad(b.getHours())}:${pad(b.getMinutes())} - ${cross ? '次日' : ''}${pad(e.getHours())}:${pad(e.getMinutes())}`
+  return `门店营业时间为 ${pad2(b.getHours())}:${pad2(b.getMinutes())} - ${cross ? '次日' : ''}${pad2(e.getHours())}:${pad2(e.getMinutes())}`
 }
-
-/** 优惠券面值文案 */
-export const formatCouponFace = (coupon) => {
-  if (coupon?.promotionTypeCode === 'MONEY_OFF') return `¥${formatMoney(coupon.faceValue)}`
-  if (coupon?.promotionTypeCode === 'DISCOUNT') return `${Number(coupon.faceValue) * 10}折`
-  return ''
-}
-
-/** 发票信息字符串 */
-export const buildInvoiceInfoStr = (form) =>
-  form?.invoiceTitle ? `商品明细-${form.invoiceTitle}` : ''
 
 /** 列表可用数量 (第 0 项为后端占位 id=-1) */
 export const usableCount = (list, idKey = 'id') => {

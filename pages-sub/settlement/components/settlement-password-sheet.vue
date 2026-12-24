@@ -10,7 +10,7 @@
     <view class="st-popup-close" @click="visible = false">
       <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
     </view>
-    <text class="st-popup-title">{{ title }}</text>
+    <text class="st-popup-title">{{ mode === 'wallet' ? '电子钱包支付密码' : '啤酒卡验证码' }}</text>
     <text class="pwd-tip" v-if="mode === 'wallet'">虚拟资产验证身份后，本单电子钱包支付无需再验证</text>
 
     <view class="code-boxes">
@@ -49,7 +49,6 @@ import { ref, computed, watch, onUnmounted } from 'vue'
 const props = defineProps({
   show: { type: Boolean, default: false },
   mode: { type: String, default: 'wallet' }, // wallet | beer
-  title: { type: String, default: '支付验证' },
 })
 const emit = defineEmits(['update:show', 'confirm', 'resend', 'close'])
 

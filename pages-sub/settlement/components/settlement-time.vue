@@ -6,20 +6,22 @@
     </view>
 
     <!-- 三方物流: 单独一行白卡 -->
-    <view class="third-row" v-if="from === 'waisong' && isThirdTransport" @click="emit('selectExpress')">
+    <view class="third-row" v-if="store.isThirdTransport" @click="emit('selectExpress')">
       <text class="third-label">送货物流</text>
       <view class="third-right">
-        <text class="third-value" :class="{ 'st-placeholder': !expressName }">
-          {{ expressName || '请选择送货物流' }}
+        <text class="third-value" :class="{ 'st-placeholder': !store.selectThirdDelivery?.expressName }">
+          {{ store.selectThirdDelivery?.expressName || '请选择送货物流' }}
         </text>
-        <text class="third-fee" v-if="expressName && expressAmount">¥{{ formatMoney(expressAmount) }}</text>
+        <text class="third-fee" v-if="store.selectThirdDelivery?.expressName && store.selectThirdDelivery?.amount">
+          ¥{{ formatMoney(store.selectThirdDelivery.amount) }}
+        </text>
         <view class="st-arrow-right"></view>
       </view>
     </view>
 
     <!-- 送达 / 自取时间 (旧 .timebox + DeliverTime) -->
-    <view class="timebox" v-if="!(from === 'waisong' && isThirdTransport)">
-      <text class="timebox-label">{{ from === 'ziqu' ? '自取' : '送达' }}时间</text>
+    <view class="timebox" v-if="!store.isThirdTransport">
+      <text class="timebox-label">{{ store.isPickup ? '自取' : '送达' }}时间</text>
       <view class="deliver-time">
         <view class="time-display" @click="openTimeSheet">
           <text class="selected-time">{{ selectedText }}</text>
@@ -31,7 +33,7 @@
     <!-- 慢必赔 (旧 .mbp) -->
     <view class="mbp" v-if="showCompensate" @click="emit('showCompensate')">
       <view class="mbp-icon"></view>
-      <text class="mbp-text">{{ shortInfo }}</text>
+      <text class="mbp-text">{{ store.settlementData?.slowWillCompensate?.shortInfo }}</text>
       <view class="st-help st-help--white"></view>
     </view>
 
@@ -40,26 +42,18 @@
       <view class="st-popup-close" @click="showTimeSheet = false">
         <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
       </view>
-      <text class="st-popup-title">选择{{ from === 'ziqu' ? '自取' : '送达' }}时间</text>
+      <text class="st-popup-title">选择{{ store.isPickup ? '自取' : '送达' }}时间</text>
       <view class="tips" v-if="businessHours">{{ businessHours }}</view>
       <view class="main flex-start">
         <scroll-view scroll-y type="list" class="leftbox">
-          <text
-            class="day-item"
-            v-for="(day, dIdx) in dayList"
-            :key="day.id"
-            :class="{ 'day-item--active': dIdx === selectedDayIndex }"
-            @click="pickDay(dIdx)"
-          >{{ day.weekday }}（{{ day.month }}月{{ day.day }}日）</text>
+          <text class="day-item" v-for="(day, dIdx) in dayList" :key="day.id"
+            :class="{ 'day-item--active': dIdx === selectedDayIndex }" @click="pickDay(dIdx)">
+            {{ day.weekday }}（{{ day.month }}月{{ day.day }}日）
+          </text>
         </scroll-view>
         <scroll-view scroll-y type="list" class="rightbox">
-          <view
-            class="time-item"
-            v-for="(slot, tIdx) in currentTimes"
-            :key="slot.id"
-            :class="{ 'time-item--active': dIdxActive && tIdx === selectedTimeIndex }"
-            @click="pickTime(slot, tIdx)"
-          >
+          <view class="time-item" v-for="(slot, tIdx) in currentTimes" :key="slot.id"
+            :class="{ 'time-item--active': dIdxActive && tIdx === selectedTimeIndex }" @click="pickTime(slot, tIdx)">
             <text class="time-item-text">{{ slot.displayText || `${slot.value}前` }}</text>
             <view v-if="dIdxActive && tIdx === selectedTimeIndex" class="st-checkbox st-checkbox--checked"></view>
           </view>
@@ -71,24 +65,13 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { useSettlementStore } from '@/store'
 import { formatMoney } from '@/utils'
 import { buildDeliveryTimeList, buildFetchTimeList, formatBusinessHours, formatCountdown } from '../helpers'
 
-/** 营业倒计时 + 送达/自取时间 + 三方物流 + 慢必赔 (复用旧 DeliverTime / confirmOrder.css) */
-const props = defineProps({
-  from: { type: String, default: 'waisong' },
-  isThirdTransport: { type: Boolean, default: false },
-  isAppointment: { type: Boolean, default: false },
-  depotRespVo: { type: Object, default: () => ({}) },
-  expressName: { type: String, default: '' },
-  expressAmount: { type: Number, default: 0 },
-  slowWillCompensate: { type: Boolean, default: false },
-  shortInfo: { type: String, default: '' },
-  noImmediately: { type: Boolean, default: false },
-  timeResetKey: { type: Number, default: 0 },
-})
-const emit = defineEmits(['selectTime', 'selectExpress', 'showCompensate'])
-
+/** 营业倒计时 + 送达/自取时间 + 三方物流 + 慢必赔 */
+const store = useSettlementStore()
+const emit = defineEmits(['selectExpress', 'showCompensate'])
 const showTimeSheet = ref(false)
 const selectedDayIndex = ref(0)
 const selectedTimeIndex = ref(0)
@@ -96,31 +79,25 @@ const selectedText = ref('')
 const nowTs = ref(Date.now())
 let timer = null
 
-const beginTs = computed(() => Number(props.depotRespVo?.beginBusinessTs) || 0)
-const endTs = computed(() => Number(props.depotRespVo?.endBusinessTs) || 0)
-const businessHours = computed(() => formatBusinessHours(props.depotRespVo))
-
-const dayList = computed(() => props.from === 'ziqu'
-  ? buildFetchTimeList(props.depotRespVo)
-  : buildDeliveryTimeList(props.depotRespVo, props.noImmediately)
+const depotRespVo = computed(() => store.storeOrder?.depotRespVo || {})
+const beginTs = computed(() => Number(depotRespVo.value.beginBusinessTs) || 0)
+const endTs = computed(() => Number(depotRespVo.value.endBusinessTs) || 0)
+const businessHours = computed(() => formatBusinessHours(depotRespVo.value))
+const dayList = computed(() => store.isPickup
+  ? buildFetchTimeList(depotRespVo.value)
+  : buildDeliveryTimeList(depotRespVo.value, !!store.storeOrder?.noImmediately)
 )
 const currentTimes = computed(() => dayList.value[selectedDayIndex.value]?.times || [])
 const dIdxActive = computed(() => dayList.value.length > 0)
+const remainingSeconds = computed(() => Math.max(0, Math.floor((endTs.value - nowTs.value) / 1000)))
 const countdownText = computed(() => formatCountdown(remainingSeconds.value))
-
-const remainingSeconds = computed(() => {
-  if (!endTs.value) return 0
-  return Math.max(0, Math.floor((endTs.value - nowTs.value) / 1000))
-})
-
 const shouldShowCountdown = computed(() => {
   const HALF_HOUR = 30 * 60 * 1000
   if (!(beginTs.value > 0 && endTs.value > 0)) return remainingSeconds.value <= 1800
   return !(nowTs.value >= beginTs.value && nowTs.value < endTs.value - HALF_HOUR)
 })
-
 const showCompensate = computed(() =>
-  !!props.slowWillCompensate && props.from === 'waisong' && !props.isAppointment
+  !!store.settlementData?.slowWillCompensate && !store.isPickup && !store.deliveryReq?.isAppointment
 )
 
 const selectFirst = (shouldEmit = false) => {
@@ -128,8 +105,8 @@ const selectFirst = (shouldEmit = false) => {
   selectedTimeIndex.value = 0
   const first = dayList.value[0]?.times?.[0]
   selectedText.value = first?.displayText || ''
-  if (shouldEmit && first && !(props.from === 'waisong' && props.isThirdTransport)) {
-    emit('selectTime', first)
+  if (shouldEmit && first && !store.isThirdTransport) {
+    store.setDeliveryTimeAction(first, { auto: true })
   }
 }
 
@@ -137,31 +114,26 @@ const openTimeSheet = () => {
   selectFirst(false)
   showTimeSheet.value = true
 }
-
 const pickDay = (index) => {
   selectedDayIndex.value = index
   selectedTimeIndex.value = 0
 }
-
 const pickTime = (slot, index) => {
   selectedTimeIndex.value = index
   selectedText.value = slot.displayText
   showTimeSheet.value = false
-  emit('selectTime', slot)
+  store.setDeliveryTimeAction(slot)
 }
 
-watch(() => props.timeResetKey, () => selectFirst(true))
+watch(() => store.timeResetKey, () => selectFirst(true))
 watch(dayList, () => {
   if (!dayList.value[selectedDayIndex.value]?.times?.[selectedTimeIndex.value]) selectFirst(false)
 }, { immediate: true })
-
 onMounted(() => {
   selectFirst(true)
   timer = setInterval(() => { nowTs.value = Date.now() }, 1000)
 })
-onUnmounted(() => {
-  if (timer) clearInterval(timer)
-})
+onUnmounted(() => clearInterval(timer))
 </script>
 
 <style scoped>

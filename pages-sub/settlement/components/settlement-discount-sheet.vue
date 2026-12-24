@@ -59,7 +59,7 @@
           <text class="count-price"><text class="count-yen">￥</text>{{ formatMoney(data.packingFee) }}</text>
         </view>
       </view>
-      <view class="countchild" v-if="from === 'waisong'">
+      <view class="countchild" v-if="!store.isPickup">
         <text class="count-label">配送费<view class="st-help"></view></text>
         <view class="count-rightbox">
           <text class="delivery-fee-tips" v-if="data.actualDeliveryFee">已减免配送费</text>
@@ -78,22 +78,20 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useSettlementStore } from '@/store'
 import { formatMoney } from '@/utils'
 
 /** 优惠明细弹层 (复用旧 DialogDiscount 视觉) */
-const props = defineProps({
-  show: { type: Boolean, default: false },
-  data: { type: Object, default: () => ({}) },
-  from: { type: String, default: 'waisong' },
-})
+const props = defineProps({ show: { type: Boolean, default: false } })
 const emit = defineEmits(['update:show'])
-
+const store = useSettlementStore()
 const visible = computed({
   get: () => props.show,
   set: (val) => emit('update:show', val),
 })
+const data = computed(() => store.settlementData || {})
 const showBreakdown = ref(false)
-const integralDiscount = computed(() => props.data?.integralConsumePromotionInfo?.discountIntegralConsume || 0)
+const integralDiscount = computed(() => data.value.integralConsumePromotionInfo?.discountIntegralConsume || 0)
 </script>
 
 <style scoped>

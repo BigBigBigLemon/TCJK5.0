@@ -390,7 +390,6 @@
                 {
                     "path": "index",
                     "style": {
-                        "navigationStyle": "custom",
                         "navigationBarTitleText": "确认订单"
                     }
                 }

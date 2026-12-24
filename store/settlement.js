@@ -14,6 +14,7 @@ import { getUserNearAddress } from '@/api/address'
 import { rechargePlus, rechargeVip, rechargePlusUpgradeVip } from '@/api/member'
 import { verifyConsumePassword } from '@/api/wallet'
 import { sendBeerCardChangePwdSms } from '@/api/beerCard'
+import { createPickupOrderPay } from '@/api/pickup'
 import { useUserStore } from './user'
 import { useAddressStore } from './address'
 import { useDepotStore } from './depot'
@@ -25,6 +26,8 @@ import { toast } from '@/utils'
 import {
   DEFAULT_LAT,
   DEFAULT_LON,
+  DELIVER_TYPE,
+  SCENE,
   isEmptyObject,
   getAddressDetailPart,
   getVipType,
@@ -45,16 +48,7 @@ const createInitialForm = () => ({
     coupon: {},
     franchiser: { invt: undefined },
     purchaseItems: [],
-    deliveryReq: {
-      deliverType: undefined,
-      isAppointment: undefined,
-      deliveriesTime: undefined,
-      deliveriesTimeSource: undefined,
-      expressCode: undefined,
-      reserveTime: undefined,
-      reserveTimeRight: undefined,
-      selectedFetchTime: undefined,
-    },
+    deliveryReq: {},
   },
 })
 
@@ -64,8 +58,11 @@ export const useSettlementStore = defineStore('settlement', () => {
   const depotStore = useDepotStore()
   const locateStore = useLocateStore()
 
-  // ===== 路由与场景 =====
-  const from = ref('waisong')
+  // ===== 场景与配送方式 (页面状态) =====
+  const scene = ref(SCENE.MALL)
+  const deliverType = ref(DELIVER_TYPE.STORE)
+  const cardType = ref('LUXURY_GOODS_CARD')
+  const cardItems = ref([])
   const isBuyNow = ref(false)
   const isReOrder = ref(false)
   const buyNowParams = ref({})
@@ -78,10 +75,10 @@ export const useSettlementStore = defineStore('settlement', () => {
   const commonParams = ref({})
   const settlementData = ref({})
   const beercardBalance = ref({})
-  const loading = ref(false)
   const hasClickedPayFlag = ref(false)
   const timeResetKey = ref(0)
-  const waisongName = ref('配送上门')
+  /** 结构切换 (配送方式/地址/门店) 后, 时间组件只重置选中态, 不再自动触发结算 */
+  const timeAutoRefresh = ref(true)
 
   // ===== 表单与选择态 =====
   const form = ref(createInitialForm())
@@ -93,7 +90,6 @@ export const useSettlementStore = defineStore('settlement', () => {
   const payInfoData = ref({})
   const noChoosedAddress = ref(true)
   const noChoosedDepot = ref(true)
-  const expanded = ref(false)
   const inputFocus = ref(false)
 
   // ===== 派生状态 =====
@@ -125,7 +121,13 @@ export const useSettlementStore = defineStore('settlement', () => {
   const deliveryReq = computed(() => form.value.mallStoreOrder.deliveryReq)
   const storeOrder = computed(() => settlementData.value?.storeOrder || {})
   const items = computed(() => storeOrder.value?.items || [])
-  const isThirdTransport = computed(() => deliveryReq.value?.deliverType === 'THRID_TRANSPORT')
+  /** 页面状态: 门店自提 */
+  const isPickup = computed(() => deliverType.value === DELIVER_TYPE.USER)
+  /** 页面状态: 提货卡结算 */
+  const isPickupCard = computed(() => scene.value === SCENE.PICKUP_CARD)
+  const isThirdTransport = computed(() => deliverType.value === DELIVER_TYPE.THIRD)
+  /** 配送 Tab 文案 (三方物流 → 物流配送) */
+  const deliveryTabLabel = computed(() => (isThirdTransport.value ? '物流配送' : '配送上门'))
   const hasOptionalPurchase = computed(() => (settlementData.value?.optionalPurchaseProducts || []).length > 0)
 
   /** 收货人展示名 */
@@ -136,12 +138,14 @@ export const useSettlementStore = defineStore('settlement', () => {
   const consigneeMobile = computed(() =>
     getAddressInfo.value?.consigneeMobile || userStore.userInfo?.mobile || ''
   )
-  /** 完整地址展示文案 (&& → 空格) */
-  const displayAddress = computed(() => String(getAddressInfo.value?.addressName || '').replace('&&', ' '))
-
   /** 初始化: 解析结构化入参 (navigateWithData) */
   const initialize = async (payload = {}) => {
-    from.value = payload.from === 'ziqu' ? 'ziqu' : 'waisong'
+    scene.value = payload.scene === SCENE.PICKUP_CARD ? SCENE.PICKUP_CARD : SCENE.MALL
+    cardType.value = payload.cardType || 'LUXURY_GOODS_CARD'
+    cardItems.value = payload.items || []
+    deliverType.value = isPickupCard.value || payload.deliverType === DELIVER_TYPE.USER
+      ? DELIVER_TYPE.USER
+      : DELIVER_TYPE.STORE
     isBuyNow.value = !!payload.isBuyNow || payload.mode === 'buyNow'
     isReOrder.value = !!payload.reOrder || payload.mode === 'reOrder'
     buyNowParams.value = payload.buyNowParams || {}
@@ -157,20 +161,60 @@ export const useSettlementStore = defineStore('settlement', () => {
     hasClickedPayFlag.value = false
 
     locationPermission.value = await locateStore.checkPermission()
-    setShowDepot(from.value)
+    setShowDepot()
     checkPosition()
     await firstSettlementAction()
   }
 
+  /** 场景公共参数 (提货卡: 卡类型/渠道; 商城: 配送范围) */
+  const buildCommonParams = () => isPickupCard.value
+    ? {
+        cartModel: 'PICKUP_CARD',
+        cardType: cardType.value,
+        channel: 'WXA',
+        memberId: userStore.memberId,
+        depotCode: storeData.value.depotCode,
+      }
+    : {
+        depotCode: storeData.value.depotCode,
+        deliveryRange: storeData.value.deliveryRangeTypeEnum,
+      }
+
   /** 同步展示门店 + 公共参数 */
-  const setShowDepot = (type) => {
-    const chosen = type === 'waisong' ? depotStore.chosenDeliveryDepot : depotStore.chosenPickupDepot
+  const setShowDepot = () => {
+    const chosen = isPickup.value ? depotStore.chosenPickupDepot : depotStore.chosenDeliveryDepot
     storeData.value = (!isEmptyObject(chosen) ? chosen : depotStore.recommendDepot) || {}
-    commonParams.value = {
-      depotCode: storeData.value.depotCode,
-      deliveryRange: storeData.value.deliveryRangeTypeEnum,
-    }
+    commonParams.value = buildCommonParams()
     setCommonParams(commonParams.value)
+  }
+
+  /** 同步配送方式与三方物流列表 (以页面状态 deliverType 为准) */
+  const syncDeliveryReq = () => {
+    const req = deliveryReq.value
+    if (isPickup.value) {
+      req.deliverType = DELIVER_TYPE.USER
+      return
+    }
+    // 后端可选配送方式 (同时下发时后出现的优先, 与旧逻辑一致)
+    const options = storeOrder.value?.optionalDeliverys || []
+    let next = isThirdTransport.value ? DELIVER_TYPE.THIRD : DELIVER_TYPE.STORE
+    options.forEach((option) => {
+      if (option.deliverType === DELIVER_TYPE.THIRD) {
+        next = DELIVER_TYPE.THIRD
+        thirdDelivery.value = option.thirdDelivery || []
+      } else if (option.deliverType === DELIVER_TYPE.STORE) {
+        next = DELIVER_TYPE.STORE
+        req.deliveriesTimeSource = option.deliveriesTimes
+      }
+    })
+    deliverType.value = next
+    req.deliverType = next
+    if (isThirdTransport.value && !req.expressCode) {
+      selectThirdDelivery.value = selectThirdDelivery.value?.expressCode
+        ? selectThirdDelivery.value
+        : (storeOrder.value?.deliveryRespVo || {})
+      req.expressCode = selectThirdDelivery.value.expressCode
+    }
   }
 
   /** 校验地址/门店/定位状态 */
@@ -183,24 +227,28 @@ export const useSettlementStore = defineStore('settlement', () => {
 
   /** 首次结算请求参数 */
   const buildFirstParams = () => {
+    if (isPickupCard.value) {
+      return { cartModel: 'PICKUP_CARD', items: cardItems.value }
+    }
     const params = {
       cartModel: 'MALL',
       orderFlag: '1',
       settleType: 'NOT_SPLIT',
       isBuyNow: isBuyNow.value,
     }
+    const addr = getAddressInfo.value || {}
+    const consignee = reOrderData.value?.consignee || {}
+    setCommonParams({
+      depotCode: isReOrder.value ? reOrderData.value?.depotCode : storeData.value.depotCode,
+      lat: isReOrder.value ? consignee.consigneeLat : addr.loginLat,
+      lon: isReOrder.value ? consignee.consigneeLon : addr.loginLon,
+    })
     if (isBuyNow.value) {
       params.mallStoreOrder = {
         depotCode: storeData.value.depotCode,
         items: buyNowParams.value.items || [buyNowParams.value],
       }
     }
-    const addr = getAddressInfo.value || {}
-    setCommonParams({
-      depotCode: storeData.value.depotCode,
-      lat: addr.loginLat,
-      lon: addr.loginLon,
-    })
     if (isReOrder.value) {
       params.mallStoreOrder = {
         depotCode: reOrderData.value?.depotCode,
@@ -212,12 +260,7 @@ export const useSettlementStore = defineStore('settlement', () => {
         })),
       }
       Object.assign(params, reOrderParams.value)
-      setCommonParams({
-        depotCode: reOrderData.value?.depotCode,
-        lat: reOrderData.value?.consignee?.consigneeLat,
-        lon: reOrderData.value?.consignee?.consigneeLon,
-      })
-      form.value.address = getAddressDetailPart(reOrderData.value?.consignee?.consigneeAddress)
+      form.value.address = getAddressDetailPart(consignee.consigneeAddress)
     }
     return params
   }
@@ -233,30 +276,8 @@ export const useSettlementStore = defineStore('settlement', () => {
       priorityVo.priorityDeliveryTitle = priorityVo.priorityDeliveryTitle.replace(/^(VIP|PLUS)/, '')
     }
 
-    // 履约方式与物流列表 (三方物流与同城配送互斥)
-    if (from.value === 'ziqu') {
-      deliveryReq.value.deliverType = 'USER_TRANSPORT'
-    } else if (from.value === 'waisong') {
-      const deliveryOptions = data?.storeOrder?.optionalDeliverys || []
-      deliveryOptions.forEach((option) => {
-        if (option.deliverType === 'THRID_TRANSPORT') {
-          deliveryReq.value.deliverType = 'THRID_TRANSPORT'
-          thirdDelivery.value = option.thirdDelivery || []
-          waisongName.value = '物流配送'
-          if (!deliveryReq.value.expressCode) {
-            const defaultDelivery = data?.storeOrder?.deliveryRespVo || {}
-            selectThirdDelivery.value = defaultDelivery
-            deliveryReq.value.expressCode = defaultDelivery.expressCode
-          }
-        }
-        if (option.deliverType === 'STORE_TRANSPORT') {
-          deliveryReq.value.deliverType = 'STORE_TRANSPORT'
-          deliveryReq.value.deliveriesTimeSource = option.deliveriesTimes
-          deliveryReq.value.selectedFetchTime = null
-          waisongName.value = '配送上门'
-        }
-      })
-    }
+    // 履约方式与物流列表 (自提固定 USER_TRANSPORT; 三方物流由后端可选方式决定)
+    syncDeliveryReq()
 
     // 同步当前选中活动对象, 避免刷新后按钮文案丢失
     if (!isEmptyObject(selectCuXiaoActivity.value)) {
@@ -272,34 +293,29 @@ export const useSettlementStore = defineStore('settlement', () => {
 
   /** 首次结算 */
   const firstSettlementAction = async () => {
-    loading.value = true
-    try {
-      if (from.value === 'waisong' && !getAddressInfo.value?.id && !getAddressInfo.value?.systemDefault) {
-        const addr = getAddressInfo.value || {}
-        const near = await getUserNearAddress({}, {
-          commonParams: { lat: addr.loginLat, lon: addr.loginLon },
+    if (!isPickup.value && !getAddressInfo.value?.id && !getAddressInfo.value?.systemDefault) {
+      const addr = getAddressInfo.value || {}
+      const near = await getUserNearAddress({}, {
+        commonParams: { lat: addr.loginLat, lon: addr.loginLon },
+      })
+      if (near?.mobile && near?.addressName && near?.consigneeName) {
+        addressStore.setChosenAddress({
+          ...addr,
+          consigneeId: near.id,
+          consigneeMobile: near.mobile,
+          consigneeName: near.consigneeName,
         })
-        if (near?.mobile && near?.addressName && near?.consigneeName) {
-          addressStore.setChosenAddress({
-            ...addr,
-            consigneeId: near.id,
-            consigneeMobile: near.mobile,
-            consigneeName: near.consigneeName,
-          })
-        }
       }
-      const data = await getFirstSettlement(buildFirstParams(), { commonParams: commonParams.value })
-      applySettlementData(data)
+    }
+    const data = await getFirstSettlement(buildFirstParams(), { commonParams: commonParams.value })
+    applySettlementData(data)
 
-      // 仅有一个可用活动时自动选中 (第 0 项为后端占位 id=-1)
-      const optionalPromotions = storeOrder.value?.optionalPromotions || []
-      if (optionalPromotions.length === 2 && isEmptyObject(selectCuXiaoActivity.value)) {
-        selectCuXiaoActivity.value = optionalPromotions[1]
-        form.value.mallStoreOrder.promotion = optionalPromotions[1]
-        await refreshSettlementAction()
-      }
-    } finally {
-      loading.value = false
+    // 仅有一个可用活动时自动选中 (第 0 项为后端占位 id=-1)
+    const optionalPromotions = storeOrder.value?.optionalPromotions || []
+    if (optionalPromotions.length === 2 && isEmptyObject(selectCuXiaoActivity.value)) {
+      selectCuXiaoActivity.value = optionalPromotions[1]
+      form.value.mallStoreOrder.promotion = optionalPromotions[1]
+      await refreshSettlementAction()
     }
   }
 
@@ -309,63 +325,25 @@ export const useSettlementStore = defineStore('settlement', () => {
     applySettlementData(data)
   }
 
-  /** 重新构建 deliveryReq (保留必要时间字段) */
-  const resetDeliveryReq = (resetTime = true) => {
-    const current = deliveryReq.value || {}
-    const preserved = resetTime ? {} : {
-      isAppointment: current.isAppointment,
-      deliveriesTime: current.deliveriesTime,
-      deliveriesTimeSource: current.deliveriesTimeSource,
-      reserveTime: current.reserveTime,
-      reserveTimeRight: current.reserveTimeRight,
-      selectedFetchTime: current.selectedFetchTime,
-      expressCode: current.expressCode,
-    }
-    form.value.mallStoreOrder.deliveryReq = {
-      deliverType: undefined,
-      isAppointment: undefined,
-      deliveriesTime: undefined,
-      deliveriesTimeSource: undefined,
-      expressCode: undefined,
-      reserveTime: undefined,
-      reserveTimeRight: undefined,
-      selectedFetchTime: undefined,
-      ...preserved,
-    }
-    if (from.value === 'ziqu') {
-      deliveryReq.value.deliverType = 'USER_TRANSPORT'
-    } else {
-      const options = storeOrder.value?.optionalDeliverys || []
-      options.forEach((option) => {
-        if (option.deliverType === 'THRID_TRANSPORT') {
-          deliveryReq.value.deliverType = 'THRID_TRANSPORT'
-          thirdDelivery.value = option.thirdDelivery || []
-          selectThirdDelivery.value = selectThirdDelivery.value?.expressCode
-            ? selectThirdDelivery.value
-            : (settlementData.value?.storeOrder?.deliveryRespVo || {})
-          deliveryReq.value.expressCode = selectThirdDelivery.value.expressCode
-          waisongName.value = '物流配送'
-        }
-        if (option.deliverType === 'STORE_TRANSPORT') {
-          deliveryReq.value.deliverType = 'STORE_TRANSPORT'
-          deliveryReq.value.deliveriesTimeSource = option.deliveriesTimes
-          waisongName.value = '配送上门'
-        }
-      })
-    }
-    if (resetTime) timeResetKey.value++
+  /** 清空并重新同步配送信息 (切换门店 / 地址 / 配送方式后) */
+  const resetDeliveryReq = () => {
+    form.value.mallStoreOrder.deliveryReq = {}
+    syncDeliveryReq()
+    timeAutoRefresh.value = false
+    timeResetKey.value++
   }
 
-  /** 切换配送方式 */
+  /** 切换配送方式 (门店自提 / 配送上门) */
   const switchDeliveryTypeAction = async (type) => {
-    if (from.value === type || isReOrder.value) return
-    if (type === 'waisong') {
+    const nextPickup = type === DELIVER_TYPE.USER
+    if (isPickup.value === nextPickup || isReOrder.value) return
+    if (!nextPickup) {
       const addr = getAddressInfo.value || {}
       await depotStore.fetchDepotList({ lat: addr.loginLat, lon: addr.loginLon })
     }
-    from.value = type
-    setShowDepot(type)
-    resetDeliveryReq(true)
+    deliverType.value = nextPickup ? DELIVER_TYPE.USER : DELIVER_TYPE.STORE
+    setShowDepot()
+    resetDeliveryReq()
     checkPosition()
     if (isEmptyObject(storeOrder.value)) await firstSettlementAction()
     else await refreshSettlementAction()
@@ -397,20 +375,20 @@ export const useSettlementStore = defineStore('settlement', () => {
       })
       depotStore.setChosenDelivery(nextDepot)
     }
-    setShowDepot(from.value)
-    resetDeliveryReq(true)
+    setShowDepot()
+    resetDeliveryReq()
     checkPosition()
     await firstSettlementAction()
   }
 
-  /** 选择送达 / 自取时间 */
-  const setDeliveryTimeAction = async (slot) => {
+  /** 选择送达 / 自取时间 (自动选中时不重复结算, 用户手动选择才刷新) */
+  const setDeliveryTimeAction = async (slot, opts = {}) => {
     const req = deliveryReq.value
     const isInstant = slot?.id === 'instant'
     const timeId = Number(slot?.id)
     const validTime = Number.isFinite(timeId) ? timeId : null
 
-    if (from.value === 'waisong' && req.deliverType === 'STORE_TRANSPORT') {
+    if (!isPickup.value && req.deliverType === DELIVER_TYPE.STORE) {
       if (!isInstant && req.reserveTimeRight === validTime && req.isAppointment === slot?.isAppointment) return
       req.isAppointment = !!slot?.isAppointment
       req.deliveriesTime = req.isAppointment ? null : req.deliveriesTimeSource
@@ -418,10 +396,12 @@ export const useSettlementStore = defineStore('settlement', () => {
       req.reserveTime = isInstant || validTime === null ? null : validTime - 30 * 60 * 1000
       req.reserveTimeRight = isInstant ? null : validTime
     }
-    if (from.value === 'ziqu') {
+    if (isPickup.value) {
       if (validTime !== null && req.selectedFetchTime === validTime) return
       req.selectedFetchTime = validTime
     }
+    // 自动选中 (结构切换后) 只写入请求参数, 不重复结算
+    if (opts.auto) return
     await refreshSettlementAction()
   }
 
@@ -441,17 +421,14 @@ export const useSettlementStore = defineStore('settlement', () => {
     await refreshSettlementAction()
   }
 
-  /** 选择门店促销赠品 */
-  const changeGiftsAction = async (gifts) => {
-    form.value.mallStoreOrder.selectedComplimentaryGifts = gifts
+  /** 更新 mallStoreOrder 字段并重新试算 */
+  const updateOrderField = async (field, value) => {
+    form.value.mallStoreOrder[field] = value
     await refreshSettlementAction()
   }
 
-  /** 选择加价换购商品 */
-  const changeRaisePriceAction = async (products) => {
-    form.value.mallStoreOrder.raisePriceProducts = products
-    await refreshSettlementAction()
-  }
+  const changeGiftsAction = (gifts) => updateOrderField('selectedComplimentaryGifts', gifts)
+  const changeRaisePriceAction = (products) => updateOrderField('raisePriceProducts', products)
 
   /** 选择订单活动 */
   const changeOrderActivityAction = async (activity) => {
@@ -460,17 +437,8 @@ export const useSettlementStore = defineStore('settlement', () => {
     await refreshSettlementAction()
   }
 
-  /** 选择订单活动赠品 */
-  const changeOrderGiftsAction = async (gifts) => {
-    form.value.mallStoreOrder.orderSelectedComplimentaryGifts = gifts
-    await refreshSettlementAction()
-  }
-
-  /** 选择优惠券 */
-  const changeCouponAction = async (coupon) => {
-    form.value.mallStoreOrder.coupon = coupon || {}
-    await refreshSettlementAction()
-  }
+  const changeOrderGiftsAction = (gifts) => updateOrderField('orderSelectedComplimentaryGifts', gifts)
+  const changeCouponAction = (coupon) => updateOrderField('coupon', coupon || {})
 
   /** 积分抵现 */
   const changeIntegralAction = async (enable) => {
@@ -497,8 +465,8 @@ export const useSettlementStore = defineStore('settlement', () => {
   }
 
   /** 邀请码 (固定 6 位数字, 不影响结算结果) */
-  const changeInvtAction = async (invt) => {
-    form.value.mallStoreOrder.franchiser.invt = invt
+  const changeInvtAction = async () => {
+    const invt = form.value.mallStoreOrder.franchiser.invt
     if (String(invt || '').length === 6) await refreshSettlementAction()
   }
 
@@ -524,6 +492,9 @@ export const useSettlementStore = defineStore('settlement', () => {
 
   /** 组装结算 / 下单提交参数 */
   const buildSubmitParams = () => {
+    if (isPickupCard.value) {
+      return { items: cardItems.value, remark: form.value.userRemark }
+    }
     const orderItems = items.value.map((item) => ({
       productCode: item.productCode,
       quantity: item.quantity,
@@ -564,7 +535,7 @@ export const useSettlementStore = defineStore('settlement', () => {
       invoiceFlag: settlementData.value?.invoiceFlag,
     }
 
-    if (from.value === 'waisong') {
+    if (!isPickup.value) {
       const addr = getAddressInfo.value || {}
       params.address = addr.id ? addr.detailAddress : `${addr.addressName} ${form.value.address}`
       params.consigneeId = addr.id
@@ -588,9 +559,11 @@ export const useSettlementStore = defineStore('settlement', () => {
   /** 提交前校验链: 返回需要页面弹出的交互 */
   const validateBeforePay = () => {
     if (hasClickedPayFlag.value) return { ok: false, action: 'ignore' }
-    if (from.value === 'waisong' && noChoosedAddress.value) return { ok: false, action: 'selectAddress' }
-    if (from.value === 'ziqu' && noChoosedDepot.value) return { ok: false, action: 'locationTip' }
-    if (from.value === 'waisong' && !getAddressInfo.value?.id && !form.value.address) {
+    if (!isPickup.value && noChoosedAddress.value) return { ok: false, action: 'selectAddress' }
+    if (isPickup.value && !isPickupCard.value && noChoosedDepot.value) {
+      return { ok: false, action: 'locationTip' }
+    }
+    if (!isPickup.value && !getAddressInfo.value?.id && !form.value.address) {
       inputFocus.value = true
       return { ok: false, action: 'detailAddress' }
     }
@@ -622,17 +595,19 @@ export const useSettlementStore = defineStore('settlement', () => {
     hasClickedPayFlag.value = true
     try {
       const params = buildSubmitParams()
-      const purchaseItems = form.value.mallStoreOrder.purchaseItems || []
-      if (purchaseItems.length) params.mallStoreOrder.purchaseItems = purchaseItems
-      if (isReOrder.value) {
-        params.mallStoreOrder.items = (reOrderData.value?.orderItems || []).map((item) => ({
-          productCode: item.productCode,
-          productName: item.productName,
-          quantity: item.quantity,
-          scale: item.scale,
-        }))
+      if (!isPickupCard.value) {
+        const purchaseItems = form.value.mallStoreOrder.purchaseItems || []
+        if (purchaseItems.length) params.mallStoreOrder.purchaseItems = purchaseItems
+        if (isReOrder.value) {
+          params.mallStoreOrder.items = (reOrderData.value?.orderItems || []).map((item) => ({
+            productCode: item.productCode,
+            productName: item.productName,
+            quantity: item.quantity,
+            scale: item.scale,
+          }))
+        }
       }
-      setCommonParams({
+      setCommonParams(isPickupCard.value ? buildCommonParams() : {
         depotCode: isReOrder.value ? reOrderData.value?.depotCode : storeData.value.depotCode,
         lat: isReOrder.value ? reOrderData.value?.consignee?.consigneeLat : getAddressInfo.value?.loginLat,
         lon: isReOrder.value ? reOrderData.value?.consignee?.consigneeLon : getAddressInfo.value?.loginLon,
@@ -645,7 +620,7 @@ export const useSettlementStore = defineStore('settlement', () => {
         otherPayAmount: res?.otherPayAmount,
         walletPayAmount: res?.walletPayAmount,
         payableTotalAmount: res?.payableTotalAmount,
-        orderCode: res?.storeOrder?.orderCode,
+        orderCode: isPickupCard.value ? res?.pickupCardOrderCode : res?.storeOrder?.orderCode,
         orderSummaryCode: res?.orderSummaryCode,
         summaryOrder: true,
         endPayTime: res?.expireTime,
@@ -688,9 +663,17 @@ export const useSettlementStore = defineStore('settlement', () => {
     return !!data?.paid
   }
 
-  /** 订单支付 (微信 / 电子钱包 / 啤酒卡) */
+  /** 订单支付 (微信 / 电子钱包 / 啤酒卡; 提货卡走专用支付) */
   const payOrderAction = async ({ paymentType = 'WECHAT', tradePwd = '' } = {}) => {
     const info = payInfoData.value || getStorage(PAY_INFO_KEY, {})
+    if (isPickupCard.value) {
+      const payInfo = await createPickupOrderPay({
+        pickupCardOrderCode: info.orderCode,
+        paymentAmount: info.payableTotalAmount,
+      })
+      await requestWxPay(payInfo)
+      return true
+    }
     const params = {
       channel: 'WXA',
       paymentType,
@@ -741,13 +724,20 @@ export const useSettlementStore = defineStore('settlement', () => {
   const finishPay = (paid) => {
     hasClickedPayFlag.value = false
     removeStorage(PAY_INFO_KEY)
-    if (paid) {
-      toast('支付成功')
-      uni.reLaunch({ url: '/pages/order/index' })
-    } else {
+    if (!paid) {
       toast('您取消了本笔订单支付！')
       uni.switchTab({ url: '/pages/order/index' })
+      return
     }
+    toast('支付成功')
+    if (isPickupCard.value) {
+      const info = payInfoData.value || {}
+      uni.redirectTo({
+        url: `/pages-sub/pickupCard/tradeSuccess/index?pickupCardOrderCode=${info.orderCode}&payableTotalAmount=${info.payableTotalAmount}`,
+      })
+      return
+    }
+    uni.reLaunch({ url: '/pages/order/index' })
   }
 
   /** 会员开通下单 (按当前身份分流接口) */
@@ -767,14 +757,13 @@ export const useSettlementStore = defineStore('settlement', () => {
         couponName: result.coupon.couponName,
       }] : [],
     }
-    let res
-    if (vip === 'normal') {
-      res = await rechargePlus(params)
-    } else if (vip === 'plus') {
-      res = result.type ? await rechargePlus(params) : await rechargePlusUpgradeVip(params)
-    } else {
-      res = await rechargeVip(params)
-    }
+    const recharge = {
+      normal: rechargePlus,
+      plus: result.type ? rechargePlus : rechargePlusUpgradeVip,
+      vip: rechargeVip,
+      svip: rechargeVip,
+    }[vip] || rechargeVip
+    const res = await recharge(params)
     const payInfo = typeof res?.payInfo === 'string' ? JSON.parse(res.payInfo) : res?.payInfo
     if (payInfo) await requestWxPay(payInfo)
     await userStore.fetchInfo()
@@ -783,74 +772,20 @@ export const useSettlementStore = defineStore('settlement', () => {
   }
 
   return {
-    from,
-    isBuyNow,
-    isReOrder,
-    buyNowParams,
-    reOrderData,
-    reOrderParams,
-    locationPermission,
-    storeData,
-    commonParams,
-    settlementData,
-    beercardBalance,
-    loading,
-    hasClickedPayFlag,
-    timeResetKey,
-    waisongName,
-    form,
-    payType,
-    thirdDelivery,
-    selectThirdDelivery,
-    selectCuXiaoActivity,
-    selectOrderActivity,
-    payInfoData,
-    noChoosedAddress,
-    noChoosedDepot,
-    expanded,
-    inputFocus,
-    getAddressInfo,
-    vipType,
-    deliveryReq,
-    storeOrder,
-    items,
-    isThirdTransport,
-    hasOptionalPurchase,
-    consigneeName,
-    consigneeMobile,
-    displayAddress,
-    initialize,
-    setShowDepot,
-    checkPosition,
-    firstSettlementAction,
-    refreshSettlementAction,
-    resetDeliveryReq,
-    switchDeliveryTypeAction,
-    changeAddressAction,
-    setDeliveryTimeAction,
-    changeThirdDeliveryAction,
-    changePromotionAction,
-    changeGiftsAction,
-    changeRaisePriceAction,
-    changeOrderActivityAction,
-    changeOrderGiftsAction,
-    changeCouponAction,
-    changeIntegralAction,
-    changePriorityDeliveryAction,
-    changePayTypeAction,
-    changeInvtAction,
-    fetchInvoiceTitlesAction,
-    confirmInvoiceAction,
-    confirmSpecialPurchaseAction,
-    buildSubmitParams,
-    validateBeforePay,
-    createOrderAction,
-    payOrderAction,
-    payComposeWxAction,
-    verifyWalletPasswordAction,
-    sendBeerCardSmsAction,
-    checkPayStateAction,
-    finishPay,
-    purchaseMemberAction,
+    scene, deliverType, cardType, cardItems, isReOrder, reOrderData, locationPermission, storeData,
+    settlementData, beercardBalance, hasClickedPayFlag, timeResetKey, timeAutoRefresh,
+    form, payType, thirdDelivery, selectThirdDelivery, selectCuXiaoActivity, selectOrderActivity,
+    payInfoData, noChoosedAddress, noChoosedDepot, inputFocus,
+    getAddressInfo, vipType, deliveryReq, storeOrder, items,
+    isPickup, isPickupCard, isThirdTransport, deliveryTabLabel,
+    consigneeName, consigneeMobile,
+    initialize, setShowDepot, checkPosition, firstSettlementAction, refreshSettlementAction,
+    switchDeliveryTypeAction, changeAddressAction, setDeliveryTimeAction, changeThirdDeliveryAction,
+    changePromotionAction, changeGiftsAction, changeRaisePriceAction, changeOrderActivityAction,
+    changeOrderGiftsAction, changeCouponAction, changeIntegralAction, changePriorityDeliveryAction,
+    changePayTypeAction, changeInvtAction, fetchInvoiceTitlesAction, confirmInvoiceAction,
+    confirmSpecialPurchaseAction, validateBeforePay, createOrderAction, payOrderAction,
+    payComposeWxAction, verifyWalletPasswordAction, sendBeerCardSmsAction, checkPayStateAction,
+    finishPay, purchaseMemberAction,
   }
 })

@@ -15,10 +15,10 @@
         :class="{ 'product-child--soldout': item.stockQuantity === 0 }"
       >
         <view
-          class="st-product-checkbox"
+          class="st-checkbox st-checkbox--large product-checkbox"
           :class="{
-            'st-product-checkbox--checked': item.checked,
-            'st-product-checkbox--disabled': item.stockQuantity === 0 || (mode === 'specialPurchase' && !purchaseSecond),
+            'st-checkbox--checked': item.checked,
+            'st-checkbox--disabled': item.stockQuantity === 0 || (mode === 'specialPurchase' && !purchaseSecond),
           }"
           v-if="!isAllGift"
           @click="handleToggle(item)"
@@ -92,7 +92,6 @@ const props = defineProps({
   title: { type: String, default: '选择赠品' },
   list: { type: Array, default: () => [] },
   selected: { type: Array, default: () => [] },
-  imgPrefix: { type: String, default: '' },
   presentType: { type: String, default: 'LIMIT_NUM' }, // ALL | CYCLE | LIMIT_NUM
   maxNum: { type: Number, default: 0 },
   purchaseSecond: { type: Number, default: 0 },
@@ -105,6 +104,7 @@ const visible = computed({
   get: () => props.show,
   set: (val) => emit('update:show', val),
 })
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const productList = ref([])
 
 const isAllGift = computed(() => props.mode === 'gift' && props.presentType === 'ALL')
@@ -254,6 +254,9 @@ const handleConfirm = () => {
 .jiagou-price-yen {
   font-size: 20rpx;
   font-weight: 700;
+}
+.product-checkbox {
+  margin-top: 68rpx;
 }
 .product-stepper {
   position: absolute;

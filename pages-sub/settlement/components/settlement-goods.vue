@@ -19,11 +19,8 @@
             <text class="ordername">{{ item.productName }}</text>
             <text class="goods-num">x{{ item.quantity }}</text>
           </view>
-          <view class="orderinfo" v-if="iceParts(item).length">
-            <template v-for="(part, pIdx) in iceParts(item)" :key="pIdx">
-              <text class="orderinfo-text">{{ part }}</text>
-              <text class="orderinfo-sep" v-if="pIdx < iceParts(item).length - 1">|</text>
-            </template>
+          <view class="orderinfo" v-if="formatIceText(item)">
+            <text class="orderinfo-text">{{ formatIceText(item) }}</text>
           </view>
           <view class="pricebox">
             <text class="plusprice"><text class="plusprice-yen">￥</text>{{ formatMoney(item.price) }}</text>
@@ -41,31 +38,27 @@
     </view>
 
     <view class="bill-amount" @click="emit('showDiscount')">
-      <text class="bill-discount">共优惠：<text class="st-ff581b">{{ formatMoney(discountMoneyTotal) }}</text><view class="st-arrow-right7"></view></text>
-      <text class="bill-total">合计<text class="bill-total-num"><text class="bill-yen">￥</text>{{ formatMoney(payableTotalAmount) }}</text></text>
+      <text class="bill-discount">共优惠：<text class="st-ff581b">{{ formatMoney(store.settlementData?.discountMoneyTotal || 0) }}</text><view class="st-arrow-right7"></view></text>
+      <text class="bill-total">合计<text class="bill-total-num"><text class="bill-yen">￥</text>{{ formatMoney(store.settlementData?.payableTotalAmount || 0) }}</text></text>
     </view>
   </view>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
+import { useSettlementStore } from '@/store'
 import { formatMoney } from '@/utils'
 import { formatIceText } from '../helpers'
 
 /** 商品清单 (复用旧项目 confirmOrder.css .orderbox) */
-const props = defineProps({
-  items: { type: Array, default: () => [] },
-  storeName: { type: String, default: '' },
-  storeShortName: { type: String, default: '' },
-  imgPrefix: { type: String, default: '' },
-  discountMoneyTotal: { type: Number, default: 0 },
-  payableTotalAmount: { type: Number, default: 0 },
-})
+const store = useSettlementStore()
 const emit = defineEmits(['showDiscount'])
-
+const imgPrefix = import.meta.env.VITE_IMG_PREFIX
+const items = computed(() => store.items)
+const storeName = computed(() => store.storeData?.name || store.reOrderData?.depotName)
+const storeShortName = computed(() => store.storeData?.shortName || store.reOrderData?.shortName)
 const expanded = ref(false)
-const visibleItems = computed(() => expanded.value ? props.items : props.items.slice(0, 1))
-const iceParts = (item) => formatIceText(item).split(' ').filter(Boolean)
+const visibleItems = computed(() => expanded.value ? items.value : items.value.slice(0, 1))
 </script>
 
 <style scoped>
@@ -145,14 +138,10 @@ const iceParts = (item) => formatIceText(item).split(' ').filter(Boolean)
   align-items: center;
   overflow: hidden;
 }
-.orderinfo-text,
-.orderinfo-sep {
+.orderinfo-text {
   line-height: 32rpx;
   font-size: 20rpx;
   color: #999;
-}
-.orderinfo-sep {
-  margin: 0 12rpx;
 }
 .pricebox {
   position: absolute;
