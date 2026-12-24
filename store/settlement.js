@@ -193,6 +193,17 @@ export const useSettlementStore = defineStore('settlement', () => {
     const req = deliveryReq.value
     if (isPickup.value) {
       req.deliverType = DELIVER_TYPE.USER
+      // 自取: 默认选今天闭店时间, 保证首次请求参数完整
+      const depotRespVo = storeOrder.value?.depotRespVo || {}
+      const end = Number(depotRespVo.endBusinessTs) || 0
+      if (end && !req.selectedFetchTime) {
+        const endDate = new Date(end)
+        const beginDate = new Date(Number(depotRespVo.beginBusinessTs) || 0)
+        const cross = beginDate && beginDate.getHours() * 60 + beginDate.getMinutes() > endDate.getHours() * 60 + endDate.getMinutes()
+        const now = new Date()
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), cross ? 23 : endDate.getHours(), cross ? 59 : endDate.getMinutes())
+        req.selectedFetchTime = target.getTime()
+      }
       return
     }
     // 后端可选配送方式 (同时下发时后出现的优先, 与旧逻辑一致)
