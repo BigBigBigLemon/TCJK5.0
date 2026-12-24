@@ -384,6 +384,19 @@
             ]
         },
         {
+            "root": "pages-sub/settlement",
+            "name": "settlement",
+            "pages": [
+                {
+                    "path": "index",
+                    "style": {
+                        "navigationStyle": "custom",
+                        "navigationBarTitleText": "确认订单"
+                    }
+                }
+            ]
+        },
+        {
             "root": "pages-sub/store",
             "name": "store",
             "pages": [

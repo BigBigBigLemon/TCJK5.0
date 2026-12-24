@@ -1,0 +1,314 @@
+/* 结算页共用 UI — 复用旧项目 confirmOrder.css / common.css 视觉规范
+ * 全部为扁平单类选择器，符合 Skyline 仅认类选择器的约束
+ */
+
+.st-ff581b,
+.st-price-accent {
+  color: #ff581b;
+}
+
+.st-brand {
+  color: #241dc2;
+}
+
+.st-placeholder {
+  color: #999;
+}
+
+/* 复选框 (common.css + confirmOrder.css) */
+.st-checkbox {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox.png');
+  background-position: center;
+  background-size: 100%;
+}
+.st-checkbox--checked {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-checked.png');
+}
+.st-checkbox--disabled {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-disable.png');
+}
+.st-checkbox--large {
+  width: 48rpx;
+  height: 48rpx;
+}
+.st-checkbox--quanyi {
+  width: 40rpx;
+  height: 40rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white.png');
+}
+.st-checkbox--quanyi-checked {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white-checked.png');
+}
+.st-checkbox--vip-checked {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white-checked.png');
+}
+.st-checkbox--svip-checked {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white-checked-svip.png');
+}
+
+/* 箭头 */
+.st-arrow-right {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right.png');
+  background-position: center;
+  background-size: 100%;
+}
+.st-arrow-right5 {
+  flex-shrink: 0;
+  width: 40rpx;
+  height: 40rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right5.png');
+  background-position: center;
+  background-size: cover;
+}
+.st-arrow-right7 {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/right7.png');
+  background-position: center;
+  background-size: 100%;
+}
+.st-arrow-price-top {
+  flex-shrink: 0;
+  width: 40rpx;
+  height: 40rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/priceT.png');
+  background-position: center;
+  background-size: 100%;
+}
+.st-arrow-price-bottom {
+  flex-shrink: 0;
+  width: 40rpx;
+  height: 40rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/priceB.png');
+  background-position: center;
+  background-size: 100%;
+}
+
+/* 帮助问号图标 */
+.st-help {
+  display: inline-block;
+  width: 24rpx;
+  height: 24rpx;
+  margin-left: 8rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-help.png');
+  background-position: center;
+  background-size: 100%;
+  vertical-align: top;
+}
+.st-help--white {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-help-white.png');
+}
+
+/* 弹窗通用标题与关闭按钮 (common.css .common-popup) */
+.st-popup-title {
+  display: block;
+  height: 48rpx;
+  margin-bottom: 48rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 500;
+  line-height: 48rpx;
+  color: #111;
+}
+.st-popup-close {
+  position: absolute;
+  top: 32rpx;
+  right: 12rpx;
+  padding: 10rpx;
+  z-index: 10;
+}
+
+/* 弹窗底部按钮 (旧 button 全局样式: #241DC2 / plain 白底蓝边) */
+.st-btn-view {
+  display: flex;
+  padding: 0 64rpx;
+  margin-top: 64rpx;
+  gap: 22rpx;
+}
+.st-btn-view--row {
+  flex-direction: row;
+}
+.st-btn-col {
+  display: flex;
+  flex-direction: column;
+  padding: 0 64rpx;
+  margin-top: 64rpx;
+  gap: 22rpx;
+}
+.st-btn {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #fff;
+  background-color: #241dc2;
+  border-radius: 88rpx;
+}
+.st-btn--plain {
+  color: #241dc2;
+  background-color: #fff;
+  border: 2rpx solid #241dc2;
+}
+.st-btn--fixed-width {
+  flex: none;
+  width: 164rpx;
+}
+
+/* 弹窗底部操作栏 (DialogGifts / DialogJiaGouGoods / DialogCouponGifts) */
+.st-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx 0;
+  box-shadow: 0 -10rpx 40rpx 0 rgba(31, 40, 51, 0.05);
+}
+
+/* 弹窗蓝色提示条 */
+.st-max-buy-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 68rpx;
+  font-size: 24rpx;
+  color: #241dc2;
+  background-color: #eff4fe;
+}
+.st-max-buy-tip-num {
+  color: #ff581b;
+  font-weight: 700;
+}
+
+/* 通用弹窗滚动列表 */
+.st-dialog-scroll {
+  max-height: 650rpx;
+  padding: 0 32rpx;
+}
+
+/* 常用卡片 */
+.st-card {
+  background-color: #fff;
+  border-radius: 12rpx;
+  margin-top: 32rpx;
+}
+
+/* 优惠券金额块 (DialogCoupon / DialogCouponGifts) */
+.st-coupon-moneybox {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 156rpx;
+  height: 148rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/confirmOrder/yhq-bgimg.png');
+  background-position: center;
+  background-size: cover;
+}
+.st-coupon-money {
+  line-height: 64rpx;
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #241dc2;
+}
+.st-coupon-yen {
+  position: relative;
+  top: 14rpx;
+  margin-right: 4rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #241dc2;
+  vertical-align: top;
+}
+.st-coupon-fold {
+  position: relative;
+  top: 14rpx;
+  margin-left: 4rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #241dc2;
+  vertical-align: top;
+}
+
+/* 商品选择弹窗共用 (DialogGifts / DialogJiaGouGoods / DialogTeHuiJiaJiaGou) */
+.st-product-checkbox {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  margin-top: 68rpx;
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox.png');
+  background-position: center;
+  background-size: 100%;
+}
+.st-product-checkbox--checked {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-checked.png');
+}
+.st-product-checkbox--disabled {
+  background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-disable.png');
+}
+.st-product-imgbox {
+  flex-shrink: 0;
+  position: relative;
+  width: 184rpx;
+  height: 184rpx;
+  margin: 0 16rpx;
+  background-color: #f6f6f6;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+.st-product-img {
+  width: 100%;
+  height: 100%;
+}
+.st-product-soldout {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44rpx;
+  font-size: 24rpx;
+  color: #fff;
+  background-color: rgba(17, 17, 17, 0.6);
+}
+.st-product-info {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+.st-product-name {
+  line-height: 36rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #111;
+}
+.st-product-remaining {
+  display: block;
+  line-height: 36rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+.st-product-price {
+  display: block;
+  margin-top: 32rpx;
+  line-height: 32rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #241dc2;
+}
+.st-product-yen {
+  margin-right: 2rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #241dc2;
+}

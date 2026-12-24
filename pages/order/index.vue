@@ -13,8 +13,10 @@
         <image class="like-bg" :src="imgPrefix + 'wxa4.0/order/like-bgimg.png'" mode="aspectFill" />
         <image class="text-changmai" :src="imgPrefix + 'wxa4.0/other/text-changmai.png'" mode="aspectFill" />
         <scroll-view class="like-list" :scroll-x="true">
-          <view class="like-list-item" v-for="item in likeList" :key="item.productCode" @click="jumpToProductDetail(item)">
-            <image class="like-img radius-sm" lazy-load :src="imgPrefix + (item.logo || FALLBACK_IMG)" mode="aspectFill" />
+          <view class="like-list-item" v-for="item in likeList" :key="item.productCode"
+            @click="jumpToProductDetail(item)">
+            <image class="like-img radius-sm" lazy-load :src="imgPrefix + (item.logo || FALLBACK_IMG)"
+              mode="aspectFill" />
             <text class="name text-ellipsis font-w700">{{ item.name }}</text>
             <text class="num text-ellipsis text-color-tertiary">{{ item.saleCountTip }}</text>
           </view>
@@ -35,7 +37,7 @@
           @click="jumpToOrderDetail(item)">
           <view class="header">
             <text class="font-w900 text-md">{{ item.returnCode ? '退单编号' : '订单编号' }}：{{ item.returnCode || item.orderCode
-              }}</text>
+            }}</text>
             <text class="status" :class="{ 'status--wait': item.nowState === 'WAIT_PAY' }">
               <template v-if="item.nowState === 'WAIT_PAY'">{{ item.countdownStr }} </template>{{ item.nowStateStr }}
             </text>
@@ -64,11 +66,12 @@
               </view>
             </view>
             <text v-if="item.afterSalesStatus" class="after-sale-state text-color-accent">{{ item.afterSalesStatus
-              }}</text>
+            }}</text>
             <view class="btnbox">
               <button v-for="b in item.displayedButtons" :key="b.action"
-                :class="['btn', isPrimary(b.action) ? 'btn-primary' : 'btn-plain']"
-                @click="btnClick(item, b.action)">{{ b.title }}</button>
+                :class="['btn', isPrimary(b.action) ? 'btn-primary' : 'btn-plain']" @click="btnClick(item, b.action)">{{
+                b.title
+                }}</button>
             </view>
           </view>
         </view>
@@ -217,14 +220,16 @@ const goPay = async (item) => {
 const againBuy = async (item) => {
   if (item.orderItems.length > 1) {
     try { await buyAgain({ depotProduct: false, orderCode: item.orderCode }); uni.switchTab({ url: '/pages/wine/index' }) } catch (_) { }
-  } else { toast('单商品立即购买开发中') }
+  } else {
+    uni.navigateTo({ url: `/pages-sub/settlement/index?orderCode=${item.orderCode}` })
+  }
 }
 const reOrder = async (item) => {
   try {
     const d = await getOrderByCode({ orderCode: item.orderCode })
     const key = `reOrderItems_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
     uni.setStorageSync(key, { ...d, orderItems: (d.orderItems || []).filter(i => i.type === 'normal') })
-    toast('重新下单开发中')
+    uni.navigateTo({ url: `/pages-sub/settlement/index?orderCode=${item.orderCode}` })
   } catch (_) { }
 }
 
@@ -349,7 +354,7 @@ onHide(() => { intervalMap.forEach(t => clearInterval(t)); intervalMap.clear() }
   width: 160rpx;
 }
 
-.like-list-item + .like-list-item {
+.like-list-item+.like-list-item {
   margin-left: var(--spacing-sm);
 }
 

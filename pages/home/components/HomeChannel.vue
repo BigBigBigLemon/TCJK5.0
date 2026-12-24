@@ -161,7 +161,7 @@ const goAdv = () => {
 
 <style scoped>
 .cg-channel {
-  padding: 0 32rpx;
+  padding: 0 24rpx;
 }
 
 .cg-channel__tabs {

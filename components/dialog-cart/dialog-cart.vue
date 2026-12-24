@@ -34,7 +34,7 @@
           <text class="title">购物车</text>
           <text v-if="deliveryTimeDesc" class="delivery-desc">{{ deliveryTimeDesc }}</text>
         </view>
-        <text v-if="cartList.length" class="clear-btn" @click="clearCart">清除购物车</text>
+        <text v-if="cartList.length" class="clear-btn" @click="clearCart('GROUP_DEPOT')">清空购物车</text>
       </view>
 
       <!-- 内容区 -->
@@ -94,7 +94,7 @@
           <view v-if="invalidList.length" class="invalid-section">
             <view class="invalid-header">
               <text class="title">失效商品</text>
-              <text class="clear-btn" @click="clearCart('GROUP_INVALIDATE')">清除购物车</text>
+              <text class="clear-btn" @click="clearCart('GROUP_INVALIDATE')">清空购物车</text>
             </view>
             <uni-swipe-action class="product-list">
               <uni-swipe-action-item v-for="item in invalidList" :key="item.productCode" class="product-child">
@@ -314,7 +314,7 @@ const clearCart = async (group = 'GROUP_DEPOT') => {
 /* ====== 结算栏 (position:fixed bottom) ====== */
 .shop-cart-bar {
   position: fixed;
-  bottom: 16rpx;
+  bottom: 42rpx;
   left: 0;
   right: 0;
   z-index: 101;

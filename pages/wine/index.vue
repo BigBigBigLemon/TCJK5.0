@@ -98,7 +98,7 @@
 
   <!-- 购物车结算栏 -->
   <dialog-cart :delivery-mode="deliveryMode" :common-params="cartCommonParams"
-    @checkout="uni.navigateTo({ url: '/pages_takeout/confirmOrder/index' })" @open-sku="openSku" />
+    @checkout="uni.navigateTo({ url: '/pages-sub/settlement/index' })" @open-sku="openSku" />
 
   <!-- SKU 规格弹层 (常驻, 保留上次规格选择状态) -->
   <dialog-sku v-model:show="skuVisible" :sku-detail="currentItem" :common-params="cartCommonParams" />

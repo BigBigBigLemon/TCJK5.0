@@ -6,6 +6,7 @@ export * from './wallet'     // beercard 已合并入
 export * from './address'    // geo 已合并入
 export * from './cart'       // scan 已合并入
 export * from './order'
+export * from './mallOrder'
 export * from './pickup'
 export * from './guestOrder'
 export * from './homepage'
