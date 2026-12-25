@@ -98,6 +98,12 @@ const requestInterceptor = (options) => {
   return options
 }
 
+const createBusinessError = (data, fallbackMessage) => {
+  const err = new Error(data?.message || fallbackMessage)
+  err.code = data?.code
+  return err
+}
+
 const responseInterceptor = (response, showLoadingOpt) => {
   if (showLoadingOpt) {
     hideGlobalLoading()
@@ -119,7 +125,9 @@ const responseInterceptor = (response, showLoadingOpt) => {
       title: data?.message || `请求失败(${statusCode})`,
       icon: 'none'
     })
-    return Promise.reject(new Error(data?.message || 'Request failed'))
+    const httpErr = new Error(data?.message || 'Request failed')
+    httpErr.code = data?.code
+    return Promise.reject(httpErr)
   }
 
   if (data && data.code !== undefined && data.code !== 0) {
@@ -127,7 +135,7 @@ const responseInterceptor = (response, showLoadingOpt) => {
       title: data.message || '操作失败',
       icon: 'none'
     })
-    return Promise.reject(new Error(data.message || 'Business error'))
+    return Promise.reject(createBusinessError(data, 'Business error'))
   }
 
   return data?.data ?? data
@@ -223,7 +231,7 @@ export const upload = (url, filePath, name = 'file', formData = {}, options = {}
           const data = JSON.parse(res.data)
           if (data.code !== undefined && data.code !== 0) {
             uni.showToast({ title: data.message || '上传失败', icon: 'none' })
-            reject(new Error(data.message))
+            reject(createBusinessError(data, 'Business error'))
           } else {
             resolve(data.data ?? data)
           }

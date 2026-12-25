@@ -35,6 +35,30 @@ import {
 
 const PAY_INFO_KEY = 'payInfoData'
 
+const BIZ_CODE = {
+  STOCK_SHORTAGE_FIRST: 5555,
+  DEPOT_SWITCH_OK: 8713,
+  DEPOT_SWITCH_SHORTAGE: 8714,
+  CREATE_ORDER_FAIL: 8710,
+}
+
+const showBizModal = (content, opts = {}) => new Promise((resolve) => {
+  uni.hideToast()
+  uni.showModal({
+    title: '提示',
+    content,
+    confirmText: '我知道了',
+    ...opts,
+    success: (res) => resolve(!!res.confirm),
+    fail: () => resolve(false),
+  })
+})
+
+const backToWineMenu = (message) => {
+  setStorage('showToast', message)
+  uni.switchTab({ url: '/pages/wine/index' })
+}
+
 const createInitialForm = () => ({
   address: '',
   selectIntegralConsume: false,
@@ -318,7 +342,18 @@ export const useSettlementStore = defineStore('settlement', () => {
         })
       }
     }
-    const data = await getFirstSettlement(buildFirstParams(), { commonParams: commonParams.value })
+    let data
+    try {
+      data = await getFirstSettlement(buildFirstParams(), { commonParams: commonParams.value })
+    } catch (err) {
+      if (err?.code === BIZ_CODE.STOCK_SHORTAGE_FIRST) {
+        const tip = '当前门店库存发生变化，请确认数量重新购买'
+        const confirmed = await showBizModal(tip)
+        if (confirmed) backToWineMenu(tip)
+        return
+      }
+      throw err
+    }
     applySettlementData(data)
 
     // 仅有一个可用活动时自动选中 (第 0 项为后端占位 id=-1)
@@ -367,23 +402,41 @@ export const useSettlementStore = defineStore('settlement', () => {
     await depotStore.fetchDepotList({ lat: address.loginLat, lon: address.loginLon })
     const nextDepot = depotStore.recommendDepot || {}
     if (nextDepot.depotCode && nextDepot.depotCode !== beforeDepotCode) {
-      // 注: request.js 当前不暴露业务错误码, 8713/8714 差异化处理依赖后续请求层扩展
       const itemsPayload = items.value.map((item) => ({
         productCode: item.productCode,
         quantity: item.quantity,
       }))
-      await switchSettlementDepot({
-        beforeDepotCode,
-        depotProduct: false,
-        items: itemsPayload,
-      }, {
-        commonParams: {
-          depotCode: nextDepot.depotCode,
-          lat: nextDepot.depotLatitude,
-          lon: nextDepot.depotLonitude,
-          deliveryRange: nextDepot.deliveryRangeTypeEnum,
-        },
-      })
+      try {
+        await switchSettlementDepot({
+          beforeDepotCode,
+          depotProduct: false,
+          items: itemsPayload,
+        }, {
+          commonParams: {
+            depotCode: nextDepot.depotCode,
+            lat: nextDepot.depotLatitude,
+            lon: nextDepot.depotLonitude,
+            deliveryRange: nextDepot.deliveryRangeTypeEnum,
+          },
+        })
+      } catch (err) {
+        if (err?.code === BIZ_CODE.DEPOT_SWITCH_OK) {
+          showBizModal(err?.message || '收货地址变更重新分配派送门店', { showCancel: false })
+        } else if (err?.code === BIZ_CODE.DEPOT_SWITCH_SHORTAGE) {
+          const confirmed = await showBizModal(
+            '修改收货地址后会重新为您匹配门店，商品的库存和价格可能会变化哦',
+            { confirmText: '确认修改' }
+          )
+          if (confirmed) {
+            depotStore.setChosenDelivery(nextDepot)
+            setShowDepot()
+            backToWineMenu('当前门店库存发生变化，请确认数量重新购买')
+          }
+          return
+        } else {
+          throw err
+        }
+      }
       depotStore.setChosenDelivery(nextDepot)
     }
     setShowDepot()
@@ -645,6 +698,10 @@ export const useSettlementStore = defineStore('settlement', () => {
       return { need: 'wxPay', payInfoData: info }
     } catch (err) {
       hasClickedPayFlag.value = false
+      if (err?.code === BIZ_CODE.CREATE_ORDER_FAIL) {
+        showBizModal(err?.message || '创建订单失败', { showCancel: false })
+        return
+      }
       throw err
     }
   }

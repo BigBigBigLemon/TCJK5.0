@@ -229,7 +229,7 @@ const doCreateOrder = async () => {
   showAddressConfirm.value = false
   paying.value = true
   try {
-    const { need } = await settlementStore.createOrderAction()
+    const need = (await settlementStore.createOrderAction())?.need
     if (need === 'walletPassword' || need === 'beerCode') {
       passwordMode.value = need === 'walletPassword' ? 'wallet' : 'beer'
       passwordConfirmed.value = false
