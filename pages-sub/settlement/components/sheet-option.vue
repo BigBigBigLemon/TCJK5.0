@@ -1,9 +1,5 @@
 <template>
-  <half-sheet v-model:show="visible" :title="''" :show-close="false" max-height="85vh">
-    <view class="st-popup-close" @click="visible = false">
-      <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-    </view>
-    <text class="st-popup-title">{{ title }}</text>
+  <half-sheet v-model:show="visible" :title="title" max-height="85vh">
 
     <!-- 促销活动 / 订单活动 / 三方物流 -->
     <scroll-view scroll-y type="list" class="activity-scroll" v-if="mode !== 'coupon'">

@@ -38,11 +38,7 @@
     </view>
 
     <!-- 时间选择弹层 (旧 DeliverTime.vue uni-popup) -->
-    <half-sheet v-model:show="showTimeSheet" :title="''" :show-close="false" max-height="85vh">
-      <view class="st-popup-close" @click="showTimeSheet = false">
-        <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-      </view>
-      <text class="st-popup-title">选择{{ store.isPickup ? '自取' : '送达' }}时间</text>
+    <half-sheet v-model:show="showTimeSheet" :title="`选择${store.isPickup ? '自取' : '送达'}时间`" max-height="85vh">
       <view class="tips" v-if="businessHours">{{ businessHours }}</view>
       <view class="main flex-start">
         <scroll-view scroll-y type="list" class="leftbox">
@@ -145,12 +141,11 @@ onUnmounted(() => clearInterval(timer))
   justify-content: center;
   border-radius: 10rpx;
   background: #fff3ef;
-  padding: 22rpx 0;
-  margin-top: 30rpx;
+  padding: 12rpx 0;
 }
 .countdown-text {
   font-weight: 500;
-  font-size: 28rpx;
+  font-size: 24rpx;
   color: #ff5339;
 }
 .countdown-time {

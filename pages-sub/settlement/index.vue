@@ -1,50 +1,50 @@
 <template>
   <view class="flex-root">
     <view class="root">
-      <settlement-tabs />
+      <delivery-tabs />
 
       <view class="info-card" :class="{ 'info-card--plain': settlementStore.isThirdTransport }">
-        <settlement-address @select-address="showAddressSheet = true" @open-settings="showLocationTip = true" />
-        <settlement-time @select-express="openOptionDialog('express')" @show-compensate="showCompensateInfo = true" />
+        <delivery-address @select-address="showAddressSheet = true" @open-settings="showLocationTip = true" />
+        <delivery-time @select-express="openOptionDialog('express')" @show-compensate="showCompensateInfo = true" />
       </view>
 
-      <settlement-goods @show-discount="showDiscountSheet = true" />
-      <settlement-vip @open-vip="showMemberSheet = true" />
-      <settlement-promotion @open="handlePromotionOpen" />
-      <settlement-paytype v-if="!settlementStore.isPickupCard" @open-invoice="showInvoiceSheet = true" />
+      <order-goods @show-discount="showDiscountSheet = true" />
+      <order-vip @open-vip="showMemberSheet = true" />
+      <order-promotion @open="handlePromotionOpen" />
+      <pay-type v-if="!settlementStore.isPickupCard" @open-invoice="showInvoiceSheet = true" />
     </view>
 
-    <settlement-paybar :paying="paying" @show-discount="showDiscountSheet = true" @pay="handlePay" />
+    <pay-bar :paying="paying" @show-discount="showDiscountSheet = true" @pay="handlePay" />
 
     <!-- 弹层 -->
-    <settlement-address-sheet v-model:show="showAddressSheet" />
+    <sheet-address v-model:show="showAddressSheet" />
 
-    <settlement-option-sheet v-model:show="showOptionSheet" :mode="optionDialog.mode" :title="optionDialog.title"
+    <sheet-option v-model:show="showOptionSheet" :mode="optionDialog.mode" :title="optionDialog.title"
       :list="optionDialog.list" :value="optionDialog.value" @confirm="handleOptionConfirm" />
 
-    <settlement-coupon-gifts-sheet v-model:show="showCouponGiftSheet" :list="couponGiftList" />
+    <sheet-coupon-gifts v-model:show="showCouponGiftSheet" :list="couponGiftList" />
 
-    <settlement-gifts-sheet v-model:show="showGiftSheet" :mode="giftDialog.mode" :title="giftDialog.title"
+    <sheet-gifts v-model:show="showGiftSheet" :mode="giftDialog.mode" :title="giftDialog.title"
       :list="giftDialog.list" :selected="giftDialog.selected"
       :present-type="giftDialog.presentType" :max-num="giftDialog.maxNum" :purchase-second="giftDialog.purchaseSecond"
       :purchase-content="giftDialog.purchaseContent" :is-over-limit="giftDialog.isOverLimit"
       @confirm="handleGiftConfirm" />
 
-    <settlement-discount-sheet v-model:show="showDiscountSheet" />
-    <settlement-invoice-sheet v-model:show="showInvoiceSheet" />
+    <sheet-discount v-model:show="showDiscountSheet" />
+    <sheet-invoice v-model:show="showInvoiceSheet" />
 
-    <settlement-password-sheet v-model:show="showPasswordSheet" :mode="passwordMode"
+    <sheet-password v-model:show="showPasswordSheet" :mode="passwordMode"
       @confirm="handlePasswordConfirm" @resend="settlementStore.sendBeerCardSmsAction()" />
 
-    <settlement-member-sheet v-model:show="showMemberSheet" />
+    <sheet-member v-model:show="showMemberSheet" />
 
-    <settlement-modal :show="showAddressConfirm" title="地址确认" :items="addressConfirmItems"
+    <order-modal :show="showAddressConfirm" title="地址确认" :items="addressConfirmItems"
       :buttons="addressConfirmButtons" :show-close="true" @update:show="showAddressConfirm = $event" />
 
-    <settlement-modal :show="showLocationTip" title="定位服务未开启" content="开启定位后才能定位附近门店" :buttons="locationTipButtons"
+    <order-modal :show="showLocationTip" title="定位服务未开启" content="开启定位后才能定位附近门店" :buttons="locationTipButtons"
       @update:show="showLocationTip = $event" />
 
-    <settlement-modal :show="showCompensateInfo" title="慢必赔"
+    <order-modal :show="showCompensateInfo" title="慢必赔"
       :content="settlementStore.settlementData?.slowWillCompensate?.info" :buttons="[{ text: '我知道了' }]"
       @update:show="showCompensateInfo = $event" />
   </view>
@@ -57,23 +57,23 @@ import { useSettlementStore, useLocateStore } from '@/store'
 import { toast } from '@/utils'
 import { decodeRouteData } from '@/utils/navigator'
 import { encryptPassword } from '@/utils/request'
-import SettlementTabs from './components/settlement-tabs.vue'
-import SettlementAddress from './components/settlement-address.vue'
-import SettlementTime from './components/settlement-time.vue'
-import SettlementGoods from './components/settlement-goods.vue'
-import SettlementVip from './components/settlement-vip.vue'
-import SettlementPromotion from './components/settlement-promotion.vue'
-import SettlementPaytype from './components/settlement-paytype.vue'
-import SettlementPaybar from './components/settlement-paybar.vue'
-import SettlementAddressSheet from './components/settlement-address-sheet.vue'
-import SettlementOptionSheet from './components/settlement-option-sheet.vue'
-import SettlementCouponGiftsSheet from './components/settlement-coupon-gifts-sheet.vue'
-import SettlementGiftsSheet from './components/settlement-gifts-sheet.vue'
-import SettlementDiscountSheet from './components/settlement-discount-sheet.vue'
-import SettlementInvoiceSheet from './components/settlement-invoice-sheet.vue'
-import SettlementPasswordSheet from './components/settlement-password-sheet.vue'
-import SettlementMemberSheet from './components/settlement-member-sheet.vue'
-import SettlementModal from './components/settlement-modal.vue'
+import DeliveryTabs from './components/delivery-tabs.vue'
+import DeliveryAddress from './components/delivery-address.vue'
+import DeliveryTime from './components/delivery-time.vue'
+import OrderGoods from './components/order-goods.vue'
+import OrderVip from './components/order-vip.vue'
+import OrderPromotion from './components/order-promotion.vue'
+import PayType from './components/pay-type.vue'
+import PayBar from './components/pay-bar.vue'
+import SheetAddress from './components/sheet-address.vue'
+import SheetOption from './components/sheet-option.vue'
+import SheetCouponGifts from './components/sheet-coupon-gifts.vue'
+import SheetGifts from './components/sheet-gifts.vue'
+import SheetDiscount from './components/sheet-discount.vue'
+import SheetInvoice from './components/sheet-invoice.vue'
+import SheetPassword from './components/sheet-password.vue'
+import SheetMember from './components/sheet-member.vue'
+import OrderModal from './components/order-modal.vue'
 import './ui.css'
 
 const settlementStore = useSettlementStore()

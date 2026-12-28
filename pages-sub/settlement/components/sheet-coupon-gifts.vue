@@ -1,9 +1,5 @@
 <template>
-  <half-sheet v-model:show="visible" :title="''" :show-close="false" max-height="80vh">
-    <view class="st-popup-close" @click="visible = false">
-      <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-    </view>
-    <text class="st-popup-title">优惠券</text>
+  <half-sheet v-model:show="visible" title="优惠券" max-height="80vh">
     <text class="st-max-buy-tip">以下为券礼包中赠送的优惠券</text>
 
     <scroll-view scroll-y type="list" class="st-dialog-scroll">
@@ -52,11 +48,13 @@ const visible = computed({
   height: 148rpx;
   margin-top: 24rpx;
 }
+
 .gift-coupon-right {
   flex: 1;
   margin-left: 24rpx;
   overflow: hidden;
 }
+
 .gift-coupon-name {
   display: block;
   margin-top: 13rpx;

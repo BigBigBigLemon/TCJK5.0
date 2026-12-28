@@ -16,7 +16,7 @@
         <view class="card-type-info">
           <text class="card-type">电子钱包</text>
           <view class="surplus">
-            <text class="amount" :class="walletBalance > 0 ? 'st-ff581b' : 'st-placeholder'">¥{{ formatMoney(walletBalance) }}</text>
+            <text class="amount" :class="walletBalance > 0 ? 'st-ff581b' : 'st-placeholder'">¥{{ walletBalance }}</text>
             <text class="surplus-action" v-if="!hasTurnedOnWallet" @click.stop="navigate('/pages-sub/user/wallet/register')">点击开通</text>
             <text class="surplus-action" v-else-if="walletBalance < payableTotalAmount" @click.stop="navigate('/pages-sub/user/wallet/wallet')">点击充值</text>
           </view>
@@ -39,7 +39,7 @@
         <view class="card-type-info">
           <text class="card-type">啤酒卡</text>
           <view class="surplus">
-            <text class="amount" :class="beerStatus === 'Y' ? 'st-ff581b' : 'st-placeholder'">¥{{ formatMoney(beerBalance) }}</text>
+            <text class="amount" :class="beerStatus === 'Y' ? 'st-ff581b' : 'st-placeholder'">¥{{ beerBalance }}</text>
             <text class="surplus-action" v-if="beerStatus === 'N' || beerStatus === 'I'" @click.stop="navigate('/pages-sub/user/beerCard/beerCard')">
               {{ beerStatus === 'N' ? '点击开通' : '点击充值' }}
             </text>

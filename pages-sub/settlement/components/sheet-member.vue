@@ -1,18 +1,9 @@
 <template>
-  <half-sheet v-model:show="visible" :title="''" :show-close="false" max-height="80vh">
-    <view class="st-popup-close" @click="visible = false">
-      <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-    </view>
-    <text class="st-popup-title">开通PLUS会员套餐</text>
+  <half-sheet v-model:show="visible" title="开通PLUS会员套餐" max-height="80vh">
 
     <scroll-view scroll-y type="list" class="member-scroll">
-      <view
-        class="member-card"
-        v-for="(card, index) in cardList"
-        :key="card.cardCode || index"
-        :class="{ 'member-card--active': index === selectedIndex }"
-        @click="selectedIndex = index"
-      >
+      <view class="member-card" v-for="(card, index) in cardList" :key="card.cardCode || index"
+        :class="{ 'member-card--active': index === selectedIndex }" @click="selectedIndex = index">
         <view class="member-card-info">
           <text class="member-card-name">{{ card.cardName || 'PLUS会员' }}</text>
           <text class="member-card-desc">{{ card.availableTime || '365天' }}</text>
@@ -93,6 +84,7 @@ const handleConfirm = async () => {
   max-height: 720rpx;
   padding: 0 32rpx;
 }
+
 .member-card {
   display: flex;
   align-items: center;
@@ -103,55 +95,66 @@ const handleConfirm = async () => {
   border: 2rpx solid #f5f5f5;
   background-color: #f5f5f5;
 }
+
 .member-card--active {
   border-color: #241dc2;
   background-color: #eff4fe;
 }
+
 .member-card-info {
   display: flex;
   flex-direction: column;
   gap: 8rpx;
 }
+
 .member-card-name {
   font-size: 28rpx;
   font-weight: 600;
   color: #111;
 }
+
 .member-card-desc {
   font-size: 20rpx;
   color: #999;
 }
+
 .member-card-price {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   margin-right: 16rpx;
 }
+
 .member-price {
   font-size: 36rpx;
   font-weight: 700;
   color: #241dc2;
 }
+
 .member-yen {
   margin-right: 2rpx;
   font-size: 20rpx;
   font-weight: 700;
 }
+
 .member-origin {
   font-size: 20rpx;
   color: #757575;
   text-decoration: line-through;
 }
+
 .member-agree {
   display: flex;
   align-items: center;
   gap: 12rpx;
   margin: 32rpx 0;
 }
+
 .member-agree-text {
   font-size: 24rpx;
   color: #666;
 }
+
 .st-btn--disabled {
   opacity: 0.5;
 }

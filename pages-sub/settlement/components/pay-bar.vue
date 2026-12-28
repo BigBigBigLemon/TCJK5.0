@@ -32,7 +32,7 @@ const store = useSettlementStore()
   justify-content: space-between;
   width: 100%;
   padding: 16rpx 32rpx;
-  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  /* padding-bottom: max(16px, env(safe-area-inset-bottom)); */
   background-color: #fff;
   box-shadow: 0 -10rpx 40rpx 0 rgba(31, 40, 51, 0.05);
   box-sizing: border-box;

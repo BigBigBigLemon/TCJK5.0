@@ -1,36 +1,14 @@
 <template>
-  <half-sheet
-    v-model:show="visible"
-    :title="''"
-    :show-close="false"
-    :mask-closable="false"
-    max-height="60vh"
-    @close="emit('close')"
-  >
-    <view class="st-popup-close" @click="visible = false">
-      <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-    </view>
-    <text class="st-popup-title">{{ mode === 'wallet' ? '电子钱包支付密码' : '啤酒卡验证码' }}</text>
+  <half-sheet v-model:show="visible" :title="mode === 'wallet' ? '电子钱包支付密码' : '啤酒卡验证码'" :mask-closable="false"
+    max-height="60vh" @close="emit('close')">
     <text class="pwd-tip" v-if="mode === 'wallet'">虚拟资产验证身份后，本单电子钱包支付无需再验证</text>
 
     <view class="code-boxes">
-      <view
-        class="code-box"
-        v-for="index in 6"
-        :key="index"
-        :class="{ 'code-box--active': index - 1 === code.length }"
-      >
+      <view class="code-box" v-for="index in 6" :key="index" :class="{ 'code-box--active': index - 1 === code.length }">
         <text class="code-char">{{ code[index - 1] ? (mode === 'wallet' ? '●' : code[index - 1]) : '' }}</text>
       </view>
-      <input
-        class="code-input"
-        type="number"
-        maxlength="6"
-        :value="code"
-        :focus="inputFocus"
-        @input="handleInput"
-        @confirm="handleConfirm"
-      />
+      <input class="code-input" type="number" maxlength="6" :value="code" :focus="inputFocus" @input="handleInput"
+        @confirm="handleConfirm" />
     </view>
 
     <view class="pwd-resend" v-if="mode === 'beer'">
@@ -114,6 +92,7 @@ const handleConfirm = () => {
   color: #999;
   margin-bottom: 32rpx;
 }
+
 .code-boxes {
   position: relative;
   display: flex;
@@ -121,6 +100,7 @@ const handleConfirm = () => {
   gap: 16rpx;
   padding: 0 33rpx 33rpx;
 }
+
 .code-box {
   display: flex;
   align-items: center;
@@ -131,14 +111,17 @@ const handleConfirm = () => {
   background-color: #f5f5f5;
   border: 2rpx solid transparent;
 }
+
 .code-box--active {
   border-color: #241dc2;
 }
+
 .code-char {
   font-size: 40rpx;
   font-weight: 600;
   color: #241dc2;
 }
+
 .code-input {
   position: absolute;
   top: 0;
@@ -147,12 +130,14 @@ const handleConfirm = () => {
   height: 96rpx;
   opacity: 0;
 }
+
 .pwd-resend {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding-bottom: 40rpx;
 }
+
 .time-btn {
   display: inline-block;
   line-height: 30rpx;
@@ -164,10 +149,12 @@ const handleConfirm = () => {
   font-size: 24rpx;
   font-weight: 500;
 }
+
 .time-btn--active {
   border: 1rpx solid #241dc2;
   color: #241dc2;
 }
+
 .voice-tip {
   color: #999;
   font-size: 24rpx;
@@ -176,6 +163,7 @@ const handleConfirm = () => {
   padding-top: 24rpx;
   text-align: center;
 }
+
 .voice-link {
   color: #241dc2;
   padding-left: 8rpx;

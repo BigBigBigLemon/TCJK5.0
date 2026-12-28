@@ -1,18 +1,10 @@
 <template>
-  <half-sheet v-model:show="visible" :title="''" :show-close="false" max-height="85vh">
-    <view class="st-popup-close" @click="visible = false">
-      <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-    </view>
-    <text class="st-popup-title">选择地址</text>
+  <half-sheet v-model:show="visible" title="选择地址" max-height="85vh">
 
     <scroll-view scroll-y type="list" class="addr-list">
-      <view
-        class="addr-child"
-        v-for="item in addressList"
-        :key="item.id"
-        @click="selectAddress(item)"
-      >
-        <view class="st-checkbox st-checkbox--large addr-check" :class="item.id === store.getAddressInfo?.id ? 'st-checkbox--checked' : ''"></view>
+      <view class="addr-child" v-for="item in addressList" :key="item.id" @click="selectAddress(item)">
+        <view class="st-checkbox st-checkbox--large addr-check"
+          :class="item.id === store.getAddressInfo?.id ? 'st-checkbox--checked' : ''"></view>
         <view class="addr-info">
           <view class="addr-head">
             <text class="addr-tag" v-if="item.labelName">{{ item.labelName }}</text>
@@ -84,6 +76,7 @@ const handleLocate = () => {
   background-color: #fff;
   border-radius: 12rpx;
 }
+
 .addr-child {
   display: flex;
   align-items: center;
@@ -91,19 +84,23 @@ const handleLocate = () => {
   border-bottom: 1rpx solid #f5f5f5;
   padding: 32rpx 0;
 }
+
 .addr-check {
   margin-right: 16rpx;
 }
+
 .addr-info {
   flex: 1;
   margin-right: 28rpx;
   overflow: hidden;
 }
+
 .addr-head {
   display: flex;
   align-items: center;
   height: 42rpx;
 }
+
 .addr-tag {
   flex-shrink: 0;
   display: flex;
@@ -117,6 +114,7 @@ const handleLocate = () => {
   background-color: #241dc2;
   border-radius: 24rpx 12rpx 2rpx 24rpx;
 }
+
 .addr-name {
   line-height: 42rpx;
   font-size: 28rpx;
@@ -126,6 +124,7 @@ const handleLocate = () => {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+
 .addr-userinfo {
   display: block;
   margin-top: 8rpx;
@@ -133,6 +132,7 @@ const handleLocate = () => {
   font-size: 24rpx;
   color: #757575;
 }
+
 .addr-edit {
   display: flex;
   align-items: center;
@@ -145,6 +145,7 @@ const handleLocate = () => {
   background-size: 32rpx 32rpx;
   background-repeat: no-repeat;
 }
+
 .addtext {
   display: flex;
   align-items: center;

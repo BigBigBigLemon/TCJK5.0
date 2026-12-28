@@ -19,24 +19,30 @@
   background-position: center;
   background-size: 100%;
 }
+
 .st-checkbox--checked {
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-checked.png');
 }
+
 .st-checkbox--disabled {
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-disable.png');
 }
+
 .st-checkbox--large {
   width: 48rpx;
   height: 48rpx;
 }
+
 .st-checkbox--quanyi {
   width: 40rpx;
   height: 40rpx;
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white.png');
 }
+
 .st-checkbox--vip-checked {
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white-checked.png');
 }
+
 .st-checkbox--svip-checked {
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/checkbox-white-checked-svip.png');
 }
@@ -50,6 +56,7 @@
   background-position: center;
   background-size: 100%;
 }
+
 .st-arrow-right5 {
   flex-shrink: 0;
   width: 40rpx;
@@ -58,6 +65,7 @@
   background-position: center;
   background-size: cover;
 }
+
 .st-arrow-right7 {
   flex-shrink: 0;
   width: 32rpx;
@@ -66,6 +74,7 @@
   background-position: center;
   background-size: 100%;
 }
+
 .st-arrow-price-top {
   flex-shrink: 0;
   width: 40rpx;
@@ -74,6 +83,7 @@
   background-position: center;
   background-size: 100%;
 }
+
 .st-arrow-price-bottom {
   flex-shrink: 0;
   width: 40rpx;
@@ -94,27 +104,9 @@
   background-size: 100%;
   vertical-align: top;
 }
+
 .st-help--white {
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/other/icon-help-white.png');
-}
-
-/* 弹窗通用标题与关闭按钮 (common.css .common-popup) */
-.st-popup-title {
-  display: block;
-  height: 48rpx;
-  margin-bottom: 48rpx;
-  text-align: center;
-  font-size: 32rpx;
-  font-weight: 500;
-  line-height: 48rpx;
-  color: #111;
-}
-.st-popup-close {
-  position: absolute;
-  top: 32rpx;
-  right: 12rpx;
-  padding: 10rpx;
-  z-index: 10;
 }
 
 /* 弹窗底部按钮 (旧 button 全局样式: #241DC2 / plain 白底蓝边) */
@@ -124,6 +116,7 @@
   margin-top: 64rpx;
   gap: 22rpx;
 }
+
 .st-btn {
   flex: 1;
   height: 88rpx;
@@ -135,11 +128,13 @@
   background-color: #241dc2;
   border-radius: 88rpx;
 }
+
 .st-btn--plain {
   color: #241dc2;
   background-color: #fff;
   border: 2rpx solid #241dc2;
 }
+
 .st-btn--fixed-width {
   flex: none;
   width: 164rpx;
@@ -184,12 +179,14 @@
   background-position: center;
   background-size: cover;
 }
+
 .st-coupon-money {
   line-height: 64rpx;
   font-size: 64rpx;
   font-weight: 700;
   color: #241dc2;
 }
+
 .st-coupon-yen {
   position: relative;
   top: 14rpx;
@@ -199,6 +196,7 @@
   color: #241dc2;
   vertical-align: top;
 }
+
 .st-coupon-fold {
   position: relative;
   top: 14rpx;
@@ -220,10 +218,12 @@
   border-radius: 8rpx;
   overflow: hidden;
 }
+
 .st-product-img {
   width: 100%;
   height: 100%;
 }
+
 .st-product-soldout {
   position: absolute;
   bottom: 0;
@@ -237,23 +237,27 @@
   color: #fff;
   background-color: rgba(17, 17, 17, 0.6);
 }
+
 .st-product-info {
   flex: 1;
   position: relative;
   overflow: hidden;
 }
+
 .st-product-name {
   line-height: 36rpx;
   font-size: 24rpx;
   font-weight: 500;
   color: #111;
 }
+
 .st-product-remaining {
   display: block;
   line-height: 36rpx;
   font-size: 24rpx;
   color: #999;
 }
+
 .st-product-price {
   display: block;
   margin-top: 32rpx;
@@ -262,6 +266,7 @@
   font-weight: 600;
   color: #241dc2;
 }
+
 .st-product-yen {
   margin-right: 2rpx;
   font-size: 20rpx;

@@ -1,9 +1,5 @@
 <template>
-  <half-sheet v-model:show="visible" :title="''" :show-close="false" max-height="90vh">
-    <view class="st-popup-close" @click="visible = false">
-      <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-    </view>
-    <text class="st-popup-title">发票信息</text>
+  <half-sheet v-model:show="visible" title="发票信息" max-height="90vh">
 
     <view class="invoice-bg">
       <!-- 发票抬头 -->
@@ -13,19 +9,22 @@
           <view class="type-item" :class="{ 'type-item--active': form.invoiceType === '1' }" @click="switchType('1')">
             个人及政府事业单位
           </view>
-          <view class="type-item" :class="{ 'type-item--active': form.invoiceType === '0' }" @click="switchType('0')">企业</view>
+          <view class="type-item" :class="{ 'type-item--active': form.invoiceType === '0' }" @click="switchType('0')">企业
+          </view>
         </view>
 
         <view class="form-row" @click="toggleTitlePicker">
           <text class="form-label"><text class="required-star">*</text>抬头名称：</text>
-          <input class="form-input" v-model="form.invoiceTitle" placeholder="请选择或填写" placeholder-style="color:#ccc" @click.stop />
+          <input class="form-input" v-model="form.invoiceTitle" placeholder="请选择或填写" placeholder-style="color:#ccc"
+            @click.stop />
           <uni-icons class="form-input-arrow" type="down" size="14" color="#999"></uni-icons>
         </view>
 
         <view v-if="showTitlePicker" class="title-picker-mask" @click="showTitlePicker = false"></view>
         <view v-if="showTitlePicker" class="title-picker" @click.stop>
           <scroll-view scroll-y type="list" class="title-picker-scroll">
-            <view v-for="(t, index) in filteredTitles" :key="t.id || index" class="title-picker-item" @click="pickTitle(t)">
+            <view v-for="(t, index) in filteredTitles" :key="t.id || index" class="title-picker-item"
+              @click="pickTitle(t)">
               {{ t.invoiceTitle }}
             </view>
             <view v-if="!filteredTitles.length" class="title-picker-empty">暂无抬头，请手动填写</view>
@@ -34,14 +33,16 @@
 
         <view v-if="form.invoiceType === '0'" class="form-row">
           <text class="form-label"><text class="required-star">*</text>企业税号：</text>
-          <input class="form-input" v-model="form.identifierNumber" placeholder="填写纳税人识别号" placeholder-style="color:#ccc" />
+          <input class="form-input" v-model="form.identifierNumber" placeholder="填写纳税人识别号"
+            placeholder-style="color:#ccc" />
         </view>
 
         <template v-if="form.invoiceType === '0'">
           <view v-if="expandMore">
             <view class="form-row">
               <text class="form-label">注册地址：</text>
-              <textarea class="form-input form-input--textarea" v-model="form.regAddress" placeholder="请填写注册地址" placeholder-style="color:#ccc" auto-height :maxlength="100" />
+              <textarea class="form-input form-input--textarea" v-model="form.regAddress" placeholder="请填写注册地址"
+                placeholder-style="color:#ccc" auto-height :maxlength="100" />
             </view>
             <view class="form-row">
               <text class="form-label">注册电话：</text>
@@ -73,7 +74,8 @@
         <view class="form-section-title">收票人信息</view>
         <view class="form-row">
           <text class="form-label"><text class="required-star">*</text>收票人手机号：</text>
-          <input class="form-input" v-model="form.receivePhone" placeholder="填写收票人手机号" type="number" placeholder-style="color:#ccc" />
+          <input class="form-input" v-model="form.receivePhone" placeholder="填写收票人手机号" type="number"
+            placeholder-style="color:#ccc" />
         </view>
         <view class="form-row">
           <text class="form-label"><text class="required-star">*</text>收票人邮箱：</text>
@@ -161,6 +163,7 @@ const handleConfirm = () => {
   background-color: #f5f5f5;
   min-height: 900rpx;
 }
+
 .form-section {
   position: relative;
   background-color: #fff;
@@ -168,28 +171,33 @@ const handleConfirm = () => {
   padding: 34rpx;
   margin: 24rpx;
 }
+
 .form-section-title {
   font-size: 28rpx;
   font-weight: 600;
   color: #333;
   margin-bottom: 12rpx;
 }
+
 .form-row {
   position: relative;
   display: flex;
   align-items: center;
   padding: 6rpx 0;
 }
+
 .form-label {
   width: 200rpx;
   font-size: 26rpx;
   color: #666;
   flex-shrink: 0;
 }
+
 .required-star {
   color: #ff4d4f;
   margin-right: 4rpx;
 }
+
 .form-input {
   flex: 1;
   box-sizing: border-box;
@@ -201,21 +209,25 @@ const handleConfirm = () => {
   border-bottom: 1rpx solid #f5f5f5;
   overflow: hidden;
 }
+
 .form-input--textarea {
   height: auto;
   min-height: 72rpx;
   line-height: 36rpx;
   padding: 18rpx 0;
 }
+
 .form-input-arrow {
   margin-left: 8rpx;
   flex-shrink: 0;
 }
+
 .type-switch {
   display: flex;
   margin-bottom: 28rpx;
   gap: 20rpx;
 }
+
 .type-item {
   flex: 1;
   height: 72rpx;
@@ -227,11 +239,13 @@ const handleConfirm = () => {
   background-color: #f5f5f5;
   border-radius: 12rpx;
 }
+
 .type-item--active {
   color: #241dc2;
   background-color: #eff4fe;
   border: 2rpx solid #241dc2;
 }
+
 .form-row-more {
   display: flex;
   align-items: center;
@@ -239,10 +253,12 @@ const handleConfirm = () => {
   gap: 6rpx;
   padding: 24rpx 0 8rpx;
 }
+
 .form-more-text {
   font-size: 26rpx;
   color: #999;
 }
+
 .title-picker-mask {
   position: absolute;
   top: 0;
@@ -252,6 +268,7 @@ const handleConfirm = () => {
   z-index: 5;
   background-color: transparent;
 }
+
 .title-picker {
   position: absolute;
   left: 200rpx;
@@ -263,10 +280,12 @@ const handleConfirm = () => {
   z-index: 10;
   overflow: hidden;
 }
+
 .title-picker-scroll {
   max-height: 220rpx;
   padding: 8rpx 0;
 }
+
 .title-picker-item {
   padding: 16rpx 24rpx;
   font-size: 26rpx;
@@ -277,15 +296,18 @@ const handleConfirm = () => {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+
 .title-picker-empty {
   padding: 20rpx 24rpx;
   font-size: 24rpx;
   color: #999;
   text-align: center;
 }
+
 .mb-120 {
   margin-bottom: 40rpx;
 }
+
 .btn-add {
   margin: 0 64rpx 40rpx;
   height: 88rpx;

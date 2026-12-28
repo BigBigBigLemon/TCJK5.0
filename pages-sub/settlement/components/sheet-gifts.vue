@@ -1,31 +1,19 @@
 <template>
-  <half-sheet v-model:show="visible" :title="''" :show-close="false" max-height="85vh">
-    <view class="st-popup-close" @click="visible = false">
-      <uni-icons type="closeempty" size="36" color="#111"></uni-icons>
-    </view>
-    <text class="st-popup-title">{{ title }}</text>
+  <half-sheet v-model:show="visible" :title="title" max-height="85vh">
     <text class="st-max-buy-tip" v-if="tipText">{{ tipText }}</text>
     <text class="manjiantip" v-if="mode === 'specialPurchase' && purchaseContent">{{ purchaseContent }}</text>
 
     <scroll-view scroll-y type="list" class="product-scroll">
-      <view
-        class="product-child"
-        v-for="(item, index) in productList"
-        :key="item.productCode || item.id || index"
-        :class="{ 'product-child--soldout': item.stockQuantity === 0 }"
-      >
-        <view
-          class="st-checkbox st-checkbox--large product-checkbox"
-          :class="{
-            'st-checkbox--checked': item.checked,
-            'st-checkbox--disabled': item.stockQuantity === 0 || (mode === 'specialPurchase' && !purchaseSecond),
-          }"
-          v-if="!isAllGift"
-          @click="handleToggle(item)"
-        ></view>
+      <view class="product-child" v-for="(item, index) in productList" :key="item.productCode || item.id || index"
+        :class="{ 'product-child--soldout': item.stockQuantity === 0 }">
+        <view class="st-checkbox st-checkbox--large product-checkbox" :class="{
+          'st-checkbox--checked': item.checked,
+          'st-checkbox--disabled': item.stockQuantity === 0 || (mode === 'specialPurchase' && !purchaseSecond),
+        }" v-if="!isAllGift" @click="handleToggle(item)"></view>
 
         <view class="st-product-imgbox">
-          <image class="st-product-img" lazy-load :lazy-load-margin="0" :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill"></image>
+          <image class="st-product-img" lazy-load :lazy-load-margin="0"
+            :src="imgPrefix + (item.logo || 'wxaNew/tcjk_1.png')" mode="aspectFill"></image>
           <text class="st-product-soldout" v-if="item.stockQuantity === 0">售罄</text>
         </view>
 
@@ -34,35 +22,27 @@
           <text class="st-product-remaining">剩余：{{ item.stockQuantity }}</text>
 
           <template v-if="mode === 'specialPurchase'">
-            <text class="st-product-price"><text class="st-product-yen">￥</text>{{ formatMoney(item.marketPrice) }}</text>
-            <text class="jiagou-price">加购价<text class="jiagou-price-num"><text class="jiagou-price-yen">￥</text>{{ formatMoney(item.price) }}</text></text>
-            <quantity-stepper
-              class="product-stepper"
-              v-if="item.stockQuantity > 0"
-              :value="item.selectAmount || 0"
-              :min="0"
-              :max="item.stockQuantity"
-              @change="(val) => handleNumber(item, val)"
-            />
+            <text class="st-product-price"><text
+                class="st-product-yen">￥</text>{{ formatMoney(item.marketPrice) }}</text>
+            <text class="jiagou-price">加购价<text class="jiagou-price-num"><text
+                  class="jiagou-price-yen">￥</text>{{ formatMoney(item.price) }}</text></text>
+            <quantity-stepper class="product-stepper" v-if="item.stockQuantity > 0" :value="item.selectAmount || 0"
+              :min="0" :max="item.stockQuantity" @change="(val) => handleNumber(item, val)" />
           </template>
 
           <template v-else-if="mode === 'raisePrice'">
             <view class="pricebox">
               <text class="st-product-price"><text class="st-product-yen">￥</text>{{ formatMoney(item.price) }}</text>
-              <text class="original-price" v-if="item.price < item.memberPrice">￥{{ formatMoney(item.memberPrice) }}</text>
+              <text class="original-price"
+                v-if="item.price < item.memberPrice">￥{{ formatMoney(item.memberPrice) }}</text>
             </view>
           </template>
 
           <template v-else>
             <text class="st-product-price"><text class="st-product-yen">￥</text>{{ formatMoney(item.price) }}</text>
-            <quantity-stepper
-              class="product-stepper"
-              v-if="!isAllGift && item.stockQuantity > 0"
-              :value="item.selectAmount || 0"
-              :min="0"
-              :max="item.stockQuantity"
-              @change="(val) => handleNumber(item, val)"
-            />
+            <quantity-stepper class="product-stepper" v-if="!isAllGift && item.stockQuantity > 0"
+              :value="item.selectAmount || 0" :min="0" :max="item.stockQuantity"
+              @change="(val) => handleNumber(item, val)" />
           </template>
         </view>
       </view>
@@ -210,15 +190,18 @@ const handleConfirm = () => {
   padding: 0 32rpx 32rpx;
   margin-top: 8rpx;
 }
+
 .product-child {
   display: flex;
   margin-top: 24rpx;
   overflow: hidden;
 }
+
 .product-child--soldout .st-product-img,
 .product-child--soldout .st-product-info {
   opacity: 0.5;
 }
+
 .manjiantip {
   display: block;
   margin-top: 24rpx;
@@ -227,17 +210,20 @@ const handleConfirm = () => {
   font-size: 24rpx;
   color: #999;
 }
+
 .pricebox {
   display: flex;
   align-items: center;
   margin-top: 32rpx;
 }
+
 .original-price {
   margin-left: 4rpx;
   text-decoration: line-through;
   font-size: 20rpx;
   color: #757575;
 }
+
 .jiagou-price {
   display: flex;
   align-items: center;
@@ -246,28 +232,34 @@ const handleConfirm = () => {
   font-size: 20rpx;
   color: #ff581b;
 }
+
 .jiagou-price-num {
   font-size: 24rpx;
   font-weight: 600;
   color: #ff581b;
 }
+
 .jiagou-price-yen {
   font-size: 20rpx;
   font-weight: 700;
 }
+
 .product-checkbox {
   margin-top: 68rpx;
 }
+
 .product-stepper {
   position: absolute;
   right: 0;
   bottom: 0;
 }
+
 .bar-summary {
   font-size: 24rpx;
   font-weight: 500;
   color: #999;
 }
+
 .special-btnview {
   display: flex;
   padding: 24rpx 64rpx 0;
