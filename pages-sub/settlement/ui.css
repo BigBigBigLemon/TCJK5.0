@@ -273,3 +273,16 @@
   font-weight: 700;
   color: #241dc2;
 }
+
+/* 地址确认多行文本 (dialog-public hero slot) */
+.modal-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-item {
+  line-height: 48rpx;
+  padding: 6rpx 0;
+  font-size: 26rpx;
+  color: #111;
+}

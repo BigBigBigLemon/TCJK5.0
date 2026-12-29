@@ -38,13 +38,19 @@
 
     <sheet-member v-model:show="showMemberSheet" />
 
-    <order-modal :show="showAddressConfirm" title="地址确认" :items="addressConfirmItems"
-      :buttons="addressConfirmButtons" :show-close="true" @update:show="showAddressConfirm = $event" />
+    <dialog-public :show="showAddressConfirm" title="地址确认" :buttons="addressConfirmButtons"
+      :show-close="true" @update:show="showAddressConfirm = $event">
+      <template #hero>
+        <view class="modal-items">
+          <text class="modal-item" v-for="(line, i) in addressConfirmItems" :key="i">{{ line }}</text>
+        </view>
+      </template>
+    </dialog-public>
 
-    <order-modal :show="showLocationTip" title="定位服务未开启" content="开启定位后才能定位附近门店" :buttons="locationTipButtons"
-      @update:show="showLocationTip = $event" />
+    <dialog-public :show="showLocationTip" title="定位服务未开启" content="开启定位后才能定位附近门店"
+      :buttons="locationTipButtons" @update:show="showLocationTip = $event" />
 
-    <order-modal :show="showCompensateInfo" title="慢必赔"
+    <dialog-public :show="showCompensateInfo" title="慢必赔"
       :content="settlementStore.settlementData?.slowWillCompensate?.info" :buttons="[{ text: '我知道了' }]"
       @update:show="showCompensateInfo = $event" />
   </view>
@@ -73,7 +79,6 @@ import SheetDiscount from './components/sheet-discount.vue'
 import SheetInvoice from './components/sheet-invoice.vue'
 import SheetPassword from './components/sheet-password.vue'
 import SheetMember from './components/sheet-member.vue'
-import OrderModal from './components/order-modal.vue'
 import './ui.css'
 
 const settlementStore = useSettlementStore()
