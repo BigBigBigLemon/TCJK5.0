@@ -43,8 +43,18 @@ onHide(() => {
 
 /* ===== 0. 全局 box-sizing (border-box 基线) =====
    注: 微信小程序不支持 * 通配符, 枚举常用标签 */
-page, view, text, image, button, scroll-view, swiper, swiper-item,
-input, textarea, form, icon {
+page,
+view,
+text,
+image,
+button,
+scroll-view,
+swiper,
+swiper-item,
+input,
+textarea,
+form,
+icon {
   box-sizing: border-box;
 }
 
@@ -294,6 +304,7 @@ page {
 .gap-md {
   gap: var(--spacing-md);
 }
+
 .gap-xs {
   gap: var(--spacing-xs);
 }
@@ -322,20 +333,24 @@ page {
 
 /* --------- 圆角 --------- */
 .radius-sm {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
 /* 12rpx */
 .radius-md {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
 
 /* 16rpx */
 .radius-lg {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 
 /* 20rpx */
+.radius-xl {
+  border-radius: var(--radius-xl);
+}
+
 .radius-pill {
   border-radius: 9999rpx;
 }
@@ -400,6 +415,11 @@ page {
 .mb-lg {
   margin-bottom: var(--spacing-lg);
 }
+
+.mb-xl {
+  margin-bottom: var(--spacing-xl);
+}
+
 
 /* --------- 尺寸 --------- */
 .w-full {
@@ -485,6 +505,7 @@ page {
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
+
 .text-clamp-3 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -500,6 +521,7 @@ page {
 .pointer-events-none {
   pointer-events: none;
 }
+
 ::-webkit-scrollbar {
   width: 0;
   height: 0;

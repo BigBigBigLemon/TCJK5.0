@@ -33,7 +33,7 @@
             <text class="num num-font font-w700"><text class="font-w900">￥</text>{{
               formatMoney(userStore.userInfo.walletBalance || 0) }}</text>
           </view>
-          <view class="property-child flex-col-center" @click="go('/pages-sub/user/beerCard/beerCard')">
+          <view class="property-child flex-col-center" @click="goBeerCard">
             <image class="flex-shrink-0" :src="propertyImgs.pjk" mode="scaleToFill" />
             <text class="label font-w500">啤酒卡</text>
             <text v-if="beerCardOpened" class="num num-font font-w700"><text class="font-w900">￥</text>{{
@@ -182,6 +182,9 @@ const go = (url) => {
 const goWallet = () => {
   const info = userStore.userInfo
   go(info?.hasTurnedOnWallet ? '/pages-sub/user/wallet/wallet' : '/pages-sub/user/wallet/register?viewType=walletRegister')
+}
+const goBeerCard = () => {
+  go('/pages-sub/user/beerCard/beerCard?opened=' + beerCardOpened.value)
 }
 
 // ===== 生命周期 =====

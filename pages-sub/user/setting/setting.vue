@@ -61,7 +61,7 @@ import { toast } from '@/utils'
 
 const userStore = useUserStore()
 
-const version = ref('4.0.0')
+const version = ref('5.0.0')
 
 // ===== 跳转 =====
 const go = (url) => {

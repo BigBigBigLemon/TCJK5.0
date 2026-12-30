@@ -79,15 +79,8 @@
             <btn-fixed :disabled="ruleError || !priceNum" font-size="32rpx" @click="payChange">充值</btn-fixed>
 
             <!-- 弹窗: 开通啤酒卡 -->
-            <view class="modal-mask" v-if="openPopup">
-                <view class="modal-content">
-                    <view class="modal-title">同意开通啤酒卡吗?</view>
-                    <view class="modal-btns">
-                        <button class="modal-btns-btn btn-cancel" @click="openPopup = false">再想想</button>
-                        <button class="modal-btns-btn btn-confirm" @click="openBeerCard">同意</button>
-                    </view>
-                </view>
-            </view>
+            <dialog-public v-if="!beerCardOpened" :show="openPopup" content="同意开通啤酒卡吗?" :buttons="openCardButtons"
+                @update:show="openPopup = $event" />
 
             <!-- 弹窗: 实名认证 -->
             <kyc-modal v-model:show="kycPopup" @submit="payOrder" />
@@ -114,20 +107,28 @@
 import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
+import { useAppStore } from '@/store/app'
 import { registerBeerCard, rechargeBeerCard, getBeerCardBalance } from '@/api/beerCard'
 import { formatMoney, toast } from '@/utils'
 
 const imgPrefix = import.meta.env.VITE_IMG_PREFIX
 const userStore = useUserStore()
+const appStore = useAppStore()
 
 // ===== 状态 =====
 const beerData = ref({})
+const beerCardOpened = ref(true)
 const priceNum = ref('')
 const employeeCode = ref('')
 const openPopup = ref(false)
 const kycPopup = ref(false)
 const freezeTipPopup = ref(false)
 const successPopup = ref(false)
+
+const openCardButtons = [
+    { text: '再想想', plain: true, onClick: () => { uni.navigateBack() } },
+    { text: '同意', onClick: () => openBeerCard() },
+]
 
 // ===== 计算 =====
 const price = computed(() => Number(priceNum.value) || 0)
@@ -177,6 +178,7 @@ const openBeerCard = async () => {
     try {
         await registerBeerCard({ channel: 'WXA', smsCode: '0', walletPassword: '0' })
         openPopup.value = false
+        beerCardOpened.value = true
         await loadData()
     } catch (err) {
         console.error('[openBeerCard]', err)
@@ -256,6 +258,11 @@ const jumpToWine = () => {
 // ===== 生命周期 =====
 onShow(() => {
     if (userStore.isLogin) loadData()
+    const opened = appStore.vipInfo?.icons?.header?.[0]?.ext?.opened
+    if (opened !== undefined) {
+        beerCardOpened.value = !!opened
+        if (!opened) openPopup.value = true
+    }
 })
 </script>
 

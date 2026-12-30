@@ -9,28 +9,21 @@
       <image v-else-if="resolvedIcon === 'fail'" class="dialog-icon mb-md" :src="iconFail" mode="aspectFit" />
       <image v-else-if="isIconUrl" class="dialog-icon mb-md" :src="resolvedIcon" mode="aspectFit" />
 
-      <text v-if="resolvedTitle" class="dialog-title font-w700 text-color-regular mb-sm text-center">{{ resolvedTitle }}</text>
-      <text v-if="resolvedContent" class="dialog-content text-lg text-color-secondary text-center mb-lg">{{ resolvedContent }}</text>
+      <text v-if="resolvedTitle" class="dialog-title font-w700 text-color-regular mb-sm ">{{ resolvedTitle }}</text>
+      <text v-if="resolvedContent"
+        class="dialog-content text-lg text-color-secondary mb-xl">{{ resolvedContent }}</text>
 
       <!-- 自定义 hero 区域 (如大字号加密号码) — 放在 content 与 buttons 之间 -->
       <slot name="hero" />
 
       <view v-if="resolvedButtons.length" class="dialog-buttons flex w-full gap-md">
-        <view
-          v-for="(btn, index) in resolvedButtons"
-          :key="index"
-          class="dialog-btn flex-1 text-center bg-white"
-          :class="{
-            'dialog-btn--plain': btn.plain,
-            'dialog-btn--solid': !btn.plain,
-            'text-color-inverse': !btn.plain,
-            'dialog-btn--pressed': pressedIdx === index
-          }"
-          @touchstart="pressedIdx = index"
-          @touchend="pressedIdx = -1"
-          @touchcancel="pressedIdx = -1"
-          @tap="handleAction(btn)"
-        >{{ btn.text }}</view>
+        <view v-for="(btn, index) in resolvedButtons" :key="index" class="dialog-btn flex-1 bg-white" :class="{
+          'dialog-btn--plain': btn.plain,
+          'dialog-btn--solid': !btn.plain,
+          'text-color-inverse': !btn.plain,
+          'dialog-btn--pressed': pressedIdx === index
+        }" @touchstart="pressedIdx = index" @touchend="pressedIdx = -1" @touchcancel="pressedIdx = -1"
+          @tap="handleAction(btn)">{{ btn.text }}</view>
       </view>
     </view>
   </view>
@@ -144,10 +137,11 @@ const handleAction = (btn) => {
   height: 80rpx;
   line-height: 80rpx;
   font-size: 30rpx;
-  color: #1890ff;
-  border: 2rpx solid #1890ff;
+  color: #241DC2;
+  border: 2rpx solid #241DC2;
   border-radius: 40rpx;
   transition: opacity 0.15s;
+  text-align: center;
 }
 
 /* Skyline 不支持 :active, 用 JS class 替代 */
@@ -156,7 +150,8 @@ const handleAction = (btn) => {
 }
 
 .dialog-btn--solid {
-  background-color: #1890ff;
-  border-color: #1890ff;
+  background-color: #241DC2;
+  border-color: #241DC2;
+  color: #fff;
 }
 </style>
