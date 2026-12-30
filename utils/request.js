@@ -5,12 +5,13 @@ const BASE_URL = import.meta.env.VITE_BASE_URL
 
 // 初始公参: 固定值 + 从 storage 恢复用户维度的 id(冷启动重建)
 const savedUserInfo = getUserInfo() || {}
+const savedRecommendDepot = uni.getStorageSync('recommendDepotData') || {}
 let commonParams = {
   os: 'wxa', osVersion: 12, ver: '4.7.6', userAgent: 'wechat',
   lat: '37.788308',
   lon: '112.56496',
-  depotCode: '1161',
-  deliveryRange: '',
+  depotCode: savedRecommendDepot.depotCode || '1161',
+  deliveryRange: savedRecommendDepot.deliveryRangeTypeEnum || '',
   ...(savedUserInfo.memberId ? { memberId: savedUserInfo.memberId } : {}),
   ...(savedUserInfo.customerId ? { customerId: savedUserInfo.customerId } : {}),
   ...(savedUserInfo.clientId ? { clientId: savedUserInfo.clientId } : {}),

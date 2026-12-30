@@ -1,5 +1,5 @@
 <template>
-  <view class="userbox" :class="{ 'userbox--readonly': store.isReOrder }">
+  <view class="userbox mb-xl" :class="{ 'userbox--readonly': store.isReOrder }">
     <view class="userbox-icon"></view>
 
     <!-- 自取: 门店 + 会员信息 -->
@@ -18,7 +18,7 @@
     <!-- 外送: 选择地址 / 展示地址 / 重新下单只读 -->
     <template v-else>
       <view class="userbox-top" @click="handleSelectAddress">
-        <template v-if="(store.noChoosedAddress || !displayAddress) && !store.isReOrder">
+        <template v-if="!displayAddress && !store.isReOrder">
           <text class="userbox-address">请选择配送地址</text>
           <view class="st-arrow-right5"></view>
         </template>
@@ -57,7 +57,7 @@ import { useSettlementStore, useUserStore } from '@/store'
 import { navigate } from '@/utils'
 import { formatAddressFull } from '../helpers'
 
-/** 地址与门店信息展示区 (复用旧项目 confirmOrder.css .userbox / .detailaddress) */
+/** 地址与门店信息展示区 */
 const store = useSettlementStore()
 const userStore = useUserStore()
 const emit = defineEmits(['selectAddress', 'openSettings'])
@@ -72,8 +72,9 @@ const handleSelectAddress = () => {
 .userbox {
   position: relative;
   z-index: 1;
+  padding: 24rpx 32rpx;
   padding-left: 152rpx;
-  height: 136rpx;
+  background-color: #fff;
 }
 .userbox--readonly {
   opacity: 0.6;
@@ -84,7 +85,8 @@ const handleSelectAddress = () => {
   left: 0;
   width: 112rpx;
   height: 112rpx;
-  margin-right: 40rpx;
+  margin-right: 20rpx;
+  margin-top: 24rpx;
   background-image: url('https://tcjk-pro.oss-cn-beijing.aliyuncs.com/wxa4.0/takeout/confirmOrder/electric-car.png');
   background-position: center;
   background-size: cover;

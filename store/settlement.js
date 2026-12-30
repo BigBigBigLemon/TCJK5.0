@@ -24,8 +24,6 @@ import { getOpenId } from '@/utils/auth'
 import { setStorage, getStorage, removeStorage } from '@/utils/storage'
 import { toast } from '@/utils'
 import {
-  DEFAULT_LAT,
-  DEFAULT_LON,
   DELIVER_TYPE,
   SCENE,
   isEmptyObject,
@@ -117,6 +115,12 @@ export const useSettlementStore = defineStore('settlement', () => {
   const inputFocus = ref(false)
 
   // ===== 派生状态 =====
+  /**
+   * 地址选择优先级:
+   *   1. 用户选择的地址 (chosenAddress)
+   *   2. 实时定位地址 (currentLocationMarker, 含逆地址解析的 addressName)
+   *   3. 系统默认地址 (defaultAddress, systemDefault: true)
+   */
   const getAddressInfo = computed(() => {
     if (isReOrder.value) {
       const c = reOrderData.value?.consignee || {}
@@ -132,13 +136,9 @@ export const useSettlementStore = defineStore('settlement', () => {
         systemDefault: false,
       }
     }
-    const addr = addressStore.currentAddress || {}
-    const bm = locateStore.bMapLocation || {}
-    return {
-      ...addr,
-      loginLat: addr.loginLat ?? bm.lat ?? DEFAULT_LAT,
-      loginLon: addr.loginLon ?? bm.lng ?? DEFAULT_LON,
-    }
+    if (!isEmptyObject(addressStore.chosenAddress)) return addressStore.chosenAddress
+    if (!isEmptyObject(locateStore.currentLocationMarker)) return locateStore.currentLocationMarker
+    return addressStore.defaultAddress
   })
 
   const vipType = computed(() => getVipType(userStore.userInfo?.type))
@@ -255,8 +255,7 @@ export const useSettlementStore = defineStore('settlement', () => {
   /** 校验地址/门店/定位状态 */
   const checkPosition = () => {
     const addr = getAddressInfo.value || {}
-    noChoosedAddress.value =
-      ((!locationPermission.value && !!addr.systemDefault) || Number(addr.loginLat) === DEFAULT_LAT)
+    noChoosedAddress.value = !!addr.systemDefault || (!locationPermission.value && !addr.id)
     noChoosedDepot.value = !locationPermission.value
   }
 

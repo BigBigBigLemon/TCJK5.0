@@ -136,9 +136,14 @@ onShow(async () => {
     setCommonParams({ lat: chosen.loginLat, lon: chosen.loginLon })
     const prevCode = depotStore.recommendDepot.depotCode
     await depotStore.fetchDepotList({ lat: chosen.loginLat, lon: chosen.loginLon })
+    // 无论 depotCode 是否变化, 都同步一次公参 (冷启动 watcher 不触发时兜底)
+    const next = depotStore.recommendDepot
+    setCommonParams({
+      depotCode: next.depotCode,
+      deliveryRange: next.deliveryRangeTypeEnum,
+    })
     // edge case: 选地址后推荐门店和之前一样 → depotCode 没变 → watch 不触发 fetchData
-    // 此时需要手动兜底一次刷新
-    if (depotStore.recommendDepot.depotCode === prevCode) {
+    if (next.depotCode === prevCode) {
       await homepageStore.fetchData()
     }
     markOnShowDone()
@@ -152,11 +157,16 @@ onShow(async () => {
     if (res) {
       const payload = await locateStore.reverseGeocodeAddress()
       if (payload) locateStore.applyGeocodeResult(payload)
-      // 同理: 先写 lat/lon, depotCode 由 watch 收敛
       setCommonParams({ lat: res.latitude, lon: res.longitude })
       const prevCode = depotStore.recommendDepot.depotCode
       await depotStore.fetchDepotList({ lat: res.latitude, lon: res.longitude })
-      if (depotStore.recommendDepot.depotCode === prevCode) {
+      // 无论 depotCode 是否变化, 都同步一次公参 (冷启动 watcher 不触发时兜底)
+      const next = depotStore.recommendDepot
+      setCommonParams({
+        depotCode: next.depotCode,
+        deliveryRange: next.deliveryRangeTypeEnum,
+      })
+      if (next.depotCode === prevCode) {
         await homepageStore.fetchData()
       }
     }
