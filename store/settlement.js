@@ -796,7 +796,6 @@ export const useSettlementStore = defineStore('settlement', () => {
       uni.switchTab({ url: '/pages/order/index' })
       return
     }
-    toast('支付成功')
     if (isPickupCard.value) {
       const info = payInfoData.value || {}
       uni.redirectTo({
@@ -804,7 +803,7 @@ export const useSettlementStore = defineStore('settlement', () => {
       })
       return
     }
-    uni.reLaunch({ url: '/pages/order/index' })
+    uni.redirectTo({ url: '/pages-sub/settlement/result' })
   }
 
   /** 会员开通下单 (按当前身份分流接口) */

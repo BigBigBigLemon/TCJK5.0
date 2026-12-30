@@ -392,6 +392,12 @@
                     "style": {
                         "navigationBarTitleText": "确认订单"
                     }
+                },
+                {
+                    "path": "result",
+                    "style": {
+                        "navigationBarTitleText": "支付结果"
+                    }
                 }
             ]
         },
