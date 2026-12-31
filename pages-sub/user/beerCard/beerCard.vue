@@ -33,7 +33,7 @@
                 <view class="card-title">充值金额(元)</view>
                 <view class="input-row">
                     <text class="symbol">￥</text>
-                    <input class="input-row-input" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
+                    <input class="input-row-input num-font" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
                 </view>
                 <view class="rule-tip" :class="{ error: ruleError }">
                     只能输入100的整数倍

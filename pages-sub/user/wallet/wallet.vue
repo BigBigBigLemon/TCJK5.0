@@ -36,7 +36,7 @@
                 </view>
                 <view class="input-row">
                     <text class="symbol">￥</text>
-                    <input class="input-row-input" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
+                    <input class="input-row-input num-font" v-model="priceNum" type="digit" placeholder="请输入充值金额" />
                 </view>
                 <view class="rule-tip" :class="{ error: ruleError }">
                     {{ ruleTip }}
@@ -237,6 +237,8 @@ const payOrder = async (kycInfo) => {
             realName: kycInfo?.realName || '',
             openid: uni.getStorageSync('openid') || '',
             employeeCode: employeeCode.value || '',
+            lon: locate.bMapLocation?.lng || '',
+            lat: locate.bMapLocation?.lat || '',
         })
         kycPopup.value = false
         wxPay(ret?.payInfo)
